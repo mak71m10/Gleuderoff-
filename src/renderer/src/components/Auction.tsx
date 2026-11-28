@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen } from './PowerScreen'
+import { Pic } from './PowerFrame'
 
 type AucData = NonNullable<Entry['base']['auction']>
 type Reign = AucData['reigns'][number]
@@ -17,7 +18,6 @@ const fmt = (n: number): string => n.toLocaleString('ru')
 export function AuctionView({ data, onOpen }: { data: AucData; onOpen: (id: string) => void }) {
   const world = useStore((s) => s.world!)
   const img = useMemo(() => new Map(world.entries.map((e) => [e.id, e.base.image])), [world.entries])
-  const [tab, setTab] = useState<'gates' | 'bids' | 'book'>('gates')
   const [year, setYear] = useState(1010)
   const [ai, setAi] = useState(data.auctions.length - 1)
   const side = new Map(data.sides.map((s) => [s.key, s]))
@@ -40,22 +40,21 @@ export function AuctionView({ data, onOpen }: { data: AucData; onOpen: (id: stri
   const Y0 = 978, Y1 = 1010
   const rf = face(reign.id)
 
+  const paid = reign.paid.filter((y) => y <= year).length
   return (
-    <div className="auc vl">
-      <PowerHead kind="auction" onOpen={onOpen}
-        ruler={{ id: reign.id, name: reign.name, role: 'Император' }}
-        kicker={tab === 'bids' ? `Торги ${Math.floor(a.year)} г.` : `Кагия в ${year} г.`}
-        headline={tab === 'bids' ? a.title : reign.price ? `${reign.price} м. на копьё` : undefined}
-        tone={tab === 'bids' ? (a.kind === 'empty' ? 'empty' : 'open') : status[1]}
-        status={tab === 'bids' ? <>{KIND[a.kind] ?? a.kind} · {fmt(a.spears)} копий{a.floor ? ` · нижняя цена ${String(a.floor).replace('.', ',')}` : ''}</> : status[0]} />
-      <div className="auc-tabs vl-tabs">
-        {([['gates', 'Ворота'], ['bids', 'Торги'], ['book', 'Ценовая книга']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </div>
-
-      {tab === 'gates' && (
+    <PowerScreen kind="auction" cls="auc" onOpen={onOpen} rules={data.rules}
+      ruler={{ id: reign.id, name: reign.name, role: 'Император' }}
+      why={reign.price > 0 ? 'Он купил трон на торгах и правит, пока платит гвардии семь ежегодных взносов.' : 'Трон никто не купил: нижней цены не дали, правит Префект гвардии.'}
+      status={status[0]} tone={status[1] === 'ok' ? 'ok' : status[1] === 'miss' || status[1] === 'empty' ? 'bad' : 'warn'}
+      stats={[
+        { v: reign.price > 0 ? `${reign.price} м.` : '—', l: 'цена трона за каждое копьё' },
+        { v: fmt(spears), l: 'копий Багряной гвардии' },
+        { v: `${paid} из 7`, l: 'взносов уплачено', tone: missed ? 'bad' : undefined }
+      ]}
+      min={420}
+      tap="Нажмите на портрет над воротами — открыть карточку"
+      picture={
         <>
-          <div className="auc-main vl-main">
-            <Pic min={420}>
               <svg viewBox="0 0 420 300" className="auc-pic">
                 <defs>
                   <clipPath id="auc-face"><circle cx="210" cy="44" r="25" /></clipPath>
@@ -96,27 +95,28 @@ export function AuctionView({ data, onOpen }: { data: AucData; onOpen: (id: stri
                 })}
                 <text x="210" y="285" textAnchor="middle" className="auc-cap">{fmt(spears)} копий Багряной гвардии</text>
               </svg>
-            </Pic>
-            <div className="auc-card vl-card">
-              <button className="auc-ruler" onClick={() => onOpen(reign.id)}>
-                <span className="auc-face">{rf ? <img src={rf} alt="" /> : reign.name[0]}</span>
-                <span><small>{side.get(reign.side)?.name}</small><b>{reign.name}</b><em>{Math.floor(reign.from)}–{reign.end === 'правит' ? 'ныне' : Math.floor(reign.to)} · {reign.end}</em></span>
-              </button>
+          <div className="auc-coins-legend"><span><i className="paid" />взнос уплачен</span><span><i className="miss" />пропущен</span><span><i className="due" />срок сейчас</span><span><i className="wait" />впереди</span></div>
+        </>
+      }
+      year={{ min: Y0, max: Y1, value: year, onChange: setYear }}
+      trouble={{
+        tone: gate === 'open' || missed ? 'bad' : due ? 'warn' : undefined,
+        text: 'Взнос не внесён — через сто дней гвардия распахивает ворота и трон продаётся заново. Через семь лет торги будут в любом случае.',
+        children: (
+          <>
               {reign.price > 0 ? <p>Цена: <b>{reign.price} м.</b> × {fmt(reign.spears)} копий = <b>{fmt(Math.round(reign.price * reign.spears))} марок</b>, взнос — {fmt(Math.round((reign.price * reign.spears) / 7))} в год. Уплачено взносов: {reign.paid.filter((y) => y <= year).length} из 7.</p> : <p>Торги не состоялись: никто не дал нижней цены. Правит Префект гвардии.</p>}
               {due && <div className="auc-due"><div className="auc-due-bar"><i style={{ width: `${(data.due.have / data.due.sum) * 100}%` }} /></div><small>{data.due.note}</small></div>}
               {auc && <p className="auc-note">{auc.note}</p>}
-            </div>
-          </div>
-          <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
-          <div className="auc-coins-legend"><span><i className="paid" />взнос уплачен</span><span><i className="miss" />пропущен</span><span><i className="due" />срок сейчас</span><span><i className="wait" />впереди</span></div>
-        </>
-      )}
-
-      {tab === 'bids' && (
-        <>
+          </>
+        )
+      }}
+      sections={[
+        { title: 'Торги', body: (
+          <>
           <div className="auc-decs">
             {data.auctions.map((x, i) => <button key={i} className={i === ai ? 'on' : ''} onClick={() => setAi(i)}><small>{Math.floor(x.year)}</small> {x.title}</button>)}
           </div>
+          <p className="auc-note"><b>{a.title}.</b> {KIND[a.kind] ?? a.kind} · {fmt(a.spears)} копий{a.floor ? ` · нижняя цена ${String(a.floor).replace('.', ',')} м.` : ''}</p>
           <div className="auc-bids">
             {a.bids.map((b) => {
               const f = face(b.id)
@@ -133,10 +133,9 @@ export function AuctionView({ data, onOpen }: { data: AucData; onOpen: (id: stri
             })}
           </div>
           <p className="auc-note">{a.note}</p>
-        </>
-      )}
-
-      {tab === 'book' && (
+          </>
+        ) },
+        { title: 'Ценовая книга', body: (
         <Pic min={440}>
           <svg viewBox="0 0 420 190" className="auc-chart">
             {(() => {
@@ -161,9 +160,11 @@ export function AuctionView({ data, onOpen }: { data: AucData; onOpen: (id: stri
             })()}
           </svg>
         </Pic>
-      )}
-      <div className="auc-legend vl-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
-      <PowerRules rules={data.rules} />
-    </div>
+        ) },
+        { title: 'Стороны', body: (
+          <div className="auc-legend vl-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
+        ) }
+      ]}
+    />
   )
 }

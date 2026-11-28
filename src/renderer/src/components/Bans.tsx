@@ -3,7 +3,8 @@ import { useStore } from '../store'
 import { assetUrl } from './ui'
 import { EMBLEMS } from './Heraldry'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen, Hot } from './PowerScreen'
+import { Pic } from './PowerFrame'
 
 type Data = NonNullable<Entry['base']['bans']>
 
@@ -20,7 +21,6 @@ const RES: Record<string, [string, string]> = {
 export function BansView({ data, onOpen }: { data: Data; onOpen: (id: string) => void }) {
   const world = useStore((s) => s.world!)
   const img = useMemo(() => new Map(world.entries.map((e) => [e.id, e.base.image])), [world.entries])
-  const [tab, setTab] = useState<'cords' | 'broken' | 'keepers'>('cords')
   const [year, setYear] = useState(data.yearTo)
   const [sel, setSel] = useState<string | null>(null)
   const cur = data.years.find((y) => y.y === year) ?? data.years[data.years.length - 1]
@@ -37,18 +37,18 @@ export function BansView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
   const sy = (v: number) => 118 - v * 8.4
   const status = openNow ? 'hot' : cur.mode === 'quiet' ? 'root' : holderN === data.needKnots ? 'edge' : 'calm'
   return (
-    <div className="wil ban vl">
-      <PowerHead kind="bans" onOpen={onOpen}
-        ruler={holder ? { id: data.guardians.find((g) => year >= g.from && (g.to === null || year < g.to))?.id, name: cur.ruler, role: 'Хранитель Опушки' } : { name: 'Совет Опекунов' }}
-        kicker={`Шнуровой столб в ${year} г.`}
-        headline={holder ? `узлов на шнуре: ${holderN}` : 'Тихий лес: правит Совет Опекунов'}
-        tone={status === 'hot' || status === 'root' ? 'bad' : status === 'edge' ? 'warn' : 'ok'}
-        status={openNow ? <>⚠ запрет сломан: {data.graceDays} дней на кару</> : cur.mode === 'quiet' ? <>⚠ ни у кого нет {data.needKnots} узлов</> : <>🍃 Печать Листа держится</>} />
-      <div className="wil-tabs vl-tabs">
-        {([['cords', 'Шнуры'], ['broken', 'Сломанные запреты'], ['keepers', 'Хранители']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </div>
-
-      {tab === 'cords' && (
+    <PowerScreen kind="bans" cls="wil ban" onOpen={onOpen} rules={data.rules}
+      ruler={holder ? { id: data.guardians.find((g) => year >= g.from && (g.to === null || year < g.to))?.id, name: cur.ruler, role: 'Хранитель Опушки' } : { name: 'Совет Опекунов' }}
+      why={holder ? `У этого Опекуна самый длинный шнур запретов: узлов ${holderN}, а нужно не меньше ${data.needKnots}.` : `Ни у кого нет ${data.needKnots} узлов: Хранителя нет, решают три Дома из пяти.`}
+      status={openNow ? 'Запрет сломан' : cur.mode === 'quiet' ? 'Тихий лес' : status === 'edge' ? 'Узлов впритык' : 'Печать держится'} tone={status === 'hot' || status === 'root' ? 'bad' : status === 'edge' ? 'warn' : 'ok'}
+      stats={[
+        { v: holder ? holderN : Math.max(...data.houses.map((h) => cur.knots[h.key] ?? 0)), l: `узлов на самом длинном шнуре, ${year} г.`, tone: holder ? 'ok' : 'bad' },
+        { v: data.needKnots, l: 'нужно, чтобы править' },
+        { v: events.length, l: 'сломанных запретов за год', tone: events.length ? 'warn' : undefined }
+      ]}
+      min={440}
+      tap="Нажмите на шнур — запреты этого Дома"
+      picture={
         <>
           <Pic min={440}>
             <svg viewBox={`0 0 ${W} ${H}`} className="wil-svg">
@@ -72,7 +72,7 @@ export function BansView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
                 const kid = cur.keepers[h.key]
                 const src = kid ? img.get(kid) : ''
                 return (
-                  <g key={h.key} className="ban-cord" onClick={() => setSel(h.key)}>
+                <Hot key={h.key} className="ban-cord" tip={`${h.name}: узлов ${k}`} onClick={() => setSel(sel === h.key ? null : h.key)}>
                     <line x1={x} y1={top - 4} x2={x} y2={ky(data.maxKnots - 1) + 6} stroke={danger ? '#d0604a' : h.color} strokeWidth={on ? 3.4 : 2.2} className={danger ? 'ban-danger' : ''} />
                     {Array.from({ length: data.maxKnots }, (_, j) => (
                       j < k
@@ -90,11 +90,55 @@ export function BansView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
                     {src ? <image href={assetUrl(src)} x={x - 15} y={H - 69} width="30" height="30" clipPath={`url(#ban-f-${h.key})`} preserveAspectRatio="xMidYMid slice" /> : <g transform={`translate(${x - 9} ${H - 63}) scale(.18)`}>{EMBLEMS[h.emblem]?.draw(h.color, h.bg)}</g>}
                     <text x={x} y={H - 24} textAnchor="middle" className="ban-name">{h.name.replace('Дом ', '')}</text>
                     <text x={x} y={H - 12} textAnchor="middle" className="ban-num">{k} из {data.maxKnots}</text>
-                  </g>
+                </Hot>
                 )
               })}
             </svg>
           </Pic>
+          <div className="wil-legend vl-legend">
+            {Object.entries(ON).map(([k, [l, c]]) => <span key={k}><i style={{ background: c }} />запрет {l}</span>)}
+            <span><i className="ban-key-seal" />Печать Листа</span>
+          </div>
+        </>
+      }
+      onUnpick={() => setSel(null)}
+      picked={house && (
+        <div className="wil-card">
+              <b>{house.name}</b> <small>· {house.race} · Мать {house.tree}, месяц {house.month}</small>
+              <p>Опекун в {year} г.: <b>{cur.keepers[house.key] ? data.people[cur.keepers[house.key] as string] : '—'}</b>, узлов на шнуре: <b>{cur.knots[house.key]}</b>{cur.holder === house.key ? ' — Печать Листа у него.' : '.'}</p>
+              <small>Узлы на шнуре в {data.yearTo} г.:</small>
+              <ul className="ban-list">
+                {data.bans.filter((b) => b.house === house.key).map((b, i) => <li key={i}><i style={{ background: ON[b.on][1] }} title={ON[b.on][0]} />{b.text} <small>с {b.since} г.</small></li>)}
+              </ul>
+          <div className="wil-card-btns">
+            <button className="vl2-btn" onClick={() => onOpen(house.houseId)}>Открыть Дом</button>
+            {cur.keepers[house.key] && <button className="vl2-btn" onClick={() => onOpen(cur.keepers[house.key] as string)}>{data.people[cur.keepers[house.key] as string]}</button>}
+          </div>
+        </div>
+      )}
+      year={{ min: data.yearFrom, max: data.yearTo, value: year, onChange: setYear }}
+      trouble={{
+        tone: openNow || cur.mode === 'quiet' ? 'bad' : status === 'edge' ? 'warn' : undefined,
+        text: `Открыто нарушенный и не покаранный за ${data.graceDays} дней запрет развязывает узлы. Осталось меньше семи — власти одного нет.`,
+        children: events.length > 0 && (
+              <ul className="wil-signs">
+                {events.map((e, i) => <li key={i}><b style={{ color: RES[e.result][1] }}>{RES[e.result][0]}</b> — {data.houses.find((h) => h.key === e.house)?.name}: «{e.ban}». {e.note}</li>)}
+              </ul>
+        )
+      }}
+      sections={[
+        { title: 'Сломанные запреты', body: (
+          <div className="wil-nights">
+            {data.broken.map((e, i) => (
+              <div key={i} className="wil-night" style={{ borderColor: RES[e.result][1] }} onClick={() => { setYear(Math.floor(e.y)); setSel(e.house) }}>
+                <b>{Math.floor(e.y)} · {data.houses.find((h) => h.key === e.house)?.name}</b>
+                <small style={{ color: RES[e.result][1] }}>{RES[e.result][0]}{e.fell ? ` · узлов: ${e.fell}` : ''}</small>
+                <p>«{e.ban}» — {e.by}. {e.note}</p>
+              </div>
+            ))}
+          </div>
+        ) },
+        { title: 'Узлы по годам', body: (
           <Pic min={440}>
             <svg viewBox="0 0 400 140" className="wil-chart">
               <rect x="0" y="0" width="400" height="140" rx="6" className="wil-bg" />
@@ -108,59 +152,21 @@ export function BansView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
               <text x="30" y="134" className="wil-axis">узлов на шнурах по годам · красным — Тихий лес</text>
             </svg>
           </Pic>
-          <YearSlider min={data.yearFrom} max={data.yearTo} value={year} onChange={(v) => setYear(v)} />
-          {events.length > 0 && (
-            <ul className="wil-signs">
-              {events.map((e, i) => <li key={i}><b style={{ color: RES[e.result][1] }}>{RES[e.result][0]}</b> — {data.houses.find((h) => h.key === e.house)?.name}: «{e.ban}». {e.note}</li>)}
-            </ul>
-          )}
-          {house && (
-            <div className="wil-card vl-card" style={{ ['--bc' as string]: house.color }}>
-              <b>{house.name}</b> <small>· {house.race} · Мать {house.tree}, месяц {house.month}</small>
-              <p>Опекун в {year} г.: <b>{cur.keepers[house.key] ? data.people[cur.keepers[house.key] as string] : '—'}</b>, узлов на шнуре: <b>{cur.knots[house.key]}</b>{cur.holder === house.key ? ' — Печать Листа у него.' : '.'}</p>
-              <small>Узлы на шнуре в {data.yearTo} г.:</small>
-              <ul className="ban-list">
-                {data.bans.filter((b) => b.house === house.key).map((b, i) => <li key={i}><i style={{ background: ON[b.on][1] }} title={ON[b.on][0]} />{b.text} <small>с {b.since} г.</small></li>)}
-              </ul>
-              <div className="wil-card-btns">
-                <button onClick={() => onOpen(house.houseId)}>Открыть Дом</button>
-                {cur.keepers[house.key] && <button onClick={() => onOpen(cur.keepers[house.key] as string)}>{data.people[cur.keepers[house.key] as string]}</button>}
-              </div>
-            </div>
-          )}
-          <div className="wil-legend vl-legend">
-            {Object.entries(ON).map(([k, [l, c]]) => <span key={k}><i style={{ background: c }} />запрет {l}</span>)}
-            <span><i className="ban-key-seal" />Печать Листа</span>
+        ) },
+        { title: 'Хранители', body: (
+          <div className="wil-guards">
+            {data.guardians.map((g) => {
+              const src = img.get(g.id)
+              return (
+                <button key={g.id} className="wil-guard" onClick={() => onOpen(g.id)}>
+                  <span className="wil-face">{src ? <img src={assetUrl(src)} alt="" /> : g.name[0]}</span>
+                  <span><b>{g.name}</b><small>{g.from}–{g.to ?? 'ныне'} · {data.houses.find((h) => h.key === g.house)?.name}</small><small>{g.note}</small></span>
+                </button>
+              )
+            })}
           </div>
-        </>
-      )}
-
-      {tab === 'broken' && (
-        <div className="wil-nights">
-          {data.broken.map((e, i) => (
-            <div key={i} className="wil-night" style={{ borderColor: RES[e.result][1] }} onClick={() => { setYear(Math.floor(e.y)); setTab('cords'); setSel(e.house) }}>
-              <b>{Math.floor(e.y)} · {data.houses.find((h) => h.key === e.house)?.name}</b>
-              <small style={{ color: RES[e.result][1] }}>{RES[e.result][0]}{e.fell ? ` · узлов: ${e.fell}` : ''}</small>
-              <p>«{e.ban}» — {e.by}. {e.note}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {tab === 'keepers' && (
-        <div className="wil-guards">
-          {data.guardians.map((g) => {
-            const src = img.get(g.id)
-            return (
-              <button key={g.id} className="wil-guard" onClick={() => onOpen(g.id)}>
-                <span className="wil-face">{src ? <img src={assetUrl(src)} alt="" /> : g.name[0]}</span>
-                <span><b>{g.name}</b><small>{g.from}–{g.to ?? 'ныне'} · {data.houses.find((h) => h.key === g.house)?.name}</small><small>{g.note}</small></span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-      <PowerRules rules={data.rules} />
-    </div>
+        ) }
+      ]}
+    />
   )
 }

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
+import { PowerScreen } from './PowerScreen'
 
 type BroodData = NonNullable<Entry['base']['brood']>
 type Child = BroodData['broods'][number]['children'][number]
@@ -39,62 +39,71 @@ export function BroodView({ data, onOpen }: { data: BroodData; onOpen: (id: stri
   const finished = brood.winner && at === falls.length
   const slots = Array.from({ length: Math.max(data.need, brood.children.length) }, (_, i) => brood.children[i] ?? null)
 
+  const fallen = [...doneBy.values()].length
   return (
-    <div className="brood vl">
-      <PowerHead kind="brood" onOpen={onOpen}
-        ruler={brood.father ? { id: brood.father, name: name(brood.father), role: brood.key === 'ingeborg' ? 'Ярл над Жилами' : 'Ярл' } : null}
-        kicker={brood.title}
-        headline={brood.winner
-          ? <>{finished ? 1 : alive} из {brood.children.length} {finished ? '— Жатва кончена' : 'ещё в Жатве'}</>
-          : <>{brood.children.length} из {data.need} — выводок не полон</>} />
-      <div className="brood-tabs vl-tabs">
-        {data.broods.map((b, i) => (
-          <button key={b.key} className={i === bi ? 'on' : ''} onClick={() => { setBi(i); setStep(null) }}>{b.title}</button>
-        ))}
-      </div>
-      
-      
-      <div className="brood-wall">
-        {slots.map((c, i) => {
-          if (!c) return <div key={`empty-${i}`} className="brood-knife empty" title="Ребёнок ещё не родился"><span className="brood-face">·</span><span className="brood-name">—</span></div>
-          const done = doneBy.get(c.name + c.born)
-          const e = ett(c.ett)
-          const state = done ? done.fate : c.fate === 'winner' && finished ? 'winner' : brood.winner ? 'in' : 'alive'
-          const isLast = last && last.name === c.name && last.born === c.born
-          return (
-            <button key={c.name + c.born} className={`brood-knife ${state} ${isLast ? 'last' : ''}`} style={{ ['--ett' as string]: e?.color ?? '#555', ['--ett2' as string]: e?.light ?? '#ccc' }} onClick={() => (c.id && byId.has(c.id) ? onOpen(c.id) : setStep(done ? falls.indexOf(done) + 1 : step))} title={c.note}>
-              {face(c.id && byId.has(c.id) ? c.id : null, c.name, 'brood-face')}
-              <span className="brood-name">{c.name}</span>
-              <span className="brood-born">{c.born} · {e?.name ?? ''}</span>
-              <span className="brood-fate">{done ? `${fateText(done)} ${Math.floor(done.at!)}` : state === 'winner' ? 'ярл' : state === 'in' ? 'в Жатве' : 'жив'}</span>
-            </button>
-          )
-        })}
-      </div>
-      {falls.length > 0 && (
+    <PowerScreen kind="brood" cls="brood" onOpen={onOpen}
+      ruler={brood.father ? { id: brood.father, name: name(brood.father), role: brood.key === 'ingeborg' ? 'Ярл над Жилами' : 'Ярл' } : null}
+      why={!brood.winner ? `Наследника ещё нет: ярлу нужно ${data.need} наречённых детей, у него ${brood.children.length}.` : finished ? 'Ярла не выбирают: трон достаётся единственному из детей, кто пережил Жатву.' : 'Ярла не выбирают: его дети бьются в Жатве, пока не останется один.'}
+      status={!brood.winner ? 'Выводок не полон' : finished ? 'Жатва кончена' : 'Идёт Жатва'} tone={!brood.winner ? 'warn' : finished ? 'ok' : 'bad'}
+      stats={[
+        { v: `${brood.children.length} из ${data.need}`, l: 'наречённых детей в выводке' },
+        { v: finished ? 1 : alive, l: brood.winner ? 'ещё в живых и в доме' : 'живы' },
+        brood.winner ? { v: fallen, l: 'выбыло из Жатвы', tone: fallen ? 'bad' : undefined } : { v: data.need - brood.children.length, l: 'не хватает до закона', tone: 'warn' }
+      ]}
+      min={0}
+      tap="Нажмите на ребёнка — карточка или тот шаг Жатвы, где он выбыл"
+      picture={
         <>
-          <YearSlider label="Шаг Жатвы" min={0} max={falls.length} value={at} onChange={setStep} now={`${at} / ${falls.length}`} from="начало" to="конец" />
-          <div className="brood-event">
-            {last ? (
-              <>
-                <b>{Math.floor(last.at!)}</b> — {last.name} {fateText(last)}
-                {last.by && <> от руки <button className="link-btn" onClick={() => onOpen(last.by!)}>{name(last.by)}</button></>}. <span>{last.note}</span>
-              </>
-            ) : (
-              <span className="muted">{brood.title}: Слушающие нарекли двенадцать детей, Жатва начинается.</span>
-            )}
-          </div>
-          <div className="brood-list">
-            {falls.map((c, i) => (
-              <button key={c.name + c.born} className={`brood-row ${c.fate} ${i + 1 === at ? 'active' : ''}`} onClick={() => setStep(i + 1)}>
-                <b>{Math.floor(c.at!)}</b> {c.name} — {fateText(c)}{c.by ? `, ${name(c.by)}` : ''}
-              </button>
+          <div className="brood-tabs">
+            {data.broods.map((b, i) => (
+              <button key={b.key} className={`vl2-btn${i === bi ? ' on' : ''}`} onClick={() => { setBi(i); setStep(null) }}>{b.title}</button>
             ))}
           </div>
+          <div className="brood-wall">
+            {slots.map((c, i) => {
+              if (!c) return <div key={`empty-${i}`} className="brood-knife empty" title="Ребёнок ещё не родился"><span className="brood-face">·</span><span className="brood-name">—</span></div>
+              const done = doneBy.get(c.name + c.born)
+              const e = ett(c.ett)
+              const state = done ? done.fate : c.fate === 'winner' && finished ? 'winner' : brood.winner ? 'in' : 'alive'
+              const isLast = last && last.name === c.name && last.born === c.born
+              return (
+                <button key={c.name + c.born} className={`brood-knife ${state} ${isLast ? 'last' : ''}`} style={{ ['--ett' as string]: e?.color ?? '#555', ['--ett2' as string]: e?.light ?? '#ccc' }} onClick={() => (c.id && byId.has(c.id) ? onOpen(c.id) : setStep(done ? falls.indexOf(done) + 1 : step))} title={c.note}>
+                  {face(c.id && byId.has(c.id) ? c.id : null, c.name, 'brood-face')}
+                  <span className="brood-name">{c.name}</span>
+                  <span className="brood-born">{c.born} · {e?.name ?? ''}</span>
+                  <span className="brood-fate">{done ? `${fateText(done)} ${Math.floor(done.at!)}` : state === 'winner' ? 'ярл' : state === 'in' ? 'в Жатве' : 'жив'}</span>
+                </button>
+              )
+            })}
+          </div>
         </>
-      )}
-      {!brood.winner && <div className="brood-event muted">По закону Выводка ярлу нужно двенадцать наречённых детей. Нарекают в семь лет; ненаречённый не считается.</div>}
-      <PowerRules />
-    </div>
+      }
+      year={falls.length > 0 ? { label: 'Шаг Жатвы', min: 0, max: falls.length, value: at, onChange: setStep, now: `${at} / ${falls.length}`, from: 'начало', to: 'конец' } : undefined}
+      trouble={{
+        tone: brood.winner ? undefined : 'warn',
+        text: 'Ярл обязан оставить двенадцать наречённых детей (нарекают в семь лет). Без полного выводка законной Жатвы и законного наследника нет.',
+        children: falls.length > 0 ? (
+          <p>
+            {last ? (
+              <>
+                <b>{Math.floor(last.at!)} г.</b> — {last.name} {fateText(last)}
+                {last.by && <> от руки <button className="vl2-btn" onClick={() => onOpen(last.by!)}>{name(last.by)}</button></>}. {last.note}
+              </>
+            ) : <>{brood.title}: Слушающие нарекли двенадцать детей, Жатва начинается.</>}
+          </p>
+        ) : null
+      }}
+      sections={[
+        falls.length > 0 && { title: 'Ход Жатвы', body: (
+          <div className="brood-list">
+                {falls.map((c, i) => (
+                  <button key={c.name + c.born} className={`brood-row ${c.fate} ${i + 1 === at ? 'active' : ''}`} onClick={() => setStep(i + 1)}>
+                    <b>{Math.floor(c.at!)}</b> {c.name} — {fateText(c)}{c.by ? `, ${name(c.by)}` : ''}
+                  </button>
+                ))}
+          </div>
+        ) }
+      ]}
+    />
   )
 }

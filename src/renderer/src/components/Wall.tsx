@@ -2,7 +2,8 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen } from './PowerScreen'
+import { Pic } from './PowerFrame'
 
 type WallData = NonNullable<Entry['base']['wall']>
 type Cent = WallData['centuries'][number]
@@ -25,7 +26,7 @@ function Slab({ c, x, y, alive, color, vote, sel, onPick }: { c: Cent; x: number
   const lit = useMemo(() => new Set(order.slice(0, alive)), [order, alive])
   const fill = vote === 'yes' ? '#6aaa7a' : vote === 'no' ? '#d0604a' : vote === 'abstain' ? '#9a9a8a' : color
   return (
-    <g className="wall-slab" onClick={onPick} transform={`translate(${x} ${y})`}>
+    <g className="wall-slab vl-hot" onClick={onPick} transform={`translate(${x} ${y})`}><title>{`Сотня №${c.n}: ${c.name}`}</title>
       <rect x="-3" y="-3" width="46" height="62" rx="3" className={sel ? 'wall-slab-bg sel' : 'wall-slab-bg'} />
       {Array.from({ length: 100 }, (_, i) => (
         <rect key={i} x={(i % 10) * 4} y={Math.floor(i / 10) * 4} width="3" height="3" fill={vote ? fill : lit.has(i) ? fill : '#242018'} opacity={vote ? (lit.has(i) ? 1 : 0.35) : 1} />
@@ -42,7 +43,7 @@ function Slab({ c, x, y, alive, color, vote, sel, onPick }: { c: Cent; x: number
 export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string) => void }) {
   const world = useStore((s) => s.world!)
   const img = useMemo(() => new Map(world.entries.map((e) => [e.id, e.base.image])), [world.entries])
-  const [tab, setTab] = useState<'wall' | 'votes' | 'inscr'>('wall')
+  const [tab, setTab] = useState<'wall' | 'votes'>('wall')
   const [year, setYear] = useState(1010)
   const [sel, setSel] = useState<string | null>(null)
   const [ai, setAi] = useState(data.assemblies.length - 1)
@@ -65,59 +66,39 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
   )
   const total = data.total
   const maxLit = Math.max(...data.snap.map((y) => data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0)))
+  const votes = tab === 'votes'
   return (
-    <div className="wall vl">
-      <PowerHead kind="wall" onOpen={onOpen}
-        ruler={year === Y1 ? { id: 'lore-ly-gaius7', name: 'Гай VII Юний Темпест', role: 'Герцог-Протектор' } : null}
-        kicker={tab === 'votes' ? `Сбор ${Math.floor(asm.year)} г.` : `Стена Трёх Тысяч в ${year} г.`}
-        headline={tab === 'votes' ? asm.title : `Горит ${lit.toLocaleString('ru')} из ${total.toLocaleString('ru')} табличек`}
-        color={tab === 'votes' ? RES[asm.result]?.[1] : undefined}
-        status={tab === 'votes' ? <>{RES[asm.result]?.[0]} · за {yes} из {data.centuries.length}, нужно {asm.need}</> : <>Погасло {(total - lit).toLocaleString('ru')} · безымянных шесть из семи</>} />
-      <div className="wall-tabs vl-tabs">
-        {([['wall', 'Стена'], ['votes', 'Сборы'], ['inscr', 'Вписания']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </div>
-
-      {tab === 'wall' && (
+    <PowerScreen kind="wall" cls="wall" onOpen={onOpen} rules={data.rules}
+      ruler={year === Y1 ? { id: 'lore-ly-gaius7', name: 'Гай VII Юний Темпест', role: 'Герцог-Протектор' } : null}
+      why="Решает Сбор Сотен — по голосу от каждой из тридцати Сотен имён; герцог созывает Сбор и исполняет принятое."
+      status={votes ? RES[asm.result]?.[0] : `Погасло ${(total - lit).toLocaleString('ru')}`} tone={votes ? 'mute' : total - lit > 500 ? 'warn' : 'ok'}
+      stats={votes ? [
+        { v: `${yes} из ${data.centuries.length}`, l: 'Сотен «за»', tone: yes >= asm.need ? 'ok' : 'bad' },
+        { v: asm.need, l: 'нужно для этого решения' }
+      ] : [
+        { v: lit.toLocaleString('ru'), l: `горящих имён из ${total.toLocaleString('ru')}, ${year} г.` },
+        { v: '16 · 20', l: 'Сотен из 30: закон · война' }
+      ]}
+      min={0}
+      tap="Нажмите на плиту — Сотня и её центурион"
+      picture={
         <>
-          {grid('alive')}
-          <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
-        </>
-      )}
-      {tab === 'votes' && (
-        <>
-          {grid('vote')}
+          <div className="wall-tabs">
+            <button className={`vl2-btn${!votes ? ' on' : ''}`} onClick={() => setTab('wall')}>Кто жив на Стене</button>
+            <button className={`vl2-btn${votes ? ' on' : ''}`} onClick={() => setTab('votes')}>Как голосовали</button>
+          </div>
+          {votes && (
           <div className="wall-decs">
             {data.assemblies.map((a, i) => <button key={i} className={i === ai ? 'on' : ''} onClick={() => setAi(i)}><small>{Math.floor(a.year)}</small> {a.title} <span style={{ color: RES[a.result]?.[1] }}>· {RES[a.result]?.[0]}</span></button>)}
           </div>
-          <p className="wall-note"><b>{KIND[asm.kind] ?? asm.kind}</b> · нужно {asm.need} из {data.centuries.length}, за {yes}, воздержались {asm.abstain}. {asm.note}</p>
+          )}
+          {grid(votes ? 'vote' : 'alive')}
+          <div className="wall-legend vl-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
         </>
-      )}
-      {tab === 'inscr' && (
-        <div className="wall-inscr">
-          <Pic min={420}>
-            <svg viewBox="0 0 420 170" className="wall-chart">
-              {(() => {
-                const X = (y: number): number => 30 + ((y - data.snap[0]) / (data.snap[data.snap.length - 1] - data.snap[0])) * 370
-                const Yv = (v: number): number => 150 - (v / (maxLit * 1.05)) * 130
-                const pts = [978, ...data.snap].map((y) => [X(Math.max(y, data.snap[0])), Yv(data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0))])
-                return (
-                  <>
-                    <polyline points={pts.map((p) => p.join(',')).join(' ')} className="wall-line" />
-                    {data.snap.map((y, i) => <g key={y}><circle cx={pts[i + 1][0]} cy={pts[i + 1][1]} r="4" fill="#e8c860" /><text x={pts[i + 1][0]} y="166" textAnchor="middle" className="wall-axis">{y}</text></g>)}
-                    {data.inscriptions.map((v) => <g key={v.year}><line x1={X(Math.min(v.year, 1010))} x2={X(Math.min(v.year, 1010))} y1="150" y2={150 - Math.min(v.count, 400) / 5} className={v.year === 1010 ? 'wall-ins pending' : 'wall-ins'} /><text x={X(Math.min(v.year, 1010))} y={146 - Math.min(v.count, 400) / 5} textAnchor="middle" className="wall-axis">+{v.count}</text></g>)}
-                  </>
-                )
-              })()}
-            </svg>
-          </Pic>
-          <div className="wall-inlist">
-            {data.inscriptions.map((v) => <div key={v.year}><b>{v.year} г.</b> · {v.count} имён — {v.note}</div>)}
-          </div>
-        </div>
-      )}
-
-      {picked && (
-        <div className="wall-card vl-card">
+      }
+      onUnpick={() => setSel(null)}
+      picked={picked && (
+        <div className="wall-card">
           <div className="wall-card-text">
             <small>Сотня №{picked.n} · {side.get(picked.side)?.name} · {picked.seat}</small>
             <b>{picked.name}</b>
@@ -130,8 +111,39 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
           </button>
         </div>
       )}
-      <div className="wall-legend vl-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
-      <PowerRules rules={data.rules} />
-    </div>
+      year={votes ? undefined : { min: Y0, max: Y1, value: year, onChange: setYear }}
+      trouble={{
+        tone: votes && yes < asm.need ? 'bad' : undefined,
+        text: 'Нет 16 голосов (для войны — 20) — решения нет. Имя без потомка гаснет, и Сотня теряет вес; шесть из семи жителей не голосуют вовсе.',
+        children: votes && (
+            <p className="wall-note"><b>{KIND[asm.kind] ?? asm.kind}</b> · нужно {asm.need} из {data.centuries.length}, за {yes}, воздержались {asm.abstain}. {asm.note}</p>
+        )
+      }}
+      sections={[
+        { title: 'Вписания имён', body: (
+          <div className="wall-inscr">
+            <Pic min={420}>
+              <svg viewBox="0 0 420 170" className="wall-chart">
+                {(() => {
+                  const X = (y: number): number => 30 + ((y - data.snap[0]) / (data.snap[data.snap.length - 1] - data.snap[0])) * 370
+                  const Yv = (v: number): number => 150 - (v / (maxLit * 1.05)) * 130
+                  const pts = [978, ...data.snap].map((y) => [X(Math.max(y, data.snap[0])), Yv(data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0))])
+                  return (
+                    <>
+                      <polyline points={pts.map((p) => p.join(',')).join(' ')} className="wall-line" />
+                      {data.snap.map((y, i) => <g key={y}><circle cx={pts[i + 1][0]} cy={pts[i + 1][1]} r="4" fill="#e8c860" /><text x={pts[i + 1][0]} y="166" textAnchor="middle" className="wall-axis">{y}</text></g>)}
+                      {data.inscriptions.map((v) => <g key={v.year}><line x1={X(Math.min(v.year, 1010))} x2={X(Math.min(v.year, 1010))} y1="150" y2={150 - Math.min(v.count, 400) / 5} className={v.year === 1010 ? 'wall-ins pending' : 'wall-ins'} /><text x={X(Math.min(v.year, 1010))} y={146 - Math.min(v.count, 400) / 5} textAnchor="middle" className="wall-axis">+{v.count}</text></g>)}
+                    </>
+                  )
+                })()}
+              </svg>
+            </Pic>
+            <div className="wall-inlist">
+              {data.inscriptions.map((v) => <div key={v.year}><b>{v.year} г.</b> · {v.count} имён — {v.note}</div>)}
+            </div>
+          </div>
+        ) }
+      ]}
+    />
   )
 }

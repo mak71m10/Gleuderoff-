@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen, Hot } from './PowerScreen'
+import { Pic } from './PowerFrame'
 
 type WillowData = NonNullable<Entry['base']['willow']>
 
@@ -16,7 +17,6 @@ const SIGN: Record<string, [string, string]> = { fire: ['пожар рощи', '
 export function WillowView({ data, onOpen }: { data: WillowData; onOpen: (id: string) => void }) {
   const world = useStore((s) => s.world!)
   const img = useMemo(() => new Map(world.entries.map((e) => [e.id, e.base.image])), [world.entries])
-  const [tab, setTab] = useState<'tree' | 'houses' | 'nights'>('tree')
   const [year, setYear] = useState(data.yearTo)
   const [sel, setSel] = useState<string | null>(null)
   const cur = data.years.find((y) => y.y === year) ?? data.years[data.years.length - 1]
@@ -36,50 +36,88 @@ export function WillowView({ data, onOpen }: { data: WillowData; onOpen: (id: st
   const sy = (v: number) => 118 - v * 9
   const guardian = data.guardians.find((g) => year >= g.from && (g.to === null || year < g.to))
   return (
-    <div className="wil vl">
-      <PowerHead kind="willow" onOpen={onOpen}
-        ruler={guardian ? { id: guardian.id, name: guardian.name, role: 'Страж Корня' } : null}
-        kicker={`Серебряная Ива в ${year} г.`}
-        headline={`Зелёных ветвей ${cur.green} из ${n}`}
-        tone={root ? 'bad' : hot ? 'bad' : cur.green === data.needGreen ? 'warn' : 'ok'}
-        status={root ? <>⚠ меньше {data.rootGreen}: жребий Корня</> : hot ? <>⚠ Ночь Голых Ветвей</> : cur.green === data.needGreen ? <>❗ одна ветвь до падения</> : <>🌿 мандат держится</>} />
-      <div className="wil-tabs vl-tabs">
-        {([['tree', 'Ива'], ['houses', 'Дома'], ['nights', 'Ночи и Стражи']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </div>
-
-      {tab === 'tree' && (
-        <>
-          <Pic min={440}>
-            <svg viewBox={`0 0 ${W} ${H}`} className="wil-svg">
-              <rect x="0" y="0" width={W} height={H} rx="8" className="wil-bg" />
-              <path d={`M${cx - 70} ${H - 12} Q ${cx - 30} ${ty + 20} ${cx - 10} ${ty} L ${cx + 10} ${ty} Q ${cx + 30} ${ty + 20} ${cx + 70} ${H - 12}z`} className="wil-root" />
-              <path d={`M${cx - 14} ${ty + 6} L ${cx - 9} ${ty - 42} L ${cx + 9} ${ty - 42} L ${cx + 14} ${ty + 6}z`} className="wil-trunk" />
-              {data.houses.map((h, i) => {
-                const [x, y] = tip(i)
-                const s = cur.states[h.key] ?? 'g'
-                const col = STATE[s][1]
-                const mx = (cx + x) / 2, my = ty - 60 - Math.abs(x - cx) * 0.15
-                const on = sel === h.key
-                const hs = signs.filter((g) => g.house === h.key)
-                return (
-                  <g key={h.key} className="wil-branch" onClick={() => setSel(on ? null : h.key)}>
-                    <path d={`M${cx} ${ty - 38} Q ${mx} ${my} ${x} ${y}`} stroke={col} strokeWidth={on ? 5 : 3.2} fill="none" strokeLinecap="round" />
-                    {s !== 'b' && [0.35, 0.55, 0.75].map((k) => {
-                      const lx = (1 - k) * (1 - k) * cx + 2 * (1 - k) * k * mx + k * k * x
-                      const ly = (1 - k) * (1 - k) * (ty - 38) + 2 * (1 - k) * k * my + k * k * y
-                      return <path key={k} d={`M${lx} ${ly} q -3 9 0 22 q 3 -13 0 -22z`} fill={s === 'g' ? '#cfe0d4' : '#c9a24a'} opacity={s === 'g' ? 0.85 : 0.6} />
-                    })}
-                    <circle cx={x} cy={y} r="15" fill={h.bg} stroke={on ? '#fff' : col} strokeWidth={on ? 3 : 2.2} />
-                    <text x={x} y={y + 4} textAnchor="middle" className="wil-name" fill={h.color}>{h.name.replace('Дом ', '').slice(0, 3)}</text>
-                    {hs.map((g, k) => <text key={k} x={x + 14 + k * 9} y={y - 12} className="wil-spark">{SIGN[g.kind]?.[1] ?? '·'}</text>)}
-                  </g>
-                )
-              })}
-              <text x={cx} y={H - 22} textAnchor="middle" className="wil-ruler">{guardian?.name ?? '—'}</text>
-              <text x={cx} y={H - 8} textAnchor="middle" className="wil-axis">Страж Корня</text>
-            </svg>
-          </Pic>
-          <Pic min={440}>
+    <PowerScreen kind="willow" cls="wil" onOpen={onOpen} rules={data.rules}
+      ruler={guardian ? { id: guardian.id, name: guardian.name, role: 'Страж Корня' } : null}
+      why={hot ? `Зелёных ветвей меньше ${data.needGreen}: мандат Стража пал, зелёные Дома выбирают нового.` : `Правит законно, пока зелёных ветвей двенадцати Домов не меньше ${data.needGreen}.`}
+      status={root ? 'Жребий Корня' : hot ? 'Ночь Голых Ветвей' : cur.green === data.needGreen ? 'Одна ветвь до падения' : 'Мандат держится'} tone={hot ? 'bad' : cur.green === data.needGreen ? 'warn' : 'ok'}
+      stats={[
+        { v: `${cur.green} из ${n}`, l: `зелёных ветвей, ${year} г.`, tone: hot ? 'bad' : cur.green === data.needGreen ? 'warn' : 'ok' },
+        { v: data.needGreen, l: 'нужно, чтобы править' },
+        { v: signs.length, l: 'дурных знаков за год', tone: signs.length ? 'warn' : undefined }
+      ]}
+      min={440}
+      tap="Нажмите на ветвь — Дом и состояние ветви"
+      picture={
+          <svg viewBox={`0 0 ${W} ${H}`} className="wil-svg">
+            <rect x="0" y="0" width={W} height={H} rx="8" className="wil-bg" />
+            <path d={`M${cx - 70} ${H - 12} Q ${cx - 30} ${ty + 20} ${cx - 10} ${ty} L ${cx + 10} ${ty} Q ${cx + 30} ${ty + 20} ${cx + 70} ${H - 12}z`} className="wil-root" />
+            <path d={`M${cx - 14} ${ty + 6} L ${cx - 9} ${ty - 42} L ${cx + 9} ${ty - 42} L ${cx + 14} ${ty + 6}z`} className="wil-trunk" />
+            {data.houses.map((h, i) => {
+              const [x, y] = tip(i)
+              const s = cur.states[h.key] ?? 'g'
+              const col = STATE[s][1]
+              const mx = (cx + x) / 2, my = ty - 60 - Math.abs(x - cx) * 0.15
+              const on = sel === h.key
+              const hs = signs.filter((g) => g.house === h.key)
+              return (
+                <Hot key={h.key} className="wil-branch" tip={`${h.name}: ветвь ${STATE[s][0]}`} onClick={() => setSel(on ? null : h.key)}>
+                  <path d={`M${cx} ${ty - 38} Q ${mx} ${my} ${x} ${y}`} stroke={col} strokeWidth={on ? 5 : 3.2} fill="none" strokeLinecap="round" />
+                  {s !== 'b' && [0.35, 0.55, 0.75].map((k) => {
+                    const lx = (1 - k) * (1 - k) * cx + 2 * (1 - k) * k * mx + k * k * x
+                    const ly = (1 - k) * (1 - k) * (ty - 38) + 2 * (1 - k) * k * my + k * k * y
+                    return <path key={k} d={`M${lx} ${ly} q -3 9 0 22 q 3 -13 0 -22z`} fill={s === 'g' ? '#cfe0d4' : '#c9a24a'} opacity={s === 'g' ? 0.85 : 0.6} />
+                  })}
+                  <circle cx={x} cy={y} r="15" fill={h.bg} stroke={on ? '#fff' : col} strokeWidth={on ? 3 : 2.2} />
+                  <text x={x} y={y + 4} textAnchor="middle" className="wil-name" fill={h.color}>{h.name.replace('Дом ', '').slice(0, 3)}</text>
+                  {hs.map((g, k) => <text key={k} x={x + 14 + k * 9} y={y - 12} className="wil-spark">{SIGN[g.kind]?.[1] ?? '·'}</text>)}
+                </Hot>
+              )
+            })}
+            <text x={cx} y={H - 22} textAnchor="middle" className="wil-ruler">{guardian?.name ?? '—'}</text>
+            <text x={cx} y={H - 8} textAnchor="middle" className="wil-axis">Страж Корня</text>
+          </svg>
+      }
+      onUnpick={() => setSel(null)}
+      picked={house && (
+        <div className="wil-card">
+              <b>{house.name}</b> <small>· {house.race} · {side.get(house.side)?.name}</small>
+              <p>Герб: {house.arms}. Ветвь в {year} г.: <b style={{ color: STATE[cur.states[house.key] ?? 'g'][1] }}>{STATE[cur.states[house.key] ?? 'g'][0]}</b>.</p>
+          <div className="wil-card-btns">
+            <button className="vl2-btn" onClick={() => onOpen(house.houseId)}>Открыть Дом</button>
+            {house.head && <button className="vl2-btn" onClick={() => onOpen(house.head!.id)}>{house.head.name}</button>}
+          </div>
+        </div>
+      )}
+      year={{ min: data.yearFrom, max: data.yearTo, value: year, onChange: setYear }}
+      trouble={{
+        tone: hot ? 'bad' : cur.green === data.needGreen ? 'warn' : undefined,
+        text: 'Три знака за год — ветвь Дома сохнет. Зелёных четыре или меньше — Ночь Голых Ветвей; меньше трёх — правит Глашатай по жребию из незаписанных.',
+        children: signs.length > 0 && (
+              <ul className="wil-signs">
+                {signs.map((g, i) => <li key={i}><span>{SIGN[g.kind]?.[1]}</span> <b>{data.houses.find((h) => h.key === g.house)?.name}</b> — {SIGN[g.kind]?.[0]}: {g.note}</li>)}
+              </ul>
+        )
+      }}
+      sections={[
+        { title: 'Двенадцать Домов', body: (
+          <div className="wil-cards">
+            {data.houses.map((h) => {
+              const s = cur.states[h.key] ?? 'g'
+              const src = h.head ? img.get(h.head.id) : undefined
+              return (
+                <button key={h.key} className={`wil-hcard ${s}`} style={{ ['--bc' as string]: h.color, ['--bg' as string]: h.bg }} onClick={() => onOpen(h.houseId)}>
+                  <span className="wil-face">{src ? <img src={assetUrl(src)} alt="" /> : h.name.replace('Дом ', '')[0]}</span>
+                  <b>{h.name}</b>
+                  <small>{h.race} · {side.get(h.side)?.name}</small>
+                  <small style={{ color: STATE[s][1] }}>ветвь {STATE[s][0]} ({year})</small>
+                </button>
+              )
+            })}
+          </div>
+        ) },
+        { title: 'Ветви по годам', body: (
+          <>
+            <Pic min={440}>
             <svg viewBox="0 0 400 140" className="wil-chart">
               <rect x="0" y="0" width="400" height="140" rx="6" className="wil-bg" />
               <line x1="30" x2="370" y1={sy(data.needGreen)} y2={sy(data.needGreen)} className="wil-thr" />
@@ -91,46 +129,12 @@ export function WillowView({ data, onOpen }: { data: WillowData; onOpen: (id: st
               <line x1={sx(year)} x2={sx(year)} y1="8" y2="122" className="wil-cur" />
               <text x="30" y="134" className="wil-axis">зелёных ветвей по годам</text>
             </svg>
-          </Pic>
-          <YearSlider min={data.yearFrom} max={data.yearTo} value={year} onChange={(v) => setYear(v)} />
-          {signs.length > 0 && (
-            <ul className="wil-signs">
-              {signs.map((g, i) => <li key={i}><span>{SIGN[g.kind]?.[1]}</span> <b>{data.houses.find((h) => h.key === g.house)?.name}</b> — {SIGN[g.kind]?.[0]}: {g.note}</li>)}
-            </ul>
-          )}
-          {house && (
-            <div className="wil-card vl-card" style={{ ['--bc' as string]: house.color }}>
-              <b>{house.name}</b> <small>· {house.race} · {side.get(house.side)?.name}</small>
-              <p>Герб: {house.arms}. Ветвь в {year} г.: <b style={{ color: STATE[cur.states[house.key] ?? 'g'][1] }}>{STATE[cur.states[house.key] ?? 'g'][0]}</b>.</p>
-              <div className="wil-card-btns">
-                <button onClick={() => onOpen(house.houseId)}>Открыть Дом</button>
-                {house.head && <button onClick={() => onOpen(house.head!.id)}>{house.head.name}</button>}
-              </div>
-            </div>
-          )}
-          <div className="wil-legend vl-legend">{data.sides.map((s) => <span key={s.key} title={s.who}><i style={{ background: s.color }} />{s.name}</span>)}</div>
-        </>
-      )}
-
-      {tab === 'houses' && (
-        <div className="wil-cards">
-          {data.houses.map((h) => {
-            const s = cur.states[h.key] ?? 'g'
-            const src = h.head ? img.get(h.head.id) : undefined
-            return (
-              <button key={h.key} className={`wil-hcard ${s}`} style={{ ['--bc' as string]: h.color, ['--bg' as string]: h.bg }} onClick={() => onOpen(h.houseId)}>
-                <span className="wil-face">{src ? <img src={assetUrl(src)} alt="" /> : h.name.replace('Дом ', '')[0]}</span>
-                <b>{h.name}</b>
-                <small>{h.race} · {side.get(h.side)?.name}</small>
-                <small style={{ color: STATE[s][1] }}>ветвь {STATE[s][0]} ({year})</small>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {tab === 'nights' && (
-        <>
+            </Pic>
+            <div className="wil-legend vl-legend">{data.sides.map((s) => <span key={s.key} title={s.who}><i style={{ background: s.color }} />{s.name}</span>)}</div>
+          </>
+        ) },
+        { title: 'Ночи и Стражи', body: (
+          <>
           <div className="wil-nights">
             {data.nights.map((nt) => <div key={nt.y} className="wil-night"><b>{nt.y} · {nt.title}</b><small>зелёных: {nt.green}</small><p>{nt.note}</p></div>)}
           </div>
@@ -145,9 +149,9 @@ export function WillowView({ data, onOpen }: { data: WillowData; onOpen: (id: st
               )
             })}
           </div>
-        </>
-      )}
-      <PowerRules rules={data.rules} />
-    </div>
+          </>
+        ) }
+      ]}
+    />
   )
 }

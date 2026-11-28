@@ -1,0 +1,160 @@
+/* Единый экран власти (PowerScreen.tsx). Всё, что вокруг картинки, одинаково у всех стран;
+   у страны свой только цвет --acc (styles.css) и сама картинка. */
+
+.vl.vl.vl2 { padding: 14px 16px 16px; }
+
+/* кто правит и почему */
+.vl2-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.vl .vl2-face { flex: none; width: 68px; height: 68px; padding: 0; border-radius: 50%; overflow: hidden; border: 3px solid var(--acc, #c9a45c); background: #1c1a22; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.vl .vl2-face:disabled { cursor: default; opacity: 1; }
+.vl .vl2-face:not(:disabled):hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc, #c9a45c) 45%, transparent); }
+.vl2-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.vl2-face span { font-family: var(--serif); font-size: 30px; color: var(--gold-2); }
+.vl2-who { flex: 1 1 300px; min-width: 0; }
+.vl2-organ { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acc, #c9a45c); }
+.vl .vl2-organ button { padding: 1px 9px; border: 1px solid #45404e; border-radius: 6px; background: #1a1820; color: #d8d0c0; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.vl .vl2-organ button:hover { border-color: var(--acc, #c9a45c); color: #fff; }
+.vl2-who h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; margin: 1px 0 0; font-family: var(--serif); font-size: 23px; line-height: 1.2; color: #f6f0e2; }
+.vl .vl2-who h3 button { padding: 0; border: none; border-bottom: 2px solid color-mix(in srgb, var(--acc, #c9a45c) 70%, transparent); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vl .vl2-who h3 button:hover { color: var(--gold-2); border-bottom-color: var(--gold-2); }
+.vl2-who h3 small { font-family: var(--sans); font-size: 13.5px; font-weight: 400; color: #b0a896; }
+.vl .vl2-why { margin: 3px 0 0; font-size: 15px; line-height: 1.4; color: #e0d8c8; }
+.vl2-status { flex: 0 1 auto; max-width: min(300px, 100%); padding: 8px 14px; border-radius: 8px; border-left: 5px solid #6a6474; background: rgba(255, 255, 255, .06); font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.vl2-status.ok { border-color: #6aba7a; background: rgba(106, 186, 122, .13); }
+.vl2-status.warn { border-color: #e0b84a; background: rgba(224, 184, 74, .14); }
+.vl2-status.bad { border-color: #e0604a; background: rgba(224, 96, 74, .17); }
+.vl2-status.mute { border-color: #9a9aa6; }
+
+/* крупные цифры и «Как это работает» */
+.vl2-nums { display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vl2-num { flex: 0 1 auto; min-width: 118px; max-width: 250px; padding: 6px 14px 7px; border: 1px solid #34303c; border-radius: 10px; background: rgba(0, 0, 0, .3); }
+.vl2-num b { display: block; font-family: var(--serif); font-size: 25px; line-height: 1.15; color: var(--gold-2); }
+.vl2-num small { display: block; font-size: 12.5px; line-height: 1.25; color: #b0a896; }
+.vl2-num.ok b { color: #8ad89a; }
+.vl2-num.warn b { color: #f0cc60; }
+.vl2-num.bad b { color: #f08068; }
+
+/* кнопки: всё, что нажимается, выглядит как кнопка */
+.vl .vl2-btn { min-height: 38px; padding: 7px 15px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--acc, #c9a45c) 65%, #2a2832); border-bottom-width: 3px; background: color-mix(in srgb, var(--acc, #c9a45c) 14%, #1a1820); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; }
+.vl .vl2-btn:hover:not(:disabled) { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 30%, #1a1820); }
+.vl .vl2-btn:active:not(:disabled) { transform: translateY(1px); }
+.vl .vl2-btn.on { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 42%, #1a1820); }
+.vl .vl2-btn:disabled { opacity: .4; cursor: default; }
+.vl2-btn i { font-style: normal; color: var(--acc, #c9a45c); }
+.vl .vl2-howbtn { margin-left: auto; align-self: center; }
+
+/* объяснение — на месте картинки */
+.vl2-how { margin-top: 12px; padding: 4px 18px 14px; border: 1px solid color-mix(in srgb, var(--acc, #c9a45c) 40%, #2a2832); border-radius: 10px; background: rgba(0, 0, 0, .3); }
+.vl .vl2-howline { font-family: var(--serif); font-size: 19px; line-height: 1.35; color: var(--gold-2); }
+.vl2-how p { max-width: 90ch; line-height: 1.5; }
+.vl2-how ul { margin: 0; padding-left: 20px; max-width: 100ch; line-height: 1.55; }
+.vl2-how li { margin: 0 0 7px; }
+.vl2-how b { color: var(--gold-2); }
+
+/* картинка механики и карточка выбранного */
+.vl2-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
+.vl2-pic { min-width: 0; }
+.vl .vl2-pic > .vl-pic { margin-top: 0; }
+.vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { display: block; width: 100%; max-height: min(430px, 52vh); margin: 0 auto; border-radius: 10px; }
+.vl2-tap { margin: 6px 0 0; font-size: 13px; text-align: center; color: #c8c0b0; }
+.vl2-tap span { color: var(--acc, #c9a45c); }
+.vl2-picked { position: relative; min-width: 0; padding: 12px 14px 14px; border: 1.5px solid var(--acc, #c9a45c); border-radius: 10px; background: color-mix(in srgb, var(--acc, #c9a45c) 9%, #121116); font-size: 14.5px; line-height: 1.5; }
+.vl .vl2-x { float: right; min-height: 30px; margin: 0 0 6px 10px; padding: 3px 10px; font-size: 12.5px; }
+.vl2-picked b { color: #f6f0e2; }
+.vl2-picked p { margin: 8px 0 0; }
+.vl2-picked small { display: block; color: #b0a896; }
+.vl2-picked > div > b, .vl2-picked > b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.25; }
+
+.vl-hot { cursor: pointer; outline: none; }
+.vl-hot:hover, .vl-hot:focus-visible { filter: brightness(1.3) drop-shadow(0 0 5px var(--acc, #c9a45c)); }
+
+/* когда власть ломается */
+.vl2-trouble { margin-top: 12px; padding: 10px 14px 12px; border: 1px dashed #6a5a58; border-radius: 10px; background: rgba(0, 0, 0, .25); }
+.vl2-trouble.warn { border-color: #e0b84a; }
+.vl2-trouble.bad { border-style: solid; border-color: #e0604a; background: rgba(224, 96, 74, .09); }
+.vl .vl2-trouble h4 { margin: 0; padding: 0; border: none; font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e8a890; }
+.vl .vl2-trouble > p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; }
+.vl2-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
+.vl2-try > p { flex-basis: 100%; margin: 0; }
+.vl .vl2-try label { margin: 0; }
+
+/* свёрнутые разделы */
+.vl2-more { margin-top: 14px; }
+.vl2-morebar { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl2-section { margin-top: 10px; padding: 12px 14px; border: 1px solid #34303c; border-radius: 10px; background: rgba(0, 0, 0, .22); }
+.vl2-section > :first-child { margin-top: 0; }
+.vl2-section > :last-child { margin-bottom: 0; }
+
+/* ползунок года стоит сразу под картинкой */
+.vl.vl2 .vl-year { margin-top: 10px; }
+
+@container (min-width: 760px) {
+  .vl2-stage.has-picked { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); }
+}
+@container (max-width: 520px) {
+  .vl .vl2-face { width: 54px; height: 54px; }
+  .vl2-who { flex-basis: calc(100% - 70px); }
+  .vl2-who h3 { font-size: 20px; }
+  .vl2-status { width: 100%; max-width: 100%; }
+  .vl2-num { flex: 1 1 28%; min-width: 0; padding: 5px 8px; }
+  .vl2-num b { font-size: 20px; overflow-wrap: anywhere; }
+  .vl2-num small { font-size: 12px; }
+  .vl .vl2-howbtn { flex: 1 0 100%; margin-left: 0; }
+  .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { max-height: none; margin: 0; }
+  .vl2-morebar .vl2-btn { flex: 1 1 40%; }
+}
+
+/* лежащий телефон: слева кто правит, цифры и год, справа картинка — всё на одном экране */
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl.vl2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto 1fr; column-gap: 14px; align-content: start; padding: 10px; }
+  .vl2 > * { grid-column: 1; min-width: 0; }
+  .vl2 > .vl2-head { grid-row: 1; align-content: start; gap: 8px 10px; }
+  .vl2 > .vl2-nums { grid-row: 2; align-self: start; margin-top: 8px; gap: 6px; }
+  .vl2 > .vl-year { grid-row: 3; align-self: start; }
+  .vl2 > .vl2-stage, .vl2 > .vl2-how { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; align-self: start; }
+  .vl2 > .vl2-how { max-height: 82vh; overflow-y: auto; }
+  .vl2 > .vl2-trouble, .vl2 > .vl2-more { grid-column: 1 / -1; }
+  .vl2 .vl2-stage.has-picked { grid-template-columns: minmax(0, 1fr); }
+  .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { max-height: calc(100vh - 96px); }
+  .vl .vl2-face { width: 46px; height: 46px; }
+  .vl2-who { flex-basis: 180px; }
+  .vl2-who h3 { font-size: 18px; }
+  .vl2-who h3 small { font-size: 12.5px; }
+  .vl .vl2-why { font-size: 13.5px; }
+  .vl2-status { font-size: 13px; }
+  .vl2-num { flex: 1 1 90px; min-width: 0; padding: 3px 8px 4px; }
+  .vl2-num b { font-size: 19px; }
+  .vl2-num small { font-size: 12px; }
+  .vl .vl2-howbtn { margin-left: 0; flex: 1 0 100%; min-height: 34px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl2 .vl2-status { order: -1; flex: 1 0 100%; max-width: 100%; padding: 3px 10px; }
+}
+
+/* мелочи отдельных картинок */
+.hts-shield > g { transition: transform .9s cubic-bezier(.5, 0, .3, 1); }
+.hts-bell { display: flex; justify-content: center; margin-bottom: 8px; }
+.vl .fleet-watches { align-items: center; justify-content: center; gap: 6px; margin: 0; }
+.fleet-watches > b { margin-right: 6px; font-family: var(--serif); font-size: 16px; }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.hts-mount { max-height: 100vh; }
+}
+.vl.vl2 .stavka-stage, .vl.vl2 .ting-stage { width: 100%; max-width: min(720px, 80vh); margin: 0 auto; }
+.brood-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl2 .stavka-stage, .vl.vl2 .ting-stage { max-width: 100%; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl2 .stavka-face { width: 34px; height: 34px; }
+  .vl.vl2 .stavka-gen.locum .stavka-face { width: 44px; height: 44px; }
+  .vl.vl2 .stavka-name { font-size: 11px; line-height: 1.1; }
+  .vl.vl2 .stavka-sabres { font-size: 10px; }
+}
+.vl .urn-rounds, .thr-mode, .vl .wall-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.urn-rounds > b { margin-right: 4px; font-family: var(--serif); font-size: 16px; }
+.vl .str-tabs, .vl .cart-tabs, .vl .str-decs, .vl .cart-decs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.vl .rsv-act { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.vl .ford-tabs, .vl .ford-decs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.ford-dots, .vl.vl2 .vl2-pic svg.cart-dots { max-width: 520px; margin: 0 auto; }

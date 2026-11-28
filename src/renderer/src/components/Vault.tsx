@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Entry } from '../types'
-import { YearSlider, PowerHead, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen } from './PowerScreen'
 
 type VaultData = NonNullable<Entry['base']['vault']>
 
@@ -49,14 +49,17 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
   }
   const max = Math.max(...data.counts.map((x) => Object.values(x.seats).reduce((s, v) => s + v, 0)))
   return (
-    <div className="vault vl">
-      <PowerHead kind="vault" onOpen={onOpen}
-        ruler={hammer ? { id: hammer.id, name: hammer.name, role: 'Первый Молот' } : null}
-        kicker="Перепись Наковальни"
-        headline={`${c.title}, ${Math.floor(c.year)} г.`}
-        tone={ruler === 'surface' ? 'warn' : 'ok'}
-        status={ruler === 'surface' ? <>Большинства ({need}) нет ни у кого — решают {surf} голосов людей</> : <>{ch(ruler).name} правит одна: {ruler === 'stone' ? stone : gear} из {total}</>} />
-      <Pic min={460}>
+    <PowerScreen kind="vault" cls="vault" onOpen={onOpen} rules={data.rules}
+      ruler={hammer ? { id: hammer.id, name: hammer.name, role: 'Первый Молот' } : null}
+      why={ruler === 'surface' ? 'Большинства нет ни у Камня, ни у Шестерни: любое решение зависит от голосов людей.' : `Палата «${ch(ruler).name}» держит большинство мест Совета Свода и проводит решения одна.`}
+      status={ruler === 'surface' ? `Нет большинства (${need})` : `${ch(ruler).name} правит одна`} tone={ruler === 'surface' ? 'warn' : 'ok'}
+      stats={[
+        { v: stone, l: `${ch('stone').name}: мест из ${total}`, tone: stone >= need ? 'ok' : undefined },
+        { v: gear, l: `${ch('gear').name}: мест из ${total}`, tone: gear >= need ? 'ok' : undefined },
+        { v: need, l: 'нужно для большинства' }
+      ]}
+      min={460}
+      picture={
         <svg viewBox="0 0 600 270" className="vault-scales">
           <path d="M300 70 L300 236 M250 248 h100 l-12 -12 h-76 z" className="vault-post" />
           <g transform={`rotate(${tilt} 300 70)`}>
@@ -72,61 +75,73 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
             <text x="300" y="176" textAnchor="middle" className="vault-lbl">{ch('surface').name}</text>
           </g>
         </svg>
-      </Pic>
-      {c.note && <p className="vault-note">{c.note}</p>}
-      <YearSlider label="Перепись" min={0} max={data.counts.length - 1} value={ci} onChange={setCi} now={Math.floor(c.year)} from={Math.floor(data.counts[0].year)} to={Math.floor(data.counts[data.counts.length - 1].year)} />
-      <div className="vault-cols" role="tablist">
-        {data.counts.map((x, i) => {
-          const s = x.seats
-          const t = Object.values(s).reduce((a, v) => a + v, 0)
-          const h = (v: number) => `${(v / max) * 100}%`
-          const needX = Math.floor(t / 2) + 1
-          const r = (s.stone ?? 0) >= needX ? 'stone' : (s.gear ?? 0) >= needX ? 'gear' : 'surface'
-          return (
-            <button key={x.year} className={`vault-col ${i === ci ? 'on' : ''}`} onClick={() => setCi(i)} title={`${x.title}: Камень ${s.stone}, Шестерня ${s.gear}, Поверхность ${s.surface}`}>
-              <span className="vault-bar">
-                <i style={{ height: h(s.gear ?? 0), background: ch('gear').color }} />
-                <i style={{ height: h(s.surface ?? 0), background: ch('surface').color }} />
-                <i style={{ height: h(s.stone ?? 0), background: ch('stone').color }} />
-              </span>
-              <span className={`vault-mark ${r}`} />
-              <small>{Math.floor(x.year)}</small>
-            </button>
-          )
-        })}
-      </div>
-      <div className="vault-legend vl-legend">
-        {data.chambers.map((x) => <span key={x.key}><i style={{ background: x.color }} />{x.name} — {x.who}</span>)}
-      </div>
-      <h4 className="vault-h vl-h">Выбор под Молотом</h4>
-      {data.elections.map((e) => {
-        const t = e.candidates.reduce((s, k) => s + Object.values(k.votes).reduce((a, v) => a + v, 0), 0)
-        const width = Math.max(61, t)
-        return (
-          <div key={e.year} className="vault-elect">
-            <div className="vault-elect-head"><b>{Math.floor(e.year)}</b> {e.title}</div>
-            {e.candidates.map((k) => {
-              const sum = Object.values(k.votes).reduce((a, v) => a + v, 0)
-              const win = k.name === e.winner
+      }
+      year={{ label: 'Перепись', min: 0, max: data.counts.length - 1, value: ci, onChange: setCi, now: Math.floor(c.year), from: Math.floor(data.counts[0].year), to: Math.floor(data.counts[data.counts.length - 1].year) }}
+      trouble={{
+        tone: ruler === 'surface' ? 'warn' : undefined,
+        text: 'Нет 31 места ни у одной палаты — решают пять голосов людей. Молота не выбрать, если нет 31 голоса или одна из палат отвергла кандидата двумя третями.',
+        children: <p><b>{c.title}, {Math.floor(c.year)} г.</b> {c.note}</p>
+      }}
+      sections={[
+        { title: 'Переписи по годам', body: (
+          <>
+          <div className="vault-cols" role="tablist">
+            {data.counts.map((x, i) => {
+              const s = x.seats
+              const t = Object.values(s).reduce((a, v) => a + v, 0)
+              const h = (v: number) => `${(v / max) * 100}%`
+              const needX = Math.floor(t / 2) + 1
+              const r = (s.stone ?? 0) >= needX ? 'stone' : (s.gear ?? 0) >= needX ? 'gear' : 'surface'
               return (
-                <div key={k.name} className={`vault-cand ${win ? 'win' : ''}`}>
-                  <span className="vault-cand-name">
-                    {k.id ? <button className="link-btn" onClick={() => onOpen(k.id!)}>{k.name}</button> : k.name}
-                    <small>{k.race}</small>
+                <button key={x.year} className={`vault-col ${i === ci ? 'on' : ''}`} onClick={() => setCi(i)} title={`${x.title}: Камень ${s.stone}, Шестерня ${s.gear}, Поверхность ${s.surface}`}>
+                  <span className="vault-bar">
+                    <i style={{ height: h(s.gear ?? 0), background: ch('gear').color }} />
+                    <i style={{ height: h(s.surface ?? 0), background: ch('surface').color }} />
+                    <i style={{ height: h(s.stone ?? 0), background: ch('stone').color }} />
                   </span>
-                  <span className="vault-votes">
-                    {data.chambers.map((x) => (k.votes[x.key] ? <i key={x.key} style={{ width: `${(k.votes[x.key] / width) * 100}%`, background: x.color }} title={`${x.name}: ${k.votes[x.key]}`}>{k.votes[x.key]}</i> : null))}
-                    <em style={{ left: `${(31 / width) * 100}%` }} />
-                  </span>
-                  <b className="vault-sum">{sum}{win ? ' ♛' : ''}</b>
+                  <span className={`vault-mark ${r}`} />
+                  <small>{Math.floor(x.year)}</small>
+                </button>
+              )
+            })}
+          </div>
+          <div className="vault-legend vl-legend">
+            {data.chambers.map((x) => <span key={x.key}><i style={{ background: x.color }} />{x.name} — {x.who}</span>)}
+          </div>
+          </>
+        ) },
+        { title: 'Выборы Молота', body: (
+          <>
+            {data.elections.map((e) => {
+              const t = e.candidates.reduce((s, k) => s + Object.values(k.votes).reduce((a, v) => a + v, 0), 0)
+              const width = Math.max(61, t)
+              return (
+                <div key={e.year} className="vault-elect">
+                  <div className="vault-elect-head"><b>{Math.floor(e.year)}</b> {e.title}</div>
+                  {e.candidates.map((k) => {
+                    const sum = Object.values(k.votes).reduce((a, v) => a + v, 0)
+                    const win = k.name === e.winner
+                    return (
+                      <div key={k.name} className={`vault-cand ${win ? 'win' : ''}`}>
+                        <span className="vault-cand-name">
+                          {k.id ? <button className="link-btn" onClick={() => onOpen(k.id!)}>{k.name}</button> : k.name}
+                          <small>{k.race}</small>
+                        </span>
+                        <span className="vault-votes">
+                          {data.chambers.map((x) => (k.votes[x.key] ? <i key={x.key} style={{ width: `${(k.votes[x.key] / width) * 100}%`, background: x.color }} title={`${x.name}: ${k.votes[x.key]}`}>{k.votes[x.key]}</i> : null))}
+                          <em style={{ left: `${(31 / width) * 100}%` }} />
+                        </span>
+                        <b className="vault-sum">{sum}{win ? ' ♛' : ''}</b>
+                      </div>
+                    )
+                  })}
+                  <p className="vault-note">{e.note}</p>
                 </div>
               )
             })}
-            <p className="vault-note">{e.note}</p>
-          </div>
-        )
-      })}
-      <PowerRules rules={data.rules} />
-    </div>
+          </>
+        ) }
+      ]}
+    />
   )
 }
