@@ -29,6 +29,33 @@ export function volnaRace(race, female, age) {
 }
 
 export const VOLNA_CUSTOM = {
+  // ---------- Пустошь Наллы ----------
+  'pn-harun': 'old sheikh with a wedge white beard, a leather genealogy scroll on the belt, desert robes',
+  'pn-tarif': 'young rider with indigo dyed palms, a falcon hood on the finger',
+  'pn-leyla': 'weathered woman caravan chief with high cheekbones and a sinew whip in the belt',
+  'pn-mina': 'young woman herder with copper rings in the braids',
+  'pn-kharz': 'bandit leader with a broken iron-capped horn, an imperial cuirass on bare shoulders and a cloak',
+  'pn-vessi': 'small agile scout with an iron hook instead of two fingers, rope coil',
+  'pn-dorrok': 'deserter sergeant in worn legion gear with a folded document in the bag',
+  'pn-ugra': 'old orc matriarch with layers of grey ash on the face, a monitor lizard on the shoulder',
+  'pn-bolg': 'orc tracker smelling a handful of sand',
+  'pn-sabah': 'stern old woman with arms crusted white with salt, a bronze salt measure on a chain',
+  'pn-amal': 'cheerful young salt trader with dark kohl lines around the eyes',
+  'pn-bruk': 'goliath quarryman with marble dust in the skin, carrying a stone block on the back',
+  'pn-tess': 'thin ruin guide with rag wrapped knees and a candle in a tin tube',
+  'pn-sarra': 'barefoot ten year old girl pressing her cheek to a stone, sunburnt peeling ears',
+  'pn-nabi': 'old one-eyed man in a faded green cloak holding a clean copper bowl',
+  'pn-rim': 'strong silent woman lifting a heavy leather bucket',
+  'pn-ssik': 'old lizardfolk elder holding a huge pink seashell',
+  'pn-hiss': 'young lizardfolk harpooner with a cropped tail in a boat',
+  'pn-qasim': 'very old wandering judge with a bare umbrella frame and a donkey',
+  'pn-zeinab': 'old singer woman with a one-string fiddle',
+  'pn-malik': 'foreign envoy with manicured nails among the dust, perfume flasks, fine silk',
+  'pn-orsi': 'fat southern marble merchant under a parasol with scales and a lens',
+  'pn-ulfa': 'half-orc wandering healer with a basket of leeches',
+  'pn-yazid': 'young water seller with a mule loaded with waterskins',
+  'pn-neral': 'ancient dark elf seeress with a burnt house brand on the shoulder, reading carved letters',
+  'pn-khalid': 'smiling slave dealer with a chain of keys on the neck',
   // ---------- Пираты ----------
   'pi-rocco': 'heavy pirate lord in a lace collar from someone else, leather chest pouch with torn map pieces, rings, calculating smile',
   'pi-sabina': 'young swordswoman captain with a thin scar from ear to lip, two rapiers, red sash',

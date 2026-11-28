@@ -348,6 +348,15 @@ export interface EntryFields {
     keepers: { from: number; to: number; clan: string; id: string; name: string; note: string }[]
     rules: string[]
   }
+  /** «Колодцы без хозяина» Пустоши Наллы: власти нет — колодцы по годам, кто стоит у воды, засухи, стычки, руины */
+  oases?: {
+    yearFrom: number; yearTo: number; temple: number[]; dots: number[][]
+    clans: { key: string; name: string; kind: string; color: string; head: string; headName: string; home: string; text: string; orgId: string }[]
+    wells: { key: string; name: string; x: number; y: number; note: string }[]
+    years: { y: number; hold: Record<string, string>; dry: string[] }[]
+    fights: { y: number; well: string; who: string; from: string; won: boolean; note: string }[]
+    rules: string[]
+  }
   /** «Великое испытание» Северной Башни: двенадцать кафедр, баллы испытаний, Магистр и Хранитель Ключа */
   tower?: {
     yearFrom: number; yearTo: number; maxScore: number; passScore: number; floors: number

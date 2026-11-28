@@ -41,6 +41,7 @@ import darkchurchLore from './lore/darkchurch.mjs'
 import easttowerLore from './lore/easttower.mjs'
 import ondarLore from './lore/ondar.mjs'
 import piratesLore from './lore/pirates.mjs'
+import wastelandLore from './lore/wasteland.mjs'
 import bezdnaLore from './lore/bezdna.mjs'
 import boletariaLore from './lore/boletaria.mjs'
 import magnoliaLore from './lore/magnolia.mjs'
@@ -113,7 +114,8 @@ const E = (id, kind, name, f = {}) => {
       ...(f.veils ? { veils: f.veils } : {}),
       ...(f.sky ? { sky: f.sky } : {}),
       ...(f.threads ? { threads: f.threads } : {}),
-      ...(f.hoard ? { hoard: f.hoard } : {})
+      ...(f.hoard ? { hoard: f.hoard } : {}),
+      ...(f.oases ? { oases: f.oases } : {})
     },
     history: [],
     from: f.from ?? null,
@@ -261,6 +263,7 @@ darkchurchLore({ E, Y, world })
 easttowerLore({ E, Y, world })
 ondarLore({ E, Y, world })
 piratesLore({ E, Y, world })
+wastelandLore({ E, Y, world })
 familiesLore({ E, Y, entries })
 world.entries = [...world.entries.filter((e) => !e.id.startsWith('lore-')), ...entries]
 geo({ world })

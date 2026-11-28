@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -58,6 +58,7 @@ const HOW: Record<PowerKind, string> = {
   veils: 'Семеро выбирают главу по голосу из-за ширмы; она правит, пока её лицо знают не больше семи человек.',
   threads: 'Королева сидит на троне, пока ей должны жизнь не меньше шести из одиннадцати Домов Матерей.',
   hoard: 'Вождь Берега — только тот клан, что собрал семь из двенадцати клочьев карты общего клада.',
+  oases: 'Власти здесь нет: кто стоит у колодца с оружием, тот и берёт плату, пока стоит; засуха перерисовывает всё.',
   sky: 'Правит год глава той школы, чьи предсказания за три года чаще и крупнее сбывались; сбылось ли — решают семь немагов.'
 }
 
@@ -142,7 +143,7 @@ export function PowerHead({
           </div>
         )}
       </header>
-      <p className="vl-how"><span>Как считается власть</span>{HOW[kind]}</p>
+      <p className="vl-how"><span>{kind === 'oases' ? 'Как живут без власти' : 'Как считается власть'}</span>{HOW[kind]}</p>
     </>
   )
 }

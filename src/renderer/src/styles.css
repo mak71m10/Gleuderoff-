@@ -3372,3 +3372,31 @@ button.pw-chip:hover { background: var(--panel-2); }
 .vl .hrd-open { margin: 10px 0 0; }
 .vl .hrd-moves { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .hrd-moves li { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 1px solid #38342c; border-left: 4px solid; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+
+/* «Колодцы без хозяина» Пустоши Наллы */
+.oas { --acc: #d8b060; }
+.vl .vl-pic svg.oas-svg { display: block; margin-left: auto; margin-right: auto; max-height: min(560px, 74vh); }
+.oas-sand { fill: #2a2012; }
+.oas-dot { fill: #8a7040; opacity: .55; }
+.oas-temple circle { fill: #160c1c; stroke: #7a58a0; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.oas-temple path { fill: #b8a0d0; }
+.oas-temple text { fill: #d8c8e8; font-size: 12px; paint-order: stroke; stroke: #2a2012; stroke-width: 4px; }
+.oas-well { cursor: pointer; }
+.oas-land { opacity: .22; }
+.oas-well circle:nth-of-type(2) { stroke-width: 3.5; }
+.oas-well.on .oas-land, .oas-well:hover .oas-land { opacity: .45; stroke: #fff; stroke-width: 1.5; }
+.oas-well.faded { opacity: .28; }
+.oas-well.dry .oas-land { opacity: .12; }
+.oas-cross { stroke: #e8a050; stroke-width: 2.4; }
+.oas-fight { fill: #ff8060; font-size: 18px; paint-order: stroke; stroke: #2a2012; stroke-width: 3px; }
+.oas-name { pointer-events: none; fill: #f0e4c8; font-size: 12.5px; paint-order: stroke; stroke: #2a2012; stroke-width: 4px; }
+.vl .oas-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.vl .oas-legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border: 1px solid; border-radius: 18px; background: rgba(0, 0, 0, .25); color: #e8dcc0; font-size: 13px; }
+.vl .oas-legend button.on { background: rgba(216, 176, 96, .22); color: #fff; }
+.oas-legend i { width: 11px; height: 11px; border-radius: 50%; }
+.vl .oas-card { margin-top: 14px; border-left-width: 5px; }
+.vl .oas-note { margin: 8px 0 0; }
+.vl .oas-fights { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.oas-fights li { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 1px solid #3c3424; border-left: 4px solid; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.vl .oas-customs { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; }
+@media (max-height: 520px) and (orientation: landscape) { .vl .vl-pic svg.oas-svg, .vl .vl-pic svg.vls-svg { max-height: 112vh; } .oas-name { font-size: 13.5px; } }
