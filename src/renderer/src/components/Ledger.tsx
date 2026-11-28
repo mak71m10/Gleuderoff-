@@ -24,7 +24,7 @@ export function LedgerView({ data, onOpen }: { data: LedgerData; onOpen: (id: st
   return (
     <div className="ldg vl">
       <PowerHead kind="ledger" onOpen={onOpen}
-        ruler={{ name: col.get(top[0])?.name ?? '—', role: 'Старший стол' }}
+        ruler={{ id: top[0] === 'gerald' ? 'lore-kaya-head' : undefined, name: col.get(top[0])?.name ?? '—', role: 'Старший стол' }}
         kicker={`Карточный стол в ${cur.year} г.`}
         headline={`${top[1]} из ${data.total} Долей`}
         tone={top[1] >= data.need ? 'calm' : 'edge'}
