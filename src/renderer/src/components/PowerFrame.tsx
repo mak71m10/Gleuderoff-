@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -57,6 +57,7 @@ const HOW: Record<PowerKind, string> = {
   keys: 'Сёстры Лозы правят сами, пока оба чужих соправителя возвращают им грамоту за дань.',
   veils: 'Семеро выбирают главу по голосу из-за ширмы; она правит, пока её лицо знают не больше семи человек.',
   threads: 'Королева сидит на троне, пока ей должны жизнь не меньше шести из одиннадцати Домов Матерей.',
+  hoard: 'Вождь Берега — только тот клан, что собрал семь из двенадцати клочьев карты общего клада.',
   sky: 'Правит год глава той школы, чьи предсказания за три года чаще и крупнее сбывались; сбылось ли — решают семь немагов.'
 }
 

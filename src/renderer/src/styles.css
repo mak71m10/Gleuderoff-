@@ -3345,3 +3345,30 @@ button.pw-chip:hover { background: var(--panel-2); }
 .thd-deeds li.cut { border-left-color: #8a8a96; border-left-style: dashed; }
 .vl .thd-deeds .thd-secret { color: #f0b060; }
 @media (max-height: 520px) and (orientation: landscape) { .vl .vl-pic svg.thd-svg { max-height: 108vh; } }
+
+/* «Двенадцать клочьев» пиратов */
+.hrd { --acc: #d8b870; }
+.hrd-main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+.vl .vl-pic svg.hrd-svg { display: block; margin-left: auto; margin-right: auto; max-height: min(520px, 72vh); }
+.hrd-sea { fill: #0c1a20; }
+.hrd-piece { cursor: pointer; }
+.hrd-paper { fill: #cdb98a; stroke: #0c1a20; stroke-width: 3; }
+.hrd-tint { opacity: .38; }
+.hrd-piece.dim .hrd-tint { opacity: .2; }
+.hrd-piece.on .hrd-paper, .hrd-piece:hover .hrd-paper { stroke: #fff; stroke-width: 3; }
+.hrd-piece.on .hrd-tint, .hrd-piece:hover .hrd-tint { opacity: .55; stroke: #fff; stroke-width: 2.5; }
+.hrd-coast { fill: none; stroke: #5a4524; stroke-width: 1.4; stroke-dasharray: 4 3; opacity: .8; }
+.hrd-place { fill: #20160a; font-family: var(--serif); font-size: 13.5px; font-weight: 700; paint-order: stroke; stroke: rgba(232, 214, 170, .85); stroke-width: 3px; }
+.hrd-clan { font-size: 12.5px; font-weight: 700; }
+.hrd-moved { fill: #7a1008; font-size: 17px; }
+.hrd-x { fill: #f0d890; font-size: 11px; }
+.vl .hrd-card { border-left-width: 5px; }
+.vl .hrd-tally, .vl .hrd-path { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
+.hrd-tally li { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 8px; }
+.hrd-pips { display: flex; gap: 3px; }
+.hrd-pips i { width: 11px; height: 13px; border: 1px dashed #6a6458; border-radius: 2px; }
+.hrd-path li { padding-left: 9px; border-left: 2px solid #5a5040; }
+.vl .hrd-secret { color: #f0b060; }
+.vl .hrd-open { margin: 10px 0 0; }
+.vl .hrd-moves { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.hrd-moves li { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 1px solid #38342c; border-left: 4px solid; border-radius: 10px; background: rgba(255, 255, 255, .03); }

@@ -338,6 +338,16 @@ export interface EntryFields {
     queens: { from: number; to: number | null; house: string; id: string; name: string; note: string }[]
     rules: string[]
   }
+  /** «Двенадцать клочьев» пиратов: карта общего клада по кланам и годам, переходы, вскрытия, Хранители */
+  hoard?: {
+    yearFrom: number; yearTo: number; need: number; pieces: string[]
+    clans: { key: string; name: string; color: string; bg: string; emblem: string; head: string; headName: string; seat: string; text: string; houseId: string }[]
+    years: { y: number; own: string[]; keeper: string | null; keeperName: string; keeperId: string; lead: string }[]
+    moves: { y: number; piece: number; to: string; how: string; note: string; secret?: string }[]
+    openings: { y: number; title: string; note: string; secret?: string }[]
+    keepers: { from: number; to: number; clan: string; id: string; name: string; note: string }[]
+    rules: string[]
+  }
   /** «Великое испытание» Северной Башни: двенадцать кафедр, баллы испытаний, Магистр и Хранитель Ключа */
   tower?: {
     yearFrom: number; yearTo: number; maxScore: number; passScore: number; floors: number

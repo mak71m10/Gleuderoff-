@@ -61,7 +61,8 @@ export const NAVY_STATE = {
   'Эльфборн': [{ name: 'Флот Морских эльфов', port: '', sq: [S('Корабли-лебеди', 'swan', 10, 'archers', 'elite'), S('Лёгкие ладьи', 'boat', 20, 'archers', 'seasoned')] }],
   'Сильвленд': [{ name: 'Малые порты', port: 'Лоанмиэль', sq: [S('Корабли-лебеди', 'swan', 3, 'archers', 'seasoned'), S('Ладьи Мэанэссе', 'boat', 12, 'archers')] }],
   'Пираты': [
-    { name: 'Корсары', port: '', note: 'вольное братство; флаг меняют по погоде', sq: [S('Каравеллы корсаров', 'caravel', 14, 'board', 'elite'), S('Галеры корсаров', 'galley', 12, 'board', 'seasoned'), S('Брандеры', 'fireship', 6, 'fire')] }
+    { name: 'Корсары Берега', port: 'Вериния', note: 'без Хранителя два клана в одном проливе — это бой', sq: [S('Каравеллы Морганти', 'caravel', 14, 'board', 'elite'), S('Якоря Ферраро', 'caravel', 6, 'board', 'seasoned'), S('Чёрные Вёсла', 'galley', 12, 'board', 'elite'), S('Галеры Братства Цепи', 'galley', 8, 'board', 'seasoned'), S('Брандеры Клыка', 'fireship', 6, 'fire'), S('Баркасы Чаек', 'boat', 16, 'archers', 'seasoned')] }
+
   ]
 }
 
