@@ -1,5 +1,23 @@
 # Передача работы
 
+## (28.11.2026, Claude) Южные республики и архиепархии — переделка власти (ветка claude/yug-arhi-b99d59, в main не слита)
+
+Как собирать: пак на страну `scripts/lore/old/<ключ>.mjs`, общий сборщик `node scripts/old-lora-detail.mjs [ключи]` (идемпотентен,
+можно прогонять поверх любого мира; в конвейере — после church-detail и legislatures, до books). Миграция — `moveOldLora` в
+`src/main/index.ts` (казну, технологии и приказы мастера не трогает). seed-lore: world.version = 76. Ветка включает
+claude/vlast-ekrany-8d565f (общий каркас PowerFrame) — при слиянии сначала она. `world.json` в ветке — только для проверки:
+при слиянии взять мир main и прогнать сборщик.
+
+### Шеша (v69) — «Стояние на щитах»
+Канцлер-генерал — кто дольше простоял на щите над носильщиками, не меньше 12 склянок; раз в 5 лет; никто — «щит на земле», Сенат Меча
+назначает временного на 500 дней; колокол Полудня (архиепископ) обрывает день. 1009: колокол на 11-й — Диего временный; 1010 — сын против отца.
+Поле `standing`, экран `Standing.tsx` (склянки с кнопкой «▶», годы), орган `lore-she-standing`, Сенат Меча без выборов
+(убран парламент `she-senate`). 26 людей, 10 событий, 4 места, правители по датам, командиры полков и эскадр.
+Проверено: tsc, веб-превью 1280×800 и 915×412. В Electron и на Android не проверялось.
+
+Портреты (описания — `scripts/portraits-old-lora.mjs`), для листов Codex: she-lucia she-beatriz she-cosimo she-tibaldo she-elijo
+she-agata she-bartolomeo she-ascanio she-fabrizio she-giustina she-ottone she-otello she-paco she-rosalba she-livia she-ael she-celestino.
+
 Последний релиз: 0.48.0 (https://github.com/mak71m10/Gleuderoff-/releases/tag/v0.48.0), world v68 — ревизия противоречий: журнал казны и «Ход», всё на дату, армия из населения, война из дипломатии, честная торговля.
 
 ## (28.11.2026, Claude) Экраны власти

@@ -1114,6 +1114,34 @@ async function migrateWorld(dir: string): Promise<void> {
       if (tr) for (const line of d.base?.econ?.troubles ?? []) if (!tr.includes(line) && /хлеб/.test(line) && /нужд/.test(line)) tr.push(line)
     }
   }
+  // v69–v76: доделка восьми старых стран Лоры (scripts/old-lora-detail.mjs): своя власть, люди, поселения, войско.
+  // Казна, технологии, приказы и меры мастера не трогаются; заменённые парламенты убираются.
+  const moveOldLora = (name: string, ids: (id: string) => boolean, gone: string[] = [], legs: string[] = []): void => {
+    const ds = (def.states ?? []).find((s: Json) => s.base.name === name)
+    const us = ds && user.states.find((s: Json) => s.id === ds.id)
+    if (!ds || !us) return
+    for (const k of ['fullName', 'motto', 'ruler', 'rulerTitle', 'rulerId', 'dynastyId', 'government', 'ideology', 'religion', 'religionId', 'population', 'army', 'navy', 'treasury', 'economy', 'laws', 'diplomacy', 'stability', 'description', 'secret', 'capitalId', 'heraldry'])
+      if (ds.base[k] !== undefined) us.base[k] = structuredClone(ds.base[k])
+    if (ds.base.military) us.base.military = { ...structuredClone(ds.base.military), ...(us.base.military?.measures ? { measures: us.base.military.measures } : {}), ...(us.base.military?.orders ? { orders: us.base.military.orders } : {}) }
+    us.factions = structuredClone(ds.factions ?? [])
+    us.history = structuredClone(ds.history ?? [])
+    const fresh = (def.entries ?? []).filter((e: Json) => ids(String(e.id)))
+    const byId = new Map<string, Json>((user.entries ?? []).map((e: Json) => [e.id, e]))
+    const drop = new Set<string>([...gone, ...fresh.map((e: Json) => e.id)])
+    user.entries = [...user.entries.filter((e: Json) => !drop.has(e.id)), ...fresh.map((e: Json) => { const c = structuredClone(e); c.base.image ||= byId.get(e.id)?.base.image ?? ''; return c })]
+    user.legislatures = (user.legislatures ?? []).filter((l: Json) => !legs.includes(l.id))
+    const defProvs = new Map<number, Json>((def.provinces ?? []).map((p: Json) => [p.id, p]))
+    for (const p of user.provinces ?? []) { const dp = defProvs.get(p.id); if (dp && dp.owners?.at(-1)?.[1] === ds.id && dp.description) p.description = dp.description }
+    const dPlaces = (def.places ?? []).filter((p: Json) => ids(String(p.id)))
+    const placeBy = new Map<string, Json>((user.places ?? []).map((p: Json) => [p.id, p]))
+    for (const p of dPlaces) { const u = placeBy.get(p.id); if (u) u.base = { ...u.base, ...structuredClone(p.base) }; else user.places.push(structuredClone(p)) }
+    const armyIds = new Set((user.armies ?? []).map((a: Json) => a.id))
+    user.armies = [...(user.armies ?? []), ...structuredClone((def.armies ?? []).filter((a: Json) => ids(String(a.id)) && !armyIds.has(a.id)))]
+  }
+  if ((user.version ?? 1) < 69) {
+    // v69: Республика Шеша — Стояние на щитах (канцлер-генерал — кто дольше простоял), Сенат Меча без выборов
+    moveOldLora('Республика Шеша', (id) => /^lore-(army-)?she-/.test(id), [], ['she-senate'])
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

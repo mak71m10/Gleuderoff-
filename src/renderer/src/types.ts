@@ -277,6 +277,7 @@ export interface EntryFields {
   silence?: { sides: { key: string; name: string; who: string; color: string }[]; priors: { id: string; name: string; parish: string; since: number; side: string; note: string }[]; words: { year: number; who: string; lost: number; note: string }[]; rules: string[] }
   ledger?: { total: number; need: number; sides: { key: string; name: string; who: string; color: string }[]; holders: { key: string; name: string; color: string }[]; shares: { year: number; by: Record<string, number>; note: string }[]; debts: { who: string; marks: number; pledge: string; year: number; note: string }[]; rules: string[] }
   keys?: { sides: { key: string; name: string; who: string; color: string }[]; tribute: { year: number; toFlame: string; flame: string; toGold: string; gold: string; note: string }[]; rules: string[] }
+  standing?: { need: number; day: number; sides: { key: string; name: string; color: string; who: string }[]; years: { year: number; when: string; bell: number; open?: boolean; winner: string; result: string; note: string; cands: { id: string; name: string; side: string; till: number; bearers: string }[] }[]; rules: string[] }
   /** «Ива» Эльфборна: двенадцать ветвей Домов, знаки, Ночи Голых Ветвей */
   willow?: {
     yearFrom: number; yearTo: number; needGreen: number; rootGreen: number
