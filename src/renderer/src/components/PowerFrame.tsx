@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -55,7 +55,8 @@ const HOW: Record<PowerKind, string> = {
   silence: 'Голос приора весит столько лет, сколько он молчит; решение — больше половины всех лет.',
   ledger: 'Сто Долей — сто голосов: 51 решает всё, а Доли переходят только за карточным столом.',
   keys: 'Сёстры Лозы правят сами, пока оба чужих соправителя возвращают им грамоту за дань.',
-  standing: 'Канцлер-генерал — кто дольше всех простоял на щите над носильщиками, и не меньше двенадцати склянок.'
+  standing: 'Канцлер-генерал — кто дольше всех простоял на щите над носильщиками, и не меньше двенадцати склянок.',
+  disc: 'Канцлер правит там, чей осколок разбитого диска лежит перед ним: пять из семи — вся страна, меньше — только части.'
 }
 
 export interface PowerRuler {

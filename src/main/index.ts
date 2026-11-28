@@ -1142,6 +1142,10 @@ async function migrateWorld(dir: string): Promise<void> {
     // v69: Республика Шеша — Стояние на щитах (канцлер-генерал — кто дольше простоял), Сенат Меча без выборов
     moveOldLora('Республика Шеша', (id) => /^lore-(army-)?she-/.test(id), [], ['she-senate'])
   }
+  if ((user.version ?? 1) < 70) {
+    // v70: Вуфинская Республика — Сиенеронский диск (указ ходит по землям принесённых осколков), Большой совет без выборов
+    moveOldLora('Вуфинская Республика', (id) => /^lore-(army-)?vuf-/.test(id), [], ["vuf-council"])
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

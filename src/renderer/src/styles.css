@@ -3256,3 +3256,20 @@ button.pw-chip:hover { background: var(--panel-2); }
 .shd-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
 .shd .vl-pic svg { display: block; margin: 0 auto; }
 @media (max-height: 520px) and (orientation: landscape) { .shd-time { margin-top: 6px; } }
+
+/* ================= Вуфина: Сиенеронский диск (Disc.tsx) ================= */
+.vdk { --acc: #b08a4a; }
+.vdk .vdk-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); align-items: start; }
+.vdk-table { fill: #17110c; stroke: #3a2c1c; stroke-width: 2; }
+.vdk-p { cursor: pointer; transition: transform .45s ease; } .vdk-p path { fill: #8a6a34; stroke-width: 3; stroke-linejoin: round; }
+.vdk-p:nth-of-type(odd) path { fill: #9a7a3e; }
+.vdk-p.off path { fill: #241a12; stroke-dasharray: 7 5; opacity: .85; } .vdk-p.sel path { fill: #d0a858; }
+.vdk-land { fill: #fff4dc; font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #1a1008; stroke-width: 3px; pointer-events: none; }
+.vdk-p.off .vdk-land { fill: #a89878; } .vdk-gone { fill: #e0806a; font-size: 10.5px; pointer-events: none; }
+.vdk-core { fill: #1a1008; stroke: #d8b66a; stroke-width: 2; } .vdk-count { fill: #ffe9b8; font-size: 19px; font-weight: 700; }
+.vdk-face { float: right; width: 76px; height: 96px; margin: 0 0 8px 10px; object-fit: cover; border-radius: 8px; }
+.vdk-lands { display: grid; gap: 6px; margin-top: 8px; }
+.vl .vdk-lands button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px dashed #5a4a3a; background: rgba(0, 0, 0, .25); color: #a89878; font-size: 14px; text-align: left; }
+.vl .vdk-lands button.on { border-style: solid; border-color: #b08a4a; color: #f4ead8; }
+.vdk-lands i { width: 10px; height: 10px; border-radius: 50%; } .vdk-lands small { margin-left: auto; }
+.vdk-note { margin: 12px 0 0; }
