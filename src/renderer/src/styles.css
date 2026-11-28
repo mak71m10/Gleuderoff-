@@ -3342,3 +3342,18 @@ button.pw-chip:hover { background: var(--panel-2); }
 .mth-note { margin: 12px 0 0; }
 .vl .vl-card.mth-card { display: flex; gap: 14px; margin-top: 12px; } .mth-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
 .vl .vl-pic svg.mth-svg, .vl .vl-pic svg.bgs-svg { display: block; margin: 0 auto; }
+
+/* ================= Луправена: Дорога шести чаш (Road.tsx) ================= */
+.pil { --acc: #5aa878; }
+.pil-land { fill: #11180f; }
+.pil-road { fill: none; stroke: #8a7454; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: .75; } .pil-dry { fill: none; stroke: #e0604a; stroke-width: 5; stroke-dasharray: 4 10; }
+.pil-end { fill: #a8b098; font-size: 12px; }
+.pil-h { cursor: pointer; } .pil-hit { fill: transparent; } .pil-h.sel .pil-hit { fill: rgba(255, 255, 255, .07); }
+.pil-cup { fill: none; stroke: #d8dce0; stroke-width: 2.5; stroke-linejoin: round; } .pil-wine { fill: #5aa878; } .pil-h.best .pil-wine { fill: #e0c050; } .pil-h.best .pil-cup { stroke: #ffe090; } .pil-crown { fill: #f0c850; }
+.pil-house { fill: #e8e0c8; stroke: #6a5a3a; stroke-width: 2; } .pil-h.empty .pil-house { fill: #4a463c; } .pil-h.empty .pil-cup { opacity: .4; }
+.pil-score { fill: #1c2418; font-size: 12.5px; font-weight: 800; } .pil-h.empty .pil-score { fill: #c8c0a8; }
+.pil-name { fill: #f2ecd8; font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: #11180f; stroke-width: 4px; } .pil-dead { fill: #e09a8a; font-size: 11.5px; paint-order: stroke; stroke: #11180f; stroke-width: 4px; }
+.pil-gate rect { fill: #b0402c; } .pil-gate path { stroke: #e0604a; stroke-width: 5; stroke-dasharray: 8 4; }
+.pil-note { margin: 12px 0 0; } .pil-hint { margin: 10px 0 0; font-size: 13px; opacity: .75; }
+.vl .vl-card.pil-card { display: flex; gap: 14px; margin-top: 12px; } .pil-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
+.vl .vl-pic svg.pil-svg { display: block; margin: 0 auto; }

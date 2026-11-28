@@ -37,9 +37,10 @@ import { SacksView } from './Sacks'
 import { PrimerView } from './Primer'
 import { AnvilView } from './Anvil'
 import { MouthsView } from './Mouths'
+import { RoadView } from './Road'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road'] as const
 
 /** есть ли у организации свой экран-механика власти */
 export const hasPowerScreen = (f: Entry['base']): boolean => KEYS.some((k) => !!f[k])
@@ -86,6 +87,7 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.primer && <PrimerView data={f.primer} onOpen={onOpen} />}
       {f.anvil && <AnvilView data={f.anvil} onOpen={onOpen} />}
       {f.mouths && <MouthsView data={f.mouths} onOpen={onOpen} />}
+      {f.road && <RoadView data={f.road} onOpen={onOpen} />}
     </OrganContext.Provider>
   )
 }
