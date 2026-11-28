@@ -31,9 +31,17 @@ import { IceView } from './Ice'
 import { ExamView } from './Exam'
 import { WellView } from './Well'
 import { StavkaView } from './Stavka'
+import { StandingView } from './Standing'
+import { DiscView } from './Disc'
+import { SacksView } from './Sacks'
+import { PrimerView } from './Primer'
+import { AnvilView } from './Anvil'
+import { MouthsView } from './Mouths'
+import { RoadView } from './Road'
+import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes'] as const
 
 /** есть ли у организации свой экран-механика власти */
 export const hasPowerScreen = (f: Entry['base']): boolean => KEYS.some((k) => !!f[k])
@@ -74,6 +82,14 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.silence && <SilenceView data={f.silence} onOpen={onOpen} />}
       {f.ledger && <LedgerView data={f.ledger} onOpen={onOpen} />}
       {f.keys && <KeysView data={f.keys} onOpen={onOpen} />}
+      {f.standing && <StandingView data={f.standing} onOpen={onOpen} />}
+      {f.disc && <DiscView data={f.disc} onOpen={onOpen} />}
+      {f.bags && <SacksView data={f.bags} onOpen={onOpen} />}
+      {f.primer && <PrimerView data={f.primer} onOpen={onOpen} />}
+      {f.anvil && <AnvilView data={f.anvil} onOpen={onOpen} />}
+      {f.mouths && <MouthsView data={f.mouths} onOpen={onOpen} />}
+      {f.road && <RoadView data={f.road} onOpen={onOpen} />}
+      {f.parishes && <ParishesView data={f.parishes} onOpen={onOpen} />}
     </OrganContext.Provider>
   )
 }

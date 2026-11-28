@@ -3234,3 +3234,140 @@ button.pw-chip:hover { background: var(--panel-2); }
   .vl .fleet-seat { width: 58px; }
   .vl .fleet-seat-name { overflow-wrap: anywhere; }
 }
+
+/* ================= Шеша: Стояние на щитах (Standing.tsx) ================= */
+.shd { --acc: #c8762e; }
+.shd-sky { fill: #2a1c1a; } .shd-sun { fill: #f0b050; opacity: .85; } .shd-sand { fill: #1c140e; }
+.shd-c, .shd-row { cursor: pointer; } .shd-hit { fill: transparent; } .shd-c.sel .shd-hit { fill: rgba(255, 255, 255, .07); }
+.shd-bearer { fill: #8a7458; stroke: #8a7458; stroke-width: 3; stroke-linecap: round; }
+.shd-shield { stroke: #e0c080; stroke-width: 2.5; } .shd-boss { fill: #e0c080; }
+.shd-man { fill: #f0e4d0; stroke: #f0e4d0; stroke-width: 3.5; stroke-linecap: round; } .shd-man path { fill: none; } .shd-man.down { fill: #8a7a6a; stroke: #8a7a6a; }
+.shd-c.down .shd-shield { opacity: .45; }
+.shd-name { fill: #f0e4d0; font-size: 12px; font-weight: 700; } .shd-lbl { fill: #cabca6; font-size: 11.5px; }
+.shd-track { fill: #2c231b; } .shd-bar.promised { opacity: .65; stroke: #f0d8a0; stroke-dasharray: 4 3; }
+.shd-num { fill: #fff; font-size: 11.5px; font-weight: 700; paint-order: stroke; stroke: #14100c; stroke-width: 3px; }
+.shd-need { stroke: #f0d060; stroke-width: 2; stroke-dasharray: 5 4; } .shd-needl { fill: #f0d060; font-size: 11px; }
+.shd-bell { stroke: #e0604a; stroke-width: 2.5; } .shd-belll { fill: #f08a70; font-size: 11px; font-weight: 700; }
+.shd-time { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.vl .shd-time button { flex: none; min-height: 40px; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--acc); background: rgba(200, 118, 46, .18); color: #fff; font-size: 14px; font-weight: 700; }
+.shd-time input { flex: 1; min-width: 0; } .shd-time b { flex: none; min-width: 92px; font-family: var(--serif); font-size: 17px; color: var(--gold-2); }
+.shd-note { margin: 12px 0 0; }
+.vl .vl-card.shd-card { display: flex; gap: 14px; margin-top: 12px; }
+.shd-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
+.shd .vl-pic svg { display: block; margin: 0 auto; }
+@media (max-height: 520px) and (orientation: landscape) { .shd-time { margin-top: 6px; } }
+
+/* ================= Вуфина: Сиенеронский диск (Disc.tsx) ================= */
+.vdk { --acc: #b08a4a; }
+.vdk .vdk-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); align-items: start; }
+.vdk-table { fill: #17110c; stroke: #3a2c1c; stroke-width: 2; }
+.vdk-p { cursor: pointer; transition: transform .45s ease; } .vdk-p path { fill: #8a6a34; stroke-width: 3; stroke-linejoin: round; }
+.vdk-p:nth-of-type(odd) path { fill: #9a7a3e; }
+.vdk-p.off path { fill: #241a12; stroke-dasharray: 7 5; opacity: .85; } .vdk-p.sel path { fill: #d0a858; }
+.vdk-land { fill: #fff4dc; font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #1a1008; stroke-width: 3px; pointer-events: none; }
+.vdk-p.off .vdk-land { fill: #a89878; } .vdk-gone { fill: #e0806a; font-size: 10.5px; pointer-events: none; }
+.vdk-core { fill: #1a1008; stroke: #d8b66a; stroke-width: 2; } .vdk-count { fill: #ffe9b8; font-size: 19px; font-weight: 700; }
+.vdk-face { float: right; width: 76px; height: 96px; margin: 0 0 8px 10px; object-fit: cover; border-radius: 8px; }
+.vdk-lands { display: grid; gap: 6px; margin-top: 8px; }
+.vl .vdk-lands button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px dashed #5a4a3a; background: rgba(0, 0, 0, .25); color: #a89878; font-size: 14px; text-align: left; }
+.vl .vdk-lands button.on { border-style: solid; border-color: #b08a4a; color: #f4ead8; }
+.vdk-lands i { width: 10px; height: 10px; border-radius: 50%; } .vdk-lands small { margin-left: auto; }
+.vdk-note { margin: 12px 0 0; }
+
+/* ================= Тоскана: Сумки имён (Sacks.tsx) ================= */
+.bgs { --acc: #d8b04a; }
+.bgs-table { fill: #1c130c; }
+.bgs-sack path { stroke: #120c08; stroke-width: 2; } .bgs-sack .bgs-string { fill: none; stroke: #e8d8b0; stroke-width: 3; }
+.bgs-sack.open { animation: bgs-shake .5s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes bgs-shake { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
+.bgs-q { fill: #1c130c; font-size: 28px; font-weight: 800; opacity: .75; } .bgs-name { fill: #f0e4c8; font-size: 12.5px; font-weight: 700; } .bgs-lock { font-size: 16px; }
+.bgs-tag rect { fill: #e8d8b0; stroke: #6a5030; } .bgs-tag text { fill: #20160a; font-size: 13px; font-weight: 700; } .bgs-tag rect.bad { fill: #4a1a14; stroke: #e0604a; } .bgs-tag text.bad { fill: #ffc8bc; text-decoration: line-through; }
+.bgs-tag { animation: bgs-in .35s ease; } @keyframes bgs-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.bgs-seat { cursor: pointer; } .bgs-seat rect { fill: #2a2018; stroke: #5a4a34; stroke-width: 2; stroke-dasharray: 4 3; } .bgs-seat rect.full { stroke-dasharray: none; fill: #35281a; stroke-width: 3; } .bgs-seat rect.balia { stroke: #e0604a; fill: #2a100c; }
+.bgs-seat text { fill: #e8dcc0; font-size: 15px; font-weight: 700; }
+.bgs-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vl .bgs-keys button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px; border-radius: 8px; border: 1px dashed #5a4a34; background: rgba(0, 0, 0, .25); color: #a89878; font-size: 14px; }
+.vl .bgs-keys button.on { border-style: solid; border-color: var(--acc); color: #f4e8cc; } .bgs-keys button small { color: #a89878; } .bgs-keys button:not(.on) span { filter: grayscale(1); opacity: .5; }
+.bgs-note { margin: 12px 0 0; }
+.bgs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.bgs-list li { display: flex; align-items: baseline; gap: 8px; cursor: pointer; } .bgs-list i { flex: none; width: 10px; height: 10px; border-radius: 50%; } .bgs-list li.no { color: #d89888; } .bgs-list li.no em { font-size: 12.5px; }
+.vl .vl-card.bgs-card { margin-top: 10px; }
+
+/* ================= Кальтрания: Закон из Букваря (Primer.tsx) ================= */
+.prm { --acc: #9aaf50; }
+.prm-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.vl .prm-words button { display: flex; flex-direction: column; align-items: center; min-height: 48px; padding: 6px 4px; border: 2px solid #6a5030; border-radius: 6px; background: linear-gradient(160deg, #d8c498, #b89c6c); color: #24180a; font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.vl .prm-words button small { color: #4a3818; font-family: var(--sans); font-size: 11px; font-weight: 500; }
+.vl .prm-words button.green { background: #2c3a20; color: #cfe0a0; border-style: dashed; border-color: #8aaa50; } .vl .prm-words button.green small { color: #a8c078; }
+.vl .prm-words button.dead { background: #1a1614; color: #8a7a6a; text-decoration: line-through; border-color: #4a3a30; } .vl .prm-words button.dead small { color: #8a6a5a; }
+.vl .prm-words button.in { box-shadow: 0 0 0 3px #f0d060; } .vl .prm-words button.pick { box-shadow: 0 0 0 3px #e0604a; }
+.prm-what { margin: 10px 0 0; padding: 8px 12px; border: 1px solid #e0604a; border-radius: 8px; background: rgba(224, 96, 74, .1); } .prm-what b { color: #ffb4a4; }
+.vl .vl-card.prm-read { margin-top: 12px; }
+.prm-text { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .prm-text span { padding: 2px 12px; border-bottom: 3px solid #9aaf50; font-family: var(--serif); font-size: 22px; } .prm-text span.green, .prm-text span.none { border-color: #e0b84a; color: #e0c878; } .prm-text span.dead { border-color: #d0604a; color: #d89888; text-decoration: line-through; }
+.prm-kids { display: grid; grid-template-columns: repeat(7, minmax(0, 56px)); gap: 8px; } .prm-kids svg { width: 100%; fill: #3a3440; } .prm-kids svg.ok { fill: #5a7a30; } .prm-kids svg.no { fill: #8a3428; } .prm-kids text { fill: #fff; font-size: 18px; font-weight: 800; }
+.prm-laws { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; }
+.vl .prm-laws button { display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 7px 12px; border-radius: 8px; border: 1px solid #45404e; border-left: 5px solid #7a8f3a; background: rgba(255, 255, 255, .04); color: #ece6da; text-align: left; font-size: 14px; }
+.vl .prm-laws button.dark { border-left-color: #6a6a72; color: #b8b0a8; } .vl .prm-laws button.dead { border-left-color: #8a3428; color: #b89088; text-decoration: line-through; } .vl .prm-laws button.wait { border-left-color: #e0b84a; } .vl .prm-laws button.risk { border-color: #e0604a; } .vl .prm-laws button.on { background: rgba(154, 175, 80, .18); }
+
+/* ================= Окрупия: Целые клейма (Anvil.tsx) ================= */
+.anv { --acc: #d89048; }
+.anv-wall { margin-top: 14px; padding: 10px 12px; border: 1px solid #3a2e26; border-radius: 10px; background: radial-gradient(ellipse at 50% 100%, #2c1a10, #120d0a 70%); }
+.anv-row { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 40px 94px; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 8px; }
+.anv-row.head { background: rgba(216, 144, 72, .16); box-shadow: inset 0 0 0 1px #d89048; } .anv-row.broke { background: rgba(208, 70, 50, .14); }
+.vl .anv-who { display: flex; align-items: center; gap: 8px; padding: 0; border: none; background: none; color: #f2e6d6; font-size: 14px; text-align: left; }
+.anv-who img, .anv-who i { flex: none; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2px solid #6a4a30; background: #2a1c12; font-style: normal; font-weight: 700; text-align: center; line-height: 34px; }
+.anv-row.head .anv-who img, .anv-row.head .anv-who i { border-color: #ffc070; }
+.anv-marks { position: relative; display: flex; height: 24px; background: rgba(255, 255, 255, .04); border-radius: 4px; }
+.anv-blades { height: 100%; background: repeating-linear-gradient(90deg, #c8ccd4 0 3px, transparent 3px 6px); }
+.anv-relic { height: 100%; overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, #9a7020, #e8c060); color: #22180a; font-size: 12px; font-weight: 800; line-height: 24px; text-align: center; border-radius: 3px; margin-right: 2px; }
+.anv-cracked { height: 100%; background: repeating-linear-gradient(115deg, #e0604a 0 2px, transparent 2px 7px); opacity: .8; }
+.anv-line { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #8ab4e0; }
+.anv-num { font-family: var(--serif); font-size: 20px; text-align: right; color: #ffe0b8; }
+.vl .anv-proof { min-height: 32px; border-radius: 8px; border: 1px solid #6a4a30; background: #1c130c; color: #f2d8bc; font-size: 13px; } .vl .anv-proof:hover:not(:disabled) { border-color: #d89048; }
+.anv-cap { margin: 8px 6px 0; font-size: 12.5px; color: #a8b8c8; } .anv-dash { display: inline-block; width: 18px; border-top: 2px dashed #8ab4e0; vertical-align: middle; margin-right: 4px; }
+.anv-note { margin: 12px 0 0; }
+@container (max-width: 560px) { .anv-row { grid-template-columns: minmax(0, 1fr) 40px 90px; } .anv-marks { grid-column: 1 / -1; order: 5; } }
+
+/* ================= Бувезеона: Семь пастей (Mouths.tsx) ================= */
+.mth { --acc: #e0603a; }
+.mth-wall { fill: #17100e; } .mth-svg.ash .mth-wall { fill: #2a100a; }
+.mth-m { cursor: pointer; } .mth-hit { fill: transparent; } .mth-m.sel .mth-hit { fill: rgba(255, 255, 255, .07); }
+.mth-mane { fill: #6a5a4a; stroke: #a89880; stroke-width: 3; stroke-dasharray: 6 4; } .mth-face { fill: #c8bca8; } .mth-eye { fill: #2a1a10; } .mth-slot { fill: #0a0402; stroke: #5a4030; stroke-width: 1.5; } .mth-brow { fill: #6a5a48; stroke: #3a2c20; stroke-width: 3; stroke-linecap: round; } .mth-fang { fill: #f4ead8; stroke: none; }
+.mth-m.hot .mth-mane { stroke: #e0603a; fill: #7a2a18; } .mth-m.out .mth-face { fill: #6a4a40; }
+.mth-paper { fill: #e8dcc0; stroke: #8a7a5a; stroke-width: .5; } .mth-m.hot .mth-paper { fill: #f0b8a0; }
+.mth-tiara { fill: #f0c050; stroke: #8a5010; }
+.mth-n { fill: #fff0d8; font-size: 17px; font-weight: 800; paint-order: stroke; stroke: #17100e; stroke-width: 4px; } .mth-name { fill: #e8dcc8; font-size: 12.5px; font-weight: 700; } .mth-st { fill: #ff9a80; font-size: 10.5px; }
+.mth-line { stroke: #f0c050; stroke-width: 1.5; stroke-dasharray: 6 5; } .mth-line.out { stroke: #e04030; } .mth-linel { fill: #f0c050; font-size: 11px; }
+.mth-add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding: 8px 12px; border: 1px dashed #7a3a2a; border-radius: 10px; } .mth-add input { flex: 1 1 180px; min-width: 0; accent-color: #e0603a; } .mth-add b { font-family: var(--serif); font-size: 20px; color: #ffb090; }
+.mth-note { margin: 12px 0 0; }
+.vl .vl-card.mth-card { display: flex; gap: 14px; margin-top: 12px; } .mth-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
+.vl .vl-pic svg.mth-svg, .vl .vl-pic svg.bgs-svg { display: block; margin: 0 auto; }
+
+/* ================= Луправена: Дорога шести чаш (Road.tsx) ================= */
+.pil { --acc: #5aa878; }
+.pil-land { fill: #11180f; }
+.pil-road { fill: none; stroke: #8a7454; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: .75; } .pil-dry { fill: none; stroke: #e0604a; stroke-width: 5; stroke-dasharray: 4 10; }
+.pil-end { fill: #a8b098; font-size: 12px; }
+.pil-h { cursor: pointer; } .pil-hit { fill: transparent; } .pil-h.sel .pil-hit { fill: rgba(255, 255, 255, .07); }
+.pil-cup { fill: none; stroke: #d8dce0; stroke-width: 2.5; stroke-linejoin: round; } .pil-wine { fill: #5aa878; } .pil-h.best .pil-wine { fill: #e0c050; } .pil-h.best .pil-cup { stroke: #ffe090; } .pil-crown { fill: #f0c850; }
+.pil-house { fill: #e8e0c8; stroke: #6a5a3a; stroke-width: 2; } .pil-h.empty .pil-house { fill: #4a463c; } .pil-h.empty .pil-cup { opacity: .4; }
+.pil-score { fill: #1c2418; font-size: 12.5px; font-weight: 800; } .pil-h.empty .pil-score { fill: #c8c0a8; }
+.pil-name { fill: #f2ecd8; font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: #11180f; stroke-width: 4px; } .pil-dead { fill: #e09a8a; font-size: 11.5px; paint-order: stroke; stroke: #11180f; stroke-width: 4px; }
+.pil-gate rect { fill: #b0402c; } .pil-gate path { stroke: #e0604a; stroke-width: 5; stroke-dasharray: 8 4; }
+.pil-note { margin: 12px 0 0; } .pil-hint { margin: 10px 0 0; font-size: 13px; opacity: .75; }
+.vl .vl-card.pil-card { display: flex; gap: 14px; margin-top: 12px; } .pil-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
+.vl .vl-pic svg.pil-svg { display: block; margin: 0 auto; }
+
+/* ================= Ошоморида: Белые и чёрные приходы (Parishes.tsx) ================= */
+.prsh { --acc: #c8483a; }
+.prsh-sea { fill: #0f141a; } .prsh-link { stroke: #5a5a62; stroke-width: 2; stroke-dasharray: 3 5; }
+.prsh-p { cursor: pointer; } .prsh-p circle { stroke-width: 3; } .prsh-p path { fill: none; stroke-width: 4; stroke-linecap: round; } .prsh-p text { fill: #ece6da; font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: #0f141a; stroke-width: 4px; }
+.prsh-p.w circle { fill: #e8e4d8; stroke: #b8a878; } .prsh-p.w path { stroke: #9a8a5a; }
+.prsh-p.g circle { fill: #7a7a82; stroke: #c8c8d0; } .prsh-p.g path { stroke: #2a2a30; }
+.prsh-p.b circle { fill: #221a1c; stroke: #c8483a; } .prsh-p.b path { stroke: #c8483a; }
+.prsh-p.mine circle { stroke-dasharray: 5 4; }
+.prsh-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.prsh-count { position: relative; display: flex; flex: 1 1 260px; gap: 3px; height: 22px; } .prsh-count i { flex: 1; border-radius: 4px; } .prsh-count i.w { background: #e8e4d8; } .prsh-count i.g { background: #8a8a90; } .prsh-count i.b { background: #2a2428; box-shadow: inset 0 0 0 1px #c8483a; } .prsh-count u { position: absolute; top: -5px; bottom: -5px; border-left: 3px dashed #f0c050; }
+.vl .prsh-bar button { min-height: 34px; padding: 4px 14px; border-radius: 8px; border: 1px solid #7a4a44; background: #1c1214; color: #f0d8d4; font-size: 13px; }
+.prsh-hint { margin: 8px 0 0; font-size: 12.5px; opacity: .75; } .prsh-note { margin: 12px 0 0; }
+.vl .vl-pic svg.prsh-svg { display: block; margin: 0 auto; }
