@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 import { Faces } from './Faces'
+import { PowerScreen, Hot } from './PowerScreen'
 
 type HoardData = NonNullable<Entry['base']['hoard']>
 
@@ -52,16 +52,17 @@ export function HoardView({ data, onOpen }: { data: HoardData; onOpen: (id: stri
   const picked = sel === null ? null : clan.get(cur.own[sel])!
   const path = sel === null ? [] : data.moves.filter((m) => m.piece === sel && m.y <= year)
   return (
-    <div className="hrd vl">
-      <PowerHead kind="hoard" onOpen={onOpen}
-        ruler={keeper ? { id: cur.keeperId, name: cur.keeperName, role: 'Хранитель клада' } : { id: lead.c.head, name: lead.c.headName, role: 'Больше всех клочьев у' }}
-        kicker={`Карта в ${year} г.`}
-        headline={keeper ? `Семь клочьев у клана: ${keeper.name}` : `Рваная карта: лучший счёт — ${lead.n} из ${data.need}`}
-        tone={keeper ? 'ok' : lead.n === data.need - 1 ? 'warn' : 'empty'}
-        status={keeper ? <>⚓ у Берега есть вождь</> : lead.n === data.need - 1 ? <>❗ не хватает одного клочка</> : <>✂ каждый клан сам по себе</>} />
-
-      <div className="hrd-main vl-main">
-        <Pic min={460}>
+    <PowerScreen kind="hoard" cls="hrd" onOpen={onOpen} rules={data.rules}
+      ruler={keeper ? { id: cur.keeperId, name: cur.keeperName, role: 'Хранитель клада' } : { id: lead.c.head, name: lead.c.headName, role: 'Больше всех клочьев' }}
+      why={keeper ? `Его клан собрал ${data.need} клочьев карты: Хранитель вскрывает клад и один вправе звать всё Братство.` : `Вождя нет: ни у одного клана нет ${data.need} клочьев карты, и кланы грабят порознь.`}
+      status={keeper ? 'Есть Хранитель' : lead.n === data.need - 1 ? 'Не хватает одного клочка' : 'Рваная карта'} tone={keeper ? 'ok' : lead.n === data.need - 1 ? 'warn' : 'mute'}
+      stats={[
+        { v: `${lead.n} из ${data.need}`, l: `клочьев у первого клана, ${year} г.`, tone: keeper ? 'ok' : undefined },
+        { v: moves.length, l: 'клочьев перешло за год' }
+      ]}
+      min={460}
+      tap="Нажмите на клочок — чьими руками он прошёл"
+      picture={
           <svg viewBox={`0 0 ${W} ${H}`} className="hrd-svg">
             <rect width={W} height={H} rx="10" className="hrd-sea" />
             {cur.own.map((o, n) => {
@@ -70,7 +71,7 @@ export function HoardView({ data, onOpen }: { data: HoardData; onOpen: (id: stri
               const x = OX + i * CW + CW / 2, y = OY + j * CH + CH / 2
               const moved = moves.some((m) => m.piece === n)
               return (
-                <g key={n} className={`hrd-piece ${sel === n ? 'on' : ''} ${keeper && keeper.key !== o ? 'dim' : ''}`} onClick={() => setSel(sel === n ? null : n)}>
+                <Hot key={n} className={`hrd-piece ${sel === n ? 'on' : ''} ${keeper && keeper.key !== o ? 'dim' : ''}`} tip={`${data.pieces[n]}: ${c.name}`} onClick={() => setSel(sel === n ? null : n)}>
                   <path d={piece(n)} className="hrd-paper" />
                   <path d={piece(n)} fill={c.color} className="hrd-tint" />
                   <path d={`M${x - 46} ${y - 24}q14 -14 28 -2t30 0q14 -8 26 6`} className="hrd-coast" />
@@ -78,56 +79,61 @@ export function HoardView({ data, onOpen }: { data: HoardData; onOpen: (id: stri
                   <rect x={x - 44} y={y + 8} width="88" height="22" rx="11" fill={c.bg} stroke={c.color} />
                   <text x={x} y={y + 23} textAnchor="middle" className="hrd-clan" fill={c.color}>{c.name.replace(/^Клан /, '').split(' ')[0]}</text>
                   {moved && <text x={x + 46} y={y - 22} textAnchor="middle" className="hrd-moved">⚔</text>}
-                </g>
+                </Hot>
               )
             })}
             {keeper && <text x={W / 2} y={H - 6} textAnchor="middle" className="hrd-x">✕ — семь клочьев сложены: дорога к тайнику открыта</text>}
           </svg>
-        </Pic>
-        <div className="hrd-card vl-card" style={{ borderLeftColor: picked?.color ?? '#d8c8a0' }}>
-          {picked && sel !== null ? (
-            <>
+      }
+      onUnpick={() => setSel(null)}
+      picked={picked && sel !== null && (
+        <div className="hrd-card">
               <b>Клочок «{data.pieces[sel]}»</b> <small>· в {year} г. у: {picked.name}</small>
               {path.length ? <ul className="hrd-path">{path.map((m, k) => <li key={k}><b>{m.y}</b> {clan.get(m.to)!.name} — {m.how}. {m.note}{secret && m.secret && <small className="hrd-secret"> {m.secret}</small>}</li>)}</ul> : <p>С {data.yearFrom} г. не менял хозяина.</p>}
-              <div className="vl-btns"><button type="button" onClick={() => onOpen(picked.houseId)}>Открыть клан</button><button type="button" onClick={() => onOpen(picked.head)}>{picked.headName}</button></div>
-            </>
-          ) : (
-            <>
-              <b>Счёт клочьев в {year} г.</b>
-              <ul className="hrd-tally">
-                {tally.map(({ c, n }) => (
-                  <li key={c.key}>
-                    <span>{c.name}</span>
-                    <span className="hrd-pips">{Array.from({ length: data.need }, (_, i) => <i key={i} style={i < n ? { background: c.color, borderColor: c.color } : undefined} />)}</span>
-                    <b>{n}</b>
+          <div className="vl2-try"><button type="button" className="vl2-btn" onClick={() => onOpen(picked.houseId)}>Открыть клан</button><button type="button" className="vl2-btn" onClick={() => onOpen(picked.head)}>{picked.headName}</button></div>
+        </div>
+      )}
+      year={{ min: data.yearFrom, max: data.yearTo, value: year, onChange: setYear }}
+      trouble={{
+        tone: !keeper && lead.n === data.need - 1 ? 'warn' : undefined,
+        text: `Ни у кого нет ${data.need} клочьев — общего вождя нет. В тайнике меньше, чем в книге, — Хранитель идёт по доске, а клочья его клана тянут жребием.`,
+        children: (
+          <>
+            <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): подпиленные клинки и пустые сундуки</label>
+            {openings.map((o) => <p key={o.title} className="hrd-open">⚓ <b>{o.title}.</b> {o.note}{secret && o.secret && <small className="hrd-secret"> {o.secret}</small>}</p>)}
+            {moves.length > 0 && (
+              <ul className="hrd-moves">
+                {moves.map((m, i) => (
+                  <li key={i} style={{ borderLeftColor: clan.get(m.to)!.color }}>
+                    <b>⚔ «{data.pieces[m.piece]}» → {clan.get(m.to)!.name}</b> <small>({m.how})</small>
+                    <span>{m.note}</span>
+                    {secret && m.secret && <small className="hrd-secret">{m.secret}</small>}
                   </li>
                 ))}
               </ul>
-              <p><small>Нажмите на клочок, чтобы увидеть, чьими руками он прошёл.</small></p>
-            </>
-          )}
-        </div>
-      </div>
-      <YearSlider min={data.yearFrom} max={data.yearTo} value={year} onChange={setYear} />
-      <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): подпиленные клинки и пустые сундуки</label>
-      {openings.map((o) => <p key={o.title} className="hrd-open">⚓ <b>{o.title}.</b> {o.note}{secret && o.secret && <small className="hrd-secret"> {o.secret}</small>}</p>)}
-      {moves.length > 0 && (
-        <ul className="hrd-moves">
-          {moves.map((m, i) => (
-            <li key={i} style={{ borderLeftColor: clan.get(m.to)!.color }}>
-              <b>⚔ «{data.pieces[m.piece]}» → {clan.get(m.to)!.name}</b> <small>({m.how})</small>
-              <span>{m.note}</span>
-              {secret && m.secret && <small className="hrd-secret">{m.secret}</small>}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <h4>Семь кланов</h4>
-      <Faces onOpen={onOpen} list={data.clans.map((c) => ({ id: c.head, name: c.headName, sub: `${c.name} · ${c.seat}`, note: `клочьев: ${cur.own.filter((o) => o === c.key).length}`, color: c.color, on: cur.keeper === c.key }))} />
-      <h4>Хранители</h4>
-      <Faces onOpen={onOpen} list={data.keepers.map((k) => ({ id: k.id, name: k.name, sub: `${k.from}–${k.to}`, note: k.note, color: clan.get(k.clan)?.color, on: cur.keeperId === k.id }))} />
-      <PowerRules rules={data.rules} />
-    </div>
+            )}
+          </>
+        )
+      }}
+      sections={[
+        { title: 'Счёт клочьев', body: (
+      <ul className="hrd-tally">
+        {tally.map(({ c, n }) => (
+          <li key={c.key}>
+            <span>{c.name}</span>
+            <span className="hrd-pips">{Array.from({ length: data.need }, (_, i) => <i key={i} style={i < n ? { background: c.color, borderColor: c.color } : undefined} />)}</span>
+            <b>{n}</b>
+          </li>
+        ))}
+      </ul>
+        ) },
+        { title: 'Семь кланов', body: (
+          <Faces onOpen={onOpen} list={data.clans.map((c) => ({ id: c.head, name: c.headName, sub: `${c.name} · ${c.seat}`, note: `клочьев: ${cur.own.filter((o) => o === c.key).length}`, color: c.color, on: cur.keeper === c.key }))} />
+        ) },
+        { title: 'Хранители', body: (
+          <Faces onOpen={onOpen} list={data.keepers.map((k) => ({ id: k.id, name: k.name, sub: `${k.from}–${k.to}`, note: k.note, color: clan.get(k.clan)?.color, on: cur.keeperId === k.id }))} />
+        ) }
+      ]}
+    />
   )
 }
