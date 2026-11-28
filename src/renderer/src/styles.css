@@ -3309,3 +3309,39 @@ button.pw-chip:hover { background: var(--panel-2); }
 .vl .sky-word small.sky-secret { color: #f0b060; }
 @container (max-width: 520px) { .vl .sky-words { grid-template-columns: minmax(0, 1fr); } }
 .vl .vl-pic svg.sky-svg, .vl .vl-pic svg.vls-svg { display: block; margin-left: auto; margin-right: auto; }
+
+/* «Красные нити» О'Ндар Хаэль */
+.thd { --acc: #d04a60; }
+.vl .vl-pic svg.thd-svg { display: block; margin-left: auto; margin-right: auto; max-height: min(520px, 72vh); }
+.thd-bg { fill: #0e0a10; }
+.thd-red { fill: none; stroke: #e0304a; stroke-width: 3.2; stroke-linecap: round; }
+.thd-red.dim { opacity: .22; }
+.thd-in { fill: none; stroke: #e8c060; stroke-width: 2.4; }
+.thd-out { fill: none; stroke: #9ab0d0; stroke-width: 2; stroke-dasharray: 5 5; }
+.thd-house { cursor: pointer; }
+.thd-house circle { stroke-width: 2; }
+.thd-house.free circle { stroke-dasharray: 3 4; opacity: .7; }
+.thd-house.owes circle { stroke-width: 3; }
+.thd-house.on circle, .thd-house:hover circle { stroke: #fff; stroke-width: 3.5; stroke-dasharray: none; opacity: 1; }
+.thd-house.debtor circle { stroke: #e8c060; stroke-width: 4; opacity: 1; }
+.thd-house.creditor circle { stroke: #9ab0d0; stroke-width: 4; opacity: 1; }
+.thd-ini { font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.thd-name { fill: #e4dce0; font-size: 13px; paint-order: stroke; stroke: #0e0a10; stroke-width: 4px; }
+.thd-queen { cursor: pointer; }
+.thd-queen circle { stroke: #e0304a; stroke-width: 3; }
+.thd-crown { fill: #f0d890; font-size: 34px; }
+.thd-qname { fill: #fff; font-family: var(--serif); font-size: 16px; paint-order: stroke; stroke: #0e0a10; stroke-width: 5px; }
+.thd-gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.thd-gauge i { width: 16px; height: 16px; border-radius: 50%; border: 2px dashed #5a4450; }
+.thd-gauge i.on { border: 2px solid #ff8090; background: #c82a44; }
+.thd-gauge i.mark { margin-right: 10px; box-shadow: 10px 0 0 -6px #f0d890; }
+.vl .thd-gauge small { flex-basis: 100%; color: #a8989e; }
+.vl .thd-card { margin-top: 14px; border-left-width: 5px; }
+.vl .thd-note { margin: 10px 0 0; font-size: 14.5px; }
+.thd-k-in { color: #e8c060; }
+.thd-k-out { color: #9ab0d0; }
+.vl .thd-deeds { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.thd-deeds li { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 1px solid #3c303a; border-left: 4px solid #e0304a; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.thd-deeds li.cut { border-left-color: #8a8a96; border-left-style: dashed; }
+.vl .thd-deeds .thd-secret { color: #f0b060; }
+@media (max-height: 520px) and (orientation: landscape) { .vl .vl-pic svg.thd-svg { max-height: 108vh; } }

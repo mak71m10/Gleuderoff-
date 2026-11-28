@@ -329,6 +329,15 @@ export interface EntryFields {
     rulers: { from: number; to: number; name: string; id: string; school: string; blind: boolean }[]
     rules: string[]
   }
+  /** «Красные нити» О'Ндар Хаэль: одиннадцать Домов Матерей, долги жизни по годам, Чистые ночи */
+  threads?: {
+    yearFrom: number; yearTo: number; need: number
+    houses: { key: string; name: string; bg: string; color: string; emblem: string; mother: string; motherName: string; seat: string; text: string; houseId: string }[]
+    years: { y: number; queen: string; queenId: string; house: string; owed: string[]; web: string[][]; clean: boolean }[]
+    deeds: { y: number; op: string; from: string; to: string; note: string; secret?: string }[]
+    queens: { from: number; to: number | null; house: string; id: string; name: string; note: string }[]
+    rules: string[]
+  }
   /** «Великое испытание» Северной Башни: двенадцать кафедр, баллы испытаний, Магистр и Хранитель Ключа */
   tower?: {
     yearFrom: number; yearTo: number; maxScore: number; passScore: number; floors: number
