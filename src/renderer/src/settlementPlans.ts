@@ -26,7 +26,7 @@ function setup(): void {
   renderer.outputColorSpace = THREE.SRGBColorSpace
   scene = new THREE.Scene()
   camera = new THREE.OrthographicCamera(-VIEW, VIEW, VIEW, -VIEW, 0.1, 100)
-  camera.position.set(0, 20, 18)
+  camera.position.set(0, 32, 8)
   camera.lookAt(0, 0, 0)
   scene.add(new THREE.HemisphereLight(0xf2ead8, 0x4a4434, 1.3))
   // свет с северо-запада, как тени гор на подложке
@@ -157,12 +157,60 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
   const tri = (a: number[], b: number[], d: number[], col: THREE.Color, k = 1): void => { push(a[0], a[1], a[2], col, k); push(b[0], b[1], b[2], col, k); push(d[0], d[1], d[2], col, k) }
   const X = (x: number): number => (x - c[0]) * u
   const Z = (y: number): number => (y - c[1]) * u
+  // высота рельефа на миниатюре (для ярусных городов вроде Химмельскранца и горных склонов)
+  const pip2 = (px: number, py: number, poly: [number, number][]): boolean => {
+    let inside = false
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j]
+      if (a[1] > py !== b[1] > py && px < ((b[0] - a[0]) * (py - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside
+    }
+    return inside
+  }
+  const kz = S?.kranz
+  const kzTerr = kz ? kz.terraces.map((t) => ({ h: t.h, r: ringOf(t.r, 1) as [number, number][] })) : []
+  const kzPeak = kz ? (ringOf(kz.peak.poly, 1) as [number, number][]) : null
+  const yScale = u * metre * 0.65
+  const baseY = (px: number, py: number): number => {
+    if (kz && kzTerr.length) {
+      if (kzPeak && pip2(px, py, kzPeak)) return (kz.peak.h * 0.45) * yScale
+      for (const t of kzTerr) if (pip2(px, py, t.r)) return (t.h * 0.45 + 6) * yScale
+      return 0
+    }
+    if (S?.terrain?.h?.length) {
+      const T = S.terrain
+      const dxW = ((px - c[0]) * metre) / T.mPerWorld
+      const dyW = ((py - c[1]) * metre) / T.mPerWorld
+      const iu = dxW / T.stepW + (T.gridN - 1) / 2
+      const iv = dyW / T.stepW + (T.gridN - 1) / 2
+      const i = Math.max(0, Math.min(T.gridN - 2, Math.floor(iu)))
+      const j = Math.max(0, Math.min(T.gridN - 2, Math.floor(iv)))
+      const fu = Math.max(0, Math.min(1, iu - i)), fv = Math.max(0, Math.min(1, iv - j))
+      const val = (T.h[j * T.gridN + i] * (1 - fu) + T.h[j * T.gridN + i + 1] * fu) * (1 - fv) + (T.h[(j + 1) * T.gridN + i] * (1 - fu) + T.h[(j + 1) * T.gridN + i + 1] * fu) * fv
+      return Math.max(0, (val - T.h0 + 18) * 0.35 * yScale)
+    }
+    return 0
+  }
+  // каменные стенки ярусов на миниатюре Химмельскранца (без сплошной серой заливки — сквозь город виден рельеф карты!)
+  if (kz && kzTerr.length) {
+    const rockCol = muted(st.stone, ground, 0.22)
+    for (let ti = kzTerr.length - 1; ti >= 0; ti--) {
+      const tr = kzTerr[ti]
+      const hTop = (tr.h * 0.45 + 6) * yScale
+      const hBot = ti === kzTerr.length - 1 ? 0 : (kzTerr[ti + 1].h * 0.45 + 6) * yScale
+      for (let i = 0; i < tr.r.length; i++) {
+        const p = tr.r[i], q = tr.r[(i + 1) % tr.r.length]
+        const ax = X(p[0]), az = Z(p[1]), bx = X(q[0]), bz = Z(q[1])
+        tri([ax, hBot, az], [bx, hBot, bz], [bx, hTop, bz], rockCol, 0.88)
+        tri([ax, hBot, az], [bx, hTop, bz], [ax, hTop, az], rockCol, 0.88)
+      }
+    }
+  }
   const pave = muted(st.pave, ground, 0.45)
   for (const f of S?.squares ?? []) {
     const r = ringOf(f, 1) as [number, number][]
     if (r.length < 3) continue
     const tris = THREE.ShapeUtils.triangulateShape(r.map(([x, z]) => new THREE.Vector2(X(x), Z(z))), [])
-    for (const [i, j, k] of tris) tri([X(r[i][0]), 0.01, Z(r[i][1])], [X(r[k][0]), 0.01, Z(r[k][1])], [X(r[j][0]), 0.01, Z(r[j][1])], pave)
+    for (const [i, j, k] of tris) tri([X(r[i][0]), baseY(r[i][0], r[i][1]) + 0.015, Z(r[i][1])], [X(r[k][0]), baseY(r[k][0], r[k][1]) + 0.015, Z(r[k][1])], [X(r[j][0]), baseY(r[j][0], r[j][1]) + 0.015, Z(r[j][1])], pave)
   }
   for (const b of rings) {
     const r = b.r
@@ -174,46 +222,48 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
     const wall = muted(b.special ? st.wall : plasters[Math.floor(rnd() * plasters.length)], ground, 0.24)
     const roof = muted(b.special ? st.tower : roofs[Math.floor(rnd() * roofs.length)], ground, 0.2)
     const ctr = centerOf(r)
-    const top = h + (ruins ? 0 : Math.min(1.0, Math.sqrt(a) * 0.1) * lift * (st.pitch + 0.2))
+    const y0 = baseY(ctr[0], ctr[1])
+    const top = y0 + h + (ruins ? 0 : Math.min(1.0, Math.sqrt(a) * 0.1) * lift * (st.pitch + 0.2))
     const cx = X(ctr[0]), cz = Z(ctr[1])
     for (let i = 0; i < r.length; i++) {
       const p = r[i], q = r[(i + 1) % r.length]
       const ax = X(p[0]), az = Z(p[1]), bx = X(q[0]), bz = Z(q[1])
       const shade = 0.8 + 0.2 * Math.abs(Math.sin(Math.atan2(bz - az, bx - ax)))
-      tri([ax, 0, az], [bx, 0, bz], [bx, h, bz], wall, shade)
-      tri([ax, 0, az], [bx, h, bz], [ax, h, az], wall, shade)
-      tri([ax, h, az], [bx, h, bz], [cx, top, cz], ruins ? wall : roof, 0.95 + 0.1 * shade)
+      tri([ax, y0, az], [bx, y0, bz], [bx, y0 + h, bz], wall, shade)
+      tri([ax, y0, az], [bx, y0 + h, bz], [ax, y0 + h, az], wall, shade)
+      tri([ax, y0 + h, az], [bx, y0 + h, bz], [cx, top, cz], ruins ? wall : roof, 0.95 + 0.1 * shade)
     }
   }
   // городские стены — тонкий гребень с редкими башнями
   const wallCol = muted(st.wall, ground, 0.3)
-  const towers: [number, number][] = []
+  const towers: [number, number, number][] = []
   for (const w of (S?.walls ?? []) as PlanLine[]) {
     const r = ringOf(w.r, 1)
     const wh = 1.1 * lift + 0.12, th = Math.max(0.035, Math.min(0.09, (w.w || 4) * u * 0.3))
     for (let i = 1; i < r.length; i++) {
       const p = r[i - 1], q = r[i]
+      const ya = baseY(p[0], p[1]), yb = baseY(q[0], q[1])
       const ax = X(p[0]), az = Z(p[1]), bx = X(q[0]), bz = Z(q[1])
       const l = Math.hypot(bx - ax, bz - az) || 1, nx = (-(bz - az) / l) * th, nz = ((bx - ax) / l) * th
       for (const [o, k] of [[1, 0.85], [-1, 1]] as const) {
-        tri([ax + nx * o, 0, az + nz * o], [bx + nx * o, 0, bz + nz * o], [bx + nx * o, wh, bz + nz * o], wallCol, k)
-        tri([ax + nx * o, 0, az + nz * o], [bx + nx * o, wh, bz + nz * o], [ax + nx * o, wh, az + nz * o], wallCol, k)
+        tri([ax + nx * o, ya, az + nz * o], [bx + nx * o, yb, bz + nz * o], [bx + nx * o, yb + wh, bz + nz * o], wallCol, k)
+        tri([ax + nx * o, ya, az + nz * o], [bx + nx * o, yb + wh, bz + nz * o], [ax + nx * o, ya + wh, az + nz * o], wallCol, k)
       }
-      tri([ax + nx, wh, az + nz], [bx - nx, wh, bz - nz], [bx + nx, wh, bz + nz], wallCol, 1.06)
-      tri([ax + nx, wh, az + nz], [ax - nx, wh, az - nz], [bx - nx, wh, bz - nz], wallCol, 1.06)
-      if (i % 3 === 0) towers.push([ax, az])
+      tri([ax + nx, ya + wh, az + nz], [bx - nx, yb + wh, bz - nz], [bx + nx, yb + wh, bz + nz], wallCol, 1.06)
+      tri([ax + nx, ya + wh, az + nz], [ax - nx, ya + wh, az - nz], [bx - nx, yb + wh, bz - nz], wallCol, 1.06)
+      if (i % 3 === 0) towers.push([ax, az, ya])
     }
   }
   // башни — восьмигранные призмы прямо в общей сетке
-  for (const [x, z] of towers) {
+  for (const [x, z, y0] of towers) {
     const tr = 0.13, th = 1.7 * lift + 0.2
     for (let i = 0; i < 8; i++) {
       const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2
-      const A = [x + Math.cos(a0) * tr, 0, z + Math.sin(a0) * tr], B = [x + Math.cos(a1) * tr, 0, z + Math.sin(a1) * tr]
-      const A2 = [A[0], th, A[2]], B2 = [B[0], th, B[2]]
+      const A = [x + Math.cos(a0) * tr, y0, z + Math.sin(a0) * tr], B = [x + Math.cos(a1) * tr, y0, z + Math.sin(a1) * tr]
+      const A2 = [A[0], y0 + th, A[2]], B2 = [B[0], y0 + th, B[2]]
       tri(A, B, B2, wallCol, 0.9)
       tri(A, B2, A2, wallCol, 0.9)
-      tri(A2, B2, [x, th + 0.12, z], wallCol, 1.05)
+      tri(A2, B2, [x, y0 + th + 0.12, z], wallCol, 1.05)
     }
   }
   // деревья: рощицами вокруг поселения и в просветах между домами — значок врастает в лес подложки
@@ -241,7 +291,8 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
       px = x; pz = z; have = true; i++
       const pine = rnd() < T.pine
       const col = muted(pine ? PINE[Math.floor(rnd() * PINE.length)] : T.leaf[Math.floor(rnd() * T.leaf.length)], ground, 0.12)
-      const rr = pine ? cr * 0.72 : cr, y0 = cr * 0.25, y1 = pine ? cr * 0.5 : cr * 1.05, y2 = pine ? cr * 3.3 : cr * 2.2
+      const rr = pine ? cr * 0.72 : cr, ty = baseY(x / u + c[0], z / u + c[1])
+      const y0 = ty + cr * 0.25, y1 = ty + (pine ? cr * 0.5 : cr * 1.05), y2 = ty + (pine ? cr * 3.3 : cr * 2.2)
       const rot = rnd() * Math.PI
       for (let k = 0; k < 6; k++) {
         const a0 = rot + (k / 6) * Math.PI * 2, a1 = rot + ((k + 1) / 6) * Math.PI * 2
@@ -307,22 +358,29 @@ function render(job: Job): Sprite {
   cv.width = SIZE
   cv.height = SIZE
   const g = cv.getContext('2d')!
-  // поляна под поселением в цвет местности: мягкая, без края, чуть темнее у домов — как утоптанная земля
-  const ex = anchor.x * SIZE, ey = anchor.y * SIZE, rx = SIZE * 0.5 * (job.fill / VIEW) * 1.25, ry = rx * 0.66
+  // поляна под поселением в цвет местности: в лесу и горах расчищает подложку под самими домами,
+  // чтобы дома не лежали поверх верхушек деревьев, а сидели в рельефе
+  const ex = anchor.x * SIZE, ey = anchor.y * SIZE, rx = SIZE * 0.5 * (job.fill / VIEW) * 0.96, ry = rx * 0.72
   g.save()
   g.translate(ex, ey)
   g.scale(1, ry / rx)
   const grad = g.createRadialGradient(0, 0, 0, 0, 0, rx)
   const rgb = (k: number): string => `${Math.round(gc.r * 255 * k)}, ${Math.round(gc.g * 255 * k)}, ${Math.round(gc.b * 255 * k)}`
-  grad.addColorStop(0, `rgba(${rgb(0.92)}, 0.5)`)
-  grad.addColorStop(0.55, `rgba(${rgb(0.96)}, 0.28)`)
+  grad.addColorStop(0, `rgba(${rgb(0.86)}, 0.56)`)
+  grad.addColorStop(0.55, `rgba(${rgb(0.94)}, 0.26)`)
   grad.addColorStop(1, `rgba(${rgb(1)}, 0)`)
   g.fillStyle = grad
   g.beginPath()
   g.arc(0, 0, rx, 0, Math.PI * 2)
   g.fill()
   g.restore()
+  g.save()
+  g.shadowColor = 'rgba(18, 22, 16, 0.28)'
+  g.shadowBlur = 4
+  g.shadowOffsetX = 1
+  g.shadowOffsetY = 2
   g.drawImage(renderer!.domElement, 0, 0)
+  g.restore()
   return { canvas: cv, ax: anchor.x, ay: anchor.y }
 }
 

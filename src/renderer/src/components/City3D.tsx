@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildCity, type CityPlace, type CityPlan, type CityWorld } from '../city3d'
+import { buildProceduralCity, DEFAULT_LAYERS, type CityDiagnostics, type LayerToggles, type ProceduralCityHandle } from '../city3d/index'
 import type { PersonInfo } from '../city3dLife'
 import { useStore } from '../store'
 import { assetUrl, loadPlan } from './ui'
@@ -17,7 +18,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
   const arrow = useRef<HTMLDivElement>(null)
   const stick = useRef<HTMLDivElement>(null)
   const state = useRef({ mode, hour: DAY, flow: false, fly: false, tour: false, needShadow: true, stickX: 0, stickY: 0 })
-  const worldRef = useRef<CityWorld | null>(null)
+  const worldRef = useRef<ProceduralCityHandle | CityWorld | null>(null)
   const bubbleEl = useRef<HTMLDivElement>(null)
   const [hour, setHourState] = useState(DAY)
   const [flow, setFlow] = useState(false)
@@ -26,6 +27,11 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
   const [clean, setClean] = useState(false)
   const [labels, setLabels] = useState(true)
   const [racesOn, setRacesOn] = useState(false)
+  const [diagOn, setDiagOn] = useState(false)
+  const [diag, setDiag] = useState<CityDiagnostics | null>(null)
+  const [layers, setLayers] = useState<LayerToggles>(DEFAULT_LAYERS)
+  const diagOnRef = useRef(false)
+  diagOnRef.current = diagOn
   const [census, setCensus] = useState<CityWorld['census']>([])
   const [met, setMet] = useState<PersonInfo | null>(null)
   const world = useStore((s) => s.world!)
@@ -59,6 +65,10 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
   }, [flow, tour, fly])
 
   useEffect(() => worldRef.current?.setLabels(labels), [labels])
+  useEffect(() => {
+    const w = worldRef.current as ProceduralCityHandle | null
+    w?.setLayers?.(layers)
+  }, [layers])
 
   useEffect(() => {
     if (!mapDef.plan || !host.current) return
@@ -67,8 +77,10 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
     let raf = 0
     let cleanup = (): void => undefined
     setStatus('Строю поселение…')
+    const tLoad0 = performance.now()
     loadPlan<CityPlan>(mapDef.plan)
       .then(async (plan) => {
+        const loadMs = Math.round(performance.now() - tLoad0)
         // дать интерфейсу показать надпись: большой город строится пару секунд
         await new Promise((r) => setTimeout(r, 40))
         if (!alive) return
@@ -87,14 +99,22 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
         // чьё поселение: состав жителей зависит от государства и культуры
         const prov = w.provinces?.find((p) => p.cityMapId === mapDef.id)
         const stateId = prov?.owners?.at(-1)?.[1] ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
-        const city = buildCity(plan, mapDef.id, { mobile, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(), state: w.states.find((q) => q.id === stateId)?.base.name ?? '', culture: prov?.culture ?? 'imperial', gov: w.states.find((q) => q.id === stateId)?.base.government ?? '' })
+        const buildOpts = { mobile, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(), state: w.states.find((q) => q.id === stateId)?.base.name ?? '', culture: prov?.culture ?? 'imperial', gov: w.states.find((q) => q.id === stateId)?.base.government ?? '', loadMs }
+        let city: ProceduralCityHandle | CityWorld
+        try {
+          city = buildProceduralCity(plan, mapDef.id, buildOpts)
+        } catch {
+          city = buildCity(plan, mapDef.id, buildOpts)
+        }
         setCensus(city.census)
         worldRef.current = city
         setMini({ w: city.size[0], h: city.size[1] })
         const cam = new THREE.PerspectiveCamera(58, 1, 0.25, 12000)
         const r = city.radius
         const aim = new THREE.Vector3(city.center[0], city.heightAt(city.center[0], city.center[1]), city.center[1])
-        cam.position.set(aim.x + r * 0.9, aim.y + Math.max(26, r * 0.62), aim.z + r * 1.15)
+        const camX = aim.x + r * 0.65, camZ = aim.z + r * 0.95
+        const camY = Math.max(aim.y + Math.max(32, r * 0.68), city.heightAt(camX, camZ) + 45)
+        cam.position.set(camX, camY, camZ)
         const orbit = new OrbitControls(cam, renderer.domElement)
         orbit.target.copy(aim)
         orbit.enableDamping = true
@@ -360,6 +380,10 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           }
           if (st.flow && ++uiTick % 20 === 0) setHourState(st.hour)
           renderer.render(city.scene, cam)
+          if (diagOnRef.current && uiTick % 25 === 0 && 'getDiagnostics' in city) {
+            setDiag(city.getDiagnostics(renderer, cam.position))
+          }
+          if (!st.flow) uiTick++
         }
         city.setTime(state.current.hour, aim)
         renderer.toneMappingExposure = city.exposure()
@@ -429,10 +453,41 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           {mode === 'walk' && <button className={fly ? 'on' : ''} onClick={() => setFly(!fly)}>{fly ? 'Приземлиться' : 'Полёт'}</button>}
           <button className={labels ? 'on' : ''} onClick={() => setLabels(!labels)}>Подписи</button>
           <button className={racesOn ? 'on' : ''} onClick={() => setRacesOn(!racesOn)}>Расы</button>
+          <button className={diagOn ? 'on' : ''} onClick={() => setDiagOn(!diagOn)}>Диагностика</button>
           <button onClick={() => setClean(true)}>Чистый вид</button>
         </div>
       ) : (
         <button className="city3d-unclean" onClick={() => setClean(false)}>Показать панель</button>
+      )}
+      {diagOn && !clean && diag && (
+        <div className="city3d-races" style={{ left: 16, right: 'auto', minWidth: 245, fontSize: 12 }}>
+          <b>Диагностика 3D-движка</b>
+          <div><span>Город:</span><em>{diag.cityId}</em></div>
+          <div><span>Профиль:</span><em>{diag.styleId} ({diag.era})</em></div>
+          <div><span>Зданий:</span><em>{diag.buildings}</em></div>
+          <div><span>Треугольников:</span><em>{diag.triangles.toLocaleString('ru-RU')}</em></div>
+          <div><span>Draw calls:</span><em>{diag.drawCalls}</em></div>
+          <div><span>Текстуры:</span><em>{diag.textures}</em></div>
+          <div><span>Уровень LOD:</span><em>{diag.activeLod}</em></div>
+          <div><span>Генерация / Загрузка:</span><em>{diag.genMs} / {diag.loadMs} мс</em></div>
+          {diag.memoryMb !== null && <div><span>Память JS:</span><em>{diag.memoryMb} МБ</em></div>}
+          {diag.errors.length > 0 && <small style={{ color: '#e57373' }}>Замечания парсера: {diag.errors.length}</small>}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 6 }}>
+            {([
+              ['buildings', 'Здания'],
+              ['roofs', 'Крыши'],
+              ['roads', 'Дороги'],
+              ['vegetation', 'Растит.'],
+              ['props', 'Декор/люди'],
+              ['lighting', 'Свет']
+            ] as [keyof LayerToggles, string][]).map(([k, lbl]) => (
+              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+                <input type="checkbox" checked={layers[k]} onChange={(e) => setLayers((p) => ({ ...p, [k]: e.target.checked }))} />
+                <span>{lbl}</span>
+              </label>
+            ))}
+          </div>
+        </div>
       )}
       {racesOn && !clean && (
         <div className="city3d-races">

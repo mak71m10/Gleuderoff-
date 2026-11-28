@@ -113,7 +113,7 @@ export function createLife(o: {
   }
 
   // ---- кто живёт в городе ----
-  const walkers = Math.min(o.mobile ? 140 : 620, Math.round(N * (o.mobile ? 0.35 : 0.65)) + 10)
+  const walkers = Math.min(o.mobile ? 160 : 1100, Math.round(N * (o.mobile ? 0.38 : 0.95)) + 16)
   const focusNow = new THREE.Vector3(o.center[0], 0, o.center[1])
   let nearR = Math.max(90, Math.min(220, o.radius * 0.6))
   const nearDoor = (): P2 => {
@@ -191,15 +191,20 @@ export function createLife(o: {
   }
   const part = (f: (b: Bucket) => void): THREE.BufferGeometry => { const b = new Bucket(); f(b); return b.geometry()! }
   const torsoG = part((b) => {
-    b.box(0, 0.8, 0, 0.44, 0.62, 0.25, '#ffffff')
-    b.box(-0.28, 0.88, 0, 0.11, 0.54, 0.13, '#ececec')
-    b.box(0.28, 0.88, 0, 0.11, 0.54, 0.13, '#ececec')
+    b.cyl(0, 0.76, 0, 0.19, 0.36, 8, '#ffffff', 0.22)
+    b.cyl(0, 1.12, 0, 0.22, 0.26, 8, '#ffffff', 0.15)
+    b.cyl(-0.25, 0.86, 0, 0.055, 0.46, 6, '#ececec', 0.06)
+    b.cyl(0.25, 0.86, 0, 0.055, 0.46, 6, '#ececec', 0.06)
   })
   const skirtG = part((b) => b.cyl(0, 0.02, 0, 0.36, 0.82, 8, '#ffffff', 0.2, false))
-  const legG = part((b) => b.box(0, -0.82, 0, 0.15, 0.82, 0.18, '#ffffff'))
-  const headG = part((b) => b.box(0, 1.42, 0, 0.27, 0.27, 0.27, '#ffffff'))
-  const hairG = part((b) => b.box(0, 1.63, -0.015, 0.3, 0.12, 0.3, '#ffffff'))
-  const longG = part((b) => b.box(0, 1.1, -0.15, 0.27, 0.56, 0.08, '#ffffff'))
+  const legG = part((b) => b.cyl(0, -0.82, 0, 0.08, 0.82, 6, '#ffffff', 0.065))
+  const headG = part((b) => {
+    b.cyl(0, 1.37, 0, 0.08, 0.09, 8, '#ffffff', 0.135)
+    b.cyl(0, 1.46, 0, 0.135, 0.12, 8, '#ffffff', 0.125)
+    b.cyl(0, 1.58, 0, 0.125, 0.06, 8, '#ffffff', 0.05)
+  })
+  const hairG = part((b) => b.cyl(0, 1.57, -0.01, 0.145, 0.1, 8, '#ffffff', 0.08))
+  const longG = part((b) => b.cyl(0, 1.12, -0.13, 0.13, 0.54, 6, '#ffffff', 0.11))
   const gearG = part((b) => {
     b.cyl(0, 1.64, 0, 0.2, 0.2, 6, '#8a8a90', 0.04, false)
     b.box(0.38, 0, 0.1, 0.05, 2.25, 0.05, '#4a3522')
@@ -280,8 +285,8 @@ export function createLife(o: {
     if (p.look) p.look.skirt = c
   })
   // самые близкие к камере жители — подробные модели с лицом, причёской и суставами
-  const DETAIL = o.mobile ? 8 : 24
-  const DETAIL_R = o.mobile ? 50 : 53 // до этого расстояния (м) житель — подробная модель, дальше — кубики
+  const DETAIL = o.mobile ? 10 : 48
+  const DETAIL_R = o.mobile ? 55 : 95 // до этого расстояния (м) житель — подробная модель, дальше — округлые фигурки
   const detailed = createPeople(scene, DETAIL)
   let near: Person[] = []
   let nearCheck = 0

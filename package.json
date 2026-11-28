@@ -48,6 +48,7 @@
     "upscale": "node scripts/upscale-map.mjs",
     "web": "vite --config vite.web.config.ts",
     "android": "node scripts/build-android.mjs",
-    "build:web": "vite build --config vite.web.config.ts && node scripts/prune-web.mjs"
+    "build:web": "vite build --config vite.web.config.ts && node scripts/prune-web.mjs",
+    "test:cities": "node scripts/test-cities.mjs"
   }
 }

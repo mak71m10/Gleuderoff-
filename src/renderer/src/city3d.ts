@@ -12,6 +12,23 @@ import { populationFor } from './city3dRaces'
  */
 
 export interface PlanLine { r: number[]; w: number }
+export interface PlanTerrain {
+  wx: number
+  wy: number
+  mPerWorld: number
+  gridN: number
+  stepW: number
+  h0: number
+  cls: number
+  h: number[]
+  land: number[]
+}
+export interface PlanKranz {
+  peak: { cx: number; cy: number; r: number; h: number; poly: number[] }
+  terraces: { name: string; h: number; r: number[] }[]
+  lifts: { name: string; main?: boolean; top: [number, number]; bot: [number, number] }[]
+  stairs: { pts: number[]; gates: number[][] }
+}
 export interface PlanScene {
   s: number
   style: string
@@ -35,6 +52,10 @@ export interface PlanScene {
   bridges?: PlanLine[]
   /** контур суши (как на 2D-плане): всё вне него — море; нет поля — суша на весь кадр */
   earth?: number[]
+  /** срез рельефа из карты мира */
+  terrain?: PlanTerrain
+  /** спецданные ярусов, подъёмников и Ступеней (Химмельскранц и аналоги) */
+  kranz?: PlanKranz
 }
 export interface CityPlan {
   w: number
@@ -112,7 +133,7 @@ export const STYLES: Record<string, Style> = {
   silva: { plaster: ['#8a6a3a', '#7a5a30', '#9a7a44', '#6a4a2c', '#8a7a50'], roof: ['#4f7a34', '#5a8a3a', '#3f6a2e', '#6a9a3e', '#5a7a3a'], timber: '#6a4a2c', stone: '#8a7a5a', wall: '#7a5a3a', shutter: ['#7a8a3a', '#a86a3a', '#8a6a3a'], pitch: 1.4, framed: false, floors: 1, grass: '#4f7a34', grass2: '#5f8a3e', dirt: '#6a5a3a', pave: '#8a7a56', lit: 0.5, conifer: 0.35, tower: '#6a4a2c' },
   elf: { plaster: ['#eef0e4', '#e4ead8', '#f3f0e2', '#dfe6d4', '#e9ecdc'], roof: ['#5a8068', '#4a7470', '#6a8a5a', '#7a9a86', '#8aa0a0'], timber: '#b59a6a', stone: '#c8c6b8', wall: '#d6d4c6', shutter: ['#5d7f5a', '#4a6a70', '#b59a6a'], pitch: 1.4, framed: false, floors: 1, grass: '#6e9a52', grass2: '#7aa65a', dirt: '#a09272', pave: '#cfcbbc', lit: 0.42, conifer: 0.25, tower: '#5a8a7a' },
   alpine: { plaster: ['#efe9dc', '#e6dccb', '#f3eee4', '#d9cfbd', '#e9e1d0'], roof: ['#4a3426', '#5a3e2c', '#3f2c20', '#6a4a34', '#46434a'], timber: '#3a2416', stone: '#8a877e', wall: '#a8a49a', shutter: ['#2f5a3a', '#8a2a22', '#2a4a6a'], pitch: 0.82, framed: true, floors: 1, grass: '#6f8f4e', grass2: '#7a9a56', dirt: '#9a8a6a', pave: '#9a958a', lit: 0.4, conifer: 1, tower: '#3f4a5a' },
-  kranz: { plaster: ['#f4f0e8', '#ebe5d8', '#f7f4ee', '#e2dacb', '#efe8da'], roof: ['#4a3426', '#5a3e2c', '#3f2c20', '#3a3a42', '#46434a'], timber: '#3a2416', stone: '#a9a598', wall: '#c8c3b6', shutter: ['#2f5a3a', '#8a2a22', '#2a4a6a'], pitch: 0.82, framed: true, floors: 1, grass: '#a6a294', grass2: '#b0ac9e', dirt: '#b8b2a2', pave: '#c4bfb2', lit: 0.4, conifer: 1, tower: '#2a3a5a' },
+  kranz: { plaster: ['#f4f0e8', '#ebe5d8', '#f7f4ee', '#e2dacb', '#efe8da'], roof: ['#4a3426', '#5a3e2c', '#3f2c20', '#3a3a42', '#46434a'], timber: '#3a2416', stone: '#8c877c', wall: '#b8b2a4', shutter: ['#2f5a3a', '#8a2a22', '#2a4a6a'], pitch: 0.85, framed: true, floors: 1, grass: '#6c7656', grass2: '#7a8460', dirt: '#857f72', pave: '#726d64', lit: 0.45, conifer: 1, tower: '#2a3a5a' },
   // Республика Чеафарал: имперский фахверк на нордской земле — светлая штукатурка, тёмные нордские крыши, серый камень
   chea: { plaster: ['#e6dcc4', '#d8cdb0', '#ece3cf', '#cfc4a8'], roof: ['#4a3a2e', '#3f3228', '#55453a', '#394048', '#4a4f54'], timber: '#3a2a1e', stone: '#7e7a72', wall: '#9c978a', shutter: ['#2f4a6a', '#6a2a22', '#3a5a3a'], pitch: 1.1, framed: true, floors: 0, grass: '#6a8348', grass2: '#748d50', dirt: '#a8997a', pave: '#a09886', lit: 0.36, conifer: 0.7, tower: '#3a3f58' },
   // Крайдонианская Лига: береговой город элеонов — светлый известняк, сине-голубые крыши, тёмное дерево у воды
@@ -420,7 +441,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     return (m[j * MS + i] * (1 - fu) + m[j * MS + i + 1] * fu) * (1 - fv) + (m[(j + 1) * MS + i] * (1 - fu) + m[(j + 1) * MS + i + 1] * fu) * fv
   }
   const earth = S.earth && S.earth.length >= 6 ? ringOf(S.earth, k) : null
-  const hasWater = waters.length > 0 || rivers.length > 0 || !!earth
+  const earthCoversFrame = earth ? [[0, 0], [W, 0], [0, H], [W, H], [W / 2, 0], [W / 2, H], [0, H / 2], [W, H / 2]].every((p) => pointIn(p as P2, earth)) : true
+  const hasWater = waters.length > 0 || rivers.length > 0 || (!!earth && !earthCoversFrame && !kranz)
   const waterIn = hasWater
     ? sampler(canvasMask((g) => {
         // море за берегом: весь кадр — вода, суша вырезается контуром
@@ -448,6 +470,39 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   const x0 = -margin, z0 = -margin, EW = W + margin * 2, EH = H + margin * 2
   const hillAmp = S.rocky ? 46 : S.hills ? 20 : 7
   const n1 = noise2(hashOf(seedName) + 3)
+  // реальный рельеф карты мира из plan.scene.terrain (если передан при генерации)
+  const T = S.terrain
+  const worldH = (x: number, z: number): number => {
+    if (!T || !T.h?.length) return 0
+    const dxW = (x - center[0]) / T.mPerWorld
+    const dzW = (z - center[1]) / T.mPerWorld
+    const u = dxW / T.stepW + (T.gridN - 1) / 2
+    const v = dzW / T.stepW + (T.gridN - 1) / 2
+    const i = Math.max(0, Math.min(T.gridN - 2, Math.floor(u)))
+    const j = Math.max(0, Math.min(T.gridN - 2, Math.floor(v)))
+    const fu = Math.max(0, Math.min(1, u - i)), fv = Math.max(0, Math.min(1, v - j))
+    const h00 = T.h[j * T.gridN + i], h10 = T.h[j * T.gridN + i + 1]
+    const h01 = T.h[(j + 1) * T.gridN + i], h11 = T.h[(j + 1) * T.gridN + i + 1]
+    const val = (h00 * (1 - fu) + h10 * fu) * (1 - fv) + (h01 * (1 - fu) + h11 * fu) * fv
+    const hScale = T.cls >= 4 ? 2.5 : S.hills ? 2.0 : 1.5
+    return (val - T.h0) * hScale
+  }
+  const kz = S.kranz
+  const kzPeak = kz ? { cx: kz.peak.cx / k, cy: kz.peak.cy / k, r: kz.peak.r / k, h: kz.peak.h, poly: ringOf(kz.peak.poly, k) } : null
+  const kzTerraces = kz ? kz.terraces.map((t) => ({ name: t.name, h: t.h, r: ringOf(t.r, k) })) : []
+  const kzLifts = kz ? kz.lifts.map((l) => ({ name: l.name, main: !!l.main, top: [l.top[0] / k, l.top[1] / k] as P2, bot: [l.bot[0] / k, l.bot[1] / k] as P2 })) : []
+  const kzStairs = kz ? { pts: ringOf(kz.stairs.pts, k), gates: kz.stairs.gates.map(([x, y, a]) => [x / k, y / k, a]) } : null
+  const polyDist2 = (p: P2, poly: P2[], closed = true): number => {
+    let m = 1e9
+    const n = closed ? poly.length : poly.length - 1
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length]
+      const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy
+      const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0
+      m = Math.min(m, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy))
+    }
+    return m
+  }
   // за краем плана берег и река продолжаются извилисто, а не прямой полосой от крайнего пикселя маски
   const waterAt = (x: number, z: number): number => {
     const d = Math.max(0, -x, x - W, -z, z - H)
@@ -490,10 +545,54 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     const hill = n1(x * f, z * f) * 0.65 + n1(x * f * 2.3 + 40, z * f * 2.3) * 0.28 + n1(x * f * 6 + 90, z * f * 6) * 0.07
     const out = 1 - smooth(0.02, 0.5, townAt(x, z))
     const edge = Math.min(1.5, Math.max(0, Math.max(-x, x - W, -z, z - H)) / margin)
-    const land = 1.1 + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) + mtn(x, z)
+    const wh = T ? worldH(x, z) * (0.28 + 0.72 * out) : 0
+    const mtnFactor = T ? (T.cls >= 4 ? 0.95 : smooth(-25, 15, worldH(x, z)) * 0.75 + 0.25) : 1
+    const baseLand = 1.1 + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) + mtn(x, z) * mtnFactor
+    // суша (вне воды) никогда не опускается ниже +0.65 м, иначе при отрицательном уклоне от карты мира дома уходят под воду
+    const land = kranz ? baseLand : Math.max(0.65, baseLand)
     const w = waterAt(x, z)
     const h = land * (1 - smooth(0.12, 0.5, w)) - 3 * smooth(0.3, 0.75, w)
     if (!kranz) return h
+    if (kz && kzPeak && kzTerraces.length) {
+      // ярусный Химмельскранц на реальном рельефе мира
+      if (pointIn([x, z], kzPeak.poly)) {
+        const d = Math.hypot(x - kzPeak.cx, z - kzPeak.cy)
+        const u = Math.max(0, 1 - d / Math.max(10, kzPeak.r))
+        return kzTerraces[0].h + (kzPeak.h - kzTerraces[0].h) * Math.pow(u, 0.65) + (n1(x * 0.06, z * 0.06) - 0.5) * 2.5
+      }
+      for (const tr of kzTerraces) {
+        if (pointIn([x, z], tr.r)) return tr.h + (n1(x * 0.04, z * 0.04) - 0.5) * 0.4
+      }
+      const outer = kzTerraces[kzTerraces.length - 1]
+      const distOut = polyDist2([x, z], outer.r, true)
+      const baseWorld = T ? worldH(x, z) * 1.55 : -140
+      // открытая панорама южного ущелья (без мешающих передних бугров), высокие зазубренные хребты на севере, востоке и западе
+      const valleySector = z > center[1] - 20 ? smooth(-20, 180, z - center[1]) * (1 - smooth(320, 720, Math.abs(x - center[0]))) : 0
+      const fm = 1 / 280
+      const rg = 1 - Math.abs(2 * n1(x * fm + 200, z * fm + 300) - 1)
+      const rg2 = 1 - Math.abs(2 * n1(x * fm * 2.4 + 70, z * fm * 2.4 + 110) - 1)
+      const rg3 = 1 - Math.abs(2 * n1(x * fm * 5.2 + 13, z * fm * 5.2 + 41) - 1)
+      const mtnMask = smooth(-120, 10, baseWorld) * smooth(70, 380, distOut) * (1 - valleySector * 0.96)
+      const peaks = (Math.pow(Math.max(0, rg - 0.15) / 0.85, 1.3) * 290 + rg2 * 110 + rg3 * 42) * mtnMask
+      const ridge = (n1(x * 0.006 + 30, z * 0.006) * 0.5 + n1(x * 0.022, z * 0.022 + 50) * 0.5 - 0.5) * 38
+      const blend = smooth(0, 95, distOut)
+      let hOut = outer.h * (1 - blend) + (baseWorld + ridge + peaks) * blend
+      // открытая долина Подошвы на юге/юго-западе
+      if (distOut > 70 && valleySector > 0.01) {
+        hOut = hOut * (1 - valleySector * 0.82) + (-170) * (valleySector * 0.82)
+      }
+      // трасса Ступеней: склон мягко подтягивается к профилю серпантина, чтобы ступени не уходили в склон
+      if (kzStairs && kzStairs.pts.length > 1) {
+        const sd = polyDist2([x, z], kzStairs.pts, false)
+        if (sd < 46) {
+          const wSt = 1 - smooth(12, 46, sd)
+          const stU = Math.max(0, Math.min(1, (z - kzStairs.pts[0][1]) / Math.max(1, kzStairs.pts[kzStairs.pts.length - 1][1] - kzStairs.pts[0][1])))
+          const stY = -170 * stU
+          hOut = hOut * (1 - wSt) + stY * wSt
+        }
+      }
+      return hOut
+    }
     const r = Math.hypot(x - center[0], z - center[1])
     // скала вершины посреди платформы
     if (r < R0) return h + PEAK * Math.pow(1 - r / R0, 1.25) * (0.86 + 0.28 * n1(x * 0.08 + 11, z * 0.08))
@@ -736,14 +835,14 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     if (mons.some((m) => pts.some((p) => inRect(m, p[0], p[1], 1.5)) || monCorners(m).some((p) => pointIn(p, b.r)))) removed[i] = 1
     // угловые и надвратные башни стоят свободно: дом, задевший башню, уступает
     if (towerSpots.some((t) => pointIn([t.x, t.z], b.r) || pts.some((p) => Math.hypot(p[0] - t.x, p[1] - t.z) < t.r))) removed[i] = 1
-    // на вершине — скала и дворец, домов там нет
-    if (kranz && Math.hypot(c[0] - center[0], c[1] - center[1]) < R0 * 1.08) removed[i] = 1
-    // за краем платформы — обрыв, домов там нет
-    if (kranz && Math.hypot(c[0] - center[0], c[1] - center[1]) > RP - 5) removed[i] = 1
+    // на вершине — скала и дворец, домов там нет (для старых планов без kz)
+    if (kranz && !kz && Math.hypot(c[0] - center[0], c[1] - center[1]) < R0 * 1.08) removed[i] = 1
+    // за краем платформы — обрыв, домов там нет (для старых планов без kz)
+    if (kranz && !kz && Math.hypot(c[0] - center[0], c[1] - center[1]) > RP - 5) removed[i] = 1
   })
   blds.forEach((b, i) => { if (!removed[i]) fillPoly(b.r, i + 1) })
   // скала посреди платформы и стена по краю — для жителей и улиц непроходимы
-  if (kranz) {
+  if (kranz && !kz) {
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
       const r = Math.hypot((i + 0.5) * cell - center[0], (j + 0.5) * cell - center[1])
       if ((r < R0 * 1.12 || r > RP - 2) && grid[j * gw + i] === 0) grid[j * gw + i] = -1
@@ -835,7 +934,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   }
 
   // ---------- земля: всё плоское рисуется на холсте ----------
-  const texMax = Math.min(opts.maxTexture, opts.mobile ? 2048 : W > 900 ? 4096 : 2048)
+  const texMax = Math.min(opts.maxTexture, opts.mobile ? 2048 : 4096)
   const tc = document.createElement('canvas')
   tc.width = texMax
   tc.height = Math.round((texMax * EH) / EW)
@@ -859,7 +958,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   g.scale(pxPerM, pxPerM)
   g.lineCap = g.lineJoin = 'round'
   // поля: борозды по длинной стороне
-  const FIELD = S.style === 'deep' ? ['#4a3f4a', '#3f4a3a', '#5a4a3a', '#46403a'] : S.style === 'styria' ? ['#7c7a58', '#6c6d4c', '#857a5a', '#5f6846'] : S.style === 'south' ? ['#c9b264', '#a9a85a', '#d0b878', '#8f9a50'] : ['#c7b35e', '#a8ab55', '#8fa24c', '#b99f58', '#7f9a48']
+  const FIELD_BASE = S.style === 'deep' ? ['#4a3f4a', '#3f4a3a', '#5a4a3a', '#46403a'] : S.style === 'styria' ? ['#5f5d42', '#52543a', '#665d44', '#4a5236'] : S.style === 'south' ? ['#9a8b52', '#828648', '#a08e5a', '#707b40'] : ['#8e844a', '#7c8244', '#6d7c3e', '#887846', '#667a3c']
+  const FIELD = FIELD_BASE.map((col) => mixHex(st.grass, col, 0.55))
   fields.forEach((r, i) => {
     const col = FIELD[i % FIELD.length]
     g.save()
@@ -906,23 +1006,67 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     g.restore()
   }
   dists.forEach((r, i) => { if (dense[i] > 0.2) speck(r, Math.min(5000, Math.abs(areaOf(r)) / 6), mixHex(st.dirt, '#3a3020', 0.4), 0.22, 0.9) })
+  // брусчатка 96×96: разноразмерные тёсаные камни со швами — для площадей, проспектов и главных улиц
+  const cobblePat = (() => {
+    const stones = document.createElement('canvas')
+    stones.width = stones.height = 96
+    const sg = stones.getContext('2d')!
+    sg.fillStyle = mixHex(st.pave, '#000', 0.34)
+    sg.fillRect(0, 0, 96, 96)
+    const RS = rng(77)
+    for (let row = 0; row < 8; row++) {
+      const y = row * 12, off = (row % 2) * 6
+      for (let c = -1; c < 8; c++) {
+        const w = 10.6 + (RS() - 0.5) * 1.4, x = c * 12 + off + 0.7
+        sg.fillStyle = mixHex(st.pave, RS() < 0.52 ? '#ffffff' : '#1a1816', RS() * 0.2)
+        sg.fillRect(x, y + 0.7, w, 10.4)
+        sg.fillStyle = 'rgba(255,255,255,0.08)'
+        sg.fillRect(x, y + 0.7, w, 1.4)
+      }
+    }
+    const p = g.createPattern(stones, 'repeat')!
+    p.setTransform(new DOMMatrix().scale(0.036))
+    return p
+  })()
   squares.forEach((r) => {
     trace(g, r)
-    g.fillStyle = st.pave
+    g.fillStyle = cobblePat
     g.fill()
-    g.strokeStyle = mixHex(st.pave, '#000', 0.3)
-    g.lineWidth = 0.8
+    g.strokeStyle = mixHex(st.stone, '#2a2622', 0.35)
+    g.lineWidth = 1.4
     g.stroke()
-    speck(r, Math.min(9000, Math.abs(areaOf(r))), mixHex(st.pave, '#000', 0.25), 0.4, 0.8)
+    g.strokeStyle = mixHex(st.pave, '#ffffff', 0.16)
+    g.lineWidth = 0.55
+    g.stroke()
+    if (Math.abs(areaOf(r)) > 500) {
+      const [cx, cy] = centerOf(r), rad = Math.min(12, Math.sqrt(Math.abs(areaOf(r))) * 0.24)
+      g.beginPath()
+      g.arc(cx, cy, rad, 0, Math.PI * 2)
+      g.strokeStyle = mixHex(st.stone, '#000', 0.22)
+      g.lineWidth = 0.9
+      g.stroke()
+    }
   })
-  // дороги: обочина, полотно, две колеи
+  // дороги: обочина, бордюр и брусчатка на городских проспектах (при N >= 120), либо накатанная колея
   const road = mixHex(st.dirt, st.grass, 0.08), rut = mixHex(st.dirt, '#2c2418', 0.45)
+  const pavedCity = N >= 120
   for (const q of roads) {
     const w = Math.max(q.w, 3.6)
     trace(g, q.r, false)
     g.strokeStyle = mixHex(st.dirt, st.grass, 0.55)
-    g.lineWidth = w + 2
+    g.lineWidth = w + 2.2
     g.stroke()
+    if (pavedCity && w >= 5.5) {
+      trace(g, q.r, false)
+      g.strokeStyle = mixHex(st.stone, '#2a2622', 0.3)
+      g.lineWidth = w + 0.7
+      g.stroke()
+      trace(g, q.r, false)
+      g.strokeStyle = cobblePat
+      g.lineWidth = w - 0.3
+      g.stroke()
+      continue
+    }
     trace(g, q.r, false)
     g.strokeStyle = road
     g.lineWidth = w
@@ -946,18 +1090,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   // улицы: мостовая на главных, утоптанная земля на переулках и дорожках к дверям
   if (streets) {
     const T = streets, mainMin = Math.max(5, Math.round(N * 0.035))
-    const stones = document.createElement('canvas')
-    stones.width = stones.height = 48
-    const sg = stones.getContext('2d')!
-    sg.fillStyle = mixHex(st.pave, '#000', 0.26)
-    sg.fillRect(0, 0, 48, 48)
-    const RS = rng(77)
-    for (let row = 0; row < 6; row++) for (let c = -1; c < 6; c++) {
-      sg.fillStyle = mixHex(st.pave, RS() < 0.5 ? '#ffffff' : '#000000', RS() * 0.16)
-      sg.fillRect(c * 8 + (row % 2) * 4 + 0.6, row * 8 + 0.6, 6.8, 6.8)
-    }
-    const pattern = g.createPattern(stones, 'repeat')!
-    pattern.setTransform(new DOMMatrix().scale(1 / Math.max(pxPerM * 0.9, 1) * (N > 150 ? 1 : 1)))
+    const pattern = cobblePat
     const klass = (q: number): number => (T.traffic[q] >= mainMin || (T.main[q] && T.traffic[q] >= 6) ? 2 : T.traffic[q] >= 3 ? 1 : 0)
     const paved = N >= 120
     const strokeClass = (c: number, width: number, style: string | CanvasPattern, alpha = 1): void => {
@@ -1026,6 +1159,21 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
         uv[q * 2] = i / GN; uv[q * 2 + 1] = 1 - j / GM
         tmp.copy(white)
         if (kranz) {
+          if (kz && kzPeak && kzTerraces.length) {
+            const darkRock = C('#5d5a52')
+            if (pointIn([x, z], kzPeak.poly)) {
+              tmp.lerp(darkRock, 0.8)
+              if (y > kzPeak.h - 12) tmp.setRGB(1.48, 1.52, 1.6)
+            } else if (!pointIn([x, z], kzTerraces[kzTerraces.length - 1].r)) {
+              const sl = Math.abs((hgrid[q + 1] ?? y) - y) + Math.abs((hgrid[q + GN + 1] ?? y) - y)
+              const meadow = smooth(-95, -175, y) * (1 - Math.min(1, (sl / (EW / GN)) * 0.65))
+              tmp.setRGB(0.42, 0.68, 0.36).lerp(darkRock, 1 - meadow)
+              const snow = smooth(8, 72, y + (n1(x * 0.03 + 5, z * 0.03) - 0.5) * 40) * (1 - Math.min(1, (sl / (EW / GN)) * 0.28))
+              tmp.lerp(new THREE.Color(1.52, 1.55, 1.64), snow * 0.94)
+            }
+            col[q * 3] = tmp.r; col[q * 3 + 1] = tmp.g; col[q * 3 + 2] = tmp.b
+            continue
+          }
           const r = Math.hypot(x - center[0], z - center[1])
           if (r < R0) { tmp.lerp(rock, 0.9); if (y > PEAK * 0.55) tmp.setRGB(1.55, 1.58, 1.65) }
           else if (r > RP) {
@@ -1055,36 +1203,38 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     groundGeo.setIndex(new THREE.BufferAttribute(idx, 1))
     groundGeo.computeVertexNormals()
   }
-  const groundMat = new THREE.MeshLambertMaterial({ map: groundTex, vertexColors: true })
-  // мелкая фактура поверх холста: вблизи земля и трава не расплываются
+  // мелкая фактура поверх холста: вблизи земля, скалы и мостовые не расплываются (также используется как bumpMap)
   const grain = (() => {
     const c = document.createElement('canvas')
-    c.width = c.height = 256
+    c.width = c.height = 512
     const q = c.getContext('2d')!
     q.fillStyle = '#808080'
-    q.fillRect(0, 0, 256, 256)
+    q.fillRect(0, 0, 512, 512)
     const RG = rng(31)
-    for (let i = 0; i < 2600; i++) {
-      const v = 95 + Math.floor(RG() * 70)
-      q.fillStyle = `rgba(${v},${v},${v},${0.25 + RG() * 0.4})`
-      const x = RG() * 256, y = RG() * 256, w = 1 + RG() * 5
-      for (const [ox, oy] of [[0, 0], [256, 0], [0, 256], [-256, 0], [0, -256]]) { q.beginPath(); q.ellipse(x + ox, y + oy, w, w * (0.4 + RG() * 0.6), RG() * 3, 0, 7); q.fill() }
+    for (let i = 0; i < 6500; i++) {
+      const v = 70 + Math.floor(RG() * 120)
+      q.fillStyle = `rgba(${v},${v},${v},${0.28 + RG() * 0.45})`
+      const x = RG() * 512, y = RG() * 512, w = 1.2 + RG() * 6.5
+      for (const [ox, oy] of [[0, 0], [512, 0], [0, 512], [-512, 0], [0, -512]]) { q.beginPath(); q.ellipse(x + ox, y + oy, w, w * (0.4 + RG() * 0.6), RG() * 3, 0, 7); q.fill() }
     }
     const t = new THREE.CanvasTexture(c)
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = 4
     return t
   })()
+  const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, vertexColors: true, roughness: 0.92, metalness: 0.02, bumpMap: grain, bumpScale: 0.65 })
   disposable.push(grain)
   // дымка слабее на высоте: вершины дальних гор видны над горизонтом
   const hazeUni = { value: new THREE.Vector2(mtnOn ? Math.max(14, mAmp * 0.15) : 1e6, mtnOn ? Math.max(40, mAmp * 0.7) : 2e6) }
   const landShader = (sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }): void => {
     sh.uniforms.uGrain = { value: grain }
     sh.uniforms.uHz = hazeUni
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGr; varying float vGy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGr = position.xz; vGy = position.y;')
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGr; varying float vGy; varying vec3 vWn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGr = position.xz; vGy = position.y; vWn = normalize(mat3(modelMatrix) * objectNormal);')
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vGr; varying float vGy; uniform sampler2D uGrain; uniform vec2 uHz;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.55 + 0.45 * texture2D(uGrain, vGr * 0.09).r + 0.45 * texture2D(uGrain, vGr * 0.31 + 0.37).r;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGr; varying float vGy; varying vec3 vWn; uniform sampler2D uGrain; uniform vec2 uHz;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat steep = smoothstep(0.16, 0.52, 1.0 - abs(vWn.y));\nfloat g1 = texture2D(uGrain, vGr * 0.08).r;\nfloat g2 = texture2D(uGrain, vGr * 0.28 + 0.37).r;\nfloat crag = abs(sin(vGr.x * 0.09 + vGy * 0.12) * cos(vGr.y * 0.08 - vGy * 0.09));\nfloat rockStrata = texture2D(uGrain, vec2((vGr.x + vGr.y) * 0.04, vGy * 0.18)).r * (0.65 + 0.45 * crag);\ndiffuseColor.rgb *= mix(0.62 + 0.34 * g1 + 0.28 * g2, 0.44 + 0.78 * rockStrata, steep);')
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat fogK = smoothstep(fogNear, fogFar, vFogDepth) * (1.0 - 0.6 * smoothstep(uHz.x, uHz.y, vGy));\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogK);\n#endif')
   }
   groundMat.onBeforeCompile = landShader as never
@@ -1133,9 +1283,31 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   disposable.push(groundGeo, groundMat)
 
   // ---------- материалы и куски города ----------
-  const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
+  const wallBumpTex = (() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 512
+    const q = c.getContext('2d')!
+    q.fillStyle = '#585858'
+    q.fillRect(0, 0, 512, 512)
+    const RW = rng(53)
+    for (let row = 0; row < 24; row++) {
+      const y = row * (512 / 24), off = (row % 2) * 21
+      for (let col = -1; col < 12; col++) {
+        const bw = 38 + Math.floor(RW() * 10), x = col * 44 + off, v = 140 + Math.floor(RW() * 68)
+        q.fillStyle = `rgb(${v},${v},${v})`
+        q.fillRect(x + 1.5, y + 1.5, bw, 512 / 24 - 3)
+        q.fillStyle = `rgba(255,255,255,0.12)`
+        q.fillRect(x + 1.5, y + 1.5, bw, 2)
+      }
+    }
+    const t = new THREE.CanvasTexture(c)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.anisotropy = 4
+    return t
+  })()
+  const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.84, metalness: 0.04, bumpMap: wallBumpTex, bumpScale: 0.42 })
   const tileTex = tileTexture()
-  const roofMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: tileTex })
+  const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, map: tileTex, roughness: 0.72, metalness: 0.06, bumpMap: tileTex, bumpScale: 0.52 })
   const glowMat = new THREE.MeshBasicMaterial({ color: '#39464f', toneMapped: false, side: THREE.DoubleSide, fog: true })
   // фактура штукатурки, камня и дерева: шум по мировым координатам, чтобы стены не были плоской заливкой
   solidMat.onBeforeCompile = ((sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }): void => {
@@ -1143,9 +1315,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position;')
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform sampler2D uGrain;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat wg = texture2D(uGrain, vec2(vWp.x + vWp.z, vWp.y) * 0.21).r * 0.6 + texture2D(uGrain, vec2(vWp.x - vWp.z, vWp.y * 1.3) * 0.67 + 0.31).r * 0.4;\ndiffuseColor.rgb *= 0.8 + 0.36 * wg;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat wg = texture2D(uGrain, vec2(vWp.x + vWp.z, vWp.y) * 0.22).r * 0.6 + texture2D(uGrain, vec2(vWp.x - vWp.z, vWp.y * 1.4) * 0.68 + 0.31).r * 0.4;\nfloat course = 0.94 + 0.06 * step(0.15, fract(vWp.y * 0.9));\ndiffuseColor.rgb *= (0.74 + 0.42 * wg) * course;')
   }) as never
-  disposable.push(solidMat, roofMat, glowMat, tileTex)
+  disposable.push(solidMat, roofMat, glowMat, tileTex, wallBumpTex)
   const CHUNK = Math.max(90, radius / 3)
   interface Chunk { solid: Bucket; roof: Bucket; glow: Bucket }
   const chunks = new Map<string, Chunk>()
@@ -1566,6 +1738,11 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
               if (!st.framed || cult !== 'human') ch.solid.box(mx, wy + wh + 0.04, mz, ww + 0.26, 0.12, 0.16, cult === 'elf' ? '#b59a6a' : mixHex(st.stone, '#000', 0.12), rot)
               ch.solid.quad(...wq(e, c - 0.035 / e.len, c + 0.035 / e.len, wy, wy + wh, 0.1), st.timber)
               ch.solid.quad(...wq(e, c - hwn, c + hwn, wy + wh * 0.55 - 0.035, wy + wh * 0.55 + 0.035, 0.1), st.timber)
+              if (idx % 2 === 0 && e.len > 4.2) {
+                const shut = mixHex(roofCol, st.timber, 0.55), sw = hwn * 0.92
+                ch.solid.quad(...wq(e, c - hwn - sw, c - hwn - 0.04 / e.len, wy, wy + wh, 0.09), shut)
+                ch.solid.quad(...wq(e, c + hwn + 0.04 / e.len, c + hwn + sw, wy, wy + wh, 0.09), shut)
+              }
             }
           }
         }
@@ -1671,8 +1848,49 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
         ch.solid.box(fx, yTop - 0.85, fz, 0.7, 0.62, 0.1, '#2b3138', rot)
       }
     }
+    // крылечки, эркеры, балконы и боковые пристройки + отличия по расе/роли (убирают вид «одинокой коробки»)
+    if (!vik && !kind && !flat && detail >= 1 && door && rx() < 0.62) {
+      const dx = (door.a[0] + door.b[0]) / 2, dz = (door.a[1] + door.b[1]) / 2, [nx, nz] = door.n
+      const rot = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0])
+      const pw = Math.min(2.6, door.len * 0.45), pd = 1.4, ph = Math.min(eave * 0.85, 3.2)
+      const px = dx + nx * (pd * 0.45), pz = dz + nz * (pd * 0.45)
+      if (gridAt(px + nx, pz + nz) === 0 && roadAt(px + nx, pz + nz) < 0.4) {
+        ch.solid.box(px, base - 0.3, pz, pw, ph, pd, mixHex(wallCol, st.stone, 0.25), rot)
+        ch.roof.box(px, base + ph - 0.1, pz, pw + 0.4, 0.28, pd + 0.4, roofCol, rot)
+      }
+    }
+    if (!vik && !kind && !flat && detail >= 2 && floors >= 2 && door && rx() < 0.35) {
+      const dx = (door.a[0] + door.b[0]) / 2, dz = (door.a[1] + door.b[1]) / 2, [nx, nz] = door.n
+      const rot = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0])
+      const bw = Math.min(3.4, door.len * 0.52), by = base + eave * 0.5
+      const bx = dx + nx * 0.65, bz = dz + nz * 0.65
+      ch.solid.box(bx, by, bz, bw, 0.16, 1.25, st.timber, rot)
+      ch.solid.box(bx + nx * 0.55, by + 0.16, bz + nz * 0.55, bw, 0.72, 0.1, st.timber, rot)
+    }
+    if (!kind && !flat && detail >= 1 && r.length === 4 && rx() < 0.45) {
+      const rot = Math.atan2(uz, ux)
+      if (cult === 'dwarf' || dwStyle) {
+        // массивные каменные контрфорсы по углам у дварфов
+        for (const p of r) ch.solid.box(p[0], base - 0.3, p[1], 0.85, eave * 0.85, 0.85, mixHex(st.stone, '#000', 0.2), rot)
+      } else if (cult === 'elf' || S.style === 'elf' || S.style === 'silva') {
+        // изящная эльфийская башенка-шпиль на углу богатых домов
+        const p = r[0]
+        ch.solid.cyl(p[0], base + eave * 0.5, p[1], 1.0, eave * 0.85, 6, wallCol)
+        ch.roof.cyl(p[0], base + eave * 1.35, p[1], 1.25, 2.8, 6, st.tower)
+      } else if (cult === 'gnome' || S.style === 'gnome') {
+        // гномья мансарда / медная башенка-фонарь на коньке
+        const [gx, gz] = fromUV((u0 + u1) / 2, 0)
+        ch.solid.cyl(gx, base + eave + rise * 0.5, gz, 0.9, 1.8, 6, st.timber)
+        ch.roof.cyl(gx, base + eave + rise * 0.5 + 1.8, gz, 1.15, 2.0, 6, mixHex('#4f8a74', roofCol, 0.4))
+      } else if (['south', 'kaya', 'lrsv', 'kalt'].includes(S.style) && door) {
+        // южный навес-пергола над входом
+        const dx = (door.a[0] + door.b[0]) / 2, dz = (door.a[1] + door.b[1]) / 2, [nx, nz] = door.n
+        const rotD = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0])
+        ch.solid.box(dx + nx * 1.1, base + 2.4, dz + nz * 1.1, Math.min(3.2, door.len * 0.6), 0.14, 1.8, st.timber, rotD)
+      }
+    }
     // двор по месту: у воды — рыбацкий, на людной улице — лавка, иногда мастерская, в деревне — огород за плетнём
-    if (!kind && detail >= 2 && door) {
+    if (!kind && detail >= 1 && door) {
       const dx = (door.a[0] + door.b[0]) / 2, dz = (door.a[1] + door.b[1]) / 2, [nx, nz] = door.n
       const rot = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0]), co = Math.cos(rot), si = Math.sin(rot)
       const free = (x: number, z: number): boolean => gridAt(x, z) === 0 && waterAt(x, z) < 0.2 && roadAt(x, z) < 0.3
@@ -1949,7 +2167,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
       const d = ((k + 0.5) * L) / n, x = sx + ux * d, z = sz + uz * d
       const top = y0 + riser * (k + 1)
       chunkAt(x, z).solid.box(x, top - 0.14, z, L / n + 0.04, 0.14, w, k % 2 ? c1 : c2, rot)
+      if (detail >= 1) chunkAt(x, z).solid.box(x - ux * (L / n) * 0.4, top - 0.02, z - uz * (L / n) * 0.4, 0.08, 0.04, w + 0.04, mixHex(c2, '#000', 0.25), rot)
     }
+    chunkAt(ex, ez).solid.box(ex + ux * 0.6, hEnd - 0.28, ez + uz * 0.6, 1.4, 0.28, w + 0.3, mixHex(c1, '#000', 0.12), rot)
     const timb = mixHex(c1, '#000', 0.15)
     for (const sg of [-1, 1]) {
       const off = sg * (w / 2 - 0.1)
@@ -2200,11 +2420,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
         // колонна-подпорка проезда, чтобы между круглой башней и аркой не было щели
         bx(sd * (pw + 0.7), 0, -3, 1.6, wh + 4.2, th + 1.6, wc)
       } else {
-        const T = kind === 'dwarf' ? 5.0 : 4.4, ht = kind === 'dwarf' ? wh + 2.4 : wh + 4
+        const T = kind === 'dwarf' ? 5.2 : 4.8, ht = kind === 'dwarf' ? wh + 2.6 : wh + 4.4
         const u = sd * (pw + T / 2)
         bx(u, 0, -3, T, ht + 3, D, wc)
         bx(u, 0, -0.2, T + 0.5, 1.4, D + 0.5, mixHex(wc, '#000', 0.16)) // цоколь
-        bx(u, 0, ht - 0.6, T + 0.8, 0.7, D + 0.8, stoneC) // карниз
+        bx(u, 0, ht - 0.6, T + 0.9, 0.7, D + 0.9, stoneC) // карниз
+        if (detail >= 1) for (const c0 of [-1.4, 0, 1.4]) bx(u + c0, D / 2 + 0.18, ht - 1.2, 0.35, 0.75, 0.35, stoneC) // машикули
         if (kind === 'human' || kind === 'dark') {
           const rh = T * (kind === 'dark' ? 1.7 : 1.3)
           s.cyl(cx + ux * u, y + ht, cz + uz * u, (T + 0.9) * 0.71, rh, 4, roofC, 0, false, rot + Math.PI / 4)
@@ -2237,9 +2458,13 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     // зубцы над проездом
     if (kind !== 'elf') for (const f of [1, -1]) crenel(chunkAt(cx, cz), [cx - ux * pw + nx * (th / 2 + 0.7) * f, cz - uz * pw + nz * (th / 2 + 0.7) * f], [cx + ux * pw + nx * (th / 2 + 0.7) * f, cz + uz * pw + nz * (th / 2 + 0.7) * f], y + top, wc, 0.4)
     else for (let q = -2; q <= 2; q++) s.cyl(cx + ux * q * 0.9, y + top, cz + uz * q * 0.9, 0.22, 1.5, 5, '#f0e8d0', 0.03)
-    // герб над аркой
+    // герб и фонари-жаровни у арки ворот
     const gh = Hs + rise + 0.55
     bx(0, th / 2 + 0.88, gh, 1.1, Math.min(1.5, top - gh - 0.1), 0.08, kind === 'dark' ? '#2a1a2a' : kind === 'elf' ? '#3e7d5c' : '#8f2f2f')
+    if (detail >= 1) for (const sd of [-1, 1]) {
+      bx(sd * (pw + 0.4), D / 2 + 0.35, 2.4, 0.28, 0.5, 0.28, '#2b2824')
+      chunkAt(cx, cz).glow.box(cx + ux * sd * (pw + 0.4) + nx * (D / 2 + 0.35), y + 2.95, cz + uz * sd * (pw + 0.4) + nz * (D / 2 + 0.35), 0.32, 0.38, 0.32, '#ffffff', rot)
+    }
     // решётка поднята под свод — проезду не мешает
     if (detail >= 1 && kind !== 'elf') {
       const nq = Math.floor((pw - 0.3) / 0.55)
@@ -2661,21 +2886,33 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
         fillLine([[cx - gw / 2, cz], [cx - gw / 2 + pw, cz]], gd + 1, N + 2 + si)
         fillLine([[cx + gw / 2 - pw, cz], [cx + gw / 2, cz]], gd + 1, N + 2 + si)
       } else if (si === garefSq && S.style === 'lyria') {
-        // Стена Трёх Тысяч: длинная мраморная стена с рядами светящихся табличек, 31 пилястр, тыльная сторона заложена кирпичом, жаровни по краям
-        const len = Math.max(14, Math.min(28, Math.sqrt(area) * 0.8)), cols = Math.floor(len / 0.95)
-        ch.solid.box(cx, y, cz, len + 2, 0.5, 4.4, mixHex(st.stone, '#000', 0.12), si)
-        ch.solid.box(cx, y + 0.5, cz, len, 5.2, 1.5, '#f0eadb', si)
-        ch.solid.box(cx, y + 5.7, cz, len + 0.6, 0.5, 2.1, '#d8d0bc', si)
-        ch.solid.box(cx, y + 0.5, cz - 1.05, len, 4.6, 0.5, '#8a4a38', si)
-        for (let k = 0; k <= cols; k++) ch.solid.box(cx - len / 2 + (k / cols) * len, y + 0.5, cz + 0.78, 0.18, 5.2, 0.14, '#cfc6b4', si)
-        const rr = rng(hashOf(seedName) + si + 7)
-        for (let row = 0; row < 3; row++) for (let k = 0; k < cols; k++) {
-          const tx = cx - len / 2 + (k + 0.5) * (len / cols), ty = y + 1.2 + row * 1.5
-          if (rr() < 0.17) ch.solid.box(tx, ty, cz + 0.8, 0.5, 0.7, 0.08, '#4a4234', si)
-          else ch.glow.box(tx, ty, cz + 0.8, 0.5, 0.7, 0.08, '#ffffff', si)
+        // Стена Трёх Тысяч (только в столице с ней) или компактная мраморная стела памяти в городах с Домом Имён
+        const hasWall3k = [...marks.values()].some((nm) => /Стена Трёх Тысяч/i.test(nm))
+        if (!hasWall3k) {
+          ch.solid.cyl(cx, y, cz, 2.4, 0.55, 8, mixHex(st.stone, '#000', 0.12))
+          ch.solid.box(cx, y + 0.55, cz, 1.4, 4.6, 1.4, '#f0eadb', si)
+          ch.solid.box(cx, y + 5.15, cz, 1.7, 0.4, 1.7, '#d8d0bc', si)
+          ch.glow.box(cx, y + 2.8, cz, 1.46, 1.8, 0.9, '#ffffff', si)
+          fillLine([[cx - 2.4, cz], [cx + 2.4, cz]], 4.8, N + 2 + si)
+        } else {
+          const ob = obbOf(r), rotW = Math.atan2(ob.uz, ob.ux)
+          const len = Math.max(10, Math.min(ob.L * 0.65, 24)), cols = Math.floor(len / 0.95)
+          const ca = Math.cos(rotW), sa = Math.sin(rotW)
+          const pt = (u: number, v: number): [number, number] => [cx + u * ca - v * sa, cz + u * sa + v * ca]
+          ch.solid.box(cx, y, cz, len + 2, 0.5, 4.4, mixHex(st.stone, '#000', 0.12), rotW)
+          ch.solid.box(cx, y + 0.5, cz, len, 5.2, 1.5, '#f0eadb', rotW)
+          ch.solid.box(cx, y + 5.7, cz, len + 0.6, 0.5, 2.1, '#d8d0bc', rotW)
+          { const [bx, bz] = pt(0, -1.05); ch.solid.box(bx, y + 0.5, bz, len, 4.6, 0.5, '#8a4a38', rotW) }
+          for (let k = 0; k <= cols; k++) { const [px, pz] = pt(-len / 2 + (k / cols) * len, 0.78); ch.solid.box(px, y + 0.5, pz, 0.18, 5.2, 0.14, '#cfc6b4', rotW) }
+          const rr = rng(hashOf(seedName) + si + 7)
+          for (let row = 0; row < 3; row++) for (let k = 0; k < cols; k++) {
+            const [tx, tz] = pt(-len / 2 + (k + 0.5) * (len / cols), 0.8), ty = y + 1.2 + row * 1.5
+            if (rr() < 0.17) ch.solid.box(tx, ty, tz, 0.5, 0.7, 0.08, '#4a4234', rotW)
+            else ch.glow.box(tx, ty, tz, 0.5, 0.7, 0.08, '#ffffff', rotW)
+          }
+          for (const sx2 of [-1, 1]) { const [bx, bz] = pt(sx2 * (len / 2 + 1.3), 1.4); ch.solid.cyl(bx, y, bz, 0.55, 1.1, 8, st.stone); ch.glow.box(bx, y + 1.1, bz, 0.7, 0.5, 0.7, '#ffffff', rotW) }
+          fillLine([pt(-len / 2, 0), pt(len / 2, 0)], 5, N + 2 + si)
         }
-        for (const sx2 of [-1, 1]) { ch.solid.cyl(cx + sx2 * (len / 2 + 1.3), y, cz + 1.4, 0.55, 1.1, 8, st.stone); ch.glow.box(cx + sx2 * (len / 2 + 1.3), y + 1.1, cz + 1.4, 0.7, 0.5, 0.7, '#ffffff', si) }
-        fillLine([[cx - len / 2, cz], [cx + len / 2, cz]], 5, N + 2 + si)
       } else if (si === garefSq && S.style === 'temer') {
         // Очаг Крова Темерии: зал с вечно открытым порталом, фонарь над дверью, печная башня с огнём и скамьи приюта
         ch.solid.box(cx, y, cz, 13, 1.0, 13, mixHex(st.stone, '#000', 0.1), si)
@@ -3053,6 +3290,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     }
     const stalls = Math.min(detail >= 1 ? 14 : 0, Math.floor(Math.sqrt(area) / 3.2))
     const rad = Math.sqrt(area) * 0.3
+    if (area > 500 && detail >= 1) {
+      for (let i = 0; i < 4; i++) {
+        const a = si + i * Math.PI * 0.5 + 0.35, bx = cx + Math.cos(a) * 5.8, bz = cz + Math.sin(a) * 5.8
+        if (pointIn([bx, bz], r) && gridAt(bx, bz) === 0) ch.solid.box(bx, y, bz, 2.2, 0.48, 0.65, st.timber, a + Math.PI / 2)
+      }
+    }
     for (let i = 0; i < stalls; i++) {
       const a = (i / stalls) * 6.283 + si, sx = cx + Math.cos(a) * rad, sz = cz + Math.sin(a) * rad
       if (!pointIn([sx, sz], r) || gridAt(sx, sz) !== 0) continue
@@ -3086,7 +3329,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     if (x < x0 || z < z0 || x > x0 + EW || z > z0 + EH) continue
     const y = heightAt(x, z)
     // город на вершине: ели только на склонах под платформой
-    if (kranz ? Math.hypot(x - center[0], z - center[1]) < RP + 8 || y > -DROP * 0.5 || y < -DROP * 1.1 : y < 0.5 || y > 34 || gridAt(x, z) !== 0) continue
+    if (kranz && kz ? (y > 42 || gridAt(x, z) !== 0 || (y > -55 && R() > 0.28)) : kranz ? Math.hypot(x - center[0], z - center[1]) < RP + 8 || y > -DROP * 0.5 || y < -DROP * 1.1 : y < 0.5 || y > 34 || gridAt(x, z) !== 0) continue
     const inPlan = x >= 0 && z >= 0 && x <= W && z <= H
     if (inPlan && paved(x, z) > 0.25) continue
     const d = Math.hypot(x - center[0], z - center[1]) / radius
@@ -3228,7 +3471,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   }
 
   // ---------- вода ----------
-  const waterUni = { uT: { value: 0 }, uDeep: { value: new THREE.Color('#2c6580') }, uSky: { value: new THREE.Color('#9fc8d8') }, uFog: { value: new THREE.Color() }, uNear: { value: 1 }, uFar: { value: 2 }, uDay: { value: 1 } }
+  const waterUni = { uT: { value: 0 }, uDeep: { value: new THREE.Color('#235872') }, uSky: { value: new THREE.Color('#9fc8d8') }, uFog: { value: new THREE.Color() }, uNear: { value: 1 }, uFar: { value: 2 }, uDay: { value: 1 }, uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.4).normalize() } }
   if (hasWater) {
     const geo = new THREE.PlaneGeometry(Math.max(EW * 1.5, EW + SKIRT * 2.1), Math.max(EH * 1.5, EH + SKIRT * 2.1))
     geo.rotateX(-Math.PI / 2)
@@ -3237,17 +3480,24 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
       uniforms: waterUni,
       transparent: true,
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `uniform float uT,uNear,uFar,uDay; uniform vec3 uDeep,uSky,uFog; varying vec3 vW;
+      fragmentShader: `uniform float uT,uNear,uFar,uDay; uniform vec3 uDeep,uSky,uFog,uSunDir; varying vec3 vW;
         void main(){
-          vec3 v = cameraPosition - vW; float d = length(v); v /= d;
-          float a = sin(vW.x*0.35+uT*0.9)+sin(vW.z*0.42-uT*0.7)+0.6*sin((vW.x+vW.z)*0.9+uT*1.4)+0.35*sin((vW.x-vW.z)*2.1-uT*1.9);
-          vec3 n = normalize(vec3(cos(vW.x*0.35+uT)*0.04, 1.0, cos(vW.z*0.42-uT)*0.04));
-          float f = pow(1.0-max(dot(v,n),0.0),3.0);
-          float near = exp(-d/260.0);
-          vec3 c = mix(uDeep, uSky, clamp(f*0.9+a*0.035*near,0.0,1.0));
-          c += vec3(0.9)*uDay*smoothstep(2.05,2.5,a)*0.16*near;
+          vec3 v = normalize(cameraPosition - vW); float d = length(cameraPosition - vW);
+          float w1 = sin(vW.x*0.32+uT*1.05)*cos(vW.z*0.28-uT*0.75);
+          float w2 = sin((vW.x+vW.z)*0.75+uT*1.45)+0.55*cos((vW.x*0.9-vW.z*1.2)-uT*1.85);
+          float w3 = sin(vW.x*2.4+uT*2.2)*sin(vW.z*2.1-uT*1.9);
+          float a = w1*0.9 + w2*0.65 + w3*0.35;
+          vec3 n = normalize(vec3(cos(vW.x*0.32+uT*1.05)*0.055 + cos((vW.x+vW.z)*0.75+uT*1.45)*0.035, 1.0, sin(vW.z*0.28-uT*0.75)*0.055 + sin((vW.x*0.9-vW.z*1.2)-uT*1.85)*0.035));
+          float fres = pow(1.0-max(dot(v,n),0.0),3.2);
+          float near = exp(-d/340.0);
+          vec3 shallow = mix(uDeep, vec3(0.24, 0.56, 0.62), 0.32);
+          vec3 base = mix(uDeep, shallow, 0.35 + 0.25*sin(vW.x*0.04+vW.z*0.03));
+          vec3 c = mix(base, uSky, clamp(fres*0.92 + a*0.04*near, 0.0, 1.0));
+          vec3 h = normalize(uSunDir + v);
+          float spec = pow(max(dot(n, h), 0.0), 72.0) * uDay * 0.85 * near;
+          c += vec3(1.0, 0.96, 0.88) * (spec + smoothstep(1.35, 1.85, a)*0.12*uDay*near);
           float fg = clamp((d-uNear)/(uFar-uNear),0.0,1.0);
-          gl_FragColor = vec4(mix(c,uFog,fg), mix(0.9,1.0,fg));
+          gl_FragColor = vec4(mix(c,uFog,fg), mix(0.91,1.0,fg));
           #include <colorspace_fragment>
         }`
     })
@@ -3648,7 +3898,132 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     const wallB = new Bucket(), roofB = new Bucket(), lit = new Bucket(), huts = new Bucket(), cableB = new Bucket()
     const stone = mixHex(st.stone, '#7a766c', 0.3), stone2 = mixHex(st.stone, '#ffffff', 0.18)
     const at = (a: number, r: number): [number, number] => [center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r]
-    // стена платформы: от склона до парапета, с контрфорсами и зубцами
+    if (kz && kzPeak && kzTerraces.length) {
+      // многоярусные подпорные стены террас (Венец, Карниз, Террасы) с контрфорсами и зубцами
+      for (let ti = 0; ti < kzTerraces.length; ti++) {
+        const tr = kzTerraces[ti]
+        const n = tr.r.length
+        const isOuter = ti === kzTerraces.length - 1
+        for (let i = 0; i < n; i++) {
+          const p0 = tr.r[i], p1 = tr.r[(i + 1) % n]
+          const dx = p1[0] - p0[0], dz = p1[1] - p0[1], L = Math.hypot(dx, dz) || 1
+          const nx = dz / L, nz = -dx / L // наружу
+          const top = tr.h + (isOuter ? 2.2 : 1.2)
+          const bot0 = heightAt(p0[0] + nx * 6, p0[1] + nz * 6) - (isOuter ? 14 : 4)
+          const bot1 = heightAt(p1[0] + nx * 6, p1[1] + nz * 6) - (isOuter ? 14 : 4)
+          wallB.quad([p0[0], bot0, p0[1]], [p1[0], bot1, p1[1]], [p1[0], top, p1[1]], [p0[0], top, p0[1]], i % 2 ? stone : stone2, 0.9)
+          // парапет сверху
+          const xi0 = p0[0] - nx * 1.4, zi0 = p0[1] - nz * 1.4
+          const xi1 = p1[0] - nx * 1.4, zi1 = p1[1] - nz * 1.4
+          wallB.quad([p0[0], top, p0[1]], [p1[0], top, p1[1]], [xi1, top, zi1], [xi0, top, zi0], stone2, 1.05)
+          if (isOuter && i % 2 === 0) wallB.box((p0[0] + p1[0]) / 2, top + 0.4, (p0[1] + p1[1]) / 2, 1.5, 1.0, 2.2, stone2, -Math.atan2(dz, dx))
+          if (i % 4 === 0) {
+            const bx = p0[0] + nx * 2.5, bz = p0[1] + nz * 2.5
+            const bh = Math.max(4, top - bot0 - 1)
+            wallB.box(bx, bot0, bz, 3.6, bh, 5.2, stone, -Math.atan2(dz, dx))
+          }
+        }
+      }
+      // скальный пик Химмельсхорна в центре и Дворец Адлерхорнов на вершине
+      const pkC: P2 = [kzPeak.cx, kzPeak.cy]
+      for (let i = 0; i < 28; i++) {
+        const a = kr() * Math.PI * 2, d = kzPeak.r * (0.2 + kr() * 0.72)
+        const x = pkC[0] + Math.cos(a) * d, z = pkC[1] + Math.sin(a) * d, g = heightAt(x, z)
+        wallB.cyl(x, g - 5, z, 3.5 + kr() * 5.5, 8 + kr() * 14, 5, mixHex('#7d7a70', '#9a968a', kr()), 0, false, kr() * 3)
+      }
+      const topY = heightAt(pkC[0], pkC[1])
+      const keep = (x: number, z: number, w: number, h: number, roofH: number, col: string, rot = 0): void => {
+        wallB.box(x, topY - 8, z, w, h + 8, w, col, rot)
+        roofB.cyl(x, topY + h, z, w * 0.78, roofH, 4, st.roof[0], 0, false, rot + Math.PI / 4)
+        for (let k = 0; k < 4; k++) lit.box(x + Math.cos(rot + k * 1.571) * (w / 2 + 0.05), topY + h * 0.62, z + Math.sin(rot + k * 1.571) * (w / 2 + 0.05), 0.9, 1.5, 0.15, '#ffffff', rot + k * 1.571 + 1.571)
+      }
+      wallB.box(pkC[0], topY - 2, pkC[1], 32, 7, 32, stone2)
+      keep(pkC[0], pkC[1], 14, 20, 15, '#efeae0')
+      for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * 1.571; keep(pkC[0] + Math.cos(a) * 12, pkC[1] + Math.sin(a) * 12, 6, 24, 12, '#e8e2d4', a) }
+      keep(pkC[0] + 3.5, pkC[1] - 3.5, 5, 38, 14, '#f4f0e8')
+      // Ступени и 7 ворот-застав на серпантине к Подошве (каменные марши, парапеты, арочные заставы с фонарями)
+      if (kzStairs && kzStairs.pts.length > 1) {
+        for (let s = 1; s < kzStairs.pts.length; s++) {
+          const a = kzStairs.pts[s - 1], b = kzStairs.pts[s]
+          const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+          const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ang = -Math.atan2(uz, ux)
+          const steps = Math.max(5, Math.floor(L / 2.2))
+          for (let q = 0; q < steps; q++) {
+            const t = (q + 0.5) / steps, sx = a[0] + (b[0] - a[0]) * t, sz = a[1] + (b[1] - a[1]) * t
+            const sy = heightAt(sx, sz)
+            wallB.box(sx, sy - 1.2, sz, 2.5, 1.6, 6.4, stone, ang)
+            // боковые каменные парапеты
+            wallB.box(sx - uz * 3.1, sy + 0.3, sz + ux * 3.1, 2.4, 1.1, 0.7, stone2, ang)
+            wallB.box(sx + uz * 3.1, sy + 0.3, sz - ux * 3.1, 2.4, 1.1, 0.7, stone2, ang)
+          }
+        }
+        for (const [gx, gz, ga] of kzStairs.gates) {
+          const gy = heightAt(gx, gz)
+          const px = -Math.sin(ga), pz = Math.cos(ga)
+          wallB.box(gx + px * 4.2, gy - 1.5, gz + pz * 4.2, 4.0, 9.5, 3.6, stone2, -ga)
+          wallB.box(gx - px * 4.2, gy - 1.5, gz - pz * 4.2, 4.0, 9.5, 3.6, stone2, -ga)
+          roofB.cyl(gx + px * 4.2, gy + 8.0, gz + pz * 4.2, 2.7, 3.6, 4, st.roof[0], 0, false, -ga + Math.PI / 4)
+          roofB.cyl(gx - px * 4.2, gy + 8.0, gz - pz * 4.2, 2.7, 3.6, 4, st.roof[0], 0, false, -ga + Math.PI / 4)
+          wallB.box(gx, gy + 5.2, gz, 3.8, 3.0, 10.6, stone, -ga)
+          lit.box(gx + px * 2.8, gy + 3.2, gz + pz * 2.8, 0.6, 0.9, 0.6, '#ffffff', -ga)
+          lit.box(gx - px * 2.8, gy + 3.2, gz - pz * 2.8, 0.6, 0.9, 0.6, '#ffffff', -ga)
+        }
+      }
+      // Канатные подъёмники (Великий Ворот, Белый Ворот, Рудный Ворот) точно по координатам плана
+      const cableMat = new THREE.MeshBasicMaterial({ color: '#2a2622', fog: true, side: THREE.DoubleSide })
+      const gondGeo = new THREE.BoxGeometry(4.2, 3.6, 5.4)
+      const gondMat = new THREE.MeshLambertMaterial({ color: '#6a4a30' })
+      disposable.push(cableMat, gondGeo, gondMat)
+      for (const lf of kzLifts) {
+        const [tx, tz] = lf.top, [bx, bz] = lf.bot
+        const ty = heightAt(tx, tz), by = heightAt(bx, bz)
+        const a = Math.atan2(bz - tz, bx - tx)
+        for (const [x, z, y, big] of [[tx, tz, ty, true], [bx, bz, by, false]] as [number, number, number, boolean][]) {
+          huts.box(x, y - 3, z, 10, 8, 8, stone, -a)
+          huts.box(x, y + 5, z, 10.4, 4.5, 8.4, st.timber, -a)
+          roofB.cyl(x, y + 9.5, z, 8.0, 4.2, 4, st.roof[1], 0, false, -a + Math.PI / 4)
+          huts.cyl(x - Math.sin(a) * 4.2, y + 3.2, z + Math.cos(a) * 4.2, 3.6, 0.6, 14, '#3a2a1e', 3.6, true)
+          if (big) lit.box(x, y + 2.2, z, 1.1, 1.5, 8.6, '#ffffff', -a)
+        }
+        for (const off of [-1.5, 1.5]) {
+          const ox = -Math.sin(a) * off, oz = Math.cos(a) * off
+          const A = new THREE.Vector3(tx + ox, ty + 7.5, tz + oz), B = new THREE.Vector3(bx + ox, by + 7.5, bz + oz)
+          const sag = A.distanceTo(B) * 0.055
+          const STEPS = 32
+          const P = (t: number): THREE.Vector3 => new THREE.Vector3().lerpVectors(A, B, t).add(new THREE.Vector3(0, -sag * 4 * t * (1 - t), 0))
+          for (let k = 0; k < STEPS; k++) {
+            const p = P(k / STEPS), q = P((k + 1) / STEPS)
+            cableB.quad([p.x, p.y, p.z], [q.x, q.y, q.z], [q.x, q.y + 0.6, q.z], [p.x, p.y + 0.6, p.z], '#2a2622')
+          }
+          for (let k = 0; k < 4; k++) {
+            const m = new THREE.Mesh(gondGeo, gondMat)
+            m.castShadow = true; m.rotation.y = -a; scene.add(m)
+            gondolas.push({ mesh: m, a: A, b: B, sag, ph: k / 4 + (off > 0 ? 0.125 : 0), sp: (off > 0 ? 1 : -1) * 0.012 })
+          }
+        }
+        // Штольни и рудные отвалы у нижних станций в Подошве
+        huts.box(bx + 14, by - 2, bz - 10, 6, 7, 3, '#4a4038', -a)
+        huts.box(bx + 14, by - 2, bz - 10, 3.6, 5, 3.4, '#0e0c0a', -a)
+        huts.cyl(bx - 16, by - 2, bz + 12, 11, 7, 7, '#6e6a62', 0, false, kr() * 3)
+      }
+      for (const [b, m, sh] of [[wallB, solidMat, true], [roofB, roofMat, true], [huts, solidMat, true], [lit, glowMat, false], [cableB, cableMat, false]] as [Bucket, THREE.Material, boolean][]) {
+        const g = b.geometry(); if (!g) continue
+        const mesh = new THREE.Mesh(g, m); mesh.castShadow = sh; mesh.receiveShadow = sh; scene.add(mesh); disposable.push(g)
+      }
+      const lowMat = new THREE.SpriteMaterial({ map: dot, color: '#ffffff', transparent: true, opacity: 0.65, depthWrite: false, fog: false })
+      disposable.push(lowMat)
+      for (let i = 0; i < (opts.mobile ? 20 : 45); i++) {
+        const a = kr() * Math.PI * 2, d = 580 + kr() * 520
+        const sp = new THREE.Sprite(lowMat)
+        const [x, z] = at(a, d)
+        sp.position.set(x, -95 - kr() * 65, z)
+        const w = 80 + kr() * 130
+        sp.scale.set(w, w * 0.3, 1); clouds.add(sp)
+      }
+      fog.near = Math.max(fog.near, 420); fog.far = Math.max(fog.far, 1800)
+      waterUni.uNear.value = fog.near; waterUni.uFar.value = fog.far
+    } else {
+    // старая стена платформы (для прочих kranz без kz)
     const SEG = 180
     for (let i = 0; i < SEG; i++) {
       const a0 = (i / SEG) * Math.PI * 2, a1 = ((i + 1) / SEG) * Math.PI * 2
@@ -3772,6 +4147,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     fog.far = Math.max(fog.far, (RP + DROP * 2) * 2.2)
     waterUni.uNear.value = fog.near
     waterUni.uFar.value = fog.far
+    }
   }
 
   const KEY = {
@@ -3809,6 +4185,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     const flip = elev > 0.02 ? 1 : -1
     const dir = new THREE.Vector3(Math.cos(az) * flip, up * 1.15, Math.sin(az) * 0.6 * flip + 0.35).normalize()
     skyUni.uSun.value.copy(dir)
+    waterUni.uSunDir.value.copy(dir)
     sun.color.set(k.sun)
     sun.intensity = k.sunK
     const span = Math.min(radius * 1.25 + 60, focus.y > 30 ? radius * 1.25 + 60 : 200)
@@ -3946,7 +4323,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     heightAt,
     // на вершине ходить можно только по платформе: ни на скалу в середине, ни за край стены
     walkable: (x, z) => {
-      if (kranz) { const r = Math.hypot(x - center[0], z - center[1]); if (r < R0 * 1.08 || r > RP - 2) return false }
+      if (kranz && !kz) { const r = Math.hypot(x - center[0], z - center[1]); if (r < R0 * 1.08 || r > RP - 2) return false }
       const v = gridAt(x, z)
       return (v === 0 || v === -3) && !gateShut(x, z)
     },
@@ -3959,7 +4336,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
         if (h !== null && h <= y + 0.8 && (best === null || h > best)) best = h
       }
       if (best !== null) return best
-      if (kranz) { const r = Math.hypot(x - center[0], z - center[1]); if (r < R0 * 1.08 || r > RP - 2) return null }
+      if (kranz && !kz) { const r = Math.hypot(x - center[0], z - center[1]); if (r < R0 * 1.08 || r > RP - 2) return null }
       const v = gridAt(x, z)
       if ((v !== 0 && v !== -3) || gateShut(x, z)) return null
       return Math.max(heightAt(x, z), v === -3 ? bridgeAt(x, z) ?? DECK : -99)
@@ -3967,11 +4344,11 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     pick,
     buildingTop: (i) => { const m = monAt.get(i); if (m) return [m.x, tops[i], m.z]; const b = blds[i]; if (!b) return null; const c = centerOf(b.r); return [c[0], tops[i], c[1]] },
     spawn: () => {
-      const s = kranz ? at0(R0 * 1.5, 0) : squares[0] ? centerOf(squares[0]) : roads[0]?.r.length ? roads[0].r[Math.floor(roads[0].r.length / 2)] : center
+      const s = kz ? (squares[0] ? centerOf(squares[0]) : at0(70, 0)) : kranz ? at0(R0 * 1.5, 0) : squares[0] ? centerOf(squares[0]) : roads[0]?.r.length ? roads[0].r[Math.floor(roads[0].r.length / 2)] : center
       // свободное место с запасом вокруг, чтобы не начать прогулку носом в колодец или прилавок
       const clear = (x: number, z: number): boolean => { for (let i = 0; i < 8; i++) if (gridAt(x + Math.cos(i * 0.785) * 3, z + Math.sin(i * 0.785) * 3) !== 0) return false; return gridAt(x, z) === 0 && heightAt(x, z) > 0.2 }
       // город на вершине: начинаем на платформе, на кольце вокруг скалы, а не на самой скале
-      if (kranz) {
+      if (kranz && !kz) {
         for (let rad = R0 * 1.4; rad < RP - 8; rad += cell * 2) for (let i = 0; i < 24; i++) {
           const x = center[0] + Math.cos((i / 24) * 6.283) * rad, z = center[1] + Math.sin((i / 24) * 6.283) * rad
           if (clear(x, z)) return [x, z]
