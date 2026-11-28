@@ -41,7 +41,13 @@ import { RoadView } from './Road'
 import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases'] as const
+import { VeilsView } from './Veils'
+import { SkyView } from './Sky'
+import { ThreadsView } from './Threads'
+import { HoardView } from './Hoard'
+import { OasesView } from './Oases'
+
 
 /** есть ли у организации свой экран-механика власти */
 export const hasPowerScreen = (f: Entry['base']): boolean => KEYS.some((k) => !!f[k])
@@ -90,6 +96,11 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.mouths && <MouthsView data={f.mouths} onOpen={onOpen} />}
       {f.road && <RoadView data={f.road} onOpen={onOpen} />}
       {f.parishes && <ParishesView data={f.parishes} onOpen={onOpen} />}
+      {f.veils && <VeilsView data={f.veils} onOpen={onOpen} />}
+      {f.sky && <SkyView data={f.sky} onOpen={onOpen} />}
+      {f.threads && <ThreadsView data={f.threads} onOpen={onOpen} />}
+      {f.hoard && <HoardView data={f.hoard} onOpen={onOpen} />}
+      {f.oases && <OasesView data={f.oases} onOpen={onOpen} />}
     </OrganContext.Provider>
   )
 }

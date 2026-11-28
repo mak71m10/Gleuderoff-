@@ -1174,6 +1174,31 @@ async function migrateWorld(dir: string): Promise<void> {
     const un = user.entries.find((e: Json) => e.id === 'lore-obl-orders')
     if (dn && un) un.base.body = dn.base.body
   }
+  // v77–v81: волна А — пять стран вне Лоры (scripts/volna-apply.mjs): О'Ндар Хаэль («Красные нити»), Великая Восточная
+  // Башня («Книга Неба»), Пираты («Двенадцать клочьев»), Церковь Тьмы («Безликий престол»), Пустошь Наллы (колодцы без власти)
+  for (const [v, name, pre] of [[77, "О'Ндар Хаэль", 'od'], [78, 'Великая Восточная Башня', 'et'], [79, 'Пираты', 'pi'], [80, 'Церковь Тьмы', 'ct'], [81, 'Пустошь Наллы', 'pn']] as const) {
+    if ((user.version ?? 1) >= v) continue
+    moveCountry(name, pre)
+    // население, промыслы и амбары земель этой страны, её отношения с соседями
+    const ds = (def.states ?? []).find((s: Json) => s.base.name === name)
+    if (!ds) continue
+    const dp = new Map<number, Json>((def.provinces ?? []).map((p: Json) => [p.id, p]))
+    const areas = new Set<string>()
+    for (const p of user.provinces ?? []) {
+      const d = dp.get(p.id)
+      if (!d || d.owners?.at(-1)?.[1] !== ds.id) continue
+      if (d.res) { p.res = structuredClone(d.res); p.pop = d.pop }
+      areas.add(p.areaId)
+    }
+    const da = new Map<string, Json>((def.adminRegions ?? []).map((a: Json) => [a.id, a]))
+    for (const a of user.adminRegions ?? []) { const d = da.get(a.id); if (areas.has(a.id) && d?.econ) a.econ = structuredClone(d.econ) }
+    const mine = (r: Json) => r.a === ds.id || r.b === ds.id
+    const pair = (r: Json) => [r.a, r.b].sort().join('|')
+    // записи мастера («с даты») не трогаем — меняем только то, что было посчитано из лора
+    const kept = (user.relations ?? []).filter((r: Json) => !mine(r) || r.source === 'master')
+    const have = new Set(kept.map(pair))
+    user.relations = [...kept, ...structuredClone((def.relations ?? []).filter((r: Json) => mine(r) && !have.has(pair(r))))]
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

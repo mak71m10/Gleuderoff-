@@ -361,7 +361,10 @@ for (const st of W.states) {
   const setCmd = (f, e) => { f.cmd = { name: e.base.name, trait: f.cmd?.trait ?? pick(CMD_TRAITS), entryId: e.id }; usedCmd.add(e.id) }
   for (const [fname, cname] of Object.entries(AL?.cmd ?? {})) {
     const e = chars.find((x) => x.base.name.includes(cname)) ?? W.entries.find((x) => x.kind === 'character' && x.base.name.includes(cname))
-    for (const f of formations.filter((x) => x.name === fname)) if (e) setCmd(f, e)
+    for (const f of formations.filter((x) => x.name === fname)) {
+      if (cname === 'командира нет') f.cmd = { name: cname, trait: f.cmd?.trait ?? pick(CMD_TRAITS) }
+      else if (e) setCmd(f, e)
+    }
   }
   const closed = /\(\s*\d{3,4}\s*[–-]\s*\d{3,4}\s*\)/
   for (const f of formations) {

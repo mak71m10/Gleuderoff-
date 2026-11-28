@@ -74,7 +74,10 @@ const houseOf = new Map(HOUSES.map((h) => [`lore-${h.id}`, h.id]))
 // четыре орденские архиепархии
 const ORDER_LANDS = ['Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида']
 const ORDER_STYLE = 'oil painting, austere religious order portrait, el greco and zurbaran style, candlelight, dark monastic stone background, muted colors, painterly, half-length portrait, detailed face, visible brush strokes'
+// ---------- волна А: пять стран вне Лоры. Описания — scripts/portraits-volna.mjs ----------
+import { VOLNA_STYLE, VOLNA_CUSTOM, volnaRace } from './portraits-volna.mjs'
 const CUSTOM = {
+  ...VOLNA_CUSTOM,
   'hm-baltasar': 'thin stooped clerk about forty, short dark beard, short dark hair, (no hat:1.4), red-rimmed tired eyes, ink-stained fingers, plain dark wool doublet with a white linen collar, a small scraping knife on the belt, holding a quill',
   'obl-abbot': 'very old frail monk lying on a pillow, white hair, finger on the lips, copper star on the chest, dark blue habit',
   'obl-severa': 'old nun reading lips intently, white wimple, dark blue habit, silver ink on fingers',
@@ -971,10 +974,11 @@ const bannerFor = (e) => {
 const seedOf = (id) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000000
 
 const IDS = new Set(process.argv.slice(exportPrompts ? 3 : 2).map((x) => (x.startsWith('lore-') ? x : `lore-${x}`)))
+const VOLNA_TAGS = Object.keys(VOLNA_STYLE)
 const chars = world.entries.filter(
   (e) =>
     e.kind === 'character' &&
-    (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше', 'Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
+    (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => VOLNA_TAGS.includes(t) || ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше', 'Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
 )
 const gods = exportPrompts && IDS.size
   ? world.entries.filter((e) => e.kind === 'god' && IDS.has(e.id))
@@ -1056,7 +1060,10 @@ for (const e of chars) {
   const gnomeR = /Гном/.test(race), dwarfR = /Дварф/.test(race)
   const halfElf = /Полуэльф/.test(race), elfR = /эльф/i.test(race) && !halfElf
   const sylvaR = /Сильва/.test(race)
-  const prompt = bzd
+  const volna = e.base.tags.find((x) => VOLNA_STYLE[x])
+  const prompt = volna
+    ? `${VOLNA_STYLE[volna]}, portrait of ${volnaRace(race, female, age)}, ${CUSTOM[id] ?? subject}, (fully clothed:1.2)`
+    : bzd
     ? `${BZ_STYLE}, portrait of a (${age} year old ${age < 17 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (northern european features, pale tired skin:1.25), ${CUSTOM[id] ?? subject}, (bareheaded, no hat, no cap:1.5), (fully clothed, long sleeves:1.2)`
     : ntw
     ? `${NT_STYLE}, portrait of a (${age} year old ${age < 17 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (northern european, nordic features, pale skin:1.25), ${CUSTOM[id] ?? subject}, (bareheaded, no hat, no cap:1.5), (fully clothed, long sleeves:1.2)`
@@ -1127,7 +1134,7 @@ for (const e of chars) {
     console.log(`${e.base.name}: ${prompt.slice(STYLE.length + 2)}`)
     continue
   }
-  const negative = farvol || (highland && (dwarfR || gnomeR)) ? `${NEG}, (garden gnome, pointy hat, conical hat, figurine, statue, toy, ceramic, doll:1.6), (crown, tiara:1.4)` : rp ? `${NEG}, (crown, tiara, circlet, diadem:1.5), (picture frame, gilded frame, border:1.4)` : NO_CROWN.has(id) ? `${NEG}, (crown, tiara, circlet, diadem:1.5)` : NEG
+  const negative = volna ? NEG.replace('(asian:1.5), ', '(asian:1.5), (crown:1.2), ') : farvol || (highland && (dwarfR || gnomeR)) ? `${NEG}, (garden gnome, pointy hat, conical hat, figurine, statue, toy, ceramic, doll:1.6), (crown, tiara:1.4)` : rp ? `${NEG}, (crown, tiara, circlet, diadem:1.5), (picture frame, gilded frame, border:1.4)` : NO_CROWN.has(id) ? `${NEG}, (crown, tiara, circlet, diadem:1.5)` : NEG
   const seed = seedOf(id) + Number(process.env.SEED_OFFSET ?? 0)
   if (exportPrompts) {
     prompts.push({ id, prompt, negative, seed, crop: rp })
