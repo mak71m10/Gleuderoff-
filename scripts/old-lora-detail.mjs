@@ -6,6 +6,7 @@
 // В конвейере — после church-detail.mjs и legislatures.mjs (убирает заменённые парламенты), до books.mjs.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs'
 import { rndFrom } from './lore/old/lib.mjs'
+import { CHURCH_ORDERS } from './lore/oblivium.mjs'
 
 const WORLD = 'resources/default-world/world.json'
 const world = JSON.parse(readFileSync(WORLD, 'utf8'))
@@ -20,6 +21,7 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.mjs') && f !== 'lib.
   if (!only.length || only.includes(p.key)) packs.push(p)
 }
 packs.sort((a, b) => a.version - b.version)
+if (!packs.length) throw new Error('нет таких паков')
 
 const BASE_KEYS = ['title', 'summary', 'body', 'tags', 'props', 'links', 'from', 'to']
 const lid = (v) => (!v || v.startsWith('lore-') ? v : `lore-${v}`)
@@ -29,7 +31,6 @@ for (const P of packs) {
   const st = world.states.find((s) => s.base.name === P.state)
   if (!st) throw new Error(`нет страны ${P.state}`)
   const tags = [P.state, ...(P.tags ?? [])]
-  const byId = new Map(world.entries.map((e) => [e.id, e]))
   let made = 0
   /** создать или заменить запись: id без «lore-», прочие поля f (кроме базовых) кладутся в base как есть */
   const E = (id, kind, name, f = {}) => {
@@ -63,6 +64,7 @@ for (const P of packs) {
   // ---------- убрать заменённое ----------
   const gone = new Set((P.remove ?? []).map(lid))
   world.entries = world.entries.filter((e) => !gone.has(e.id))
+  const byId = new Map(world.entries.map((e) => [e.id, e]))
   const legs = new Set(P.dropLegislatures ?? [])
   world.legislatures = (world.legislatures ?? []).filter((l) => !legs.has(l.id))
 
@@ -168,6 +170,10 @@ for (const P of packs) {
   world.version = Math.max(world.version ?? 1, P.version)
   console.log(`${P.state}: записей ${made}, поселений ${described}, мест ${(P.places ?? []).length}`)
 }
+
+// записка «Ордена церковных земель» повторяет новые порядки власти архиепархий
+const orders = world.entries.find((e) => e.id === 'lore-obl-orders')
+if (orders) orders.base.body = ['## Ордена церковных земель', CHURCH_ORDERS.map(([land, order, god, strict, how]) => `**${land}** — ${order} (${god}), ${strict}. ${how}`).join('\n\n')].join('\n')
 
 // файл может быть занят dev-сервером или антивирусом — пробуем несколько раз
 for (let t = 0; ; t++) {

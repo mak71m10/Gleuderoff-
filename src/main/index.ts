@@ -1128,7 +1128,7 @@ async function migrateWorld(dir: string): Promise<void> {
     const fresh = (def.entries ?? []).filter((e: Json) => ids(String(e.id)))
     const byId = new Map<string, Json>((user.entries ?? []).map((e: Json) => [e.id, e]))
     const drop = new Set<string>([...gone, ...fresh.map((e: Json) => e.id)])
-    user.entries = [...user.entries.filter((e: Json) => !drop.has(e.id)), ...fresh.map((e: Json) => { const c = structuredClone(e); c.base.image ||= byId.get(e.id)?.base.image ?? ''; return c })]
+    user.entries = [...user.entries.filter((e: Json) => !drop.has(e.id)), ...fresh.map((e: Json) => { const c = structuredClone(e); const o = byId.get(e.id); if (o && o.kind === c.kind && o.base.image) c.base.image = o.base.image; return c })]
     user.legislatures = (user.legislatures ?? []).filter((l: Json) => !legs.includes(l.id))
     const defProvs = new Map<number, Json>((def.provinces ?? []).map((p: Json) => [p.id, p]))
     for (const p of user.provinces ?? []) { const dp = defProvs.get(p.id); if (dp && dp.owners?.at(-1)?.[1] === ds.id && dp.description) p.description = dp.description }
@@ -1169,6 +1169,10 @@ async function migrateWorld(dir: string): Promise<void> {
   if ((user.version ?? 1) < 76) {
     // v76: Архиепархия Ошоморида — Святой орден: белые и чёрные приходы, пограничная стража; столица Мананана
     moveOldLora('Архиепархия Ошоморида', (id) => /^lore-(army-)?ch-oshomorid(-|$)/.test(id), [], [])
+    // записка «Ордена церковных земель» — с новыми порядками власти всех четырёх архиепархий
+    const dn = (def.entries ?? []).find((e: Json) => e.id === 'lore-obl-orders')
+    const un = user.entries.find((e: Json) => e.id === 'lore-obl-orders')
+    if (dn && un) un.base.body = dn.base.body
   }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
