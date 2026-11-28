@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 import { Faces } from './Faces'
+import { PowerScreen, Hot } from './PowerScreen'
 
 type SkyData = NonNullable<Entry['base']['sky']>
 
@@ -30,15 +30,18 @@ export function SkyView({ data, onOpen }: { data: SkyData; onOpen: (id: string) 
   const order = Object.entries(cur.score).sort((a, b) => b[1] - a[1])
   const lead = order[0][1] - order[1][1]
   return (
-    <div className="sky vl">
-      <PowerHead kind="sky" onOpen={onOpen}
-        ruler={{ id: cur.rulerId, name: cur.ruler, role: cur.blind ? 'По жребию правит' : 'Первый Зрящий' }}
-        kicker={`Книга Неба в первый день ${year} г.`}
-        headline={cur.blind ? 'Слепое небо: прошлый год не сбылось ничего' : `${data.schools.find((s) => s.key === cur.win)!.name}: вес ${cur.score[cur.win]}`}
-        tone={cur.blind ? 'empty' : lead <= 2 ? 'warn' : 'ok'}
-        status={cur.blind ? <>🎲 главу вытянули жребием</> : lead <= 2 ? <>❗ перевес всего {lead}: одно слово решит следующий год</> : <>✦ перевес {lead}</>} />
-
-      <Pic min={560}>
+    <PowerScreen kind="sky" cls="sky" onOpen={onOpen} rules={data.rules}
+      ruler={{ id: cur.rulerId, name: cur.ruler, role: cur.blind ? 'По жребию правит' : 'Первый Зрящий' }}
+      why={cur.blind ? 'Слепое небо: за прошлый год не сбылось ни одного слова, и главу вытянули жребием.' : `Первым Зрящим служит глава школы, у которой за ${data.window} прошедших года самый большой вес сбывшихся слов.`}
+      status={cur.blind ? 'Слепое небо' : lead <= 2 ? 'Перевес мал' : 'Перевес держится'} tone={cur.blind ? 'bad' : lead <= 2 ? 'warn' : 'ok'}
+      stats={[
+        { v: cur.blind ? '—' : cur.score[cur.win], l: `вес первой школы, ${year} г.` },
+        { v: cur.blind ? '—' : lead, l: 'перевес над второй', tone: !cur.blind && lead <= 2 ? 'warn' : undefined },
+        { v: `${data.need} из ${data.judgesTotal}`, l: 'голосов судей — и слово сбылось' }
+      ]}
+      min={560}
+      tap="Нажмите на созвездие — школа и её глава"
+      picture={
         <svg viewBox={`0 0 ${W} ${H}`} className={`sky-svg ${cur.blind ? 'blind' : ''}`}>
           <rect width={W} height={H} rx="10" className="sky-bg" />
           {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={rnd(i, 3, 9) * W} cy={rnd(i, 7, 5) * (H - 110)} r={rnd(i, 1, 2) * 1.1 + 0.3} className="sky-dust" />)}
@@ -51,7 +54,7 @@ export function SkyView({ data, onOpen }: { data: SkyData; onOpen: (id: string) 
               return [cx + Math.cos(a) * r + (rnd(i, n, 1) - 0.5) * 8, cy + Math.sin(a) * r * 0.8 + (rnd(i, n, 2) - 0.5) * 8] as const
             })
             return (
-              <g key={s.key} className={`sky-school ${win ? 'win' : ''} ${school.key === s.key ? 'on' : ''}`} onClick={() => setSel(s.key)}>
+              <Hot key={s.key} className={`sky-school ${win ? 'win' : ''} ${school.key === s.key ? 'on' : ''}`} tip={`${s.name}: вес ${score}`} onClick={() => setSel(sel === s.key ? null : s.key)}>
                 <circle cx={cx} cy={cy} r="60" fill={s.color} className="sky-halo" />
                 {win && <line x1={cx} y1={cy + 48} x2={W / 2} y2={H - 108} stroke={s.color} className="sky-beam" />}
                 {stars.length > 1 && <polyline points={stars.map((p) => p.join(',')).join(' ')} stroke={s.color} className="sky-lines" />}
@@ -59,7 +62,7 @@ export function SkyView({ data, onOpen }: { data: SkyData; onOpen: (id: string) 
                 <text x={cx} y={cy + 70} textAnchor="middle" className="sky-name">{s.name.replace('Школа ', '')}</text>
                 <text x={cx} y={cy + 88} textAnchor="middle" className="sky-score" fill={s.color}>{score}</text>
                 <rect x={cx - 30} y={cy + 95} width={60 * (score / max)} height="4" rx="2" fill={s.color} />
-              </g>
+              </Hot>
             )
           })}
           <g className="sky-tower">
@@ -68,40 +71,50 @@ export function SkyView({ data, onOpen }: { data: SkyData; onOpen: (id: string) 
           </g>
           {cur.blind && <text x={W / 2} y={H / 2} textAnchor="middle" className="sky-blind-t">Слепое небо</text>}
         </svg>
-      </Pic>
-      <YearSlider min={data.yearFrom} max={data.yearTo} value={year} onChange={(v) => { setYear(v); setSel(null) }} />
-
-      <div className="sky-card vl-card" style={{ borderLeftColor: school.color }}>
+      }
+      onUnpick={() => setSel(null)}
+      picked={sel && (
+        <div className="sky-card">
         <b>{school.name}</b> <small>· вес за {year - data.window}–{year - 1} гг.: {cur.score[school.key]}</small>
         <p>{school.how}</p>
-        {headOf(school.key) && <div className="vl-btns"><button type="button" onClick={() => onOpen(headOf(school.key)!.id)}>Глава в {year} г.: {headOf(school.key)!.name}</button></div>}
-      </div>
-
-      <h4>Слова Книги, {year - data.window}–{year} гг.</h4>
-      <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): как слова исполнились на самом деле</label>
-      <ul className="sky-words">
-        {words.map((w) => {
-          const s = data.schools.find((x) => x.key === w.school)!
-          const open = w.yes === null || w.y >= year
-          const ok = !open && w.yes! >= data.need
-          return (
-            <li key={`${w.y}-${w.text}`} className={open ? 'open' : ok ? 'ok' : 'no'} style={{ borderLeftColor: s.color }}>
-              <span className="sky-beans" aria-label={open ? 'срок не вышел' : `${w.yes} из ${data.judgesTotal}`}>
-                {Array.from({ length: data.judgesTotal }, (_, i) => <i key={i} className={open ? '' : i < w.yes! ? 'white' : 'black'} />)}
-              </span>
-              <span className="sky-word">
-                <b>«{w.text}»</b>
-                <small>{w.y} · <button type="button" onClick={() => onOpen(w.by)}>{w.byName}</button> · вес {w.weight} · {open ? 'ждёт срока' : ok ? `сбылось (${w.yes} из ${data.judgesTotal})` : `не сбылось (${w.yes} из ${data.judgesTotal})`}</small>
-                {secret && w.secret && <small className="sky-secret">{w.secret}</small>}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-
-      <h4>Коллегия Исхода: семеро немагов</h4>
+          {headOf(school.key) && <p><button type="button" className="vl2-btn" onClick={() => onOpen(headOf(school.key)!.id)}>Глава в {year} г.: {headOf(school.key)!.name}</button></p>}
+        </div>
+      )}
+      year={{ min: data.yearFrom, max: data.yearTo, value: year, onChange: (v) => { setYear(v); setSel(null) } }}
+      trouble={{
+        tone: cur.blind ? 'bad' : lead <= 2 ? 'warn' : undefined,
+        text: 'Ни одного сбывшегося слова за год — главу тянут жребием. Кто сам, своими или чужими руками, исполнил своё слово, отнимает у школы все веса за три года.'
+      }}
+      sections={[
+        { title: 'Слова Книги', body: (
+          <>
+            <p className="hint">Слова {year - data.window}–{year} гг.</p>
+        <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): как слова исполнились на самом деле</label>
+        <ul className="sky-words">
+          {words.map((w) => {
+            const s = data.schools.find((x) => x.key === w.school)!
+            const open = w.yes === null || w.y >= year
+            const ok = !open && w.yes! >= data.need
+            return (
+              <li key={`${w.y}-${w.text}`} className={open ? 'open' : ok ? 'ok' : 'no'} style={{ borderLeftColor: s.color }}>
+                <span className="sky-beans" aria-label={open ? 'срок не вышел' : `${w.yes} из ${data.judgesTotal}`}>
+                  {Array.from({ length: data.judgesTotal }, (_, i) => <i key={i} className={open ? '' : i < w.yes! ? 'white' : 'black'} />)}
+                </span>
+                <span className="sky-word">
+                  <b>«{w.text}»</b>
+                  <small>{w.y} · <button type="button" onClick={() => onOpen(w.by)}>{w.byName}</button> · вес {w.weight} · {open ? 'ждёт срока' : ok ? `сбылось (${w.yes} из ${data.judgesTotal})` : `не сбылось (${w.yes} из ${data.judgesTotal})`}</small>
+                  {secret && w.secret && <small className="sky-secret">{w.secret}</small>}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+          </>
+        ) },
+        { title: 'Коллегия Исхода', body: (
       <Faces onOpen={onOpen} list={data.judges.map((j) => ({ id: j.id, name: j.name, sub: j.role }))} />
-      <PowerRules rules={data.rules} />
-    </div>
+        ) }
+      ]}
+    />
   )
 }

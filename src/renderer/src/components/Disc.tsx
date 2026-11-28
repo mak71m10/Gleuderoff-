@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen, Hot } from './PowerScreen'
 
 type Data = NonNullable<Entry['base']['disc']>
 const CX = 210, CY = 190, R = 148
@@ -42,62 +42,70 @@ export function DiscView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
   const label = state === 'whole' ? '◉ диск цел' : state === 'rules' ? '◉ правит всей страной' : state === 'hole' ? '◔ дыра в диске' : '✕ расколотый диск'
   const color = (k: string): string => data.sides.find((s) => s.key === k)?.color ?? '#888'
   const s = data.shards.find((x) => x.key === sel)
+  const rules = state === 'whole' || state === 'rules'
   return (
-    <div className="vdk vl">
-      <PowerHead kind="disc" onOpen={onOpen}
-        ruler={i === data.years.length - 1 ? { id: 'lore-vuf-federico', name: 'Федерико ди Орсолино', role: 'Канцлер' } : null}
-        kicker={`Сложение ${y.year} г.${y.expected ? ' — предстоит' : ''}`}
-        headline={`На столе ${have} из ${n}: ${state === 'hole' ? 'указ ходит только по принесённым землям' : state === 'broken' ? 'диска нет' : 'указ ходит везде'}`}
-        tone={tone} status={label} />
-      <div className="vl-main vdk-main">
-        <Pic min={340}>
-          <svg viewBox="0 0 420 384" className="vdk-svg">
-            <circle cx={CX} cy={CY} r={R + 12} className="vdk-table" />
-            {data.shards.map((sh, k) => {
-              const on = y.present.includes(sh.key)
-              const mid = ((k + 0.5) / n) * Math.PI * 2 - Math.PI / 2
-              const d = on ? 0 : 26
-              const tx = CX + Math.cos(mid) * 96, ty = CY + Math.sin(mid) * 96
-              return (
-                <g key={sh.key} className={`vdk-p ${on ? 'on' : 'off'} ${sel === sh.key ? 'sel' : ''}`} transform={`translate(${(Math.cos(mid) * d).toFixed(1)} ${(Math.sin(mid) * d).toFixed(1)})`} onClick={() => setSel(sel === sh.key ? null : sh.key)}>
+    <PowerScreen kind="disc" cls="vdk" onOpen={onOpen} rules={data.rules}
+      ruler={i === data.years.length - 1 ? { id: 'lore-vuf-federico', name: 'Федерико ди Орсолино', role: 'Канцлер' } : null}
+      why={rules ? `Канцлер правит всей страной, пока на Сложении лежит не меньше ${data.need} осколков из ${n}.` : state === 'hole' ? 'Дыра в диске: указы канцлера действуют только на землях принесённых осколков.' : 'Диск расколот: съезд отливает новый, и любая земля вправе уйти.'}
+      status={state === 'whole' ? 'Диск цел' : rules ? 'Правит всей страной' : state === 'hole' ? 'Дыра в диске' : 'Расколотый диск'} tone={tone}
+      stats={[
+        { v: `${have} из ${n}`, l: `осколков на столе, ${y.year} г.${y.expected ? ' (ожидается)' : ''}`, tone },
+        { v: data.need, l: 'нужно, чтобы править всей страной' }
+      ]}
+      min={340}
+      tap="Нажмите на осколок — кто его держит"
+      picture={
+        <svg viewBox="0 0 420 384" className="vdk-svg">
+          <circle cx={CX} cy={CY} r={R + 12} className="vdk-table" />
+          {data.shards.map((sh, k) => {
+            const on = y.present.includes(sh.key)
+            const mid = ((k + 0.5) / n) * Math.PI * 2 - Math.PI / 2
+            const d = on ? 0 : 26
+            const tx = CX + Math.cos(mid) * 96, ty = CY + Math.sin(mid) * 96
+            return (
+              <Hot key={sh.key} className={`vdk-p ${on ? 'on' : 'off'} ${sel === sh.key ? 'sel' : ''}`} tip={`${sh.land}: ${on ? 'осколок на столе' : 'осколка нет'}`} onClick={() => setSel(sel === sh.key ? null : sh.key)}>
+                <g transform={`translate(${(Math.cos(mid) * d).toFixed(1)} ${(Math.sin(mid) * d).toFixed(1)})`}>
                   <path d={piece(k, n)} style={{ stroke: color(sh.side) }} />
                   <text x={tx} y={ty} textAnchor="middle" className="vdk-land">{sh.land}</text>
                   {!on && <text x={tx} y={ty + 15} textAnchor="middle" className="vdk-gone">нет на столе</text>}
                 </g>
-              )
-            })}
-            <circle cx={CX} cy={CY} r="26" className="vdk-core" />
-            <text x={CX} y={CY + 7} textAnchor="middle" className="vdk-count">{have}/{n}</text>
-          </svg>
-        </Pic>
-        <div className="vl-card">
-          {s ? (
-            <>
-              {s.holder && img.get(s.holder) && <img className="vdk-face" src={assetUrl(img.get(s.holder)!)} alt="" />}
-              <b>Осколок: {s.land}</b>
-              <p>{s.who}</p>
-              <p><small>{y.present.includes(s.key) ? 'Принесён — указ здесь ходит.' : 'Не принесён — земля живёт сама.'}</small></p>
-              {s.holder && <div className="vl-btns"><button type="button" onClick={() => onOpen(s.holder)}>открыть карточку</button></div>}
-            </>
-          ) : (
-            <>
-              <b>Где ходит указ</b>
-              <div className="vdk-lands">
-                {data.shards.map((sh) => (
-                  <button key={sh.key} type="button" className={y.present.includes(sh.key) ? 'on' : ''} onClick={() => setSel(sh.key)}>
-                    <i style={{ background: color(sh.side) }} />{sh.land}<small>{y.present.includes(sh.key) ? 'указ' : 'сама'}</small>
-                  </button>
-                ))}
-              </div>
-              <p><small>Нажмите на осколок — кто его держит.</small></p>
-            </>
-          )}
+              </Hot>
+            )
+          })}
+          <circle cx={CX} cy={CY} r="26" className="vdk-core" />
+          <text x={CX} y={CY + 7} textAnchor="middle" className="vdk-count">{have}/{n}</text>
+        </svg>
+      }
+      onUnpick={() => setSel(null)}
+      picked={s && (
+        <div>
+            {s.holder && img.get(s.holder) && <img className="vdk-face" src={assetUrl(img.get(s.holder)!)} alt="" />}
+            <b>Осколок: {s.land}</b>
+            <p>{s.who}</p>
+            <p><small>{y.present.includes(s.key) ? 'Принесён — указ здесь ходит.' : 'Не принесён — земля живёт сама.'}</small></p>
+          {s.holder && <p><button type="button" className="vl2-btn" onClick={() => onOpen(s.holder)}>Открыть карточку</button></p>}
         </div>
-      </div>
-      <YearSlider min={0} max={data.years.length - 1} value={i} onChange={(v) => { setI(v); setSel(null) }} now={y.year} from={data.years[0].year} to={data.years[data.years.length - 1].year} />
-      <p className="vdk-note">{y.note}</p>
-      <div className="vl-legend">{data.sides.map((x) => <span key={x.key} title={x.who}><i style={{ background: x.color }} />{x.name}</span>)}<span>⟵ выдвинутый осколок — не принесён</span></div>
-      <PowerRules rules={data.rules} />
-    </div>
+      )}
+      year={{ min: 0, max: data.years.length - 1, value: i, onChange: (v) => { setI(v); setSel(null) }, now: y.year, from: data.years[0].year, to: data.years[data.years.length - 1].year }}
+      trouble={{
+        tone: state === 'hole' ? 'warn' : state === 'broken' ? 'bad' : undefined,
+        text: `Меньше ${data.need} осколков — дыра, и указ ходит не везде. Меньше ${data.partial} — диск расколот.`,
+        children: <p><b>{y.year} г.</b> {y.note}</p>
+      }}
+      sections={[
+        { title: 'Где ходит указ', body: (
+        <div className="vdk-lands">
+          {data.shards.map((sh) => (
+            <button key={sh.key} type="button" className={y.present.includes(sh.key) ? 'on' : ''} onClick={() => setSel(sh.key)}>
+              <i style={{ background: color(sh.side) }} />{sh.land}<small>{y.present.includes(sh.key) ? 'указ' : 'сама'}</small>
+            </button>
+          ))}
+        </div>
+        ) },
+        { title: 'Стороны', body: (
+          <div className="vl-legend">{data.sides.map((x) => <span key={x.key} title={x.who}><i style={{ background: x.color }} />{x.name}</span>)}<span>⟵ выдвинутый осколок — не принесён</span></div>
+        ) }
+      ]}
+    />
   )
 }

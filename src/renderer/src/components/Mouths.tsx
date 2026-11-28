@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen, Hot } from './PowerScreen'
 
 type Data = NonNullable<Entry['base']['mouths']>
 
@@ -26,14 +26,18 @@ export function MouthsView({ data, onOpen }: { data: Data; onOpen: (id: string) 
   const s = j.find((x) => x.id === sel)
   const muted = j.filter((x) => x.n >= data.need).length
   return (
-    <div className="mth vl">
-      <PowerHead kind="mouths" onOpen={onOpen}
-        ruler={ash ? { id: 'lore-ch-bouvezeon', name: 'Октавий Альбаций', role: 'Один правит сорок дней' } : { id: great.id, name: great.name, role: 'Великий инквизитор' }}
-        kicker={`Вскрытие пастей ${y.year} г.${y.expected ? ' — предстоит' : ''}${add ? `, подброшено по ${add}` : ''}`}
-        headline={ash ? 'Чистых нет: Пепельная неделя' : `Меньше всех листов — ${great.n}; без голоса: ${muted} из 7`}
-        tone={ash ? 'bad' : muted ? 'warn' : 'ok'}
-        status={ash ? <>🔥 капитул распущен</> : <>👑 Тиара Пламени: {great.name.split(' ')[0]}</>} />
-      <Pic min={520}>
+    <PowerScreen kind="mouths" cls="mth" onOpen={onOpen} rules={data.rules}
+      ruler={ash ? { id: 'lore-ch-bouvezeon', name: 'Октавий Альбаций', role: 'Один правит сорок дней' } : { id: great.id, name: great.name, role: 'Великий инквизитор' }}
+      why={ash ? `Чистых нет: капитул распущен, и архиепископ ${data.ash} дней правит один.` : 'Великим инквизитором год служит тот, на кого меньше всего подписанных доносов.'}
+      status={ash ? 'Капитул распущен' : `Тиара Пламени: ${great.name.split(' ')[0]}`} tone={ash ? 'bad' : muted ? 'warn' : 'ok'}
+      stats={[
+        { v: great.n, l: `листов у самого чистого, ${y.year} г.${y.expected ? ' (ожидается)' : ''}` },
+        { v: `${muted} из ${j.length}`, l: 'без голоса', tone: muted ? 'warn' : 'ok' },
+        { v: data.need, l: 'листов — и голоса нет' }
+      ]}
+      min={520}
+      tap="Нажмите на пасть — инквизитор и его доносы"
+      picture={
         <svg viewBox="0 0 560 330" className={`mth-svg ${ash ? 'ash' : ''}`}>
           <rect x="0" y="0" width="560" height="330" rx="10" className="mth-wall" />
           {j.map((x, k) => {
@@ -41,7 +45,7 @@ export function MouthsView({ data, onOpen }: { data: Data; onOpen: (id: string) 
             const out = x.n >= data.out, hot = x.n >= data.need
             const top = x.id === great.id && !ash
             return (
-              <g key={x.id} className={`mth-m ${hot ? 'hot' : ''} ${out ? 'out' : ''} ${sel === x.id ? 'sel' : ''}`} onClick={() => setSel(sel === x.id ? null : x.id)}>
+              <Hot key={x.id} className={`mth-m ${hot ? 'hot' : ''} ${out ? 'out' : ''} ${sel === x.id ? 'sel' : ''}`} tip={`${x.name}: листов ${x.n}`} onClick={() => setSel(sel === x.id ? null : x.id)}>
                 <rect x={cx - 38} y="4" width="76" height="322" className="mth-hit" />
                 {top && <path d={`M${cx - 18} 28 l6 -18 l6 12 l6 -18 l6 18 l6 -12 l6 18 Z`} className="mth-tiara" />}
                 <circle cx={cx} cy="62" r="32" className="mth-mane" />
@@ -56,27 +60,35 @@ export function MouthsView({ data, onOpen }: { data: Data; onOpen: (id: string) 
                 <text x={cx} y={Math.min(Y(x.n) - 5, 284)} textAnchor="middle" className="mth-n">{x.n}</text>
                 <text x={cx} y="307" textAnchor="middle" className="mth-name">{x.name.split(' ')[0]}</text>
                 {hot && <text x={cx} y="321" textAnchor="middle" className="mth-st">{out ? 'расстрижен' : 'испытан'}</text>}
-              </g>
+              </Hot>
             )
           })}
           <line x1="6" x2="554" y1={Y(data.need)} y2={Y(data.need)} className="mth-line" /><text x="552" y={Y(data.need) - 4} textAnchor="end" className="mth-linel">{data.need}</text>
           <line x1="6" x2="554" y1={Y(data.out)} y2={Y(data.out)} className="mth-line out" /><text x="552" y={Y(data.out) - 4} textAnchor="end" className="mth-linel">{data.out}</text>
         </svg>
-      </Pic>
-      <div className="mth-add">
-        <span>Подбросить доносов каждому</span>
-        <input type="range" min={0} max={12} value={add} onChange={(e) => setAdd(Number(e.target.value))} aria-label="Подброшенные доносы" />
-        <b>+{add}</b>
-      </div>
-      <YearSlider min={0} max={data.years.length - 1} value={i} onChange={(v) => { setI(v); setAdd(0); setSel(null) }} label="Вскрытие" now={y.year} from={data.years[0].year} to={data.years[data.years.length - 1].year} />
-      <p className="mth-note">{add && ash ? `Пасти переполнены все: по уставу капитул распускается, и архиепископ ${data.ash} дней правит один.` : y.note}</p>
-      {s && (
-        <div className="vl-card mth-card">
+      }
+      onUnpick={() => setSel(null)}
+      picked={s && (
+        <div className="mth-card">
           {img.get(s.id) && <img src={assetUrl(img.get(s.id)!)} alt="" />}
-          <div><b>{s.name}</b><p>{s.n} листов: {s.n >= data.out ? 'лишён сана' : s.n >= data.need ? 'год без голоса, испытание огнём' : 'голосует'}.</p><div className="vl-btns"><button type="button" onClick={() => onOpen(s.id)}>открыть карточку</button></div></div>
+          <div><b>{s.name}</b><p>{s.n} листов: {s.n >= data.out ? 'лишён сана' : s.n >= data.need ? 'год без голоса, испытание огнём' : 'голосует'}.</p><p><button type="button" className="vl2-btn" onClick={() => onOpen(s.id)}>Открыть карточку</button></p></div>
         </div>
       )}
-      <PowerRules rules={data.rules} />
-    </div>
+      year={{ label: 'Вскрытие', min: 0, max: data.years.length - 1, value: i, onChange: (v) => { setI(v); setAdd(0); setSel(null) }, now: y.year, from: data.years[0].year, to: data.years[data.years.length - 1].year }}
+      trouble={{
+        tone: ash ? 'bad' : muted ? 'warn' : undefined,
+        text: `${data.need} листов — год без голоса и испытание огнём, ${data.out} — лишение сана. Набрали все семеро — капитул распускается.`,
+        children: (
+          <>
+            <div className="mth-add">
+              <span>Подбросить доносов каждому</span>
+              <input type="range" min={0} max={12} value={add} onChange={(e) => setAdd(Number(e.target.value))} aria-label="Подброшенные доносы" />
+              <b>+{add}</b>
+            </div>
+            <p className="mth-note">{add && ash ? `Пасти переполнены все: по уставу капитул распускается, и архиепископ ${data.ash} дней правит один.` : y.note}</p>
+          </>
+        )
+      }}
+    />
   )
 }

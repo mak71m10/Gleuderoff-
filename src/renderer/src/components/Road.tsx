@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
-import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
+import { PowerScreen, Hot } from './PowerScreen'
 
 type Data = NonNullable<Entry['base']['road']>
 const AT: [number, number][] = [[56, 238], [158, 196], [250, 244], [346, 190], [440, 232], [528, 150]]
@@ -34,14 +34,17 @@ export function RoadView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
   const lead = houses[best]
   const s = sel != null ? houses[sel] : null
   return (
-    <div className="pil vl">
-      <PowerHead kind="road" onOpen={onOpen}
-        ruler={plague ? { id: 'lore-ch-lupraven-nestor', name: 'Нестор Мирандол', role: 'Лекарь-казначей' } : { id: lead.prior, name: lead.name, role: 'Старший Чашник' }}
-        kicker={`Счёт дороги ${y.year} г.${gate != null ? ' — если опустить заставу' : ''}`}
-        headline={plague ? `Мор на пути: ${dead} умерших — счёт отменён` : `${lead.land}: счёт ${lead.score}`}
-        tone={plague ? 'bad' : cut != null ? 'warn' : 'ok'}
-        status={plague ? <>☠ мор на пути</> : cut != null ? <>⛔ застава: {houses[cut].land}</> : <>🕊 дорога открыта</>} />
-      <Pic min={520}>
+    <PowerScreen kind="road" cls="pil" onOpen={onOpen} rules={data.rules}
+      ruler={plague ? { id: 'lore-ch-lupraven-nestor', name: 'Нестор Мирандол', role: 'Лекарь-казначей' } : { id: lead.prior, name: lead.name, role: 'Старший Чашник' }}
+      why={plague ? 'Мор на пути: счёт домов отменён, и правит лекарь-казначей.' : `Старший Чашник — приор дома с лучшим счётом за год: выпущенные живыми минус ${data.death} за каждого умершего под крышей.`}
+      status={plague ? 'Мор на пути' : cut != null ? `Застава: ${houses[cut].land}` : 'Дорога открыта'} tone={plague ? 'bad' : cut != null ? 'warn' : 'ok'}
+      stats={[
+        { v: lead.score, l: `счёт лучшего дома (${lead.land}), ${y.year} г.` },
+        { v: dead, l: `умерших по дороге (мор — больше ${data.plague})`, tone: plague ? 'bad' : undefined }
+      ]}
+      min={520}
+      tap="Нажмите на дом — счёт, приор и застава"
+      picture={
         <svg viewBox="0 0 590 330" className="pil-svg">
           <rect x="0" y="0" width="590" height="330" rx="10" className="pil-land" />
           <path d={`M6 252 L${AT.map(([x, yy]) => `${x} ${yy}`).join(' L')} L584 128`} className="pil-road" />
@@ -52,7 +55,7 @@ export function RoadView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
             const fill = Math.max(0, h.score) / top
             const cy = yy - 78
             return (
-              <g key={h.land} className={`pil-h ${h.empty ? 'empty' : ''} ${k === best && !plague ? 'best' : ''} ${sel === k ? 'sel' : ''}`} onClick={() => setSel(sel === k ? null : k)}>
+              <Hot key={h.land} className={`pil-h ${h.empty ? 'empty' : ''} ${k === best && !plague ? 'best' : ''} ${sel === k ? 'sel' : ''}`} tip={`${h.land}: ${h.empty ? 'паломников нет' : `счёт ${h.score}`}`} onClick={() => setSel(sel === k ? null : k)}>
                 <rect x={x - 44} y="20" width="88" height="290" className="pil-hit" />
                 <clipPath id={`pil-c${k}`}><path d={`M${x - 26} ${cy - 30} H${x + 26} C${x + 26} ${cy + 8} ${x + 8} ${cy + 18} ${x} ${cy + 18} C${x - 8} ${cy + 18} ${x - 26} ${cy + 8} ${x - 26} ${cy - 30}Z`} /></clipPath>
                 <rect x={x - 28} y={cy + 18 - 48 * fill} width="56" height={48 * fill} clipPath={`url(#pil-c${k})`} className="pil-wine" />
@@ -63,27 +66,36 @@ export function RoadView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
                 <text x={x} y={yy + 30} textAnchor="middle" className="pil-name">{h.land}</text>
                 <text x={x} y={yy + 45} textAnchor="middle" className="pil-dead">{h.empty ? 'никого' : `✝ ${h.dead}`}</text>
                 {cut === k && <g className="pil-gate"><rect x={x + 26} y={yy - 10} width="6" height="34" /><path d={`M${x + 29} ${yy - 8} L${x + 62} ${yy - 22}`} /></g>}
-              </g>
+              </Hot>
             )
           })}
         </svg>
-      </Pic>
-      <YearSlider min={0} max={data.years.length - 1} value={i} onChange={(v) => { setI(v); setGate(null); setSel(null) }} now={y.year} from={data.years[0].year} to={data.years[data.years.length - 1].year} />
-      <p className="pil-note">{y.note} <b>Умерших по дороге: {dead}.</b></p>
-      {s ? (
-        <div className="vl-card pil-card">
+      }
+      onUnpick={() => setSel(null)}
+      picked={s && (
+        <div className="pil-card">
           {img.get(s.prior) && <img src={assetUrl(img.get(s.prior)!)} alt="" />}
           <div>
             <b>{s.land}</b> <small>{s.name}</small>
             <p>{s.empty ? 'Паломников нет: застава выше по дороге.' : `Выпущено живыми ${s.alive}, умерло ${s.dead}; счёт ${s.alive} − ${data.death}×${s.dead} = ${s.score}.`}</p>
-            <div className="vl-btns">
-              <button type="button" onClick={() => setGate(gate === sel ? null : sel)}>{gate === sel ? 'поднять заставу' : 'опустить заставу здесь'}</button>
-              <button type="button" onClick={() => onOpen(s.prior)}>открыть приора</button>
+            <div className="vl2-try">
+              <button type="button" className={`vl2-btn${gate === sel ? ' on' : ''}`} onClick={() => setGate(gate === sel ? null : sel)}>{gate === sel ? 'Поднять заставу' : 'Опустить заставу здесь'}</button>
+              <button type="button" className="vl2-btn" onClick={() => onOpen(s.prior)}>Открыть приора</button>
             </div>
           </div>
         </div>
-      ) : <p className="pil-hint">Нажмите на дом: счёт, приор и «опустить заставу».</p>}
-      <PowerRules rules={data.rules} />
-    </div>
+      )}
+      year={{ min: 0, max: data.years.length - 1, value: i, onChange: (v) => { setI(v); setGate(null); setSel(null) }, now: y.year, from: data.years[0].year, to: data.years[data.years.length - 1].year }}
+      trouble={{
+        tone: plague ? 'bad' : cut != null ? 'warn' : undefined,
+        text: `Умерших больше ${data.plague} — мор, счёт отменяют. Приор вправе опустить заставу: дома дальше по дороге останутся без паломников.`,
+        children: (
+          <>
+            <p><b>{y.year} г.</b> {y.note}</p>
+            {gate != null && <button type="button" className="vl2-btn" onClick={() => setGate(null)}>Поднять пробную заставу</button>}
+          </>
+        )
+      }}
+    />
   )
 }

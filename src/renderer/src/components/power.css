@@ -204,3 +204,10 @@
   .vl.vl2.ting .ting-stage { max-width: 94%; }
 }
 .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.fleet-svg { max-width: 737px; overflow: hidden; }
+
+/* экраны новых стран */
+.vl .bgs-draw { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.shd-time .vl2-btn { flex: none; }
+.shd-card, .mth-card, .pil-card { display: flex; gap: 12px; align-items: flex-start; }
+.shd-card > img, .mth-card > img, .pil-card > img { flex: none; width: 64px; height: 80px; object-fit: cover; object-position: top; border-radius: 6px; }
+.vl2-try > :not(button) { flex-basis: 100%; min-width: 0; }
