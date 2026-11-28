@@ -3327,3 +3327,18 @@ button.pw-chip:hover { background: var(--panel-2); }
 .anv-cap { margin: 8px 6px 0; font-size: 12.5px; color: #a8b8c8; } .anv-dash { display: inline-block; width: 18px; border-top: 2px dashed #8ab4e0; vertical-align: middle; margin-right: 4px; }
 .anv-note { margin: 12px 0 0; }
 @container (max-width: 560px) { .anv-row { grid-template-columns: minmax(0, 1fr) 40px 90px; } .anv-marks { grid-column: 1 / -1; order: 5; } }
+
+/* ================= Бувезеона: Семь пастей (Mouths.tsx) ================= */
+.mth { --acc: #e0603a; }
+.mth-wall { fill: #17100e; } .mth-svg.ash .mth-wall { fill: #2a100a; }
+.mth-m { cursor: pointer; } .mth-hit { fill: transparent; } .mth-m.sel .mth-hit { fill: rgba(255, 255, 255, .07); }
+.mth-mane { fill: #6a5a4a; stroke: #a89880; stroke-width: 3; stroke-dasharray: 6 4; } .mth-face { fill: #c8bca8; } .mth-eye { fill: #2a1a10; } .mth-slot { fill: #0a0402; stroke: #5a4030; stroke-width: 1.5; } .mth-brow { fill: #6a5a48; stroke: #3a2c20; stroke-width: 3; stroke-linecap: round; } .mth-fang { fill: #f4ead8; stroke: none; }
+.mth-m.hot .mth-mane { stroke: #e0603a; fill: #7a2a18; } .mth-m.out .mth-face { fill: #6a4a40; }
+.mth-paper { fill: #e8dcc0; stroke: #8a7a5a; stroke-width: .5; } .mth-m.hot .mth-paper { fill: #f0b8a0; }
+.mth-tiara { fill: #f0c050; stroke: #8a5010; }
+.mth-n { fill: #fff0d8; font-size: 17px; font-weight: 800; paint-order: stroke; stroke: #17100e; stroke-width: 4px; } .mth-name { fill: #e8dcc8; font-size: 12.5px; font-weight: 700; } .mth-st { fill: #ff9a80; font-size: 10.5px; }
+.mth-line { stroke: #f0c050; stroke-width: 1.5; stroke-dasharray: 6 5; } .mth-line.out { stroke: #e04030; } .mth-linel { fill: #f0c050; font-size: 11px; }
+.mth-add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding: 8px 12px; border: 1px dashed #7a3a2a; border-radius: 10px; } .mth-add input { flex: 1 1 180px; min-width: 0; accent-color: #e0603a; } .mth-add b { font-family: var(--serif); font-size: 20px; color: #ffb090; }
+.mth-note { margin: 12px 0 0; }
+.vl .vl-card.mth-card { display: flex; gap: 14px; margin-top: 12px; } .mth-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
+.vl .vl-pic svg.mth-svg, .vl .vl-pic svg.bgs-svg { display: block; margin: 0 auto; }

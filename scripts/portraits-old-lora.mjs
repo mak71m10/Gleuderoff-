@@ -93,5 +93,25 @@ export const CUSTOM_OLD = {
   'ch-okrupij-marco': 'wiry mine foreman with gnarled hands, miner lamp',
   'ch-okrupij-bartolo': 'village smith heretic with ash on his face, a plain unstamped knife, flames faint behind',
   'ch-okrupij-clara': 'young nun healer with jars of salve on her belt',
-  'ch-okrupij-ugo': 'runaway student turned scribe in an ash grey robe, ink pot, nervous glance'
+  'ch-okrupij-ugo': 'runaway student turned scribe in an ash grey robe, ink pot, nervous glance',
+  // Архиепархия Бувезеона — Орден Пламени
+  'ch-bouvezeon-mattia': 'pale inquisitor with burnt fingertips, ash grey cloak, small flame in an open palm emblem, calm voice',
+  'ch-bouvezeon-orsola': 'large woman inquisitor with short ash hair, ash grey robe, long parchment sentence',
+  'ch-bouvezeon-livio': 'fleshy old inquisitor chewing cloves, ash grey cloak, candle wax stains',
+  'ch-bouvezeon-sabina': 'young woman inquisitor with iron spectacles, grey robe, fisher family features',
+  'ch-bouvezeon-teodosio': 'stooped inquisitor with a burn scar on his neck, leather glove',
+  'ch-bouvezeon-benno': 'rosy cheerful inquisitor with a tankard, grey cloak thrown open',
+  'ch-bouvezeon-quirino': 'nearly blind very old inquisitor with milky eyes, grey cloak',
+  'ch-bouvezeon-ignatius': 'ancient severe founder inquisitor with iron mask in hand, ash grey cloak',
+  'ch-bouvezeon-keeper': 'bald monk with a large key on a leather cord, stone lion mouth behind',
+  'ch-bouvezeon-rutilio': 'wiry guard commander with shaved head and black headband, black armor, torch',
+  'ch-bouvezeon-vigilio': 'soft gentle confessor priest with folded hands, shadowed archive',
+  'ch-bouvezeon-fabiola': 'strict young notary woman in grey counting papers by candle',
+  'ch-bouvezeon-cornelius': 'small physician with vinegar bottle and ointment jar, grey habit',
+  'ch-bouvezeon-ada': 'cheerful baker woman in a floury apron holding a folded letter, fire reflection in her eyes',
+  'ch-bouvezeon-pietro': 'fat paper and candle merchant with a ream of paper',
+  'ch-bouvezeon-annetta': 'young scribe woman with inky cheeks, teary eyes',
+  'ch-bouvezeon-thomas': 'old weaver with crooked fingers, woven faded banner, single candle',
+  'ch-bouvezeon-mirella': 'olive skinned sister in a green headscarf holding a grapevine twig',
+  'ch-bouvezeon-eugenio': 'withered scholar prisoner with cracked spectacles, chains, book'
 }

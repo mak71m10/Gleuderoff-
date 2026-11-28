@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -59,7 +59,8 @@ const HOW: Record<PowerKind, string> = {
   disc: 'Канцлер правит там, чей осколок разбитого диска лежит перед ним: пять из семи — вся страна, меньше — только части.',
   bags: 'Приоров на сто дней тянут жребием из кожаных сумок; кто кладёт имена и пишет долги — тот и правит.',
   primer: 'Закон — только из слов Букваря, который семеро выпускников читают вслух: пятеро прочли и пересказали — действует.',
-  anvil: 'Голос мастера весит столько, сколько его клеймёных вещей ещё целы; лопнула партия на пробе — власть убыла.'
+  anvil: 'Голос мастера весит столько, сколько его клеймёных вещей ещё целы; лопнула партия на пробе — власть убыла.',
+  mouths: 'Великий инквизитор — тот из семи, на кого донесли меньше всех; тринадцать листов лишают голоса, а если чистых нет, правит архиепископ.'
 }
 
 export interface PowerRuler {
