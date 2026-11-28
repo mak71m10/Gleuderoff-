@@ -2,6 +2,20 @@
 
 Последний релиз: 0.48.0 (https://github.com/mak71m10/Gleuderoff-/releases/tag/v0.48.0), world v68 — ревизия противоречий: журнал казны и «Ход», всё на дату, армия из населения, война из дипломатии, честная торговля.
 
+## (28.11.2026, Gemini) Тингвёлль/halvvar (2790/2790 ок), Бренна и очистка city3d/
+- **Задача 7 (`halvvar` и `Тингвёлль`):**
+  - Удалена старая карта `map-city-halvvar` (`resources/default-world/maps/cities/halvvar.*`, `source-maps/cities/halvvar.*`, запись в `world.maps` и место `city-halvvar-0` в `world.places`).
+  - Провинция `739` (`Тингвёлль` — поле Альтинга, `lore-no-ting`) переведена на `map-city-tingvell`.
+  - Для провинции `680` (`Тингвёлль` — хутора Хравнингов) собран отдельный органический план `tingvell2` (`hill`, 60 зданий, 11 кварталов, Хоф, с рельефом мира; подпись плана сохранена «Тингвёлль»), привязан к `680` как `map-city-tingvell2`.
+  - В `scripts/city-maps.mjs` добавлен обмен слагов `tingvell`/`tingvell2` между `lore-no-ting` и `680` (пока в `scripts/lore/cities-auto.mjs` `680` стоит раньше `739`) и надёжная запись `world.json` через `tmp` + `renameSync`.
+- **Задача 7 (`brenna`):** в `scripts/city-organic.mjs` кольцо цитадели сдвигается внутрь при провисании хорд внешней стены (`edgeDist >= 6 м`, для `castle >= 12 м`), в `keepQ` добавлен зазор от внешней стены (`>= 4.5 м`); `brenna` пересобрана (251 здание).
+- **Задача 8 (`src/renderer/src/city3d/` + документация):** удалены неиспользуемые `buildings.ts`, `roofs.ts`, `lod.ts`, очищен `styles.ts`, обновлён `docs/city-engine-architecture.md` под фактическую схему (`parser.ts`, `styles.ts`, `diagnostics.ts`, `index.ts` поверх `city3d.ts`).
+- **Проверки после последних правок:**
+  - `node scripts/city-check.mjs all`: **ок 2790 из 2790** (`brenna ок`, `tingvell ок`, `tingvell2 ок`, 100% базы).
+  - `npx tsc --noEmit`: 0 ошибок (после удаления модулей `city3d/` и правки `styles.ts`).
+  - `node scripts/validate-city-engine.mjs`: **2790/2790** планов (218 027 зданий, 2789 с рельефом мира), 0 предупреждений и 0 ошибок.
+  - В окне Electron (`http://localhost:5199/`, `city-shoot.cjs`) сняты и визуально проверены 2D и 3D для `brenna`, `himmelskrants`, `tingvell`, `tingvell2` (`3D=ок`).
+
   - **Модульный 3D-движок городов (`src/renderer/src/city3d/` + `docs/city-engine-architecture.md`):**
     - Проведён технический аудит и спроектирована модульная система: `parser.ts` (неразрушающий разбор `CityPlan`, очистка полигонов, OBB, детерминированный seed), `styles.ts` (архитектурные профили и эпохи), `roofs.ts` (7 типов крыш + дымоходы и люкарны), `buildings.ts` + `lod.ts` (генератор зданий по чанкам LOD 0/1/2), `diagnostics.ts` (метрики и переключатели слоёв), `index.ts` (`buildProceduralCity` с безопасным fallback на `buildCity`).
     - В `City3D.tsx` интегрирован `buildProceduralCity` и кнопка/панель **«Диагностика»** (ID города, профиль/эпоха, здания, треугольники, draw calls, текстуры, уровень LOD, время генерации/загрузки, память JS и чекбоксы слоёв: Здания, Крыши, Дороги, Растительность, Декор/люди, Свет).

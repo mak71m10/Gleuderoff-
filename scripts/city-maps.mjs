@@ -4,7 +4,7 @@
 // Gleuderoff (maps/cities/<slug>.webp), контуры зданий для приложения (maps/cities/<slug>.plan.json),
 // карта города в world.maps, примечательные здания — метками на ней. Параметры городов — lore/cities.mjs.
 import sharp from 'sharp'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
@@ -17,6 +17,10 @@ const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const worldMap = world.maps.find((m) => m.kind === 'world')
 // города, описанные вручную (cities.mjs), и все остальные города, городки, порты и кастры — по описаниям из мира
 const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+// 680 (хутора Хравнингов) идёт в world.json раньше 739 (столица lore-no-ting), поэтому слаги у autoCities меняются местами
+const tvCap = CITIES.find((c) => c.place === 'lore-no-ting' && c.slug === 'tingvell2')
+const tv680 = CITIES.find((c) => !c.place && c.province === 'Тингвёлль' && c.slug === 'tingvell')
+if (tvCap && tv680) { tvCap.slug = 'tingvell'; tv680.slug = 'tingvell2' }
 for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
 // авто-города с grow из карты мира (lore/city-grow.mjs) строит тот же органический генератор, а не Watabou
 for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
@@ -35,11 +39,13 @@ const seedOf = (s) => ([...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(
 
 /** Где город на карте мира: поселение провинции или место-столица */
 const anchor = (c) => {
-  const p = world.provinces.find((x) => x.name === c.province)
+  const ps = world.provinces.filter((x) => x.name === c.province)
   if (c.place) {
     const pl = world.places.find((x) => x.id === c.place)
+    const p = ps.length > 1 ? ps.reduce((a, b) => (Math.hypot(b.x - pl.x, b.y - pl.y) < Math.hypot(a.x - pl.x, a.y - pl.y) ? b : a)) : ps[0]
     return { p, x: pl.x, y: pl.y, place: pl }
   }
+  const p = ps[0]
   if (p?.settlement) return { p, x: p.settlement.x, y: p.settlement.y }
   // поселения в провинции нет (например, после новой карты 0.44.3) — ищем место, у которого это внутренняя карта
   const pl = world.places.find((x) => x.mapId === 'world' && x.innerMapId === `map-city-${c.slug}`)
@@ -560,5 +566,15 @@ for (const { c, H, marks } of made) {
     })
   )
 }
-writeFileSync(WORLD, JSON.stringify(world))
+// на Windows читающие процессы (vite/офис) могут кратко блокировать world.json — пишем через tmp и renameSync
+const jsonStr = JSON.stringify(world)
+const tmpWorld = `${WORLD}.${process.pid}.tmp`
+writeFileSync(tmpWorld, jsonStr)
+for (let attempt = 0; attempt < 8; attempt++) {
+  try { renameSync(tmpWorld, WORLD); break }
+  catch (err) {
+    if (attempt === 7) { rmSync(tmpWorld, { force: true }); throw err }
+    await new Promise((r) => setTimeout(r, 150))
+  }
+}
 console.log('Карты городов в мире:', made.map((m) => m.c.name).join(', '))

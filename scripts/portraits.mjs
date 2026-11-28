@@ -4,16 +4,19 @@
 // персонажей — своё описание. Готовые портреты не перерисовываются (удалите файл, чтобы перерисовать).
 // Запуск: node scripts/portraits.mjs [id …]  → resources/default-world/portraits/<id>.webp и поле image в записи
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
-import sharp from 'sharp'
 import { HOUSES } from './lore/empire.mjs'
-import { startSd, stopSd, txt2img } from './sd.mjs'
+import { godPortrait } from './portraits-gods.mjs'
 
+const exportPrompts = process.argv[2] === '--export-prompts'
+const dry = !exportPrompts && process.env.DRY
 const WORLD = 'resources/default-world/world.json'
 const OUT = 'resources/default-world/portraits'
 const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const YEAR = world.calendar.months.reduce((s, m) => s + m.days, 0)
 const yearOf = (d) => (d == null ? null : Math.floor(d / YEAR) + 1)
-mkdirSync(OUT, { recursive: true })
+if (!exportPrompts) mkdirSync(OUT, { recursive: true })
+const sharp = exportPrompts || dry ? null : (await import('sharp')).default
+const sd = exportPrompts || dry ? null : await import('./sd.mjs')
 
 const STYLE = 'oil painting, medieval fantasy court portrait, renaissance old master style, dramatic chiaroscuro lighting, dark ornate background, rich textures, visible brush strokes, highly detailed face, half-length portrait, masterpiece'
 const RP_STYLE = 'oil painting, dutch golden age style, renaissance old master, chiaroscuro lighting, dark background, visible brush strokes, detailed face, half-length portrait'
@@ -963,17 +966,29 @@ const bannerFor = (e) => {
 }
 const seedOf = (id) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000000
 
-const IDS = new Set(process.argv.slice(2).map((x) => (x.startsWith('lore-') ? x : `lore-${x}`)))
+const IDS = new Set(process.argv.slice(exportPrompts ? 3 : 2).map((x) => (x.startsWith('lore-') ? x : `lore-${x}`)))
 const chars = world.entries.filter(
   (e) =>
     e.kind === 'character' &&
     (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
 )
+const gods = exportPrompts && IDS.size
+  ? world.entries.filter((e) => e.kind === 'god' && IDS.has(e.id))
+  : []
+if (exportPrompts && IDS.size) {
+  const found = new Set([...chars, ...gods].map((e) => e.id))
+  const missing = [...IDS].filter((id) => !found.has(id))
+  if (missing.length) throw new Error(`Не найдены персонажи или божества: ${missing.join(', ')}`)
+}
+const prompts = gods.map((e) => {
+  const id = e.id.slice(5)
+  return godPortrait(id, seedOf(id) + Number(process.env.SEED_OFFSET ?? 0), NEG)
+})
 let done = 0
 // запись мира с повторами: файл может быть занят dev-сервером или другим процессом
 function saveWorld() {
   for (let t = 0; t < 30; t++) {
-    try { writeFileSync(WORLD, JSON.stringify(world, null, 1)); return } catch (e) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000) }
+    try { writeFileSync(WORLD, JSON.stringify(world)); return } catch (e) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000) }
   }
   throw new Error('не удалось записать world.json')
 }
@@ -1018,7 +1033,7 @@ for (const e of chars) {
   const lrs = e.base.tags.includes('Ла Роше')
   const rp = e.base.tags.includes('Республика') || southern || holy || sty || man || exile || north || kreit || farvol || highland || cheaf || crydon || gareford || temeria || lyria || kogalym || kulagon || elfborn || silvland || harnmark || olekoht || uunaash || gren || ntw || bzd || boletaria || magnolia || kreccaka || reich || oblv || kayaT || lrs
   if (existsSync(file) && !IDS.size) {
-    e.base.image = `portraits/${id}.webp`
+    if (!exportPrompts) e.base.image = `portraits/${id}.webp`
     continue
   }
   const subject = CUSTOM[id] ?? e.base.props?.look ?? word(e)
@@ -1100,21 +1115,30 @@ for (const e of chars) {
     : rp
     ? `${holy ? CHURCH_STYLE : southern ? SOUTH_STYLE : RP_STYLE}, ${holy ? '' : banner}portrait of a (${age} year old ${age < 14 ? (e.base.props?.gender === 'Женский' ? 'girl' : 'boy') : e.base.props?.gender === 'Женский' ? 'woman' : 'man'}:1.35), ${holy ? `(european:1.1), ${/Папа/.test(e.base.title) ? 'pope in white and gold papal vestments with a tall white mitre, golden sun pendant' : /паладин|магистр|Командор|Маршал/i.test(e.base.title) ? 'paladin knight in polished white plate armor with a golden sun emblem on the chest, white cloak' : 'archbishop in white and gold robes with a mitre and a golden crozier, golden sun pendant'}, ` : southern ? (/Кальтран/.test(race) ? '(celtic european, pale weathered skin, braided hair:1.15), ' : '(southern european, mediterranean, olive skin, dark hair:1.2), ') : imperial ? '(northern european, pale skin:1.15), ' : ''}${holy ? '' : subject}${exile && !CUSTOM[id] ? ', wearing a fur cloak over a dark crimson imperial uniform with a black dragon, snowy northern fortress behind' : ''}`
     : `${STYLE}, ${banner}portrait of a ${imperial ? (id === 'oktavian-2' ? '(pale european baby:1.2), ' : '(northern european, germanic features, pale skin, deep-set eyes, strong brow ridge, prominent straight nose:1.3), ') : ''}${subject}`
-  if (process.env.DRY) {
+  if (dry) {
     console.log(`${e.base.name}: ${prompt.slice(STYLE.length + 2)}`)
     continue
   }
-  await startSd()
-  const t0 = Date.now()
   const negative = farvol || (highland && (dwarfR || gnomeR)) ? `${NEG}, (garden gnome, pointy hat, conical hat, figurine, statue, toy, ceramic, doll:1.6), (crown, tiara:1.4)` : rp ? `${NEG}, (crown, tiara, circlet, diadem:1.5), (picture frame, gilded frame, border:1.4)` : NO_CROWN.has(id) ? `${NEG}, (crown, tiara, circlet, diadem:1.5)` : NEG
+  const seed = seedOf(id) + Number(process.env.SEED_OFFSET ?? 0)
+  if (exportPrompts) {
+    prompts.push({ id, prompt, negative, seed, crop: rp })
+    continue
+  }
+  await sd.startSd()
+  const t0 = Date.now()
   // 448×560, а не 512×640: на 512×640 модель не влезает в 4 ГБ видеопамяти и шаг в 5 раз медленнее; потом увеличиваем
-  const png = await txt2img({ prompt, negative, width: 448, height: 560, steps: 7, cfg: 1.8, seed: seedOf(id) + Number(process.env.SEED_OFFSET ?? 0) })
+  const png = await sd.txt2img({ prompt, negative, width: 448, height: 560, steps: 7, cfg: 1.8, seed })
   // республиканцев любит рисовать в раме — обрезаем края
   await (rp ? sharp(png).extract({ left: 24, top: 28, width: 400, height: 504 }).resize(456, 576, { kernel: 'lanczos3' }) : sharp(png).resize(512, 640, { kernel: 'lanczos3' })).webp({ quality: 86 }).toFile(file)
   e.base.image = `portraits/${id}.webp`
   if (!process.env.NOWRITE) saveWorld() // сохраняем после каждого — можно прервать и продолжить
   console.log(`[${++done}/${chars.length}] ${e.base.name} — ${((Date.now() - t0) / 1000).toFixed(0)} с`)
 }
-stopSd()
-if (!process.env.NOWRITE) saveWorld()
-console.log(`Готово: портретов ${chars.filter((e) => e.base.image).length} из ${chars.length}`)
+if (exportPrompts) {
+  console.log(JSON.stringify(prompts))
+} else {
+  sd?.stopSd()
+  if (!process.env.NOWRITE) saveWorld()
+  console.log(`Готово: портретов ${chars.filter((e) => e.base.image).length} из ${chars.length}`)
+}

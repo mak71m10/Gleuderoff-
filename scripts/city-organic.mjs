@@ -176,12 +176,23 @@ function build(c, hint, dens) {
     const rc = Math.hypot(lm.L / 2 + 4, lm.W / 2 + 4) + 9
     const tc = type === 'shrine' ? G.shrineAngle ?? -Math.PI / 2 : tc0
     // у замка между цитаделью и внешней стеной — проход ~22 м, чтобы кольца не сливались в двойную линию
-    cc = type === 'shrine' ? polar(rWall(tc) + rc + (G.shrineGap ?? 45), tc) : polar(Math.max(rWall(tc) - rc - (type === 'castle' ? 22 : 14), rc * 0.3), tc)
-    ga = Math.atan2(-cc[1], -cc[0])
-    const dc = 13 / rc, pts = [], n = 14
-    for (let i = 0; i <= n; i++) { const a = ga + dc + (i / n) * (2 * Math.PI - 2 * dc); pts.push(polar(rc * (i === 0 || i === n ? 1 : 1 + 0.04 * Math.sin(i * 2.3 + ph[0])), a).map((v, k) => v + cc[k])) }
-    cit = pts
-    citGate = lerp(pts[0], pts[n], 0.5)
+    let rC = type === 'shrine' ? rWall(tc) + rc + (G.shrineGap ?? 45) : Math.max(rWall(tc) - rc - (type === 'castle' ? 22 : 14), rc * 0.3)
+    const buildCit = (rad) => {
+      const c0 = polar(rad, tc), g0 = Math.atan2(-c0[1], -c0[0])
+      const dc = 13 / rc, pts = [], n = 14
+      for (let i = 0; i <= n; i++) { const a = g0 + dc + (i / n) * (2 * Math.PI - 2 * dc); pts.push(polar(rc * (i === 0 || i === n ? 1 : 1 + 0.04 * Math.sin(i * 2.3 + ph[0])), a).map((v, k) => v + c0[k])) }
+      return { c0, g0, pts, gate: lerp(pts[0], pts[n], 0.5) }
+    }
+    let cur = buildCit(rC)
+    // внешняя стена ломаная (хорды провисают внутрь) — сдвигаем цитадель к центру, если стена режет её кольцо
+    if (!open && !noWall) {
+      const minGap = type === 'castle' ? 12 : 6
+      while (rC > rc * 0.3 && !cur.pts.every((p) => pip(p, wall) && edgeDist(p, wall) >= minGap)) {
+        rC = Math.max(rc * 0.3, rC - 4)
+        cur = buildCit(rC)
+      }
+    }
+    cc = cur.c0; ga = cur.g0; cit = cur.pts; citGate = cur.gate
   }
 
   // ---- площадь: на полпути от центра к главным воротам, с выемкой под ратушу ----
@@ -598,7 +609,7 @@ function build(c, hint, dens) {
   if (cit && type !== 'castle' && type !== 'shrine' && !spots.some((s) => Math.hypot(s.c[0] - cc[0], s.c[1] - cc[1]) < 6)) {
     for (const side of [18, 15, 12]) {
       const q = rect(cc[0], cc[1], Math.cos(ga), Math.sin(ga), side, side * 0.9)
-      if (samples(q).every((t) => pip(t, cit) && roadIdx.clear(t) >= 1.6) && !reserved.some((z) => sat(q, z)) && !hit(q)) { keepQ = q; break }
+      if (samples(q).every((t) => pip(t, cit) && roadIdx.clear(t) >= 1.6 && (open || noWall || (pip(t, wall) && edgeDist(t, wall) >= 4.5))) && !reserved.some((z) => sat(q, z)) && !hit(q)) { keepQ = q; break }
     }
   }
   // особое здание (дворец, длинный дом) уже стоит в середине цитадели — оно и есть донжон, вокруг него тоже кольцо служб
