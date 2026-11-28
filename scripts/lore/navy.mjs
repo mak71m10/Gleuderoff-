@@ -4,6 +4,7 @@
 const S = (name, ship, count, arm = 'board', crew = 'common', merchant = false) => ({ name, ship, count, arm, crew, merchant })
 
 export const NAVY_STATE = {
+  'Церковь Тьмы': [{ name: 'Ночные лодки Прилива', port: 'Мороище', note: 'ходят без фонарей и перевозят паломников мимо дозоров Света', sq: [S('Ночные галеры Прилива', 'galley', 6, 'fire', 'seasoned'), S('Лодки паломников', 'boat', 14, 'archers')] }],
   'Империя': [
     { name: 'Южный флот', port: 'Аурхафен', cmd: 'Маргот Веллен', note: 'адмирал Империи; гавань Аурхафена', sq: [S('Галеры Южного флота', 'galley', 24, 'board', 'seasoned'), S('Каракки Аурхафена', 'carrack', 6, 'archers', 'seasoned'), S('Когги снабжения', 'cog', 20, 'archers')] },
     { name: 'Северная береговая эскадра', port: '', sq: [S('Сторожевые галеры', 'galley', 10, 'ram'), S('Береговые когги', 'cog', 8, 'archers')] }

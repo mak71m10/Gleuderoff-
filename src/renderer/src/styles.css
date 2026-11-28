@@ -3234,3 +3234,47 @@ button.pw-chip:hover { background: var(--panel-2); }
   .vl .fleet-seat { width: 58px; }
   .vl .fleet-seat-name { overflow-wrap: anywhere; }
 }
+
+/* ===== волна А (О'Ндар, Восточная Башня, Пираты, Церковь Тьмы, Пустошь): лица и «Безликий престол» ===== */
+.vl .vf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
+.vl button.vf { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 8px 10px; text-align: left; border: 1px solid #3c3846; border-left: 4px solid color-mix(in srgb, var(--acc, #c9a45c) 70%, #2a2832); border-radius: 10px; background: rgba(255, 255, 255, .035); color: #ece6da; }
+.vl button.vf:disabled { opacity: 1; cursor: default; }
+.vl button.vf:not(:disabled):hover, .vl button.vf.on { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 14%, #121116); }
+.vf-face { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #1c1a22; font-family: var(--serif); font-size: 20px; color: var(--gold-2); }
+.vf-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.vf-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vf-text b { font-size: 14px; }
+.vl .vf-text small { font-size: 12.5px; line-height: 1.35; color: #b0a896; }
+.vls { --acc: #a878d0; }
+.vls-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+.vls-bg { fill: #0a0710; }
+.vls-god { cursor: pointer; }
+.vls-god path { opacity: .42; stroke: #0a0710; stroke-width: 2; }
+.vls-god.on path, .vls-god:hover path { opacity: .95; stroke: #fff; stroke-width: 1.5; }
+.vls-god text { fill: #fff; font-size: 14px; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, .65); stroke-width: 3px; }
+.vls-lamp circle { fill: #14101c; stroke: #4a4058; stroke-width: 1.5; }
+.vls-lamp path { fill: none; stroke: #4a4058; stroke-width: 1.5; }
+.vls-lamp .vls-pupil { fill: #4a4058; stroke: none; }
+.vls-lamp text { fill: #6a6278; font-size: 11px; }
+.vls-lamp.lit circle { fill: #2c1c44; stroke: #d0a8ff; stroke-width: 2.2; }
+.vls-lamp.lit path { stroke: #f0e0ff; fill: #6a3aa0; }
+.vls-lamp.lit .vls-pupil { fill: #fff; }
+.vls-lamp.lit text { fill: #e0d0f4; }
+.vls-lamp.extra circle { fill: #4a1c14; stroke: #ff9a60; }
+.vls-lamp.extra text { fill: #ffb890; }
+.vls-hood { fill: #1e1530; stroke: #6a4a90; stroke-width: 2; }
+.vls-void { fill: #000; }
+.vls-face { fill: #f0d8b0; }
+.vls-throne line { stroke: #ffc060; stroke-width: 3; stroke-linecap: round; }
+.vls-throne line.vls-screen { stroke: #8a6a40; stroke-width: 5; opacity: .75; }
+.vls-q { fill: #c8a8e8; font-size: 22px; font-family: var(--serif); }
+.vls-count { fill: #f4eee0; font-family: var(--serif); font-size: 22px; }
+.vl .vls-note { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; }
+.vls-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+.vls-temple { width: 100%; max-width: 360px; display: block; }
+.vls-temple rect { stroke-width: 1.2; }
+.vls-temple .done rect { fill: #3a2656; stroke: #a878d0; }
+.vls-temple .plan rect { fill: none; stroke: #5a5266; stroke-dasharray: 4 3; }
+.vls-temple text { fill: #e8dcf4; font-size: 11px; }
+.vls-temple .plan text { fill: #8a8298; }
+@container (max-width: 700px) { .vls-two { grid-template-columns: minmax(0, 1fr); } }

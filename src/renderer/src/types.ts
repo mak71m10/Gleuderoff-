@@ -309,6 +309,16 @@ export interface EntryFields {
     rulers: { from: number; to: number | null; name: string; id: string; note: string }[]
     rules: string[]
   }
+  /** «Безликий престол» Церкви Тьмы: семь Покровов, знающие лицо главы по годам, Рассветы, Новый храм */
+  veils?: {
+    yearFrom: number; yearTo: number; limit: number; tiers: number
+    gods: { key: string; name: string; color: string; domain: string; order: string; holder: string; cover: string }[]
+    knowers: { id: string | null; name: string; from: number; to: number | null; why: string; kind: string; official: boolean; n: number }[]
+    years: { y: number; official: number; real: number; state: string; tier: number; who: number[]; ruler: string; rulerId: string }[]
+    dawns: { y: number; title: string; note: string }[]
+    rulers: { from: number; to: number | null; name: string; id: string; note: string }[]
+    rules: string[]
+  }
   /** «Великое испытание» Северной Башни: двенадцать кафедр, баллы испытаний, Магистр и Хранитель Ключа */
   tower?: {
     yearFrom: number; yearTo: number; maxScore: number; passScore: number; floors: number
