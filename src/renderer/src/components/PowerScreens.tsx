@@ -32,9 +32,10 @@ import { ExamView } from './Exam'
 import { WellView } from './Well'
 import { StavkaView } from './Stavka'
 import { VeilsView } from './Veils'
+import { SkyView } from './Sky'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'veils'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'veils', 'sky'] as const
 
 /** есть ли у организации свой экран-механика власти */
 export const hasPowerScreen = (f: Entry['base']): boolean => KEYS.some((k) => !!f[k])
@@ -76,6 +77,7 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.ledger && <LedgerView data={f.ledger} onOpen={onOpen} />}
       {f.keys && <KeysView data={f.keys} onOpen={onOpen} />}
       {f.veils && <VeilsView data={f.veils} onOpen={onOpen} />}
+      {f.sky && <SkyView data={f.sky} onOpen={onOpen} />}
     </OrganContext.Provider>
   )
 }

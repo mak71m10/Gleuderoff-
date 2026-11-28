@@ -3278,3 +3278,34 @@ button.pw-chip:hover { background: var(--panel-2); }
 .vls-temple text { fill: #e8dcf4; font-size: 11px; }
 .vls-temple .plan text { fill: #8a8298; }
 @container (max-width: 700px) { .vls-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* «Книга Неба» Великой Восточной Башни */
+.sky { --acc: #8aa8f0; }
+.sky-bg { fill: #070b1c; }
+.sky-dust { fill: #8a94b8; opacity: .55; }
+.sky-school { cursor: pointer; }
+.sky-halo { opacity: .07; }
+.sky-school.win .sky-halo { opacity: .24; }
+.sky-school.on .sky-halo, .sky-school:hover .sky-halo { opacity: .3; stroke: #fff; stroke-width: 1; }
+.sky-lines { fill: none; stroke-width: 1; opacity: .45; }
+.sky-beam { stroke-width: 2.5; stroke-dasharray: 5 6; opacity: .75; }
+.sky-name { fill: #e8ecf8; font-size: 15px; font-weight: 700; paint-order: stroke; stroke: #070b1c; stroke-width: 3px; }
+.sky-score { font-family: var(--serif); font-size: 19px; font-weight: 700; paint-order: stroke; stroke: #070b1c; stroke-width: 3px; }
+.sky-tower path { fill: #1a2038; stroke: #5a6490; stroke-width: 1.5; }
+.sky-svg.blind .sky-school { opacity: .35; }
+.sky-blind-t { fill: #c8c8d8; font-family: var(--serif); font-size: 34px; paint-order: stroke; stroke: #000; stroke-width: 5px; }
+.vl .sky-card { margin-top: 14px; border-left-width: 5px; }
+.vl .sky-words { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.vl .sky-words li { display: flex; gap: 10px; align-items: flex-start; min-width: 0; padding: 9px 11px; border: 1px solid #303650; border-left: 4px solid; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.vl .sky-words li.no { opacity: .65; }
+.sky-beans { flex: none; display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; padding-top: 4px; }
+.sky-beans i { width: 9px; height: 9px; border-radius: 50%; border: 1px dashed #6a7090; }
+.sky-beans i.white { border: 1px solid #fff; background: #f0ecd8; }
+.sky-beans i.black { border: 1px solid #5a5a68; background: #14141c; }
+.sky-word { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sky-word b { font-size: 14px; }
+.vl .sky-word small { font-size: 12.5px; color: #aab0c8; }
+.vl .sky-word small button { padding: 0; border: none; border-bottom: 1px dashed #8aa8f0; background: none; color: #dce4ff; font-size: 12.5px; }
+.vl .sky-word small.sky-secret { color: #f0b060; }
+@container (max-width: 520px) { .vl .sky-words { grid-template-columns: minmax(0, 1fr); } }
+.vl .vl-pic svg.sky-svg, .vl .vl-pic svg.vls-svg { display: block; margin-left: auto; margin-right: auto; }

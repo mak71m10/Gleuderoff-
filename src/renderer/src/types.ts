@@ -319,6 +319,16 @@ export interface EntryFields {
     rulers: { from: number; to: number | null; name: string; id: string; note: string }[]
     rules: string[]
   }
+  /** «Книга Неба» Великой Восточной Башни: пять школ, вес сбывшихся слов за три года, семь судей Исхода */
+  sky?: {
+    yearFrom: number; yearTo: number; window: number; need: number; judgesTotal: number
+    schools: { key: string; name: string; color: string; how: string; heads: { id: string; name: string; from: number; to: number | null }[] }[]
+    years: { y: number; score: Record<string, number>; blind: boolean; win: string; ruler: string; rulerId: string }[]
+    words: { y: number; school: string; by: string; byName: string; text: string; weight: number; yes: number | null; secret?: string }[]
+    judges: { id: string; name: string; role: string }[]
+    rulers: { from: number; to: number; name: string; id: string; school: string; blind: boolean }[]
+    rules: string[]
+  }
   /** «Великое испытание» Северной Башни: двенадцать кафедр, баллы испытаний, Магистр и Хранитель Ключа */
   tower?: {
     yearFrom: number; yearTo: number; maxScore: number; passScore: number; floors: number
