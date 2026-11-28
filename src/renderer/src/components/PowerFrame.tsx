@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road' | 'parishes'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -61,7 +61,8 @@ const HOW: Record<PowerKind, string> = {
   primer: 'Закон — только из слов Букваря, который семеро выпускников читают вслух: пятеро прочли и пересказали — действует.',
   anvil: 'Голос мастера весит столько, сколько его клеймёных вещей ещё целы; лопнула партия на пробе — власть убыла.',
   mouths: 'Великий инквизитор — тот из семи, на кого донесли меньше всех; тринадцать листов лишают голоса, а если чистых нет, правит архиепископ.',
-  road: 'Старший Чашник — приор того дома на паломничьей дороге, где за год выжило больше всех; любой приор может опустить заставу.'
+  road: 'Старший Чашник — приор того дома на паломничьей дороге, где за год выжило больше всех; любой приор может опустить заставу.',
+  parishes: 'Орден правит, пока тёмных приходов не меньше четырёх из одиннадцати; всё бело — Орден сдаёт ключи за сто дней.'
 }
 
 export interface PowerRuler {

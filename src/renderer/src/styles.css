@@ -3357,3 +3357,17 @@ button.pw-chip:hover { background: var(--panel-2); }
 .pil-note { margin: 12px 0 0; } .pil-hint { margin: 10px 0 0; font-size: 13px; opacity: .75; }
 .vl .vl-card.pil-card { display: flex; gap: 14px; margin-top: 12px; } .pil-card img { flex: none; width: 76px; height: 96px; object-fit: cover; border-radius: 8px; }
 .vl .vl-pic svg.pil-svg { display: block; margin: 0 auto; }
+
+/* ================= Ошоморида: Белые и чёрные приходы (Parishes.tsx) ================= */
+.prsh { --acc: #c8483a; }
+.prsh-sea { fill: #0f141a; } .prsh-link { stroke: #5a5a62; stroke-width: 2; stroke-dasharray: 3 5; }
+.prsh-p { cursor: pointer; } .prsh-p circle { stroke-width: 3; } .prsh-p path { fill: none; stroke-width: 4; stroke-linecap: round; } .prsh-p text { fill: #ece6da; font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: #0f141a; stroke-width: 4px; }
+.prsh-p.w circle { fill: #e8e4d8; stroke: #b8a878; } .prsh-p.w path { stroke: #9a8a5a; }
+.prsh-p.g circle { fill: #7a7a82; stroke: #c8c8d0; } .prsh-p.g path { stroke: #2a2a30; }
+.prsh-p.b circle { fill: #221a1c; stroke: #c8483a; } .prsh-p.b path { stroke: #c8483a; }
+.prsh-p.mine circle { stroke-dasharray: 5 4; }
+.prsh-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.prsh-count { position: relative; display: flex; flex: 1 1 260px; gap: 3px; height: 22px; } .prsh-count i { flex: 1; border-radius: 4px; } .prsh-count i.w { background: #e8e4d8; } .prsh-count i.g { background: #8a8a90; } .prsh-count i.b { background: #2a2428; box-shadow: inset 0 0 0 1px #c8483a; } .prsh-count u { position: absolute; top: -5px; bottom: -5px; border-left: 3px dashed #f0c050; }
+.vl .prsh-bar button { min-height: 34px; padding: 4px 14px; border-radius: 8px; border: 1px solid #7a4a44; background: #1c1214; color: #f0d8d4; font-size: 13px; }
+.prsh-hint { margin: 8px 0 0; font-size: 12.5px; opacity: .75; } .prsh-note { margin: 12px 0 0; }
+.vl .vl-pic svg.prsh-svg { display: block; margin: 0 auto; }

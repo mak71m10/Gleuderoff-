@@ -137,5 +137,26 @@ export const CUSTOM_OLD = {
   'ch-lupraven-rocco': 'short guard sergeant with a halberd tied with black ribbons',
   'ch-lupraven-godfrid': 'huge bandaged northern knight in a sickbed shirt',
   'ch-lupraven-clemenza': 'elderly widow prioress with a lantern, white habit with a green chalice',
-  'ch-lupraven-oderiso': 'fat kindly old prior with a basket of vegetables, white cloak'
+  'ch-lupraven-oderiso': 'fat kindly old prior with a basket of vegetables, white cloak',
+  // Архиепархия Ошоморида — Святой орден
+  'ch-oshomorid-idalia': 'tall female knight commander with shaved head, polished plate with a white cross, stern eyes',
+  'ch-oshomorid-alberto': 'one-eyed old crusader commander in dented armor with white cross, charcoal on his fingers',
+  'ch-oshomorid-eberhard': 'northern judge knight with an iron cane reading a parchment, white cross tabard',
+  'ch-oshomorid-raimond': 'young blond paladin with a faintly glowing sword, white surcoat, troubled eyes',
+  'ch-oshomorid-bruna': 'stocky female sergeant with a crossbow and a wet cloak',
+  'ch-oshomorid-quint': 'creaky old chaplain with fishbone prayer beads',
+  'ch-oshomorid-pasquale': 'thin carpenter witness with a broken nose, sly look',
+  'ch-oshomorid-gita': 'red haired angry widow clutching a clay pot',
+  'ch-oshomorid-nil': 'barefoot old preacher with a staff of driftwood, sea behind',
+  'ch-oshomorid-marina': 'heavy fisherwoman elder with a net and a determined face',
+  'ch-oshomorid-oliviero': 'smiling village priest smelling of wine, incense burner',
+  'ch-oshomorid-teodora': 'stern widow cheesemaker in a black apron',
+  'ch-oshomorid-ettore': 'tanned fisherman with scarred fingers and grief in his eyes',
+  'ch-oshomorid-lucrezia': 'pale southern moneylender woman with a purse on a chain',
+  'ch-oshomorid-anselm': 'dry bald secretary with spectacles holding painted parish maps',
+  'ch-oshomorid-chronicler': 'old monk chronicler with two seagull quills, black and white',
+  'ch-oshomorid-nives': 'nine year old girl with braids and chalk in her hand, bright eyes',
+  'ch-oshomorid-lutz': 'big red bearded deserter in a fisherman jacket over an order shirt',
+  'ch-oshomorid-hagan': 'tall young knight messenger in white with a sealed letter',
+  'ch-oshomorid-agnese': 'small dry elderly abbess with children behind her'
 }
