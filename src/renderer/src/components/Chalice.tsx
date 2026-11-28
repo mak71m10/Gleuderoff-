@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
 
 type ChaliceData = NonNullable<Entry['base']['chalice']>
 
@@ -46,17 +47,14 @@ export function ChaliceView({ data, onOpen }: { data: ChaliceData; onOpen: (id: 
   const swords = 60
 
   return (
-    <div className="chl">
-      <div className="chl-head">
-        <div>
-          <small>Чаша Наллы в {cur.year} г.</small>
-          <b>Чистых взрослых {cur.pureAdults} · всего {fmt(total)}</b>
-        </div>
-        <div className={`chl-status ${danger <= 0 ? 'hot' : danger <= 10 ? 'edge' : 'calm'}`}>
-          {danger <= 0 ? <>⚠ Пересчёт капель: Чистых меньше {data.limit}</> : <>до Предела Тридцати Трёх — {danger}</>}
-        </div>
-      </div>
-      <div className="chl-tabs">
+    <div className="chl vl">
+      <PowerHead kind="chalice" onOpen={onOpen}
+        ruler={yi === data.years.length - 1 ? { id: 'lore-mn-arnam', name: 'Арнам Кан Оттект', role: 'Король' } : null}
+        kicker={`Чаша Наллы в ${cur.year} г.`}
+        headline={`Чистых взрослых ${cur.pureAdults} · всего ${fmt(total)}`}
+        tone={danger <= 0 ? 'hot' : danger <= 10 ? 'edge' : 'calm'}
+        status={danger <= 0 ? <>⚠ Пересчёт капель: Чистых меньше {data.limit}</> : <>до Предела Тридцати Трёх — {danger}</>} />
+      <div className="chl-tabs vl-tabs">
         {([['cup', 'Чаша'], ['calls', 'Вызовы чашей'], ['heirs', 'Наследники']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
@@ -88,16 +86,16 @@ export function ChaliceView({ data, onOpen }: { data: ChaliceData; onOpen: (id: 
               <text x="100" y="262" textAnchor="middle" className="chl-axis">красная черта — {data.limit}-й меч</text>
             </svg>
           </div>
-          <div className="chl-slider"><span>{data.years[0].year}</span><input type="range" min={0} max={data.years.length - 1} value={yi} onChange={(e) => setYi(+e.target.value)} /><span>{data.years[data.years.length - 1].year}</span></div>
+          <YearSlider min={0} max={data.years.length - 1} value={yi} onChange={(v) => setYi(v)} now={data.years[yi].year} from={data.years[0].year} to={data.years[data.years.length - 1].year} />
           <div className="chl-years">{data.years.map((y, i) => <button key={y.year} className={i === yi ? 'on' : ''} onClick={() => setYi(i)}>{y.year}</button>)}</div>
           {caste && (
-            <div className="chl-card" style={{ ['--cc' as string]: caste.color }}>
+            <div className="chl-card vl-card" style={{ ['--cc' as string]: caste.color }}>
               <b>{caste.name}</b> <small>· восьмушек: {caste.eighths} · {fmt(cur.by[caste.key] ?? 0)} в {cur.year} г.</small>
               <p><b>Можно:</b> {caste.rights}</p>
               <p><b>Нельзя:</b> {caste.bans}</p>
             </div>
           )}
-          <div className="chl-legend">{data.sides.map((s) => <span key={s.key} title={s.who}><i style={{ background: s.color }} />{s.name}</span>)}</div>
+          <div className="chl-legend vl-legend">{data.sides.map((s) => <span key={s.key} title={s.who}><i style={{ background: s.color }} />{s.name}</span>)}</div>
         </>
       )}
 
@@ -127,7 +125,7 @@ export function ChaliceView({ data, onOpen }: { data: ChaliceData; onOpen: (id: 
           ))}
         </div>
       )}
-      <ul className="chl-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

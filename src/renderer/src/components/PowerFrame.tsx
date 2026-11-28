@@ -1,0 +1,210 @@
+import { createContext, useContext, type ReactNode } from 'react'
+import { useStore } from '../store'
+import { assetUrl } from './ui'
+
+/**
+ * Общий каркас экрана власти. У каждой страны свой рисунок механики, а вокруг него всё одинаковое:
+ * шапка (орган, правитель, «как считается власть»), ползунок года и правила под «Подробнее».
+ */
+
+/** Что знает о себе карточка организации: имя органа и описание подставляются в шапку и в «Подробнее» */
+export interface OrganInfo {
+  name: string
+  summary?: string
+  onOpenCard?: () => void
+}
+export const OrganContext = createContext<OrganInfo | null>(null)
+
+export type PowerKind =
+  | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
+  | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
+  | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys'
+
+/** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
+const HOW: Record<PowerKind, string> = {
+  stavka: 'У каждого генерала столько голоса, сколько сабель ему присягнуло; добыча набегов двигает власть.',
+  ting: 'Девять Седых выбирают конунга Круга; вызвать его может любой хёвдинг, если за вызов положат три камня.',
+  brood: 'Из двенадцати наречённых детей ярла в Жатве остаётся один — он и становится ярлом.',
+  vault: 'Раз в семь лет Перепись Наковальни делит 56 мест между Камнем и Шестернёй; ещё 5 мест у людей; большинство — 31.',
+  heights: 'Чей очаг выше над Подошвой, того голос и весит больше; князь раз в год поднимает и опускает дома.',
+  urn: 'Двадцать мест тайно голосуют белыми и чёрными шарами: Протектору нужно одиннадцать белых.',
+  fleet: 'Верховного адмирала выбирают два ветра разом: колонны кораблей и тайный голос Коллегии Флагов.',
+  lantern: 'Десять княжеств по очереди держат Светоч по три года; очередь можно заложить, а князя отвести свечами.',
+  razryad: 'Место у княжьего стола даётся по ступени Дома в Разрядной книге; обиженный Дом не служит.',
+  threshold: 'Указу нужны три Ключа из пяти, войне — четыре, выдаче беглеца — все пять; корону даёт Обход семи Очагов.',
+  wall: 'Тридцать Сотен имён голосуют по одному голосу: законы и война проходят большинством Сотен.',
+  auction: 'Трон покупают у Багряной гвардии за семь ежегодных взносов; пропустил — ворота открыты и начинаются торги.',
+  ridge: 'Венец стоит, пока на Гряде лежит не меньше шести камней из девяти.',
+  pledge: 'Король абсолютен, пока держит 51 лесной пай из ста; заложенный пай голосует за кредитора.',
+  reserve: 'Каждая Грёза стоит слитков: дешевле двадцати решает Хранитель, дороже — только с Ревизором.',
+  star: 'Король держится клятвой пяти Мостовых; закрыты все пять переправ — у него нет ни денег, ни дорог.',
+  cart: 'Шестьдесят Достойных тянут общий Воз; если груз тяжелее тянущих, Воз встаёт и созывается Общий Сход.',
+  ford: 'Семь Домов держат броды и отдают наследников по кругу; треть черепков может изгнать любого.',
+  willow: 'Страж Корня правит, пока зелёных ветвей двенадцати Домов не меньше пяти.',
+  bans: 'Правит Опекун с самым длинным шнуром запретов, если на нём не меньше семи узлов.',
+  knots: 'Три узла за нерешённые жалобы темнят сферу; пять тёмных сфер — Сумерки власти Эрэдама.',
+  smoke: 'Сила владетеля — его дымы; пока у князя с присяжными больше половины, ключ у него.',
+  ice: 'Дни золотого Стяга в году делятся между полисами по чистым дням их гаваней.',
+  tower: 'Набравший больше всех и не меньше 210 из 300 на Великом испытании — Магистр на десять лет.',
+  descent: 'Магистра даёт старшая ступень Лестницы, в которой ещё жива треть набора.',
+  ash: 'Старые законы живут вечно; отменить закон можно, только осудив мёртвого короля пятью судьями из семи.',
+  chalice: 'Правит только Чистая кровь; чем меньше Чистых взрослых, тем ближе Предел Тридцати Трёх.',
+  belt: 'Князь правит, пока на нём Пояс: Старшая Мать может снять его, развязав один из семи узлов.',
+  sentence: 'Правит род, дольше всех отсидевший из тех, чей срок ещё не кончился.',
+  silence: 'Голос приора весит столько лет, сколько он молчит; решение — больше половины всех лет.',
+  ledger: 'Сто Долей — сто голосов: 51 решает всё, а Доли переходят только за карточным столом.',
+  keys: 'Сёстры Лозы правят сами, пока оба чужих соправителя возвращают им грамоту за дань.'
+}
+
+export interface PowerRuler {
+  id?: string | null
+  name: string
+  /** кто это: «князь», «Магистр», «ярл» */
+  role?: string
+}
+
+type Tone = 'ok' | 'warn' | 'bad' | 'mute'
+const TONES: Record<string, Tone> = {
+  ok: 'ok', calm: 'ok', good: 'ok',
+  edge: 'warn', warn: 'warn', due: 'warn', open: 'warn', one: 'warn',
+  hot: 'bad', bad: 'bad', miss: 'bad', surface: 'bad', denied: 'bad',
+  empty: 'mute', blind: 'mute', mute: 'mute'
+}
+
+/** Шапка: портрет правителя, имя органа, кто правит, состояние на выбранный год и «как считается власть» */
+export function PowerHead({
+  kind,
+  title,
+  ruler,
+  kicker,
+  headline,
+  sub,
+  status,
+  tone,
+  color,
+  onOpen
+}: {
+  kind: PowerKind
+  /** название органа, если экран открыт без карточки организации */
+  title?: string
+  ruler?: PowerRuler | null
+  /** подпись к состоянию: «Книга Дымов, 1010 г.» */
+  kicker?: ReactNode
+  /** главное на выбранный год: «Отмар Штайн — 72 м. на копьё» */
+  headline?: ReactNode
+  sub?: ReactNode
+  status?: ReactNode
+  /** модификатор статуса из экрана (ok / edge / hot / …) */
+  tone?: string
+  /** цвет статуса, если экран задаёт его сам */
+  color?: string
+  onOpen?: (id: string) => void
+}) {
+  const organ = useContext(OrganContext)
+  const world = useStore((s) => s.world!)
+  const man = ruler?.id ? world.entries.find((e) => e.id === ruler.id) : undefined
+  const clickable = !!(man && onOpen)
+  const face = ruler ? (
+    <button type="button" className="vl-face" disabled={!clickable} onClick={() => man && onOpen?.(man.id)} title={clickable ? `Открыть: ${ruler.name}` : ruler.name}>
+      {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || '♛'}</span>}
+    </button>
+  ) : null
+  return (
+    <>
+      <header className="vl-head">
+        {face}
+        <div className="vl-title">
+          <div className="vl-organ">
+            <h3>{organ?.name ?? title}</h3>
+            {organ?.onOpenCard && <button type="button" className="vl-open" onClick={organ.onOpenCard}>карточка →</button>}
+          </div>
+          {ruler && (
+            <p className="vl-ruler">
+              {ruler.role ?? 'Правит'}: {clickable ? <button type="button" onClick={() => onOpen!(man!.id)}>{ruler.name}</button> : <b>{ruler.name}</b>}
+            </p>
+          )}
+          {(kicker || headline) && (
+            <p className="vl-state">
+              {kicker && <small>{kicker}</small>}
+              {headline && <b>{headline}</b>}
+            </p>
+          )}
+          {sub && <p className="vl-sub">{sub}</p>}
+        </div>
+        {status && (
+          <div className={`vl-status ${tone ? (TONES[tone] ?? tone) : ''}`} style={color ? { borderColor: color, color } : undefined}>
+            {status}
+          </div>
+        )}
+      </header>
+      <p className="vl-how"><span>Как считается власть</span>{HOW[kind]}</p>
+    </>
+  )
+}
+
+/** Ползунок года (или шага) с крупными кнопками «назад» и «вперёд» */
+export function YearSlider({
+  min,
+  max,
+  value,
+  onChange,
+  from,
+  to,
+  now,
+  step = 1,
+  label = 'Год'
+}: {
+  min: number
+  max: number
+  value: number
+  onChange: (v: number) => void
+  /** подписи краёв и текущего значения, если ползунок ходит по номерам, а не по годам */
+  from?: ReactNode
+  to?: ReactNode
+  now?: ReactNode
+  step?: number
+  label?: string
+}) {
+  const set = (v: number): void => onChange(Math.min(max, Math.max(min, v)))
+  return (
+    <div className="vl-year">
+      <div className="vl-now"><small>{label}</small><b>{now ?? value}</b></div>
+      <button type="button" aria-label="Назад" disabled={value <= min} onClick={() => set(value - step)}>‹</button>
+      <div className="vl-range">
+        <input type="range" min={min} max={max} step={step} value={value} aria-label={label} onChange={(e) => onChange(Number(e.target.value))} />
+        <div className="vl-ends"><span>{from ?? min}</span><span>{to ?? max}</span></div>
+      </div>
+      <button type="button" aria-label="Вперёд" disabled={value >= max} onClick={() => set(value + step)}>›</button>
+    </div>
+  )
+}
+
+const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
+
+/** Правила и пояснения, свёрнутые под «Подробнее» */
+export function PowerRules({ rules, children }: { rules?: string[]; children?: ReactNode }) {
+  const organ = useContext(OrganContext)
+  if (!rules?.length && !organ?.summary && !children) return null
+  return (
+    <details className="vl-more">
+      <summary>Подробнее: правила и пояснения</summary>
+      {organ?.summary && <p className="vl-summary">{bold(organ.summary)}</p>}
+      {children}
+      {!!rules?.length && (
+        <ul>
+          {rules.map((r) => <li key={r}>{bold(r)}</li>)}
+        </ul>
+      )}
+    </details>
+  )
+}
+
+/** Широкий рисунок: на узком экране не сжимается в мелочь, а листается вбок (min — его наименьшая читаемая ширина) */
+export function Pic({ min, children }: { min: number; children: ReactNode }) {
+  return (
+    <div className="vl-pic" style={{ ['--minw' as string]: `${min}px` }}>
+      <div className="vl-scroll">{children}</div>
+      <span className="vl-hint">⇆ рисунок листается вбок</span>
+    </div>
+  )
+}

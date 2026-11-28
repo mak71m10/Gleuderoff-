@@ -1,11 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
 
 type Data = NonNullable<Entry['base']['tower']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const fmt = (v: number | null): string => (v == null ? 'по сей день' : String(Math.floor(v)))
 
 /**
@@ -28,17 +28,13 @@ export function ExamView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
   const floorH = 30, base = H - 22
   const wAt = (f: number): number => 190 - f * 7 // башня сужается кверху
   return (
-    <div className="ntx">
-      <div className="ntx-head">
-        <div>
-          <small>Башня в {year} г.</small>
-          <b>{ruler.name}</b>
-          <span className="ntx-sub">{exam ? `последнее испытание: ${exam.title} (${exam.y})` : 'до Первого испытания'}</span>
-        </div>
-        <div className="ntx-status" style={{ borderColor: keeper ? '#e8a04a' : '#c8c8e8', color: keeper ? '#e8a04a' : '#c8c8e8' }}>{keeper ? 'Хранитель правит' : year < 980 ? 'Старейшая Коллегия' : 'Магистр у власти'}</div>
-      </div>
-      <div className="ntx-slider"><span>{Y0}</span><input type="range" min={Y0} max={Y1} value={year} onChange={(e) => setYear(+e.target.value)} /><span>{Y1}</span></div>
-      <div className="ntx-main">
+    <div className="ntx vl">
+      <PowerHead kind="tower" onOpen={onOpen}
+        ruler={{ id: ruler.id, name: ruler.name, role: keeper ? 'Правит' : 'Магистр' }}
+        kicker={`Башня в ${year} г.`}
+        sub={exam ? `последнее испытание: ${exam.title} (${exam.y})` : 'до Первого испытания'}
+        status={keeper ? 'Хранитель правит' : year < 980 ? 'Старейшая Коллегия' : 'Магистр у власти'} color={keeper ? '#e8a04a' : '#c8c8e8'} />
+      <div className="ntx-main vl-main">
         <svg viewBox={`0 0 ${W} ${H}`} className="ntx-tower">
           <defs><linearGradient id="ntx-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0e1220" /><stop offset="1" stopColor="#2a3040" /></linearGradient></defs>
           <rect width={W} height={H} fill="url(#ntx-sky)" rx="8" />
@@ -58,25 +54,26 @@ export function ExamView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
           {rImg && <image href={assetUrl(rImg)} x={W - 52} y="8" width="42" height="42" preserveAspectRatio="xMidYMid slice" style={{ clipPath: 'circle(50%)' }} />}
           <text x={W - 31} y="60" textAnchor="middle" className="ntx-yr">{year}</text>
         </svg>
-        <div className="ntx-card">
+        <div className="ntx-card vl-card">
           {chair ? (
             <div className="ntx-card-text">
               <small>Ярус {chair.floor}</small>
               <b>Кафедра {chair.name}</b>
               <span className="ntx-line">{chair.desc}</span>
-              <div className="ntx-btns">{chair.holder && <button onClick={() => onOpen(chair.holder as string)}>держатель</button>}<button onClick={() => setSel(null)}>к Магистру</button></div>
+              <div className="ntx-btns vl-btns">{chair.holder && <button onClick={() => onOpen(chair.holder as string)}>держатель</button>}<button onClick={() => setSel(null)}>к Магистру</button></div>
             </div>
           ) : (
             <div className="ntx-card-text">
               <small>Магистр · {fmt(ruler.from)} — {fmt(ruler.to)}</small>
               <b>{ruler.name}</b>
               <p>{ruler.note}</p>
-              <div className="ntx-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
+              <div className="ntx-btns vl-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
             </div>
           )}
         </div>
       </div>
-      <h4 className="ntx-h">Испытания и баллы (проходной {data.passScore} из {data.maxScore})</h4>
+      <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
+      <h4 className="ntx-h vl-h">Испытания и баллы (проходной {data.passScore} из {data.maxScore})</h4>
       <div className="ntx-exams">
         {data.exams.map((e) => (
           <div key={e.y} className={`ntx-exam ${exam?.y === e.y ? 'on' : ''}`} onClick={() => setYear(e.y)}>
@@ -95,7 +92,7 @@ export function ExamView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
           </div>
         ))}
       </div>
-      <ul className="ntx-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

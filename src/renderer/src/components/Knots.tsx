@@ -1,11 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
 
 type Data = NonNullable<Entry['base']['knots']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const rad = (a: number): number => (a * Math.PI) / 180
 const fmt = (v: number | null): string => (v == null ? 'по сей день' : String(Math.floor(v)))
 
@@ -34,21 +34,13 @@ export function KnotsView({ data, onOpen }: { data: Data; onOpen: (id: string) =
   const crownPct = Math.min(1, cur.crown / data.crownLimit)
 
   return (
-    <div className="olk" style={{ ['--olk-dusk' as string]: String(cur.dark / data.darkLimit) }}>
-      <div className="olk-head">
-        <div>
-          <small>Белая нить в {year} г.</small>
-          <b>{cur.ruler || 'Эрэдамство Олекохт'}</b>
-          <span className="olk-sub">тёмных сфер {cur.dark} из {n} · до Сумерек {Math.max(0, data.darkLimit - cur.dark)} · узлов на нити Эрэдама {cur.crown} из {data.crownLimit}</span>
-        </div>
-        <div className="olk-status" style={{ borderColor: status[1], color: status[1] }}>{status[0]}</div>
-      </div>
-      <div className="olk-slider">
-        <span>{Y0}</span>
-        <input type="range" min={Y0} max={Y1} value={year} onChange={(e) => setYear(+e.target.value)} />
-        <span>{Y1}</span>
-      </div>
-      <div className="olk-main">
+    <div className="olk vl" style={{ ['--olk-dusk' as string]: String(cur.dark / data.darkLimit) }}>
+      <PowerHead kind="knots" onOpen={onOpen}
+        ruler={{ id: ruler.id, name: ruler.name, role: 'Эрэдам' }}
+        kicker={`Белая нить в ${year} г.`}
+        sub={<>тёмных сфер {cur.dark} из {n} · до Сумерек {Math.max(0, data.darkLimit - cur.dark)} · узлов на нити Эрэдама {cur.crown} из {data.crownLimit}</>}
+        status={status[0]} color={status[1]} />
+      <div className="olk-main vl-main">
         <svg viewBox={`0 0 ${SZ} ${SZ}`} className="olk-arena">
           <defs>
             <radialGradient id="olk-light" cx=".35" cy=".35"><stop offset="0" stopColor="#fff6d0" /><stop offset=".5" stopColor="#e8c860" /><stop offset="1" stopColor="#8a6a20" /></radialGradient>
@@ -108,7 +100,7 @@ export function KnotsView({ data, onOpen }: { data: Data; onOpen: (id: string) =
           <circle cx={C} cy={C} r="30" fill="none" stroke="#8a1c24" strokeWidth="2" />
           <text x={C} y={C + 82} textAnchor="middle" className="olk-year">{year}</text>
         </svg>
-        <div className="olk-card">
+        <div className="olk-card vl-card">
           {shown && shownNow ? (
             <div className="olk-card-text">
               <small>Сфера · {shown.desc}</small>
@@ -123,7 +115,7 @@ export function KnotsView({ data, onOpen }: { data: Data; onOpen: (id: string) =
                   </li>
                 ))}
               </ul>
-              <div className="olk-btns"><button onClick={() => setSel(null)}>к Эрэдаму</button></div>
+              <div className="olk-btns vl-btns"><button onClick={() => setSel(null)}>к Эрэдаму</button></div>
             </div>
           ) : (
             <div className="olk-card-text">
@@ -133,14 +125,15 @@ export function KnotsView({ data, onOpen }: { data: Data; onOpen: (id: string) =
               <div className="olk-meter"><span style={{ width: `${crownPct * 100}%` }} /></div>
               <span className="olk-line">нить Эрэдама: {cur.crown} из {data.crownLimit} узлов{cur.crown >= data.crownLimit - 2 ? ' — статья Леннина близко' : ''}</span>
               <p>{ruler.note}</p>
-              <div className="olk-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
+              <div className="olk-btns vl-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
             </div>
           )}
         </div>
       </div>
+      <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
       {night && <p className="olk-night"><b>{night.title}.</b> {night.note}</p>}
 
-      <h4 className="olk-h">Ясный день {year} г.: сколько жалоб сыграли труппы</h4>
+      <h4 className="olk-h vl-h">Ясный день {year} г.: сколько жалоб сыграли труппы</h4>
       <div className="olk-troupes">
         {data.troupes.map((t) => (
           <div key={t.key} className="olk-troupe" onClick={() => onOpen(t.head)}>
@@ -151,17 +144,17 @@ export function KnotsView({ data, onOpen }: { data: Data; onOpen: (id: string) =
         ))}
       </div>
 
-      <h4 className="olk-h">Тёмные сферы по годам</h4>
+      <h4 className="olk-h vl-h">Тёмные сферы по годам</h4>
       <div className="olk-chart" role="list">
         {data.years.map((r) => (
           <button key={r.y} role="listitem" className={`olk-bar ${r.y === year ? 'on' : ''}`} style={{ height: 6 + r.dark * 10, background: r.dark >= data.darkLimit ? '#b070e0' : r.dark === data.darkLimit - 1 ? '#e8a04a' : r.dark ? '#7a58a8' : '#e8c860' }} onClick={() => setYear(r.y)} title={`${r.y}: тёмных ${r.dark}`} />
         ))}
       </div>
-      <div className="olk-legend">
+      <div className="olk-legend vl-legend">
         {data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name} — {s.who}</span>)}
         <span><i className="olk-key-knot" />узел: жалоба, не решённая за год</span>
       </div>
-      <ul className="olk-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

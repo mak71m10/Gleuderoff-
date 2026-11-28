@@ -12,39 +12,8 @@ import { SuccessionCouncilView } from './Council'
 import { Fullscreen, PanZoom } from './PanZoom'
 import { DynastyTree } from './DynastyTree'
 import { BookReader } from './BookReader'
-import { TingView } from './Ting'
-import { BroodView } from './Brood'
-import { VaultView } from './Vault'
-import { HeightsView } from './Heights'
-import { UrnView } from './Urn'
-import { FleetView } from './Fleet'
-import { LanternView } from './Lantern'
-import { RazryadView } from './Razryad'
-import { ThresholdView } from './Threshold'
-import { AshView } from './Ash'
-import { ChaliceView } from './Chalice'
-import { BeltView } from './Belt'
-import { SentenceView } from './Sentence'
-import { SilenceView } from './Silence'
-import { LedgerView } from './Ledger'
-import { KeysView } from './Keys'
-import { WallView } from './Wall'
-import { AuctionView } from './Auction'
-import { RidgeView } from './Ridge'
-import { PledgeView } from './Pledge'
-import { ReserveView } from './Reserve'
-import { StarView } from './Star'
-import { CartView } from './Cart'
-import { FordsView } from './Fords'
-import { WillowView } from './Willow'
-import { BansView } from './Bans'
-import { KnotsView } from './Knots'
-import { SmokeView } from './Smoke'
-import { IceView } from './Ice'
-import { ExamView } from './Exam'
-import { WellView } from './Well'
-import { StavkaView } from './Stavka'
 import { AdvisorsGrid } from './Advisors'
+import { PowerScreens } from './PowerScreens'
 import { renderBody } from './prose'
 import { PowerView } from './PowerView'
 import { bookTheme } from '../books'
@@ -352,38 +321,7 @@ function EntryEditor({ id }: { id: string }) {
               <TextField label="Тайное — знание мастера (не видно в режиме игрока)" multiline rows={4} value={f.secret ?? ''} onChange={(secret) => set({ secret })} />
             </div>
           )}
-          {f.stavka && <StavkaView data={f.stavka} onOpen={goto} />}
-          {f.ting && <TingView data={f.ting} onOpen={goto} />}
-          {f.brood && <BroodView data={f.brood} onOpen={goto} />}
-                {f.vault && <VaultView data={f.vault} onOpen={goto} />}
-                {f.heights && <HeightsView data={f.heights} onOpen={goto} />}
-                {f.urn && <UrnView data={f.urn} onOpen={goto} />}
-                {f.fleet && <FleetView data={f.fleet} onOpen={goto} />}
-                {f.lantern && <LanternView data={f.lantern} onOpen={goto} />}
-                {f.razryad && <RazryadView data={f.razryad} onOpen={goto} />}
-                {f.threshold && <ThresholdView data={f.threshold} onOpen={goto} />}
-                {f.ash && <AshView data={f.ash} onOpen={goto} />}
-                {f.chalice && <ChaliceView data={f.chalice} onOpen={goto} />}
-                {f.belt && <BeltView data={f.belt} onOpen={goto} />}
-                {f.sentence && <SentenceView data={f.sentence} onOpen={goto} />}
-                {f.silence && <SilenceView data={f.silence} onOpen={goto} />}
-                {f.ledger && <LedgerView data={f.ledger} onOpen={goto} />}
-                {f.keys && <KeysView data={f.keys} onOpen={goto} />}
-                {f.wall && <WallView data={f.wall} onOpen={goto} />}
-                {f.auction && <AuctionView data={f.auction} onOpen={goto} />}
-                {f.ridge && <RidgeView data={f.ridge} onOpen={goto} />}
-                {f.pledge && <PledgeView data={f.pledge} onOpen={goto} />}
-                {f.reserve && <ReserveView data={f.reserve} onOpen={goto} />}
-                {f.star && <StarView data={f.star} onOpen={goto} />}
-                {f.cart && <CartView data={f.cart} onOpen={goto} />}
-                {f.ford && <FordsView data={f.ford} onOpen={goto} />}
-                {f.willow && <WillowView data={f.willow} onOpen={goto} />}
-                {f.bans && <BansView data={f.bans} onOpen={goto} />}
-                {f.knots && <KnotsView data={f.knots} onOpen={goto} />}
-                {f.smoke && <SmokeView data={f.smoke} onOpen={goto} />}
-                {f.ice && <IceView data={f.ice} onOpen={goto} />}
-                {f.tower && <ExamView data={f.tower} onOpen={goto} />}
-                {f.descent && <WellView data={f.descent} onOpen={goto} />}
+          <PowerScreens f={f} organ={{ name: f.name }} onOpen={goto} />
           {f.advisors && f.advisors.length > 0 && <AdvisorsGrid advisors={f.advisors} onOpen={goto} />}
           {entry.kind === 'dynasty' && <DynastyTree dynastyId={id} onOpen={goto} />}
           {entry.kind === 'dynasty' && f.council && <SuccessionCouncilView council={f.council} onOpen={goto} rules={renderBody(f.council.rules, world, goto)} />}

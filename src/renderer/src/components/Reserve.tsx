@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 
 type ResData = NonNullable<Entry['base']['reserve']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const ST: Record<string, [string, string]> = { active: ['идёт', '#e0b84a'], done: ['закончена', '#6aaa7a'], failed: ['сорвана', '#d0604a'], pending: ['ждёт подписи', '#b48ad8'] }
 
 /** запас слитков на дату: линейно между точками */
@@ -17,7 +17,7 @@ function stockAt(stock: [number, number][], t: number): number {
  * «Золотой запас и Грёзы» Павильона Грёз: Сонное Хранилище — стопки слитков по запасу на год, два замка (золотой ключ Хранителя и серебряный Ревизора),
  * семь окон-фонарей по числу действующих Грёз, красная черта порога. Вкладки: «Хранилище» (ползунок лет), «Грёзы», «Ревизии».
  */
-export function ReserveView({ data }: { data: ResData; onOpen?: (id: string) => void }) {
+export function ReserveView({ data, onOpen }: { data: ResData; onOpen?: (id: string) => void }) {
   const [tab, setTab] = useState<'vault' | 'dreams' | 'audits'>('vault')
   const [year, setYear] = useState(1010)
   const [sel, setSel] = useState<number | null>(null)
@@ -31,37 +31,39 @@ export function ReserveView({ data }: { data: ResData; onOpen?: (id: string) => 
   const status: [string, string] = sleepless ? ['Ночь без сна: ключ у Ревизора', 'bad'] : year === 1010 ? [`Запас ${have} слитков · ждёт подписи Застава Целведеля`, 'due'] : [`Запас ${have} слитков · ключ у Хранителя`, 'ok']
   const picked = sel != null ? data.dreams[sel] : null
   return (
-    <div className="rsv">
-      <div className="rsv-head">
-        <div><small>Павильон Грёз в {year} г.</small><b>Хранитель Натен Россо Сен</b></div>
-        <div className={`rsv-status ${status[1]}`}>{status[0]}</div>
-      </div>
-      <div className="rsv-tabs">{([['vault', 'Хранилище'], ['dreams', 'Грёзы'], ['audits', 'Ревизии']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+    <div className="rsv vl">
+      <PowerHead kind="reserve" onOpen={onOpen}
+        ruler={{ id: 'lore-pv-naten', name: 'Натен Россо Сен', role: 'Хранитель' }}
+        kicker={`Павильон Грёз в ${year} г.`}
+        tone={status[1]} status={status[0]} />
+      <div className="rsv-tabs vl-tabs">{([['vault', 'Хранилище'], ['dreams', 'Грёзы'], ['audits', 'Ревизии']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
 
       {tab === 'vault' && (
         <>
-          <svg viewBox="0 0 420 250" className="rsv-pic">
-            <rect x="0" y="0" width="420" height="250" rx="8" className="rsv-bg" />
-            {Array.from({ length: data.windows }, (_, i) => (
-              <g key={i} transform={`translate(${46 + i * 54} 26)`}>
-                <rect x="-14" y="0" width="28" height="40" rx="14" className="rsv-win" />
-                <rect x="-9" y="5" width="18" height="30" rx="9" className={i < lit ? 'rsv-glow on' : 'rsv-glow'} />
+          <Pic min={420}>
+            <svg viewBox="0 0 420 250" className="rsv-pic">
+              <rect x="0" y="0" width="420" height="250" rx="8" className="rsv-bg" />
+              {Array.from({ length: data.windows }, (_, i) => (
+                <g key={i} transform={`translate(${46 + i * 54} 26)`}>
+                  <rect x="-14" y="0" width="28" height="40" rx="14" className="rsv-win" />
+                  <rect x="-9" y="5" width="18" height="30" rx="9" className={i < lit ? 'rsv-glow on' : 'rsv-glow'} />
+                </g>
+              ))}
+              <rect x="24" y="84" width="372" height="136" rx="6" className="rsv-vault" />
+              {Array.from({ length: ing }, (_, i) => {
+                const c = i % cols, r = Math.floor(i / cols)
+                return <rect key={i} x={36 + c * 25.2} y={206 - r * 20} width="22" height="16" rx="2" className={sleepless ? 'rsv-ingot dim' : 'rsv-ingot'} />
+              })}
+              <line x1="30" x2="390" y1={206 - floorRow * 20 + 17} y2={206 - floorRow * 20 + 17} className="rsv-floor" />
+              <text x="388" y={206 - floorRow * 20 + 12} textAnchor="end" className="rsv-cap">порог {data.floor}</text>
+              <g transform="translate(210 66)">
+                <circle r="11" className={sleepless ? 'rsv-lock' : 'rsv-lock keeper'} cx="-26" cy="0" /><text x="-26" y="3.5" textAnchor="middle" className="rsv-lock-t">Х</text>
+                <circle r="11" className={sleepless ? 'rsv-lock aud on' : 'rsv-lock aud'} cx="26" cy="0" /><text x="26" y="3.5" textAnchor="middle" className="rsv-lock-t">Р</text>
               </g>
-            ))}
-            <rect x="24" y="84" width="372" height="136" rx="6" className="rsv-vault" />
-            {Array.from({ length: ing }, (_, i) => {
-              const c = i % cols, r = Math.floor(i / cols)
-              return <rect key={i} x={36 + c * 25.2} y={206 - r * 20} width="22" height="16" rx="2" className={sleepless ? 'rsv-ingot dim' : 'rsv-ingot'} />
-            })}
-            <line x1="30" x2="390" y1={206 - floorRow * 20 + 17} y2={206 - floorRow * 20 + 17} className="rsv-floor" />
-            <text x="388" y={206 - floorRow * 20 + 12} textAnchor="end" className="rsv-cap">порог {data.floor}</text>
-            <g transform="translate(210 66)">
-              <circle r="11" className={sleepless ? 'rsv-lock' : 'rsv-lock keeper'} cx="-26" cy="0" /><text x="-26" y="3.5" textAnchor="middle" className="rsv-lock-t">Х</text>
-              <circle r="11" className={sleepless ? 'rsv-lock aud on' : 'rsv-lock aud'} cx="26" cy="0" /><text x="26" y="3.5" textAnchor="middle" className="rsv-lock-t">Р</text>
-            </g>
-            <text x="210" y="244" textAnchor="middle" className="rsv-cap">{have} слитков · горит окон: {lit} из {data.windows}</text>
-          </svg>
-          <div className="rsv-slider"><span>979</span><input type="range" min={979} max={1010} value={year} onChange={(e) => setYear(+e.target.value)} /><span>1010</span></div>
+              <text x="210" y="244" textAnchor="middle" className="rsv-cap">{have} слитков · горит окон: {lit} из {data.windows}</text>
+            </svg>
+          </Pic>
+          <YearSlider min={979} max={1010} value={year} onChange={(v) => setYear(v)} />
           {year === 1010 && <p className="rsv-note">{data.due.note}</p>}
           <div className="rsv-act">{active.map((d, i) => <span key={i} title={d.note}>{d.title} · {d.cost}</span>)}</div>
         </>
@@ -83,8 +85,8 @@ export function ReserveView({ data }: { data: ResData; onOpen?: (id: string) => 
           {data.audits.map((a) => <div key={a.year} className={`rsv-audit ${a.kind}`}><b>{a.year}</b> — {a.note}</div>)}
         </div>
       )}
-      <div className="rsv-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
-      <ul className="rsv-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <div className="rsv-legend vl-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

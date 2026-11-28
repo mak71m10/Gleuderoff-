@@ -1,12 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import { EMBLEMS } from './Heraldry'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
 
 type Data = NonNullable<Entry['base']['ice']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const rad = (a: number): number => (a * Math.PI) / 180
 const fmt = (v: number | null): string => (v == null ? 'по сей день' : String(Math.floor(v)))
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number): string => {
@@ -42,21 +42,13 @@ export function IceView({ data, onOpen }: { data: Data; onOpen: (id: string) => 
   })
 
   return (
-    <div className="gsi">
-      <div className="gsi-head">
-        <div>
-          <small>Стяг Саренто в {year} г.</small>
-          <b>{ruler.name}</b>
-          <span className="gsi-sub">{cur.white ? 'залив замёрз — Стяг у лоцманов Иссикара' : `дольше всех держит ${pol(cur.top)?.name}: ${cur.share[cur.top]} дней из ${data.yearDays}`}</span>
-        </div>
-        <div className="gsi-status" style={{ borderColor: cur.white ? '#e8f0f8' : '#e8c860', color: cur.white ? '#e8f0f8' : '#e8c860' }}>{cur.white ? 'Белый год' : cur.skipped.length ? 'Набат: очередь пропущена' : 'Стяг по кругу'}</div>
-      </div>
-      <div className="gsi-slider">
-        <span>{Y0}</span>
-        <input type="range" min={Y0} max={Y1} value={year} onChange={(e) => setYear(+e.target.value)} />
-        <span>{Y1}</span>
-      </div>
-      <div className="gsi-main">
+    <div className="gsi vl">
+      <PowerHead kind="ice" onOpen={onOpen}
+        ruler={{ id: ruler.id, name: ruler.name, role: 'Держит Стяг' }}
+        kicker={`Стяг Саренто в ${year} г.`}
+        sub={cur.white ? 'залив замёрз — Стяг у лоцманов Иссикара' : `дольше всех держит ${pol(cur.top)?.name}: ${cur.share[cur.top]} дней из ${data.yearDays}`}
+        status={cur.white ? 'Белый год' : cur.skipped.length ? 'Набат: очередь пропущена' : 'Стяг по кругу'} color={cur.white ? '#e8f0f8' : '#e8c860'} />
+      <div className="gsi-main vl-main">
         <svg viewBox={`0 0 ${SZ} ${SZ}`} className="gsi-gulf">
           <defs>
             <radialGradient id="gsi-sea"><stop offset="0" stopColor="#1f4a6a" /><stop offset="1" stopColor="#0a1a2a" /></radialGradient>
@@ -91,7 +83,7 @@ export function IceView({ data, onOpen }: { data: Data; onOpen: (id: string) => 
           <circle cx={C} cy={C + 14} r="26" fill="none" stroke="#e8c860" strokeWidth="1.5" />
           <text x={C} y={C + 56} textAnchor="middle" className="gsi-year">{year}</text>
         </svg>
-        <div className="gsi-card">
+        <div className="gsi-card vl-card">
           {shown ? (
             <div className="gsi-card-text">
               <small>Полис · {shown.arms}</small>
@@ -99,7 +91,7 @@ export function IceView({ data, onOpen }: { data: Data; onOpen: (id: string) => 
               <span className="gsi-line">чистых дней гавани {cur.days[shown.key]} из {data.yearDays} · Стяг {cur.share[shown.key]} дней</span>
               <div className="gsi-meter"><span style={{ width: `${(cur.days[shown.key] / data.yearDays) * 100}%` }} /></div>
               <p>{shown.text}</p>
-              <div className="gsi-btns">
+              <div className="gsi-btns vl-btns">
                 {shown.consul && <button onClick={() => onOpen(shown.consul as string)}>консул</button>}
                 <button onClick={() => setSel(null)}>к Стягу</button>
               </div>
@@ -112,14 +104,15 @@ export function IceView({ data, onOpen }: { data: Data; onOpen: (id: string) => 
               <ul className="gsi-shares">
                 {data.polis.map((p) => <li key={p.key}><i style={{ background: p.color }} />{p.name} <b>{cur.share[p.key]}</b> дн.</li>)}
               </ul>
-              <div className="gsi-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
+              <div className="gsi-btns vl-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
             </div>
           )}
         </div>
       </div>
+      <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
       {night && <p className="gsi-night"><b>{night.title}.</b> {night.note}</p>}
       {bell && <p className="gsi-bell"><b>Набат {bell.y} г. против {pol(bell.against)?.name}: {bell.rung.length} колокола из 4 — {bell.passed ? 'принят' : 'не состоялся'}.</b> {bell.note}</p>}
-      <h4 className="gsi-h">Чистые дни гаваней по годам</h4>
+      <h4 className="gsi-h vl-h">Чистые дни гаваней по годам</h4>
       <div className="gsi-chart" role="list">
         {data.years.map((r) => (
           <button key={r.y} role="listitem" className={`gsi-col ${r.y === year ? 'on' : ''}`} onClick={() => setYear(r.y)} title={`${r.y}`}>
@@ -127,7 +120,7 @@ export function IceView({ data, onOpen }: { data: Data; onOpen: (id: string) => 
           </button>
         ))}
       </div>
-      <h4 className="gsi-h">Набаты</h4>
+      <h4 className="gsi-h vl-h">Набаты</h4>
       <div className="gsi-bells">
         {data.bells.map((b) => (
           <div key={b.y} className={`gsi-bellrow ${b.y === year ? 'on' : ''}`} onClick={() => setYear(Math.min(Y1, b.y))}>
@@ -137,7 +130,7 @@ export function IceView({ data, onOpen }: { data: Data; onOpen: (id: string) => 
           </div>
         ))}
       </div>
-      <ul className="gsi-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

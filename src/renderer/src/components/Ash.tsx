@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 
 type AshData = NonNullable<Entry['base']['ash']>
 type King = AshData['kings'][number]
@@ -81,38 +82,39 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
   const sy = (v: number) => 118 - (v / 1400) * 104
 
   return (
-    <div className="ash">
-      <div className="ash-head">
-        <div>
-          <small>Галерея Предков в {year} г.</small>
-          <b>Живых статей {alive.toLocaleString('ru')}{ruler ? ` · ${ruler.name}` : ''}</b>
-        </div>
-        <div className={`ash-status ${nit ? 'hot' : year === 1010 ? 'edge' : 'calm'}`}>
-          {nit ? <>⚠ Оборванная нить: указы скрепляет Инквизиция</> : year === 1010 ? <>❗ День Пепла: суд над Ирмелиндой, нужно {data.need} из {data.judgesTotal}</> : <>🔥 Свод держит страну</>}
-        </div>
-      </div>
-      <div className="ash-tabs">
+    <div className="ash vl">
+      <PowerHead kind="ash" onOpen={onOpen}
+        ruler={ruler ? { id: ruler.id, name: ruler.name, role: 'Король' } : null}
+        kicker={`Галерея Предков в ${year} г.`}
+        headline={`Живых статей ${alive.toLocaleString('ru')}`}
+        tone={nit ? 'hot' : year === 1010 ? 'edge' : 'calm'}
+        status={nit ? <>⚠ Оборванная нить: указы скрепляет Инквизиция</> : year === 1010 ? <>❗ День Пепла: суд над Ирмелиндой, нужно {data.need} из {data.judgesTotal}</> : <>🔥 Свод держит страну</>} />
+      <div className="ash-tabs vl-tabs">
         {([['hall', 'Галерея'], ['trials', 'Пепельные суды'], ['court', 'День Пепла 1010']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'hall' && (
         <>
-          <svg viewBox={`0 0 ${W} ${H}`} className="ash-svg">
-            <rect x="0" y="0" width={W} height={H} rx="8" className="ash-bg" />
-            {rows.map((r, ri) => r.map((k, i) => statue(k, 30 + i * 44 + (ri ? 22 : 0), ri ? 300 : 140)))}
-          </svg>
-          <div className="ash-slider"><span>118</span><input type="range" min={118} max={1010} value={year} onChange={(e) => setYear(+e.target.value)} /><span>1010</span></div>
+          <Pic min={680}>
+            <svg viewBox={`0 0 ${W} ${H}`} className="ash-svg">
+              <rect x="0" y="0" width={W} height={H} rx="8" className="ash-bg" />
+              {rows.map((r, ri) => r.map((k, i) => statue(k, 30 + i * 44 + (ri ? 22 : 0), ri ? 300 : 140)))}
+            </svg>
+          </Pic>
+          <YearSlider min={118} max={1010} value={year} onChange={(v) => setYear(v)} />
           <div className="ash-jumps">{data.trials.map((t) => <button key={t.year} className={fy(t.year) === year ? 'on' : ''} onClick={() => { setYear(fy(t.year)); setSel(t.target) }}>{fy(t.year)}</button>)}<button onClick={() => setYear(977)}>977</button></div>
-          <svg viewBox="0 0 400 140" className="ash-chart">
-            <rect x="0" y="0" width="400" height="140" rx="6" className="ash-bg" />
-            <polyline points={data.book.map((p) => `${sx(p.year)},${sy(p.alive)}`).join(' ')} className="ash-line" />
-            {data.trials.filter((t) => t.result !== 'pending').map((t) => <circle key={t.year} cx={sx(t.year)} cy="14" r="4" fill={RESULT[t.result][1]} />)}
-            <line x1={sx(year)} x2={sx(year)} y1="8" y2="122" className="ash-cur" />
-            <text x="30" y="134" className="ash-axis">живые статьи Свода · точки — Пепельные суды</text>
-          </svg>
+          <Pic min={400}>
+            <svg viewBox="0 0 400 140" className="ash-chart">
+              <rect x="0" y="0" width="400" height="140" rx="6" className="ash-bg" />
+              <polyline points={data.book.map((p) => `${sx(p.year)},${sy(p.alive)}`).join(' ')} className="ash-line" />
+              {data.trials.filter((t) => t.result !== 'pending').map((t) => <circle key={t.year} cx={sx(t.year)} cy="14" r="4" fill={RESULT[t.result][1]} />)}
+              <line x1={sx(year)} x2={sx(year)} y1="8" y2="122" className="ash-cur" />
+              <text x="30" y="134" className="ash-axis">живые статьи Свода · точки — Пепельные суды</text>
+            </svg>
+          </Pic>
           {yearTrials.length > 0 && <ul className="ash-notes">{yearTrials.map((t) => <li key={t.year}>{bold(t.note)}</li>)}</ul>}
           {king && (
-            <div className="ash-card">
+            <div className="ash-card vl-card">
               <span className="ash-face">{img.get(king.id) ? <img src={assetUrl(img.get(king.id)!)} alt="" /> : '🔥'}</span>
               <div>
                 <b>{king.name}</b> <small>· {fy(king.from)}–{king.to ? fy(king.to) : 'ныне'} · {king.line === 'side' ? 'боковая ветвь' : 'прямая линия'}</small>
@@ -122,7 +124,7 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
               </div>
             </div>
           )}
-          <div className="ash-legend"><span><i className="lit" />горит — статьи живы</span><span><i className="fire" />Огненные — суду не подлежат</span><span><i className="dead" />лицом к стене — осуждён</span></div>
+          <div className="ash-legend vl-legend"><span><i className="lit" />горит — статьи живы</span><span><i className="fire" />Огненные — суду не подлежат</span><span><i className="dead" />лицом к стене — осуждён</span></div>
         </>
       )}
 
@@ -145,26 +147,28 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
       {tab === 'court' && (
         <>
           <p className="ash-hint">Нажмите на судью, чтобы поменять его голос, — и посмотрите, чем кончится День Пепла.</p>
-          <svg viewBox="0 0 420 236" className="ash-court">
-            <rect x="0" y="0" width="420" height="236" rx="8" className="ash-bg" />
-            <path d="M150 214 q60 -40 120 0z" className="ash-urn" />
-            <text x="210" y="200" textAnchor="middle" className="ash-irm">{irm?.name}</text>
-            <text x="210" y="226" textAnchor="middle" className="ash-axis">{irm?.statutes} статей · Затворённые ворота</text>
-            {data.judges.map((j, i) => {
-              const a = Math.PI * (0.04 + (0.92 * i) / (data.judges.length - 1))
-              const x = 210 - Math.cos(a) * 178, y = 168 - Math.sin(a) * 128
-              const v = votes[j.id]
-              return (
-                <g key={j.id} className="ash-judge" onClick={() => cycle(j.id)}>
-                  <ellipse cx={x} cy={y} rx="17" ry="21" fill={VOTE[v][1]} stroke={i === 0 ? '#fff' : '#2a2018'} strokeWidth={i === 0 ? 2.5 : 1.5} />
-                  <path d={`M${x - 10} ${y - 4} q5 -4 8 0 M${x + 2} ${y - 4} q5 -4 8 0`} stroke="#2a2018" strokeWidth="2" fill="none" />
-                  <path d={`M${x - 5} ${y + 9} q5 3 10 0`} stroke="#2a2018" strokeWidth="1.6" fill="none" />
-                  <text x={x} y={y + 34} textAnchor="middle" className="ash-jn">{j.name.split(' ')[0]}</text>
-                  <text x={x} y={y + 44} textAnchor="middle" className="ash-axis">{VOTE[v][0]}</text>
-                </g>
-              )
-            })}
-          </svg>
+          <Pic min={420}>
+            <svg viewBox="0 0 420 236" className="ash-court">
+              <rect x="0" y="0" width="420" height="236" rx="8" className="ash-bg" />
+              <path d="M150 214 q60 -40 120 0z" className="ash-urn" />
+              <text x="210" y="200" textAnchor="middle" className="ash-irm">{irm?.name}</text>
+              <text x="210" y="226" textAnchor="middle" className="ash-axis">{irm?.statutes} статей · Затворённые ворота</text>
+              {data.judges.map((j, i) => {
+                const a = Math.PI * (0.04 + (0.92 * i) / (data.judges.length - 1))
+                const x = 210 - Math.cos(a) * 178, y = 168 - Math.sin(a) * 128
+                const v = votes[j.id]
+                return (
+                  <g key={j.id} className="ash-judge" onClick={() => cycle(j.id)}>
+                    <ellipse cx={x} cy={y} rx="17" ry="21" fill={VOTE[v][1]} stroke={i === 0 ? '#fff' : '#2a2018'} strokeWidth={i === 0 ? 2.5 : 1.5} />
+                    <path d={`M${x - 10} ${y - 4} q5 -4 8 0 M${x + 2} ${y - 4} q5 -4 8 0`} stroke="#2a2018" strokeWidth="2" fill="none" />
+                    <path d={`M${x - 5} ${y + 9} q5 3 10 0`} stroke="#2a2018" strokeWidth="1.6" fill="none" />
+                    <text x={x} y={y + 34} textAnchor="middle" className="ash-jn">{j.name.split(' ')[0]}</text>
+                    <text x={x} y={y + 44} textAnchor="middle" className="ash-axis">{VOTE[v][0]}</text>
+                  </g>
+                )
+              })}
+            </svg>
+          </Pic>
           <div className="ash-tally"><span style={{ color: VOTE.yes[1] }}>за {tally.yes}</span><span style={{ color: VOTE.no[1] }}>против {tally.no}</span><span style={{ color: VOTE.silent[1] }}>молчат {tally.silent}</span><span>нужно {data.need}</span></div>
           <label className="ash-blood"><input type="checkbox" checked={blood} onChange={(e) => setBlood(e.target.checked)} /> Хальвейны требуют <b>Права крови</b>: Эгберт проходит Огненный коридор</label>
           <div className={`ash-verdict ${verdict}`}>
@@ -183,7 +187,7 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
           </div>
         </>
       )}
-      <ul className="ash-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

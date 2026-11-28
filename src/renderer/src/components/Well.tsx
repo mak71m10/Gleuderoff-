@@ -1,11 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
 
 type Data = NonNullable<Entry['base']['descent']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const fmt = (v: number | null): string => (v == null ? 'по сей день' : String(Math.floor(v)))
 
 /**
@@ -30,17 +30,13 @@ export function WellView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
   const loss = data.losses.find((l) => l.y === year)
 
   return (
-    <div className="bzd">
-      <div className="bzd-head">
-        <div>
-          <small>Колодец в {year} г.</small>
-          <b>{ruler.name}</b>
-          <span className="bzd-sub">в Колодце {cur.total} братьев и сестёр · старший набор: {elder ? elder.name : 'нет'}</span>
-        </div>
-        <div className="bzd-status" style={{ borderColor: descent ? '#c8788a' : '#8a8a96', color: descent ? '#c8788a' : '#c8c8d0' }}>{descent ? `Спуск: +${descent.taken}` : loss ? loss.name : 'Лестница'}</div>
-      </div>
-      <div className="bzd-slider"><span>{Y0}</span><input type="range" min={Y0} max={Y1} value={year} onChange={(e) => setYear(+e.target.value)} /><span>{Y1}</span></div>
-      <div className="bzd-main">
+    <div className="bzd vl">
+      <PowerHead kind="descent" onOpen={onOpen}
+        ruler={{ id: ruler.id, name: ruler.name, role: 'Магистр' }}
+        kicker={`Колодец в ${year} г.`}
+        sub={<>в Колодце {cur.total} братьев и сестёр · старший набор: {elder ? elder.name : 'нет'}</>}
+        status={descent ? `Спуск: +${descent.taken}` : loss ? loss.name : 'Лестница'} color={descent ? '#c8788a' : '#c8c8d0'} />
+      <div className="bzd-main vl-main">
         <svg viewBox={`0 0 ${W} ${top + data.classes.length * rowH + 20}`} className="bzd-well">
           <rect width={W} height={top + data.classes.length * rowH + 20} fill="#0a0810" rx="8" />
           <rect x="40" y="0" width={W - 80} height="26" fill="#2a2430" />
@@ -62,27 +58,28 @@ export function WellView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
           })}
           <text x="14" y={top + data.classes.length * rowH + 12} className="bzd-yr">{year}</text>
         </svg>
-        <div className="bzd-card">
+        <div className="bzd-card vl-card">
           {shown ? (
             <div className="bzd-card-text">
               <small>{shown.stair} ступень · {shown.year} г.</small>
               <b>{shown.name}</b>
               <span className="bzd-line">взято {shown.taken} · живых {cur.alive[shown.key] ?? 0}{cur.elder === shown.key ? ' · из этого набора Магистр' : ''}</span>
               <p>{shown.text}</p>
-              <div className="bzd-btns"><button onClick={() => setSel(null)}>к Магистру</button></div>
+              <div className="bzd-btns vl-btns"><button onClick={() => setSel(null)}>к Магистру</button></div>
             </div>
           ) : (
             <div className="bzd-card-text">
               <small>Магистр · {fmt(ruler.from)} — {fmt(ruler.to)}</small>
               <b>{ruler.name}</b>
               <p>{ruler.note}</p>
-              <div className="bzd-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
+              <div className="bzd-btns vl-btns"><button onClick={() => onOpen(ruler.id)}>открыть</button></div>
             </div>
           )}
         </div>
       </div>
+      <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
       {night && <p className="bzd-night"><b>{night.title}.</b> {night.note}</p>}
-      <h4 className="bzd-h">Живых братьев по годам</h4>
+      <h4 className="bzd-h vl-h">Живых братьев по годам</h4>
       <div className="bzd-chart" role="list">
         {data.years.map((r) => (
           <button key={r.y} role="listitem" className={`bzd-col ${r.y === year ? 'on' : ''}`} onClick={() => setYear(r.y)} title={`${r.y}: ${r.total}`}>
@@ -90,7 +87,7 @@ export function WellView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
           </button>
         ))}
       </div>
-      <ul className="bzd-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

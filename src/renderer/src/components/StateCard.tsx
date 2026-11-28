@@ -10,39 +10,8 @@ import { HistoryList } from './Inspector'
 import { DynastyTree } from './DynastyTree'
 import { SuccessionCouncilView } from './Council'
 import { PowerButton } from './PowerView'
-import { TingView } from './Ting'
-import { BroodView } from './Brood'
-import { VaultView } from './Vault'
-import { HeightsView } from './Heights'
-import { UrnView } from './Urn'
-import { FleetView } from './Fleet'
-import { LanternView } from './Lantern'
-import { RazryadView } from './Razryad'
-import { ThresholdView } from './Threshold'
-import { AshView } from './Ash'
-import { ChaliceView } from './Chalice'
-import { BeltView } from './Belt'
-import { SentenceView } from './Sentence'
-import { SilenceView } from './Silence'
-import { LedgerView } from './Ledger'
-import { KeysView } from './Keys'
-import { WallView } from './Wall'
-import { AuctionView } from './Auction'
-import { RidgeView } from './Ridge'
-import { PledgeView } from './Pledge'
-import { ReserveView } from './Reserve'
-import { StarView } from './Star'
-import { CartView } from './Cart'
-import { FordsView } from './Fords'
-import { WillowView } from './Willow'
-import { BansView } from './Bans'
-import { KnotsView } from './Knots'
-import { SmokeView } from './Smoke'
-import { IceView } from './Ice'
-import { ExamView } from './Exam'
-import { WellView } from './Well'
-import { StavkaView } from './Stavka'
 import { AdvisorsGrid } from './Advisors'
+import { PowerScreens, hasPowerScreen } from './PowerScreens'
 import { CoatOfArms, Flag, HeraldryEditor, defaultHeraldry } from './Heraldry'
 import { Icon, type IconName } from './Icon'
 import { TechView } from './Tech'
@@ -126,7 +95,13 @@ function StateCardBody({ id }: { id: string }) {
   const dynastyEntry = world.entries.find((e) => e.id === f.dynastyId)
   const dynastyCouncil = dynastyEntry ? resolve(dynastyEntry, date).council : undefined
   // органы власти без парламента (Сабельная ставка, Совет Десяти графа): организации этой страны с пометкой «Государственный орган»
-  const organs = world.entries.filter((e) => e.kind === 'organization' && existsAt(e, date) && e.base.tags.includes(f.name) && !legislatures.some((l) => l.entryId === e.id) && (e.base.stavka || e.base.ting || e.base.brood || e.base.vault || e.base.heights || e.base.urn || e.base.fleet || e.base.lantern || e.base.razryad || e.base.threshold || e.base.wall || e.base.auction || e.base.ridge || e.base.pledge || e.base.reserve || e.base.star || e.base.cart || e.base.ford || e.base.willow || e.base.bans || e.base.knots || e.base.smoke || e.base.ice || e.base.tower || e.base.descent || e.base.ash || e.base.chalice || e.base.belt || e.base.sentence || e.base.silence || e.base.ledger || e.base.keys || e.base.advisors?.length || e.base.props?.type === 'Государственный орган'))
+  const organs = world.entries.filter((e) => e.kind === 'organization' && existsAt(e, date) && e.base.tags.includes(f.name) && !legislatures.some((l) => l.entryId === e.id) && (hasPowerScreen(e.base) || e.base.advisors?.length || e.base.props?.type === 'Государственный орган'))
+  const openEntry = (entryId: string): void => {
+    const e = world.entries.find((x) => x.id === entryId)
+    select({ type: 'entry', id: entryId })
+    setView(e?.kind ?? 'character')
+    close(null)
+  }
   const religions = world.entries.filter((e) => e.kind === 'religion').map((e) => ({ id: e.id, name: e.base.name }))
   const otherStates = world.states.filter((s) => s.id !== id).map((s) => ({ id: s.id, name: resolve(s, date).name }))
   const places = world.places.filter((p) => existsAt(p, date) && resolve(p, date).stateId === id)
@@ -346,13 +321,34 @@ function StateCardBody({ id }: { id: string }) {
           </div>
         )}
 
+        {tab === 'power' && legislatures.map((l) => <PowerButton key={l.id} legislature={l} title={l.town ? `${l.name} (${l.town})` : undefined} />)}
+        {/* органы власти, которые не парламент: сначала экраны-механики — это главное на вкладке */}
+        {tab === 'power' &&
+          [...organs].sort((a, b) => Number(hasPowerScreen(resolve(b, date))) - Number(hasPowerScreen(resolve(a, date)))).map((o) => {
+            const of = resolve(o, date)
+            const advisors = of.advisors && of.advisors.length > 0 && <AdvisorsGrid advisors={of.advisors} onOpen={openEntry} />
+            return hasPowerScreen(of) ? (
+              <section key={o.id} className="sc-screen">
+                <PowerScreens f={of} organ={{ name: of.name, summary: of.summary, onOpenCard: () => openEntry(o.id) }} onOpen={openEntry} />
+                {advisors}
+              </section>
+            ) : (
+              <section key={o.id} className="sc-organ">
+                <div className="sc-organ-head">
+                  <h3>{of.name}</h3>
+                  <button className="link-btn" onClick={() => openEntry(o.id)}>Открыть карточку</button>
+                </div>
+                {of.summary && <p className="hint">{of.summary}</p>}
+                {advisors}
+              </section>
+            )
+          })}
         {tab === 'power' && (
           <details className="sc-decide">
             <summary>⚖ Решения власти: подати, набор, бюджет войска, ревизия, война</summary>
             <DecisionsView st={st} />
           </details>
         )}
-        {tab === 'power' && legislatures.map((l) => <PowerButton key={l.id} legislature={l} title={l.town ? `${l.name} (${l.town})` : undefined} />)}
         {tab === 'power' && (
           <div className="sc-cols">
             <div className="sc-side">
@@ -412,59 +408,6 @@ function StateCardBody({ id }: { id: string }) {
             </div>
           </div>
         )}
-        {/* органы власти, которые не парламент: Сабельная ставка, Совет Десяти графа и другие государственные органы */}
-        {tab === 'power' &&
-          organs.map((o) => {
-            const of = resolve(o, date)
-            const open = (id: string): void => {
-              const e = world.entries.find((x) => x.id === id)
-              select({ type: 'entry', id })
-              setView(e?.kind ?? 'character')
-              close(null)
-            }
-            return (
-              <section key={o.id} className="sc-organ">
-                <div className="sc-organ-head">
-                  <h3>{of.name}</h3>
-                  <button className="link-btn" onClick={() => open(o.id)}>Открыть карточку</button>
-                </div>
-                {of.summary && <p className="hint">{of.summary}</p>}
-                {of.stavka && <StavkaView data={of.stavka} onOpen={open} />}
-                {of.ting && <TingView data={of.ting} onOpen={open} />}
-                {of.brood && <BroodView data={of.brood} onOpen={open} />}
-                {of.vault && <VaultView data={of.vault} onOpen={open} />}
-                {of.heights && <HeightsView data={of.heights} onOpen={open} />}
-                {of.urn && <UrnView data={of.urn} onOpen={open} />}
-                {of.fleet && <FleetView data={of.fleet} onOpen={open} />}
-                {of.lantern && <LanternView data={of.lantern} onOpen={open} />}
-                {of.razryad && <RazryadView data={of.razryad} onOpen={open} />}
-                {of.threshold && <ThresholdView data={of.threshold} onOpen={open} />}
-                {of.wall && <WallView data={of.wall} onOpen={open} />}
-                {of.auction && <AuctionView data={of.auction} onOpen={open} />}
-                {of.ridge && <RidgeView data={of.ridge} onOpen={open} />}
-                {of.pledge && <PledgeView data={of.pledge} onOpen={open} />}
-                {of.reserve && <ReserveView data={of.reserve} onOpen={open} />}
-                {of.star && <StarView data={of.star} onOpen={open} />}
-                {of.cart && <CartView data={of.cart} onOpen={open} />}
-                {of.ford && <FordsView data={of.ford} onOpen={open} />}
-                {of.willow && <WillowView data={of.willow} onOpen={open} />}
-                {of.bans && <BansView data={of.bans} onOpen={open} />}
-                {of.knots && <KnotsView data={of.knots} onOpen={open} />}
-                {of.smoke && <SmokeView data={of.smoke} onOpen={open} />}
-                {of.ice && <IceView data={of.ice} onOpen={open} />}
-                {of.tower && <ExamView data={of.tower} onOpen={open} />}
-                {of.descent && <WellView data={of.descent} onOpen={open} />}
-                {of.ash && <AshView data={of.ash} onOpen={open} />}
-                {of.chalice && <ChaliceView data={of.chalice} onOpen={open} />}
-                {of.belt && <BeltView data={of.belt} onOpen={open} />}
-                {of.sentence && <SentenceView data={of.sentence} onOpen={open} />}
-                {of.silence && <SilenceView data={of.silence} onOpen={open} />}
-                {of.ledger && <LedgerView data={of.ledger} onOpen={open} />}
-                {of.keys && <KeysView data={of.keys} onOpen={open} />}
-                {of.advisors && of.advisors.length > 0 && <AdvisorsGrid advisors={of.advisors} onOpen={open} />}
-              </section>
-            )
-          })}
         {tab === 'power' && dynastyCouncil && (
           <SuccessionCouncilView
             council={dynastyCouncil}
