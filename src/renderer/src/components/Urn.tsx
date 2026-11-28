@@ -1,11 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, PowerRules } from './PowerFrame'
 
 type UrnData = NonNullable<Entry['base']['urn']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 // цвета кандидатов: шар и место в палате окрашиваются в цвет того, за кого брошен белый шар
 const CAND = ['#e0b040', '#4fa0c8', '#c86a4a', '#8ac06a', '#b48ad8', '#d87aa8']
 
@@ -28,6 +28,9 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
   const total = (key: string): number => Object.values(round.votes[key] ?? {}).reduce((s, v) => s + v, 0)
   const last = r === e.rounds.length - 1
   const winner = last ? e.candidates.find((c) => c.key === e.winner) : null
+  // кто носит соль сейчас: избранный в этих выборах или в предыдущих
+  const before = ei > 0 ? data.elections[ei - 1] : null
+  const protector = winner ?? before?.candidates.find((c) => c.key === before.winner)
   // кто сидел в Совете в год урны (до выбора)
   const seats = data.factions.map((f) => {
     const ms = data.members.filter((m) => m.faction === f.key && m.from <= e.year + 0.001 && (m.to == null || m.to > e.year + 0.001)).slice(0, 5)
@@ -40,17 +43,14 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
   const blacks = 20 - e.candidates.reduce((s, c) => s + total(c.key), 0)
   const H = 11
   return (
-    <div className="urn">
-      <div className="urn-head">
-        <div>
-          <small>Соляная урна</small>
-          <b>{e.title}, {Math.floor(e.year)} г.</b>
-        </div>
-        <div className={`urn-status ${winner ? 'won' : r >= 7 ? 'sword' : r >= 3 ? 'locked' : ''}`}>
-          {winner ? <>Протектор — <b>{winner.name}</b></> : r >= 7 ? <>⚔ Меч на столе: Хоругви вправе положить его на урну</> : r >= 3 ? <>🔒 Палата заперта: хлеб и соль</> : <>Круг {r + 1}: нужно {data.need} белых шаров</>}
-        </div>
-      </div>
-      <div className="urn-tabs">
+    <div className="urn vl">
+      <PowerHead kind="urn" onOpen={onOpen}
+        ruler={protector ? { id: protector.id, name: protector.name, role: 'Протектор' } : null}
+        kicker="Соляная урна"
+        headline={`${e.title}, ${Math.floor(e.year)} г.`}
+        tone={winner ? 'ok' : r >= 7 ? 'bad' : r >= 3 ? 'warn' : 'mute'}
+        status={winner ? <>Протектор избран: {winner.name}</> : r >= 7 ? <>⚔ Меч на столе: Хоругви вправе положить его на урну</> : r >= 3 ? <>🔒 Палата заперта: хлеб и соль</> : <>Круг {r + 1}: нужно {data.need} белых шаров</>} />
+      <div className="urn-tabs vl-tabs">
         {data.elections.map((x, i) => (
           <button key={x.year} className={i === ei ? 'on' : ''} onClick={() => pick(i)}><small>{Math.floor(x.year)}</small> {x.title}</button>
         ))}
@@ -109,8 +109,8 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
       </div>
       <p className="urn-note">{round.note}</p>
       {last && <p className="urn-final">{e.note}</p>}
-      <div className="urn-legend">{data.factions.map((f) => <span key={f.key}><i style={{ background: f.color }} />{f.name} — {f.who}</span>)}</div>
-      <ul className="urn-rules">{data.rules.map((x) => <li key={x}>{bold(x)}</li>)}</ul>
+      <div className="urn-legend vl-legend">{data.factions.map((f) => <span key={f.key}><i style={{ background: f.color }} />{f.name} — {f.who}</span>)}</div>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

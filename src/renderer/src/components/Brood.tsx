@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules } from './PowerFrame'
 
 type BroodData = NonNullable<Entry['base']['brood']>
 type Child = BroodData['broods'][number]['children'][number]
@@ -39,28 +40,20 @@ export function BroodView({ data, onOpen }: { data: BroodData; onOpen: (id: stri
   const slots = Array.from({ length: Math.max(data.need, brood.children.length) }, (_, i) => brood.children[i] ?? null)
 
   return (
-    <div className="brood">
-      <div className="brood-tabs">
+    <div className="brood vl">
+      <PowerHead kind="brood" onOpen={onOpen}
+        ruler={brood.father ? { id: brood.father, name: name(brood.father), role: brood.key === 'ingeborg' ? 'Ярл над Жилами' : 'Ярл' } : null}
+        kicker={brood.title}
+        headline={brood.winner
+          ? <>{finished ? 1 : alive} из {brood.children.length} {finished ? '— Жатва кончена' : 'ещё в Жатве'}</>
+          : <>{brood.children.length} из {data.need} — выводок не полон</>} />
+      <div className="brood-tabs vl-tabs">
         {data.broods.map((b, i) => (
           <button key={b.key} className={i === bi ? 'on' : ''} onClick={() => { setBi(i); setStep(null) }}>{b.title}</button>
         ))}
       </div>
-      <div className="brood-head">
-        <button className="brood-father" onClick={() => brood.father && onOpen(brood.father)}>
-          {face(brood.father, name(brood.father), 'brood-face father')}
-          <span>
-            <small>{brood.key === 'ingeborg' ? 'Ярл над Жилами' : 'Выводок ярла'}</small>
-            <b>{name(brood.father)}</b>
-          </span>
-        </button>
-        <div className="brood-count">
-          {brood.winner ? (
-            <><b>{finished ? 1 : alive}</b> из {brood.children.length} {finished ? '— Жатва кончена' : 'ещё в Жатве'}</>
-          ) : (
-            <><b>{brood.children.length}</b> из {data.need} — выводок не полон</>
-          )}
-        </div>
-      </div>
+      
+      
       <div className="brood-wall">
         {slots.map((c, i) => {
           if (!c) return <div key={`empty-${i}`} className="brood-knife empty" title="Ребёнок ещё не родился"><span className="brood-face">·</span><span className="brood-name">—</span></div>
@@ -80,7 +73,7 @@ export function BroodView({ data, onOpen }: { data: BroodData; onOpen: (id: stri
       </div>
       {falls.length > 0 && (
         <>
-          <input className="brood-step" type="range" min={0} max={falls.length} value={at} onChange={(e) => setStep(Number(e.target.value))} />
+          <YearSlider label="Шаг Жатвы" min={0} max={falls.length} value={at} onChange={setStep} now={`${at} / ${falls.length}`} from="начало" to="конец" />
           <div className="brood-event">
             {last ? (
               <>
@@ -101,6 +94,7 @@ export function BroodView({ data, onOpen }: { data: BroodData; onOpen: (id: stri
         </>
       )}
       {!brood.winner && <div className="brood-event muted">По закону Выводка ярлу нужно двенадцать наречённых детей. Нарекают в семь лет; ненаречённый не считается.</div>}
+      <PowerRules />
     </div>
   )
 }

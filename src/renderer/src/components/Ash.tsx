@@ -95,7 +95,7 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
 
       {tab === 'hall' && (
         <>
-          <Pic min={680}>
+          <Pic min={720}>
             <svg viewBox={`0 0 ${W} ${H}`} className="ash-svg">
               <rect x="0" y="0" width={W} height={H} rx="8" className="ash-bg" />
               {rows.map((r, ri) => r.map((k, i) => statue(k, 30 + i * 44 + (ri ? 22 : 0), ri ? 300 : 140)))}

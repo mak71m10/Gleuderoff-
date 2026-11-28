@@ -1,11 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 
 type FordData = NonNullable<Entry['base']['ford']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const KIND: Record<string, string> = { found: 'Договор', law: 'закон', exile: 'откол', crisis: 'разрыв', peace: 'мир', aid: 'торг', reform: 'реформа', war: 'война' }
 const RES: Record<string, [string, string]> = { passed: ['принято', '#6aaa7a'], failed: ['отклонено', '#d0604a'], pending: ['голосуют', '#c9a24a'] }
 
@@ -44,61 +44,63 @@ export function FordsView({ data, onOpen }: { data: FordData; onOpen: (id: strin
   const sx = (y: number) => 30 + ((y - Y0) / (Y1 - Y0)) * 340
   const sy = (v: number) => 118 - Math.min(v, 45) * 2.4
   return (
-    <div className="ford">
-      <div className="ford-head">
-        <div>
-          <small>{tab === 'votes' ? `Совет Семи ${Math.floor(dec.year)} г.` : `Кольцо Кулагона в ${year} г.`}</small>
-          <b>{tab === 'votes' ? dec.title : `Звеньев ${alive} из ${wards.length} · черепков ${cur.cast}`}</b>
-        </div>
-        <div className={`ford-status ${tab === 'votes' ? dec.result : hot ? 'hot' : 'calm'}`}>
-          {tab === 'votes' ? <>{RES[dec.result]?.[0]} · за {dec.yes}, нужно {dec.need}</> : hot ? <>⚠ {cur.top}: {cur.share}% — откол</> : <>⭕ {cur.top}: {cur.share}% из {data.threshold}</>}
-        </div>
-      </div>
-      <div className="ford-tabs">
+    <div className="ford vl">
+      <PowerHead kind="ford" onOpen={onOpen}
+        ruler={year === 1010 ? { id: 'lore-kl-jasper', name: 'Яспер Хеемстра', role: 'Держатель Кулага' } : null}
+        kicker={tab === 'votes' ? `Совет Семи ${Math.floor(dec.year)} г.` : `Кольцо Кулагона в ${year} г.`}
+        headline={tab === 'votes' ? dec.title : `Звеньев ${alive} из ${wards.length} · черепков ${cur.cast}`}
+        color={tab === 'votes' ? RES[dec.result]?.[1] : undefined}
+        tone={tab === 'votes' ? undefined : hot ? 'bad' : 'ok'}
+        status={tab === 'votes' ? <>{RES[dec.result]?.[0]} · за {dec.yes}, нужно {dec.need}</> : hot ? <>⚠ {cur.top}: {cur.share}% — откол</> : <>⭕ {cur.top}: {cur.share}% из {data.threshold}</>} />
+      <div className="ford-tabs vl-tabs">
         {([['ring', 'Кольцо'], ['votes', 'Совет'], ['heirs', 'Наследники']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'ring' && (
         <>
-          <svg viewBox={`0 0 ${W} ${H}`} className="ford-svg">
-            <defs><marker id="ford-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#d8b84a" /></marker></defs>
-            <rect x="0" y="0" width={W} height={H} rx="8" className="ford-bg" />
-            <circle cx={cx} cy={cy} r={R} className="ford-river" />
-            {wards.map((w) => {
-              const a = idx.get(w.house), b = idx.get(w.host)
-              if (a === undefined || b === undefined) return null
-              const [x1, y1] = pos(a, R - 22), [x2, y2] = pos(b, R - 22)
-              const br = broken.has(w.house)
-              return <line key={w.id} x1={x1} y1={y1} x2={x2} y2={y2} className={br ? 'ford-link broken' : 'ford-link'} markerEnd={br ? undefined : 'url(#ford-arr)'} />
-            })}
-            {data.houses.map((h, i) => {
-              const [x, y] = pos(i)
-              const top = cur.top.includes(h.name)
-              return (
-                <g key={h.key}>
-                  <circle cx={x} cy={y} r="19" fill="#14120a" stroke={h.color} strokeWidth={top ? 4 : 2.4} />
-                  <text x={x} y={y + 4} textAnchor="middle" className="ford-name" fill={h.color}>{h.name.slice(0, 4)}</text>
-                  <text x={x} y={y + 34} textAnchor="middle" className="ford-axis">{h.ford}</text>
-                </g>
-              )
-            })}
-            <g transform={`translate(${cx - 34} ${cy - 22})`}>
-              <path d="M2 40 Q 34 6 66 40 L58 40 Q 34 18 10 40z" fill="#6a6a58" stroke="#2a2a1a" strokeWidth="1.5" />
-              <ellipse cx="34" cy="26" rx="17" ry="7" fill="none" stroke="#d8b84a" strokeWidth="2" />
-            </g>
-          </svg>
-          <svg viewBox="0 0 400 140" className="ford-chart">
-            <rect x="0" y="0" width="400" height="140" rx="6" className="ford-bg" />
-            <line x1="30" x2="370" y1={sy(data.threshold)} y2={sy(data.threshold)} className="ford-thr" />
-            <text x="372" y={sy(data.threshold) + 3} className="ford-axis">⅓</text>
-            <polyline points={s.map((p) => `${sx(p.year)},${sy(p.share)}`).join(' ')} className="ford-line" />
-            {s.map((p) => <circle key={p.year} cx={sx(p.year)} cy={sy(p.share)} r="3" fill={p.share >= data.threshold ? '#d0604a' : '#d8b84a'} />)}
-            <line x1={sx(year)} x2={sx(year)} y1="8" y2="122" className="ford-cur" />
-            <text x="30" y="134" className="ford-axis">доля первого имени на черепках, %</text>
-          </svg>
-          <div className="ford-slider"><span>{Y0}</span><input type="range" min={Y0} max={Y1} value={year} onChange={(e) => setYear(+e.target.value)} /><span>{Y1}</span></div>
+          <Pic min={400}>
+            <svg viewBox={`0 0 ${W} ${H}`} className="ford-svg">
+              <defs><marker id="ford-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#d8b84a" /></marker></defs>
+              <rect x="0" y="0" width={W} height={H} rx="8" className="ford-bg" />
+              <circle cx={cx} cy={cy} r={R} className="ford-river" />
+              {wards.map((w) => {
+                const a = idx.get(w.house), b = idx.get(w.host)
+                if (a === undefined || b === undefined) return null
+                const [x1, y1] = pos(a, R - 22), [x2, y2] = pos(b, R - 22)
+                const br = broken.has(w.house)
+                return <line key={w.id} x1={x1} y1={y1} x2={x2} y2={y2} className={br ? 'ford-link broken' : 'ford-link'} markerEnd={br ? undefined : 'url(#ford-arr)'} />
+              })}
+              {data.houses.map((h, i) => {
+                const [x, y] = pos(i)
+                const top = cur.top.includes(h.name)
+                return (
+                  <g key={h.key}>
+                    <circle cx={x} cy={y} r="19" fill="#14120a" stroke={h.color} strokeWidth={top ? 4 : 2.4} />
+                    <text x={x} y={y + 4} textAnchor="middle" className="ford-name" fill={h.color}>{h.name.slice(0, 4)}</text>
+                    <text x={x} y={y + 34} textAnchor="middle" className="ford-axis">{h.ford}</text>
+                  </g>
+                )
+              })}
+              <g transform={`translate(${cx - 34} ${cy - 22})`}>
+                <path d="M2 40 Q 34 6 66 40 L58 40 Q 34 18 10 40z" fill="#6a6a58" stroke="#2a2a1a" strokeWidth="1.5" />
+                <ellipse cx="34" cy="26" rx="17" ry="7" fill="none" stroke="#d8b84a" strokeWidth="2" />
+              </g>
+            </svg>
+          </Pic>
+          <Pic min={400}>
+            <svg viewBox="0 0 400 140" className="ford-chart">
+              <rect x="0" y="0" width="400" height="140" rx="6" className="ford-bg" />
+              <line x1="30" x2="370" y1={sy(data.threshold)} y2={sy(data.threshold)} className="ford-thr" />
+              <text x="372" y={sy(data.threshold) + 3} className="ford-axis">⅓</text>
+              <polyline points={s.map((p) => `${sx(p.year)},${sy(p.share)}`).join(' ')} className="ford-line" />
+              {s.map((p) => <circle key={p.year} cx={sx(p.year)} cy={sy(p.share)} r="3" fill={p.share >= data.threshold ? '#d0604a' : '#d8b84a'} />)}
+              <line x1={sx(year)} x2={sx(year)} y1="8" y2="122" className="ford-cur" />
+              <text x="30" y="134" className="ford-axis">доля первого имени на черепках, %</text>
+            </svg>
+          </Pic>
+          <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
           <p className="ford-note">{cur.note}</p>
-          <div className="ford-legend">{data.houses.map((h) => <span key={h.key} title={h.who}><i style={{ background: h.color }} />{h.name}</span>)}</div>
+          <div className="ford-legend vl-legend">{data.houses.map((h) => <span key={h.key} title={h.who}><i style={{ background: h.color }} />{h.name}</span>)}</div>
         </>
       )}
 
@@ -135,7 +137,7 @@ export function FordsView({ data, onOpen }: { data: FordData; onOpen: (id: strin
           })}
         </div>
       )}
-      <ul className="ford-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

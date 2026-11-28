@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Entry } from '../types'
+import { YearSlider, PowerHead, PowerRules, Pic } from './PowerFrame'
 
 type VaultData = NonNullable<Entry['base']['vault']>
 
@@ -16,6 +17,9 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
   const total = stone + gear + surf
   const need = Math.floor(total / 2) + 1
   const ruler = stone >= need ? 'stone' : gear >= need ? 'gear' : 'surface'
+  // Первый Молот на год переписи — победитель последних к тому времени выборов
+  const elected = [...data.elections].reverse().find((e) => e.year <= c.year + 1)
+  const hammer = elected?.candidates.find((k) => k.name === elected.winner)
   // перевес гномов клонит правую чашу вниз
   const tilt = Math.max(-13, Math.min(13, ((gear - stone) / Math.max(1, stone + gear)) * 40))
   const rad = (tilt * Math.PI) / 180
@@ -45,32 +49,32 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
   }
   const max = Math.max(...data.counts.map((x) => Object.values(x.seats).reduce((s, v) => s + v, 0)))
   return (
-    <div className="vault">
-      <div className="vault-head">
-        <div>
-          <small>Перепись Наковальни</small>
-          <b>{c.title}, {Math.floor(c.year)} г.</b>
-        </div>
-        <div className={`vault-status ${ruler}`}>
-          {ruler === 'surface' ? <>Большинства ({need}) нет ни у кого — <b>решают {surf} голосов людей</b></> : <><b>{ch(ruler).name}</b> правит одна: {ruler === 'stone' ? stone : gear} из {total}</>}
-        </div>
-      </div>
-      <svg viewBox="0 0 600 270" className="vault-scales">
-        <path d="M300 70 L300 236 M250 248 h100 l-12 -12 h-76 z" className="vault-post" />
-        <g transform={`rotate(${tilt} 300 70)`}>
-          <rect x="106" y="65" width="388" height="10" rx="4" className="vault-beam" />
-        </g>
-        <circle cx="300" cy="70" r="9" className="vault-pivot" />
-        {pan(-1, 'stone', stone)}
-        {pan(1, 'gear', gear)}
-        <g className={ruler === 'surface' ? 'vault-surf hot' : 'vault-surf'}>
-          <line x1="300" y1="79" x2="300" y2="128" className="vault-rope" />
-          <path d="M286 128h28l6 30h-40z" fill={ch('surface').color} stroke={ch('surface').light} strokeWidth="1.5" />
-          <text x="300" y="150" textAnchor="middle" className="vault-num small" fill={ch('surface').light}>{surf}</text>
-          <text x="300" y="176" textAnchor="middle" className="vault-lbl">{ch('surface').name}</text>
-        </g>
-      </svg>
+    <div className="vault vl">
+      <PowerHead kind="vault" onOpen={onOpen}
+        ruler={hammer ? { id: hammer.id, name: hammer.name, role: 'Первый Молот' } : null}
+        kicker="Перепись Наковальни"
+        headline={`${c.title}, ${Math.floor(c.year)} г.`}
+        tone={ruler === 'surface' ? 'warn' : 'ok'}
+        status={ruler === 'surface' ? <>Большинства ({need}) нет ни у кого — решают {surf} голосов людей</> : <>{ch(ruler).name} правит одна: {ruler === 'stone' ? stone : gear} из {total}</>} />
+      <Pic min={460}>
+        <svg viewBox="0 0 600 270" className="vault-scales">
+          <path d="M300 70 L300 236 M250 248 h100 l-12 -12 h-76 z" className="vault-post" />
+          <g transform={`rotate(${tilt} 300 70)`}>
+            <rect x="106" y="65" width="388" height="10" rx="4" className="vault-beam" />
+          </g>
+          <circle cx="300" cy="70" r="9" className="vault-pivot" />
+          {pan(-1, 'stone', stone)}
+          {pan(1, 'gear', gear)}
+          <g className={ruler === 'surface' ? 'vault-surf hot' : 'vault-surf'}>
+            <line x1="300" y1="79" x2="300" y2="128" className="vault-rope" />
+            <path d="M286 128h28l6 30h-40z" fill={ch('surface').color} stroke={ch('surface').light} strokeWidth="1.5" />
+            <text x="300" y="150" textAnchor="middle" className="vault-num small" fill={ch('surface').light}>{surf}</text>
+            <text x="300" y="176" textAnchor="middle" className="vault-lbl">{ch('surface').name}</text>
+          </g>
+        </svg>
+      </Pic>
       {c.note && <p className="vault-note">{c.note}</p>}
+      <YearSlider label="Перепись" min={0} max={data.counts.length - 1} value={ci} onChange={setCi} now={Math.floor(c.year)} from={Math.floor(data.counts[0].year)} to={Math.floor(data.counts[data.counts.length - 1].year)} />
       <div className="vault-cols" role="tablist">
         {data.counts.map((x, i) => {
           const s = x.seats
@@ -91,10 +95,10 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
           )
         })}
       </div>
-      <div className="vault-legend">
+      <div className="vault-legend vl-legend">
         {data.chambers.map((x) => <span key={x.key}><i style={{ background: x.color }} />{x.name} — {x.who}</span>)}
       </div>
-      <h4 className="vault-h">Выбор под Молотом</h4>
+      <h4 className="vault-h vl-h">Выбор под Молотом</h4>
       {data.elections.map((e) => {
         const t = e.candidates.reduce((s, k) => s + Object.values(k.votes).reduce((a, v) => a + v, 0), 0)
         const width = Math.max(61, t)
@@ -122,7 +126,7 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
           </div>
         )
       })}
-      <ul className="vault-rules">{data.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

@@ -343,6 +343,17 @@ function StateCardBody({ id }: { id: string }) {
               </section>
             )
           })}
+        {tab === 'power' && dynastyCouncil && (
+          <SuccessionCouncilView
+            council={dynastyCouncil}
+            onOpen={(id) => {
+              const e = world.entries.find((x) => x.id === id)
+              select({ type: 'entry', id })
+              setView(e?.kind ?? 'character')
+              close(null)
+            }}
+          />
+        )}
         {tab === 'power' && (
           <details className="sc-decide">
             <summary>⚖ Решения власти: подати, набор, бюджет войска, ревизия, война</summary>
@@ -407,17 +418,6 @@ function StateCardBody({ id }: { id: string }) {
               )}
             </div>
           </div>
-        )}
-        {tab === 'power' && dynastyCouncil && (
-          <SuccessionCouncilView
-            council={dynastyCouncil}
-            onOpen={(id) => {
-              const e = world.entries.find((x) => x.id === id)
-              select({ type: 'entry', id })
-              setView(e?.kind ?? 'character')
-              close(null)
-            }}
-          />
         )}
 
         {tab === 'tech' && <TechView tech={f.tech} onChange={(tech) => set({ tech })} />}

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { YearSlider, PowerRules, PowerHead } from './PowerFrame'
 
 type StavkaData = NonNullable<Entry['base']['stavka']>
 
@@ -27,13 +28,11 @@ export function StavkaView({ data, onOpen }: { data: StavkaData; onOpen: (id: st
     return { ...m, x: cx + Math.cos(a) * RX, y: cy + Math.sin(a) * RY, a }
   })
   return (
-    <div className="stavka">
-      <div className="stavka-head">
-        <div>
-          <b>{year} год</b> · на Смотре {total.toLocaleString('ru-RU')} сабель · генералов {present.length}
-        </div>
-        {locum && <div className="stavka-locum">Жезл местоблюстителя: {world.entries.find((e) => e.id === locum.id)?.base.name.replace(/ «.*»$/, '') ?? '—'}</div>}
-      </div>
+    <div className="stavka vl">
+      <PowerHead kind="stavka" onOpen={onOpen}
+        ruler={locum ? { id: locum.id, name: world.entries.find((e) => e.id === locum.id)?.base.name.replace(/ «.*»$/, '') ?? '—', role: 'Местоблюститель' } : null}
+        kicker={`${year} год`}
+        headline={<>на Смотре {total.toLocaleString('ru-RU')} сабель · генералов {present.length}</>} />
       <div className="stavka-stage" style={{ aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="stavka-svg">
           <defs>
@@ -77,7 +76,7 @@ export function StavkaView({ data, onOpen }: { data: StavkaData; onOpen: (id: st
           )
         })}
       </div>
-      <input className="stavka-year" type="range" min={data.years[0]} max={data.years[data.years.length - 1]} value={year} onChange={(e) => setYear(Number(e.target.value))} />
+      <YearSlider min={data.years[0]} max={data.years[data.years.length - 1]} value={year} onChange={setYear} />
       <div className="stavka-raids">
         <div className="field-label">Набеги за последние годы</div>
         {raids.length ? (
@@ -90,6 +89,7 @@ export function StavkaView({ data, onOpen }: { data: StavkaData; onOpen: (id: st
           <div className="muted">В эти годы больших набегов не было.</div>
         )}
       </div>
+      <PowerRules />
     </div>
   )
 }

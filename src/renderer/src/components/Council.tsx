@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
 import { Button, assetUrl } from './ui'
+import { PowerHead, PowerRules } from './PowerFrame'
 import { Icon } from './Icon'
 import type { CouncilCandidate, SuccessionCouncil } from '../types'
 
@@ -66,11 +67,9 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
   }
 
   return (
-    <div className="council">
-      <div className="field-label">{council.name} — интерактивные выборы</div>
-      <p className="hint">
-        Переставьте голоса или допустите кандидата и нажмите «Провести выборы». Нужно {need} из {total}. Мир от этого не меняется.
-      </p>
+    <div className="council vl">
+      <PowerHead kind="council" title={council.name} kicker="Интерактивные выборы" headline={`нужно ${need} из ${total} голосов`}
+        sub="Переставьте голоса или допустите кандидата и нажмите «Провести выборы». Мир от этого не меняется." />
       <div className="council-grid">
         <div className="council-seats">
           {council.seats.map((seat) => {
@@ -166,7 +165,9 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
           )}
         </div>
       </div>
-      {rules && <div className="council-rules">{rules}</div>}
+      <PowerRules rules={rules ? undefined : council.rules?.split(String.fromCharCode(10)).filter(Boolean)}>
+        {rules && <div className="council-rules">{rules}</div>}
+      </PowerRules>
     </div>
   )
 }

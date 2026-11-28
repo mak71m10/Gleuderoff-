@@ -2,11 +2,11 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 
 type WallData = NonNullable<Entry['base']['wall']>
 type Cent = WallData['centuries'][number]
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const KIND: Record<string, string> = { accept: 'признание герцога', law: 'закон', tax: 'налог', war: 'война', inscribe: 'Вписание', honor: 'суд Чести', reform: 'реформа' }
 const RES: Record<string, [string, string]> = { passed: ['принято', '#6aaa7a'], failed: ['отклонено', '#d0604a'], pending: ['голосуют', '#c9a24a'] }
 const hash = (s: string): number => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
@@ -53,35 +53,34 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
   const picked = data.centuries.find((c) => c.key === sel) ?? null
   const Y0 = 978, Y1 = 1010
   const grid = (mode: 'alive' | 'vote'): ReactNode => (
-    <svg viewBox="0 0 690 150" className="wall-svg">
-      <rect x="0" y="0" width="690" height="150" rx="8" className="wall-bg" />
-      {data.centuries.map((c, i) => {
-        const col = i % 15, row = Math.floor(i / 15)
-        return <Slab key={c.key} c={c} x={14 + col * 45.5} y={12 + row * 70} alive={aliveAt(c, data.snap, mode === 'alive' ? year : 1010)} color={side.get(c.side)?.color ?? '#aaa'} vote={mode === 'vote' ? asm.votes[c.key] : undefined} sel={sel === c.key} onPick={() => setSel(sel === c.key ? null : c.key)} />
-      })}
-    </svg>
+    <Pic min={780}>
+      <svg viewBox="0 0 690 150" className="wall-svg">
+        <rect x="0" y="0" width="690" height="150" rx="8" className="wall-bg" />
+        {data.centuries.map((c, i) => {
+          const col = i % 15, row = Math.floor(i / 15)
+          return <Slab key={c.key} c={c} x={14 + col * 45.5} y={12 + row * 70} alive={aliveAt(c, data.snap, mode === 'alive' ? year : 1010)} color={side.get(c.side)?.color ?? '#aaa'} vote={mode === 'vote' ? asm.votes[c.key] : undefined} sel={sel === c.key} onPick={() => setSel(sel === c.key ? null : c.key)} />
+        })}
+      </svg>
+    </Pic>
   )
   const total = data.total
   const maxLit = Math.max(...data.snap.map((y) => data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0)))
   return (
-    <div className="wall">
-      <div className="wall-head">
-        <div>
-          <small>{tab === 'votes' ? `Сбор ${Math.floor(asm.year)} г.` : `Стена Трёх Тысяч в ${year} г.`}</small>
-          <b>{tab === 'votes' ? asm.title : `Горит ${lit.toLocaleString('ru')} из ${total.toLocaleString('ru')} табличек`}</b>
-        </div>
-        <div className={`wall-status ${tab === 'votes' ? (asm.result) : ''}`}>
-          {tab === 'votes' ? <>{RES[asm.result]?.[0]} · за {yes} из {data.centuries.length}, нужно {asm.need}</> : <>Погасло {(total - lit).toLocaleString('ru')} · безымянных шесть из семи</>}
-        </div>
-      </div>
-      <div className="wall-tabs">
+    <div className="wall vl">
+      <PowerHead kind="wall" onOpen={onOpen}
+        ruler={year === Y1 ? { id: 'lore-ly-gaius7', name: 'Гай VII Юний Темпест', role: 'Герцог-Протектор' } : null}
+        kicker={tab === 'votes' ? `Сбор ${Math.floor(asm.year)} г.` : `Стена Трёх Тысяч в ${year} г.`}
+        headline={tab === 'votes' ? asm.title : `Горит ${lit.toLocaleString('ru')} из ${total.toLocaleString('ru')} табличек`}
+        color={tab === 'votes' ? RES[asm.result]?.[1] : undefined}
+        status={tab === 'votes' ? <>{RES[asm.result]?.[0]} · за {yes} из {data.centuries.length}, нужно {asm.need}</> : <>Погасло {(total - lit).toLocaleString('ru')} · безымянных шесть из семи</>} />
+      <div className="wall-tabs vl-tabs">
         {([['wall', 'Стена'], ['votes', 'Сборы'], ['inscr', 'Вписания']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'wall' && (
         <>
           {grid('alive')}
-          <div className="wall-slider"><span>{Y0}</span><input type="range" min={Y0} max={Y1} value={year} onChange={(e) => setYear(+e.target.value)} /><span>{Y1}</span></div>
+          <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => setYear(v)} />
         </>
       )}
       {tab === 'votes' && (
@@ -95,20 +94,22 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
       )}
       {tab === 'inscr' && (
         <div className="wall-inscr">
-          <svg viewBox="0 0 420 170" className="wall-chart">
-            {(() => {
-              const X = (y: number): number => 30 + ((y - data.snap[0]) / (data.snap[data.snap.length - 1] - data.snap[0])) * 370
-              const Yv = (v: number): number => 150 - (v / (maxLit * 1.05)) * 130
-              const pts = [978, ...data.snap].map((y) => [X(Math.max(y, data.snap[0])), Yv(data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0))])
-              return (
-                <>
-                  <polyline points={pts.map((p) => p.join(',')).join(' ')} className="wall-line" />
-                  {data.snap.map((y, i) => <g key={y}><circle cx={pts[i + 1][0]} cy={pts[i + 1][1]} r="4" fill="#e8c860" /><text x={pts[i + 1][0]} y="166" textAnchor="middle" className="wall-axis">{y}</text></g>)}
-                  {data.inscriptions.map((v) => <g key={v.year}><line x1={X(Math.min(v.year, 1010))} x2={X(Math.min(v.year, 1010))} y1="150" y2={150 - Math.min(v.count, 400) / 5} className={v.year === 1010 ? 'wall-ins pending' : 'wall-ins'} /><text x={X(Math.min(v.year, 1010))} y={146 - Math.min(v.count, 400) / 5} textAnchor="middle" className="wall-axis">+{v.count}</text></g>)}
-                </>
-              )
-            })()}
-          </svg>
+          <Pic min={420}>
+            <svg viewBox="0 0 420 170" className="wall-chart">
+              {(() => {
+                const X = (y: number): number => 30 + ((y - data.snap[0]) / (data.snap[data.snap.length - 1] - data.snap[0])) * 370
+                const Yv = (v: number): number => 150 - (v / (maxLit * 1.05)) * 130
+                const pts = [978, ...data.snap].map((y) => [X(Math.max(y, data.snap[0])), Yv(data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0))])
+                return (
+                  <>
+                    <polyline points={pts.map((p) => p.join(',')).join(' ')} className="wall-line" />
+                    {data.snap.map((y, i) => <g key={y}><circle cx={pts[i + 1][0]} cy={pts[i + 1][1]} r="4" fill="#e8c860" /><text x={pts[i + 1][0]} y="166" textAnchor="middle" className="wall-axis">{y}</text></g>)}
+                    {data.inscriptions.map((v) => <g key={v.year}><line x1={X(Math.min(v.year, 1010))} x2={X(Math.min(v.year, 1010))} y1="150" y2={150 - Math.min(v.count, 400) / 5} className={v.year === 1010 ? 'wall-ins pending' : 'wall-ins'} /><text x={X(Math.min(v.year, 1010))} y={146 - Math.min(v.count, 400) / 5} textAnchor="middle" className="wall-axis">+{v.count}</text></g>)}
+                  </>
+                )
+              })()}
+            </svg>
+          </Pic>
           <div className="wall-inlist">
             {data.inscriptions.map((v) => <div key={v.year}><b>{v.year} г.</b> · {v.count} имён — {v.note}</div>)}
           </div>
@@ -116,7 +117,7 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
       )}
 
       {picked && (
-        <div className="wall-card">
+        <div className="wall-card vl-card">
           <div className="wall-card-text">
             <small>Сотня №{picked.n} · {side.get(picked.side)?.name} · {picked.seat}</small>
             <b>{picked.name}</b>
@@ -129,8 +130,8 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
           </button>
         </div>
       )}
-      <div className="wall-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
-      <ul className="wall-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <div className="wall-legend vl-legend">{data.sides.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.name}</span>)}</div>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

@@ -1,12 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import { EMBLEMS } from './Heraldry'
 import type { Entry } from '../types'
+import { PowerHead, YearSlider, PowerRules, Pic } from './PowerFrame'
 
 type LanternData = NonNullable<Entry['base']['lantern']>
 
-const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const rad = (a: number): number => (a * Math.PI) / 180
 const BY: Record<string, string> = { own: 'своя очередь', pledge: 'по залогу', skip: 'отведён', dark: 'Тёмный год', future: 'впереди' }
 const ST: Record<string, [string, string]> = { redeemed: ['выкуплен', '#6aaa7a'], served: ['исполнен', '#8aa0c0'], active: ['в силе', '#c9a24a'], refused: ['отказ', '#d0604a'], offer: ['предложение', '#b48ad8'] }
@@ -49,72 +49,66 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
   const k = cur.to > cur.from ? Math.min(1, Math.max(0, (year + 0.5 - cur.from) / (cur.to - cur.from))) : 0.5
   const [lx, ly] = lantern(cur, k)
   return (
-    <div className="lan">
-      <div className="lan-head">
-        <div>
-          <small>Светоч в {year} г.</small>
-          <b>{cur.ruler}</b>
-          <span className="lan-sub">{cur.seat === 'orhaim' ? 'правит из Орхайма' : `очередь ${data.order[cur.seatIdx].name}`} · {BY[cur.by]}</span>
-        </div>
-        <div className={`lan-status ${cur.by}`}>
-          {cur.by === 'pledge' ? <>⛓ По залогу держит {cur.house}</> : cur.by === 'dark' ? <>🕯 Тёмный год: Пламя гаснет</> : <>🔥 Светоч горит</>}
-        </div>
-      </div>
-      <div className="lan-slider">
-        <span>{Y0}</span>
-        <input type="range" min={Y0} max={Y1} value={year} onChange={(e) => { setYear(+e.target.value); setSel(null) }} />
-        <span>{Y1}</span>
-      </div>
-      <div className="lan-main">
-        <svg viewBox={`0 0 ${SZ} ${SZ}`} className="lan-wheel">
-          <defs>
-            <pattern id="lan-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#16161c" /><line x1="0" y1="0" x2="0" y2="6" stroke="#444" strokeWidth="2" /></pattern>
-            <radialGradient id="lan-glow"><stop offset="0" stopColor="#ffe9a0" stopOpacity=".95" /><stop offset="1" stopColor="#ffe9a0" stopOpacity="0" /></radialGradient>
-          </defs>
-          <circle cx={C} cy={C} r="160" fill="#0e1410" stroke="#3a4a3a" />
-          {data.turns.map((t, i) => {
-            const [r0, r1] = ring(t.round)
-            const a0 = ang(t.seatIdx) + 1, a1 = ang(t.seatIdx) + step - 1
-            const base = t.by === 'skip' ? 'url(#lan-hatch)' : t.by === 'pledge' ? colorOfHouse(t.house) : data.order[t.seatIdx].color
-            const op = t.by === 'future' ? 0.32 : t.by === 'pledge' && t.from > year + 0.5 ? 0.5 : 0.92
-            return (
-              <g key={i} className="lan-arc" onClick={() => setSel(i === sel ? null : i)}>
-                <path d={arc(C, C, r0, r1, a0, a1)} fill={base} opacity={op} stroke={shown === t ? '#fff' : t === cur ? '#ffe9a0' : '#0e1410'} strokeWidth={shown === t || t === cur ? 2.4 : 1} />
-                {t.by === 'pledge' && <path d={arc(C, C, r0 + 14, r0 + 17, a0 + 2, a1 - 2)} fill="none" stroke="#0e1410" strokeWidth="3" strokeDasharray="3 3" opacity=".75" pointerEvents="none" />}
-                {t.by === 'dark' && <path d={arc(C, C, r0, r1, a0, a1)} fill="none" stroke="#d0604a" strokeWidth="2" strokeDasharray="4 3" pointerEvents="none" />}
-              </g>
-            )
-          })}
-          {/* «три звена»: золотая скоба на дугах второго круга, что держат Хельмбрехты, и недостающая */}
-          {chainTurns.length > 1 && (() => {
-            const i0 = Math.min(...chainTurns.map((t) => t.seatIdx)), i1 = Math.max(...chainTurns.map((t) => t.seatIdx))
-            const [, r1] = ring(2)
-            return <path d={arc(C, C, r1 + 2, r1 + 6, ang(i0) + 1, ang(i1) + step - 1)} fill="#c9a24a" opacity=".85" />
-          })()}
-          {/* гербы княжеств по ободу */}
-          {data.order.map((o, i) => {
-            const a = ang(i) + step / 2
-            const x = C + Math.cos(rad(a)) * 172, y = C + Math.sin(rad(a)) * 172
-            return (
-              <g key={o.key} className="lan-crest" onClick={() => o.houseId && onOpen(o.houseId)}>
-                <circle cx={x} cy={y} r="14.5" fill="#101612" stroke={o.color} strokeWidth="1.5" />
-                <g transform={`translate(${x - 9} ${y - 9}) scale(.18)`}>{EMBLEMS[o.emblem]?.draw(o.color, '#101612')}</g>
-                <text x={x} y={y + (Math.sin(rad(a)) > 0 ? 27 : -20)} textAnchor="middle" className="lan-seat-name">{o.name}</text>
-              </g>
-            )
-          })}
-          {/* фонарь на дуге выбранного года */}
-          <circle cx={lx} cy={ly} r="16" fill="url(#lan-glow)" className="lan-flame-glow" />
-          <path d={`M${lx - 4} ${ly + 4} h8 v-8 q-4 -4 -8 0 z`} fill="#2a2a30" stroke="#ffe9a0" strokeWidth="1" />
-          <path d={`M${lx} ${ly + 2} q-3 -4 0 -9 q3 5 0 9 z`} fill="#ffd060" className="lan-flame" />
-          {/* центр: год и портрет Светочедержца */}
-          <circle cx={C} cy={C} r="62" fill="#161c18" stroke="#c9a24a" strokeWidth="1.5" />
-          <clipPath id="lan-face"><circle cx={C} cy={C - 8} r="36" /></clipPath>
-          {ruler ? <image href={assetUrl(ruler)} x={C - 36} y={C - 44} width="72" height="72" clipPath="url(#lan-face)" preserveAspectRatio="xMidYMid slice" /> : <circle cx={C} cy={C - 8} r="36" fill="#222a24" />}
-          <text x={C} y={C + 42} textAnchor="middle" className="lan-year">{year}</text>
-          <text x={C} y={C + 56} textAnchor="middle" className="lan-ring-name">{cur.round === 1 ? 'первый круг' : 'второй круг'}</text>
-        </svg>
-        <div className="lan-card">
+    <div className="lan vl">
+      <PowerHead kind="lantern" onOpen={onOpen}
+        ruler={{ id: cur.rulerId, name: cur.ruler, role: 'Светочедержец' }}
+        kicker={`Светоч в ${year} г.`}
+        sub={<>{cur.seat === 'orhaim' ? 'правит из Орхайма' : `очередь ${data.order[cur.seatIdx].name}`} · {BY[cur.by]}</>}
+        tone={cur.by === 'pledge' ? 'warn' : cur.by === 'dark' ? 'bad' : 'ok'}
+        status={cur.by === 'pledge' ? <>⛓ По залогу держит {cur.house}</> : cur.by === 'dark' ? <>🕯 Тёмный год: Пламя гаснет</> : <>🔥 Светоч горит</>} />
+      <YearSlider min={Y0} max={Y1} value={year} onChange={(v) => { setYear(v); setSel(null) }} />
+      <div className="lan-main vl-main">
+        <Pic min={390}>
+          <svg viewBox={`-34 -8 ${SZ + 68} ${SZ + 16}`} className="lan-wheel">
+            <defs>
+              <pattern id="lan-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#16161c" /><line x1="0" y1="0" x2="0" y2="6" stroke="#444" strokeWidth="2" /></pattern>
+              <radialGradient id="lan-glow"><stop offset="0" stopColor="#ffe9a0" stopOpacity=".95" /><stop offset="1" stopColor="#ffe9a0" stopOpacity="0" /></radialGradient>
+            </defs>
+            <circle cx={C} cy={C} r="160" fill="#0e1410" stroke="#3a4a3a" />
+            {data.turns.map((t, i) => {
+              const [r0, r1] = ring(t.round)
+              const a0 = ang(t.seatIdx) + 1, a1 = ang(t.seatIdx) + step - 1
+              const base = t.by === 'skip' ? 'url(#lan-hatch)' : t.by === 'pledge' ? colorOfHouse(t.house) : data.order[t.seatIdx].color
+              const op = t.by === 'future' ? 0.32 : t.by === 'pledge' && t.from > year + 0.5 ? 0.5 : 0.92
+              return (
+                <g key={i} className="lan-arc" onClick={() => setSel(i === sel ? null : i)}>
+                  <path d={arc(C, C, r0, r1, a0, a1)} fill={base} opacity={op} stroke={shown === t ? '#fff' : t === cur ? '#ffe9a0' : '#0e1410'} strokeWidth={shown === t || t === cur ? 2.4 : 1} />
+                  {t.by === 'pledge' && <path d={arc(C, C, r0 + 14, r0 + 17, a0 + 2, a1 - 2)} fill="none" stroke="#0e1410" strokeWidth="3" strokeDasharray="3 3" opacity=".75" pointerEvents="none" />}
+                  {t.by === 'dark' && <path d={arc(C, C, r0, r1, a0, a1)} fill="none" stroke="#d0604a" strokeWidth="2" strokeDasharray="4 3" pointerEvents="none" />}
+                </g>
+              )
+            })}
+            {/* «три звена»: золотая скоба на дугах второго круга, что держат Хельмбрехты, и недостающая */}
+            {chainTurns.length > 1 && (() => {
+              const i0 = Math.min(...chainTurns.map((t) => t.seatIdx)), i1 = Math.max(...chainTurns.map((t) => t.seatIdx))
+              const [, r1] = ring(2)
+              return <path d={arc(C, C, r1 + 2, r1 + 6, ang(i0) + 1, ang(i1) + step - 1)} fill="#c9a24a" opacity=".85" />
+            })()}
+            {/* гербы княжеств по ободу */}
+            {data.order.map((o, i) => {
+              const a = ang(i) + step / 2
+              const x = C + Math.cos(rad(a)) * 172, y = C + Math.sin(rad(a)) * 172
+              return (
+                <g key={o.key} className="lan-crest" onClick={() => o.houseId && onOpen(o.houseId)}>
+                  <circle cx={x} cy={y} r="14.5" fill="#101612" stroke={o.color} strokeWidth="1.5" />
+                  <g transform={`translate(${x - 9} ${y - 9}) scale(.18)`}>{EMBLEMS[o.emblem]?.draw(o.color, '#101612')}</g>
+                  <text x={x} y={y + (Math.sin(rad(a)) > 0 ? 27 : -20)} textAnchor="middle" className="lan-seat-name">{o.name}</text>
+                </g>
+              )
+            })}
+            {/* фонарь на дуге выбранного года */}
+            <circle cx={lx} cy={ly} r="16" fill="url(#lan-glow)" className="lan-flame-glow" />
+            <path d={`M${lx - 4} ${ly + 4} h8 v-8 q-4 -4 -8 0 z`} fill="#2a2a30" stroke="#ffe9a0" strokeWidth="1" />
+            <path d={`M${lx} ${ly + 2} q-3 -4 0 -9 q3 5 0 9 z`} fill="#ffd060" className="lan-flame" />
+            {/* центр: год и портрет Светочедержца */}
+            <circle cx={C} cy={C} r="62" fill="#161c18" stroke="#c9a24a" strokeWidth="1.5" />
+            <clipPath id="lan-face"><circle cx={C} cy={C - 8} r="36" /></clipPath>
+            {ruler ? <image href={assetUrl(ruler)} x={C - 36} y={C - 44} width="72" height="72" clipPath="url(#lan-face)" preserveAspectRatio="xMidYMid slice" /> : <circle cx={C} cy={C - 8} r="36" fill="#222a24" />}
+            <text x={C} y={C + 42} textAnchor="middle" className="lan-year">{year}</text>
+            <text x={C} y={C + 56} textAnchor="middle" className="lan-ring-name">{cur.round === 1 ? 'первый круг' : 'второй круг'}</text>
+          </svg>
+        </Pic>
+        <div className="lan-card vl-card">
           <button className="lan-face" disabled={!shown.rulerId} onClick={() => shown.rulerId && onOpen(shown.rulerId)}>
             {ruler ? <img src={assetUrl(ruler)} alt="" /> : shown.ruler[0]}
           </button>
@@ -127,7 +121,7 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
           </div>
         </div>
       </div>
-      <div className="lan-legend">
+      <div className="lan-legend vl-legend">
         {data.order.map((o) => <span key={o.key}><i style={{ background: o.color }} />{o.name}</span>)}
         <span><i className="lan-key lan-key-chain" />залог (звенья)</span>
         <span><i className="lan-key lan-key-skip" />отвод</span>
@@ -135,7 +129,7 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
       </div>
       <p className="lan-note">{data.chain.note}</p>
 
-      <h4 className="lan-h">Цепная книга: залоги очередей</h4>
+      <h4 className="lan-h vl-h">Цепная книга: залоги очередей</h4>
       <div className="lan-pledges">
         {data.pledges.map((p, i) => {
           const [label, col] = ST[p.status] ?? [p.status, '#888']
@@ -151,8 +145,8 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
         })}
       </div>
 
-      <h4 className="lan-h">Ночь Передачи: свечи отвода</h4>
-      <div className="lan-removal-tabs">
+      <h4 className="lan-h vl-h">Ночь Передачи: свечи отвода</h4>
+      <div className="lan-removal-tabs vl-tabs">
         {data.removals.map((r, i) => <button key={i} className={i === ri ? 'on' : ''} onClick={() => setRi(i)}><small>{Math.floor(r.year)}</small> {r.target}{r.passed ? ' ✕' : ''}</button>)}
       </div>
       <div className="lan-candles">
@@ -173,7 +167,7 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
       <p className={`lan-note ${rm.passed ? 'lan-pass' : ''}`}><b>Погашено {out} из {data.needCandles}.</b> {rm.note}</p>
 
       {data.dark.map((d) => <p key={d.year} className="lan-final">🕯 {Math.floor(d.year)} г.: {d.note}</p>)}
-      <ul className="lan-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
+      <PowerRules rules={data.rules} />
     </div>
   )
 }

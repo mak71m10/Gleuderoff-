@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { YearSlider, PowerRules, PowerHead } from './PowerFrame'
 
 type TingData = NonNullable<Entry['base']['ting']>
 
@@ -30,13 +31,11 @@ export function TingView({ data, onOpen }: { data: TingData; onOpen: (id: string
     return <span className={cls}>{src ? <img src={assetUrl(src)} alt="" /> : name(id ?? null)[0]}</span>
   }
   return (
-    <div className="ting">
-      <div className="ting-head">
-        <div>
-          <b>{year} год</b> · конунг Круга: <button className="link-btn" onClick={() => head && onOpen(head.id)}>{name(head?.id ?? null)}</button>
-        </div>
-        {head && <div className="ting-how">{head.how}</div>}
-      </div>
+    <div className="ting vl">
+      <PowerHead kind="ting" onOpen={onOpen}
+        ruler={head ? { id: head.id, name: name(head.id), role: 'Конунг Круга' } : null}
+        kicker={`${year} год`}
+        sub={head?.how} />
       <div className="ting-stage" style={{ aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="ting-svg">
           <defs>
@@ -86,7 +85,7 @@ export function TingView({ data, onOpen }: { data: TingData; onOpen: (id: string
           </button>
         )}
       </div>
-      <input className="ting-year" type="range" min={data.years[0]} max={data.years[data.years.length - 1]} value={year} onChange={(e) => setYear(Number(e.target.value))} />
+      <YearSlider min={data.years[0]} max={data.years[data.years.length - 1]} value={year} onChange={setYear} />
       {ev ? (
         <div className={`ting-event ${ev.kind}`}>
           <b>{KIND[ev.kind]}</b>
@@ -110,6 +109,7 @@ export function TingView({ data, onOpen }: { data: TingData; onOpen: (id: string
           </button>
         ))}
       </div>
+      <PowerRules />
     </div>
   )
 }
