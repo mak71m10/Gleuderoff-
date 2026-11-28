@@ -1150,6 +1150,10 @@ async function migrateWorld(dir: string): Promise<void> {
     // v71: Тоскана — Сумки имён (жребий приоров и Балия), Синьория без выборов
     moveOldLora('Тоскана', (id) => /^lore-(army-)?tos-/.test(id), [], ["tos-signoria"])
   }
+  if ((user.version ?? 1) < 72) {
+    // v72: Кальтранская Республика — Закон из Букваря (семеро чтецов), Совет кланов без выборов
+    moveOldLora('Кальтранская Республика', (id) => /^lore-(army-)?kal-/.test(id), [], ["kal-council"])
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

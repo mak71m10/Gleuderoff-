@@ -52,5 +52,24 @@ export const CUSTOM_OLD = {
   'tos-luca': 'marble cutter with white dust in his hair, broad wrists, chisel in hand',
   'tos-nanni': 'old dyer with hands blue up to the elbows, holding a worn paper receipt',
   'tos-gaspare': 'inconspicuous young clerk spy in plain grey, small folded note, watchful eyes',
-  'tos-benedetta': 'large kind but stern abbess of an orphanage, white wimple, wooden rosary'
+  'tos-benedetta': 'large kind but stern abbess of an orphanage, white wimple, wooden rosary',
+  // Кальтранская Республика
+  'kal-vella': 'strong celtic woman with a braid wound twice around her head, holding a wax seal, wool shawl',
+  'kal-kess': 'quiet young man with soot-stained fingers holding a horseshoe, forge behind, worried eyes',
+  'kal-brida': 'thin teacher woman wrapped in two shawls, carving words on alder wood tablets',
+  'kal-talk': 'bald printer bookbinder with a leather arm guard, printing press',
+  'kal-ferrah': 'laughing young shipmaster with salt in his beard, sea cloak',
+  'kal-urvah': 'old mountain smith with a singed beard, heavy leather apron, forge hammer',
+  'kal-maev': 'mighty-armed female smith with a gentle face, leather apron, anvil',
+  'kal-ardah': 'one-eyed broad mercenary captain, green and black tabard, contract scroll',
+  'kal-deorla': 'slender female company clerk with a dagger and a lead stylus, sharp eyes',
+  'kal-gryan': 'bearded schoolmaster with a long wooden pointer, classroom with alder tablets',
+  'kal-tarna': 'stern old woman judge holding a small cracked copper hand bell',
+  'kal-noll': 'twelve year old freckled boy in a clean collar, holding a primer book, nervous',
+  'kal-rannah': 'tall twelve year old fisher girl with wind-chapped cheeks, school slate',
+  'kal-vakt': 'toothless old veteran with a branded wrist, patched soldier coat',
+  'kal-nurse': 'plain healer woman in a grey cloak with a herb bag',
+  'kal-brun': 'narrow-faced harbor pilot smoking a pipe, night harbor lantern',
+  'kal-emissary': 'northern envoy in a severe grey coat with a law book under his arm',
+  'kal-agent': 'soft-spoken southern merchant agent with many rings, inkwells and silver coins'
 }

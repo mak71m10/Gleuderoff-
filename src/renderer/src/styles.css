@@ -3292,3 +3292,19 @@ button.pw-chip:hover { background: var(--panel-2); }
 .bgs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .bgs-list li { display: flex; align-items: baseline; gap: 8px; cursor: pointer; } .bgs-list i { flex: none; width: 10px; height: 10px; border-radius: 50%; } .bgs-list li.no { color: #d89888; } .bgs-list li.no em { font-size: 12.5px; }
 .vl .vl-card.bgs-card { margin-top: 10px; }
+
+/* ================= Кальтрания: Закон из Букваря (Primer.tsx) ================= */
+.prm { --acc: #9aaf50; }
+.prm-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.vl .prm-words button { display: flex; flex-direction: column; align-items: center; min-height: 48px; padding: 6px 4px; border: 2px solid #6a5030; border-radius: 6px; background: linear-gradient(160deg, #d8c498, #b89c6c); color: #24180a; font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.vl .prm-words button small { color: #4a3818; font-family: var(--sans); font-size: 11px; font-weight: 500; }
+.vl .prm-words button.green { background: #2c3a20; color: #cfe0a0; border-style: dashed; border-color: #8aaa50; } .vl .prm-words button.green small { color: #a8c078; }
+.vl .prm-words button.dead { background: #1a1614; color: #8a7a6a; text-decoration: line-through; border-color: #4a3a30; } .vl .prm-words button.dead small { color: #8a6a5a; }
+.vl .prm-words button.in { box-shadow: 0 0 0 3px #f0d060; } .vl .prm-words button.pick { box-shadow: 0 0 0 3px #e0604a; }
+.prm-what { margin: 10px 0 0; padding: 8px 12px; border: 1px solid #e0604a; border-radius: 8px; background: rgba(224, 96, 74, .1); } .prm-what b { color: #ffb4a4; }
+.vl .vl-card.prm-read { margin-top: 12px; }
+.prm-text { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .prm-text span { padding: 2px 12px; border-bottom: 3px solid #9aaf50; font-family: var(--serif); font-size: 22px; } .prm-text span.green, .prm-text span.none { border-color: #e0b84a; color: #e0c878; } .prm-text span.dead { border-color: #d0604a; color: #d89888; text-decoration: line-through; }
+.prm-kids { display: grid; grid-template-columns: repeat(7, minmax(0, 56px)); gap: 8px; } .prm-kids svg { width: 100%; fill: #3a3440; } .prm-kids svg.ok { fill: #5a7a30; } .prm-kids svg.no { fill: #8a3428; } .prm-kids text { fill: #fff; font-size: 18px; font-weight: 800; }
+.prm-laws { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; }
+.vl .prm-laws button { display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 7px 12px; border-radius: 8px; border: 1px solid #45404e; border-left: 5px solid #7a8f3a; background: rgba(255, 255, 255, .04); color: #ece6da; text-align: left; font-size: 14px; }
+.vl .prm-laws button.dark { border-left-color: #6a6a72; color: #b8b0a8; } .vl .prm-laws button.dead { border-left-color: #8a3428; color: #b89088; text-decoration: line-through; } .vl .prm-laws button.wait { border-left-color: #e0b84a; } .vl .prm-laws button.risk { border-color: #e0604a; } .vl .prm-laws button.on { background: rgba(154, 175, 80, .18); }

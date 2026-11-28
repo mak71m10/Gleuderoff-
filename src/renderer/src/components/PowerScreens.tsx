@@ -34,9 +34,10 @@ import { StavkaView } from './Stavka'
 import { StandingView } from './Standing'
 import { DiscView } from './Disc'
 import { SacksView } from './Sacks'
+import { PrimerView } from './Primer'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer'] as const
 
 /** есть ли у организации свой экран-механика власти */
 export const hasPowerScreen = (f: Entry['base']): boolean => KEYS.some((k) => !!f[k])
@@ -80,6 +81,7 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.standing && <StandingView data={f.standing} onOpen={onOpen} />}
       {f.disc && <DiscView data={f.disc} onOpen={onOpen} />}
       {f.bags && <SacksView data={f.bags} onOpen={onOpen} />}
+      {f.primer && <PrimerView data={f.primer} onOpen={onOpen} />}
     </OrganContext.Provider>
   )
 }

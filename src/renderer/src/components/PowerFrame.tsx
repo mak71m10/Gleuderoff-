@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -57,7 +57,8 @@ const HOW: Record<PowerKind, string> = {
   keys: 'Сёстры Лозы правят сами, пока оба чужих соправителя возвращают им грамоту за дань.',
   standing: 'Канцлер-генерал — кто дольше всех простоял на щите над носильщиками, и не меньше двенадцати склянок.',
   disc: 'Канцлер правит там, чей осколок разбитого диска лежит перед ним: пять из семи — вся страна, меньше — только части.',
-  bags: 'Приоров на сто дней тянут жребием из кожаных сумок; кто кладёт имена и пишет долги — тот и правит.'
+  bags: 'Приоров на сто дней тянут жребием из кожаных сумок; кто кладёт имена и пишет долги — тот и правит.',
+  primer: 'Закон — только из слов Букваря, который семеро выпускников читают вслух: пятеро прочли и пересказали — действует.'
 }
 
 export interface PowerRuler {
