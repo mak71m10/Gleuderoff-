@@ -71,5 +71,27 @@ export const CUSTOM_OLD = {
   'kal-nurse': 'plain healer woman in a grey cloak with a herb bag',
   'kal-brun': 'narrow-faced harbor pilot smoking a pipe, night harbor lantern',
   'kal-emissary': 'northern envoy in a severe grey coat with a law book under his arm',
-  'kal-agent': 'soft-spoken southern merchant agent with many rings, inkwells and silver coins'
+  'kal-agent': 'soft-spoken southern merchant agent with many rings, inkwells and silver coins',
+  // Архиепископия Окрупия — Орден Наковальни
+  'ch-okrupij-agnolo': 'bull-necked master smith, bare muscular chest under a black leather apron, small hammer-in-a-ring badge on a chain, forge fire',
+  'ch-okrupij-severo': 'bent ancient master with a magnifying glass on a leather cord, black apron, silver anvil pendant, bronze reliquary behind',
+  'ch-okrupij-bertranda': 'elderly craftswoman with a fine silver net over her hair, burn scars on wrists, tiny engraving tools',
+  'ch-okrupij-lupo': 'old bell founder with a deaf attentive stare, soot, huge bronze bell behind',
+  'ch-okrupij-orso': 'enormous silent hammer-bearer in a scarred leather apron, holding a great two handed silver banded hammer',
+  'ch-okrupij-kosma': 'neat armor master with rock crystal spectacles holding a notebook and a steel gauntlet',
+  'ch-okrupij-nera': 'young female master with a scorched eyebrow, iron tongs at her belt, golden dragon reliquary',
+  'ch-okrupij-benigno': 'plump monk archivist with a red ink quill over a heavy book, candle smoke',
+  'ch-okrupij-eusebio': 'stern old prior with a long white beard, ancient temple columns',
+  'ch-okrupij-luciana': 'sturdy abbess in grey habit holding a loaf of bread',
+  'ch-okrupij-vittore': 'red bearded captain in a black breastplate with an anvil emblem, testing a blade',
+  'ch-okrupij-teobald': 'northern paladin envoy in white surcoat over mail, golden sun emblem, calm hard eyes',
+  'ch-okrupij-gasparo': 'coal merchant blackened with soot, long account scroll',
+  'ch-okrupij-pierro': 'thin young apprentice with quick fingers holding a tiny stamp and engraving knife',
+  'ch-okrupij-lia': 'twelve year old girl apprentice with very short hair, oversized leather apron, small stamp',
+  'ch-okrupij-anna': 'middle-aged shopkeeper widow selling iron horseshoes with stamps',
+  'ch-okrupij-lorenz': 'round courteous tithe collector priest with an iron bar and a measuring rod',
+  'ch-okrupij-marco': 'wiry mine foreman with gnarled hands, miner lamp',
+  'ch-okrupij-bartolo': 'village smith heretic with ash on his face, a plain unstamped knife, flames faint behind',
+  'ch-okrupij-clara': 'young nun healer with jars of salve on her belt',
+  'ch-okrupij-ugo': 'runaway student turned scribe in an ash grey robe, ink pot, nervous glance'
 }

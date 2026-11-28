@@ -68,6 +68,9 @@ const HOUSE_COLORS = {
 const houseOf = new Map(HOUSES.map((h) => [`lore-${h.id}`, h.id]))
 
 // особые описания ключевых персонажей
+// четыре орденские архиепархии
+const ORDER_LANDS = ['Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида']
+const ORDER_STYLE = 'oil painting, austere religious order portrait, el greco and zurbaran style, candlelight, dark monastic stone background, muted colors, painterly, half-length portrait, detailed face, visible brush strokes'
 const CUSTOM = {
   'hm-baltasar': 'thin stooped clerk about forty, short dark beard, short dark hair, (no hat:1.4), red-rimmed tired eyes, ink-stained fingers, plain dark wool doublet with a white linen collar, a small scraping knife on the belt, holding a quill',
   'obl-abbot': 'very old frail monk lying on a pillow, white hair, finger on the lips, copper star on the chest, dark blue habit',
@@ -968,7 +971,7 @@ const IDS = new Set(process.argv.slice(2).map((x) => (x.startsWith('lore-') ? x 
 const chars = world.entries.filter(
   (e) =>
     e.kind === 'character' &&
-    (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
+    (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше', 'Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
 )
 let done = 0
 // запись мира с повторами: файл может быть занят dev-сервером или другим процессом
@@ -1017,7 +1020,9 @@ for (const e of chars) {
   const oblv = e.base.tags.includes('Обливиум Каэлорум')
   const kayaT = e.base.tags.includes('Семья Каяя') && e.id !== 'lore-kaya-head'
   const lrs = e.base.tags.includes('Ла Роше')
-  const rp = e.base.tags.includes('Республика') || southern || holy || sty || man || exile || north || kreit || farvol || highland || cheaf || crydon || gareford || temeria || lyria || kogalym || kulagon || elfborn || silvland || harnmark || olekoht || uunaash || gren || ntw || bzd || boletaria || magnolia || kreccaka || reich || oblv || kayaT || lrs
+  // орденские архиепархии (scripts/lore/old): у людей — орденская одежда из CUSTOM, а не митра
+  const ordenT = ORDER_LANDS.some((t) => e.base.tags.includes(t))
+  const rp = e.base.tags.includes('Республика') || ordenT || southern || holy || sty || man || exile || north || kreit || farvol || highland || cheaf || crydon || gareford || temeria || lyria || kogalym || kulagon || elfborn || silvland || harnmark || olekoht || uunaash || gren || ntw || bzd || boletaria || magnolia || kreccaka || reich || oblv || kayaT || lrs
   if (existsSync(file) && !IDS.size) {
     e.base.image = `portraits/${id}.webp`
     continue
@@ -1098,6 +1103,8 @@ for (const e of chars) {
     ? `${NORTH_STYLE}, ${banner}${/Дварф/.test(race) ? `portrait of an (ancient dwarf:1.5), (short stout broad-shouldered dwarf, huge bulbous nose, heavy brow, deep-set eyes, ruddy weathered skin:1.4), ` : `portrait of a (${age} year old ${age < 14 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (scandinavian, pale weathered skin:1.2), `}${CUSTOM[id] ?? subject}`
     : sty
     ? `oil painting, dark gothic medieval portrait, candlelight, deep shadows, black background, visible brush strokes, detailed face, half-length portrait, ${banner}portrait of a (${age} year old ${female ? 'woman' : 'man'}:1.35), (northern european:1.15), ${stHouse ? `(snow white skin, jet black hair:1.35), ${female ? 'black velvet gown' : 'black velvet doublet'} with a silver crescent, cold eyes` : /немая|скита/.test(e.base.title) ? 'grim hooded figure in grey robe, ink-stained hands' : /Капитан/.test(e.base.title) ? 'scarred mercenary general in worn black armor' : /Кастелян/.test(e.base.title) ? 'impoverished nobleman in a patched old doublet, tired face' : /Епископ/.test(e.base.title) ? 'bored bishop in shabby white robes with a golden sun pendant' : /Мастер|Управляющий/.test(e.base.title) ? 'shady merchant in black clothes with rings, sly look' : subject}`
+    : ordenT
+    ? `${ORDER_STYLE}, portrait of a (${age} year old ${age < 14 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (northern european, germanic features, pale skin:1.25), ${CUSTOM[id] ?? subject}, (bareheaded, no mitre:1.3)`
     : rp
     ? `${holy ? CHURCH_STYLE : southern ? SOUTH_STYLE : RP_STYLE}, ${holy ? '' : banner}portrait of a (${age} year old ${age < 14 ? (e.base.props?.gender === 'Женский' ? 'girl' : 'boy') : e.base.props?.gender === 'Женский' ? 'woman' : 'man'}:1.35), ${holy ? `(european:1.1), ${/Папа/.test(e.base.title) ? 'pope in white and gold papal vestments with a tall white mitre, golden sun pendant' : /паладин|магистр|Командор|Маршал/i.test(e.base.title) ? 'paladin knight in polished white plate armor with a golden sun emblem on the chest, white cloak' : 'archbishop in white and gold robes with a mitre and a golden crozier, golden sun pendant'}, ` : southern ? (/Эльф/.test(race) ? '(elf, long pointed ears, northern european features, pale skin:1.35), ' : /Кальтран/.test(race) ? '(celtic european, pale weathered skin, braided hair:1.15), ' : '(southern european, mediterranean, olive skin, dark hair:1.2), ') : imperial ? '(northern european, pale skin:1.15), ' : ''}${holy ? '' : subject}${exile && !CUSTOM[id] ? ', wearing a fur cloak over a dark crimson imperial uniform with a black dragon, snowy northern fortress behind' : ''}`
     : `${STYLE}, ${banner}portrait of a ${imperial ? (id === 'oktavian-2' ? '(pale european baby:1.2), ' : '(northern european, germanic features, pale skin, deep-set eyes, strong brow ridge, prominent straight nose:1.3), ') : ''}${subject}`

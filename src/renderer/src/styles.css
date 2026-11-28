@@ -3308,3 +3308,22 @@ button.pw-chip:hover { background: var(--panel-2); }
 .prm-laws { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; }
 .vl .prm-laws button { display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 7px 12px; border-radius: 8px; border: 1px solid #45404e; border-left: 5px solid #7a8f3a; background: rgba(255, 255, 255, .04); color: #ece6da; text-align: left; font-size: 14px; }
 .vl .prm-laws button.dark { border-left-color: #6a6a72; color: #b8b0a8; } .vl .prm-laws button.dead { border-left-color: #8a3428; color: #b89088; text-decoration: line-through; } .vl .prm-laws button.wait { border-left-color: #e0b84a; } .vl .prm-laws button.risk { border-color: #e0604a; } .vl .prm-laws button.on { background: rgba(154, 175, 80, .18); }
+
+/* ================= Окрупия: Целые клейма (Anvil.tsx) ================= */
+.anv { --acc: #d89048; }
+.anv-wall { margin-top: 14px; padding: 10px 12px; border: 1px solid #3a2e26; border-radius: 10px; background: radial-gradient(ellipse at 50% 100%, #2c1a10, #120d0a 70%); }
+.anv-row { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 40px 94px; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 8px; }
+.anv-row.head { background: rgba(216, 144, 72, .16); box-shadow: inset 0 0 0 1px #d89048; } .anv-row.broke { background: rgba(208, 70, 50, .14); }
+.vl .anv-who { display: flex; align-items: center; gap: 8px; padding: 0; border: none; background: none; color: #f2e6d6; font-size: 14px; text-align: left; }
+.anv-who img, .anv-who i { flex: none; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2px solid #6a4a30; background: #2a1c12; font-style: normal; font-weight: 700; text-align: center; line-height: 34px; }
+.anv-row.head .anv-who img, .anv-row.head .anv-who i { border-color: #ffc070; }
+.anv-marks { position: relative; display: flex; height: 24px; background: rgba(255, 255, 255, .04); border-radius: 4px; }
+.anv-blades { height: 100%; background: repeating-linear-gradient(90deg, #c8ccd4 0 3px, transparent 3px 6px); }
+.anv-relic { height: 100%; overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, #9a7020, #e8c060); color: #22180a; font-size: 12px; font-weight: 800; line-height: 24px; text-align: center; border-radius: 3px; margin-right: 2px; }
+.anv-cracked { height: 100%; background: repeating-linear-gradient(115deg, #e0604a 0 2px, transparent 2px 7px); opacity: .8; }
+.anv-line { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #8ab4e0; }
+.anv-num { font-family: var(--serif); font-size: 20px; text-align: right; color: #ffe0b8; }
+.vl .anv-proof { min-height: 32px; border-radius: 8px; border: 1px solid #6a4a30; background: #1c130c; color: #f2d8bc; font-size: 13px; } .vl .anv-proof:hover:not(:disabled) { border-color: #d89048; }
+.anv-cap { margin: 8px 6px 0; font-size: 12.5px; color: #a8b8c8; } .anv-dash { display: inline-block; width: 18px; border-top: 2px dashed #8ab4e0; vertical-align: middle; margin-right: 4px; }
+.anv-note { margin: 12px 0 0; }
+@container (max-width: 560px) { .anv-row { grid-template-columns: minmax(0, 1fr) 40px 90px; } .anv-marks { grid-column: 1 / -1; order: 5; } }

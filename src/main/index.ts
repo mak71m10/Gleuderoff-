@@ -1154,6 +1154,10 @@ async function migrateWorld(dir: string): Promise<void> {
     // v72: Кальтранская Республика — Закон из Букваря (семеро чтецов), Совет кланов без выборов
     moveOldLora('Кальтранская Республика', (id) => /^lore-(army-)?kal-/.test(id), [], ["kal-council"])
   }
+  if ((user.version ?? 1) < 73) {
+    // v73: Архиепископия Окрупия — Орден Наковальни: Капитул клейм, проба на наковальне, Холодный горн; столица Мисериора
+    moveOldLora('Архиепископия Окрупия', (id) => /^lore-(army-)?ch-okrupij(-|$)/.test(id), [], [])
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

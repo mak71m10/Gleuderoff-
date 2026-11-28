@@ -18,7 +18,7 @@ export const OrganContext = createContext<OrganInfo | null>(null)
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 const HOW: Record<PowerKind, string> = {
@@ -58,7 +58,8 @@ const HOW: Record<PowerKind, string> = {
   standing: 'Канцлер-генерал — кто дольше всех простоял на щите над носильщиками, и не меньше двенадцати склянок.',
   disc: 'Канцлер правит там, чей осколок разбитого диска лежит перед ним: пять из семи — вся страна, меньше — только части.',
   bags: 'Приоров на сто дней тянут жребием из кожаных сумок; кто кладёт имена и пишет долги — тот и правит.',
-  primer: 'Закон — только из слов Букваря, который семеро выпускников читают вслух: пятеро прочли и пересказали — действует.'
+  primer: 'Закон — только из слов Букваря, который семеро выпускников читают вслух: пятеро прочли и пересказали — действует.',
+  anvil: 'Голос мастера весит столько, сколько его клеймёных вещей ещё целы; лопнула партия на пробе — власть убыла.'
 }
 
 export interface PowerRuler {
