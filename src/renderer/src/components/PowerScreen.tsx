@@ -59,13 +59,15 @@ export function PowerScreen({
   stats,
   picture,
   min,
+  wide,
   tap,
   picked,
   onUnpick,
   year,
   trouble,
   sections,
-  rules
+  rules,
+  about
 }: {
   kind: PowerKind
   /** класс страны: задаёт цвет --acc и стили своей картинки */
@@ -82,8 +84,10 @@ export function PowerScreen({
   /** 2–3 крупные цифры */
   stats: PowerStat[]
   picture: ReactNode
-  /** наименьшая читаемая ширина картинки: на узком телефоне она листается вбок */
+  /** наименьшая читаемая ширина картинки: на узком телефоне она листается вбок; 0 — картинка не из одного SVG, листание (Pic) ставит сам экран */
   min?: number
+  /** широкая картинка: на лежащем телефоне занимает всю ширину, а не колонку справа */
+  wide?: boolean
   /** что нажимается на картинке */
   tap?: ReactNode
   /** карточка выбранного на картинке и как её закрыть */
@@ -95,6 +99,8 @@ export function PowerScreen({
   /** всё остальное — свёрнутые разделы */
   sections?: (PowerSection | false | null | undefined)[]
   rules?: string[]
+  /** дополнение к объяснению, если правила приходят не списком */
+  about?: ReactNode
 }) {
   const organ = useContext(OrganContext)
   const world = useStore((s) => s.world!)
@@ -107,7 +113,7 @@ export function PowerScreen({
   // на узком экране карточка выбранного встаёт под картинкой — подвести её на глаза
   const reveal = useCallback((el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), [])
   return (
-    <div className={`${cls} vl vl2`}>
+    <div className={`${cls} vl vl2${wide ? ' vl2-wide' : ''}`}>
       <header className="vl2-head">
         {ruler && (
           <button type="button" className="vl2-face" disabled={!go} onClick={go} title={go ? `Открыть: ${ruler.name}` : ruler.name}>
@@ -147,11 +153,12 @@ export function PowerScreen({
           <p className="vl2-howline">{HOW[kind]}</p>
           {organ?.summary && <p>{bold(organ.summary)}</p>}
           {!!rules?.length && <ul>{rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>}
+          {about}
         </div>
       ) : (
         <div className={`vl2-stage${picked ? ' has-picked' : ''}`}>
           <div className="vl2-pic">
-            <Pic min={min ?? 340}>{picture}</Pic>
+            {min === 0 ? picture : <Pic min={min ?? 340}>{picture}</Pic>}
             {tap && <p className="vl2-tap"><span aria-hidden="true">☝</span> {tap}</p>}
           </div>
           {picked && (

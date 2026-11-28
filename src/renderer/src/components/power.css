@@ -55,7 +55,7 @@
 .vl2-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
 .vl2-pic { min-width: 0; }
 .vl .vl2-pic > .vl-pic { margin-top: 0; }
-.vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { display: block; width: 100%; max-height: min(430px, 52vh); margin: 0 auto; border-radius: 10px; }
+.vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { display: block; width: 100%; max-height: min(440px, 46vh); margin: 0 auto; border-radius: 10px; }
 .vl2-tap { margin: 6px 0 0; font-size: 13px; text-align: center; color: #c8c0b0; }
 .vl2-tap span { color: var(--acc, #c9a45c); }
 .vl2-picked { position: relative; min-width: 0; padding: 12px 14px 14px; border: 1.5px solid var(--acc, #c9a45c); border-radius: 10px; background: color-mix(in srgb, var(--acc, #c9a45c) 9%, #121116); font-size: 14.5px; line-height: 1.5; }
@@ -134,14 +134,14 @@
 
 /* мелочи отдельных картинок */
 .hts-shield > g { transition: transform .9s cubic-bezier(.5, 0, .3, 1); }
-.hts-bell { display: flex; justify-content: center; margin-bottom: 8px; }
+.hts-bell { display: flex; }
 .vl .fleet-watches { align-items: center; justify-content: center; gap: 6px; margin: 0; }
 .fleet-watches > b { margin-right: 6px; font-family: var(--serif); font-size: 16px; }
 
 @media (max-height: 520px) and (orientation: landscape) {
   .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.hts-mount { max-height: 100vh; }
 }
-.vl.vl2 .stavka-stage, .vl.vl2 .ting-stage { width: 100%; max-width: min(720px, 80vh); margin: 0 auto; }
+.vl.vl2 .stavka-stage, .vl.vl2 .ting-stage { width: 100%; max-width: min(720px, 70vh); margin: 0 auto; }
 .brood-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
 @media (max-height: 520px) and (orientation: landscape) {
   .vl.vl2 .stavka-stage, .vl.vl2 .ting-stage { max-width: 100%; }
@@ -158,3 +158,49 @@
 .vl .rsv-act { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
 .vl .ford-tabs, .vl .ford-decs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
 .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.ford-dots, .vl.vl2 .vl2-pic svg.cart-dots { max-width: 520px; margin: 0 auto; }
+
+/* широкая картинка на лежащем телефоне: шапка и цифры в ряд, картинка во всю ширину */
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl.vl2.vl2-wide { grid-template-rows: auto auto auto; }
+  .vl2.vl2-wide > .vl2-head { grid-column: 1; grid-row: 1; }
+  .vl2.vl2-wide > .vl2-nums { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .vl2.vl2-wide > .vl2-stage, .vl2.vl2-wide > .vl2-how { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
+  .vl2.vl2-wide > .vl-year { grid-column: 1 / -1; grid-row: 3; }
+  .vl.vl2.vl2-wide .vl2-pic .vl-pic > .vl-scroll > svg { max-height: calc(100vh - 50px); }
+}
+
+/* стоячий телефон: «кто и почему» во всю ширину, цифры одной строкой — картинка ближе к верху */
+@container (max-width: 520px) {
+  .vl2-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; }
+  .vl .vl2-face { grid-column: 1; grid-row: 1 / span 2; width: 48px; height: 48px; }
+  .vl2-who { display: contents; }
+  .vl2-organ { grid-column: 2; grid-row: 1; font-size: 11px; }
+  .vl2-who h3 { grid-column: 2; grid-row: 2; font-size: 18px; }
+  .vl .vl2-why { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; line-height: 1.35; }
+  .vl2-status { grid-column: 1 / -1; margin-top: 6px; padding: 5px 10px; font-size: 13.5px; }
+  .vl2-nums { gap: 6px; margin-top: 8px; }
+  .vl2-num { flex: 1 1 0; }
+  .vl2-num small { font-size: 11.5px; line-height: 1.2; }
+  .vl .vl2-howbtn { min-height: 34px; padding: 4px 12px; }
+  .vl2-stage { margin-top: 8px; }
+  .vl .urn-count { order: -1; }
+  .vl .vl2-section .vault-col { min-width: 0; flex: 1 1 0; }
+  .vl2-section { padding: 10px 8px; }
+}
+@container (max-width: 520px) {
+  .vl2-organ:not(:first-child) { grid-column: 2; }
+}
+.vl2-status::first-letter { text-transform: uppercase; }
+.vl.vl2 .chl-row { justify-content: center; }
+.vl.vl2 .chl-row > svg { max-height: min(440px, 46vh); }
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl2 .chl-row > svg { max-height: calc(100vh - 96px); }
+}
+
+/* цифры в рост: у книжного шрифта по умолчанию «старостильные», 1010 читается как «ioio» */
+.vl.vl2 { font-variant-numeric: lining-nums; }
+.vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.fleet-svg { max-height: min(200px, 26vh); }
+@media (max-height: 520px) and (orientation: landscape) {
+  .vl.vl2.ting .ting-stage { max-width: 94%; }
+}
+.vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg.fleet-svg { max-width: 737px; overflow: hidden; }

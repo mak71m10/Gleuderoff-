@@ -68,7 +68,7 @@ export function WallView({ data, onOpen }: { data: WallData; onOpen: (id: string
   const maxLit = Math.max(...data.snap.map((y) => data.centuries.reduce((s, c) => s + aliveAt(c, data.snap, y), 0)))
   const votes = tab === 'votes'
   return (
-    <PowerScreen kind="wall" cls="wall" onOpen={onOpen} rules={data.rules}
+    <PowerScreen wide kind="wall" cls="wall" onOpen={onOpen} rules={data.rules}
       ruler={year === Y1 ? { id: 'lore-ly-gaius7', name: 'Гай VII Юний Темпест', role: 'Герцог-Протектор' } : null}
       why="Решает Сбор Сотен — по голосу от каждой из тридцати Сотен имён; герцог созывает Сбор и исполняет принятое."
       status={votes ? RES[asm.result]?.[0] : `Погасло ${(total - lit).toLocaleString('ru')}`} tone={votes ? 'mute' : total - lit > 500 ? 'warn' : 'ok'}

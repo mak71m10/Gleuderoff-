@@ -104,6 +104,7 @@ export function AuctionView({ data, onOpen }: { data: AucData; onOpen: (id: stri
         text: 'Взнос не внесён — через сто дней гвардия распахивает ворота и трон продаётся заново. Через семь лет торги будут в любом случае.',
         children: (
           <>
+            <p><b>{reign.name}</b> ({side.get(reign.side)?.name}), {Math.floor(reign.from)}–{reign.end === 'правит' ? 'ныне' : Math.floor(reign.to)} · {reign.end}.</p>
               {reign.price > 0 ? <p>Цена: <b>{reign.price} м.</b> × {fmt(reign.spears)} копий = <b>{fmt(Math.round(reign.price * reign.spears))} марок</b>, взнос — {fmt(Math.round((reign.price * reign.spears) / 7))} в год. Уплачено взносов: {reign.paid.filter((y) => y <= year).length} из 7.</p> : <p>Торги не состоялись: никто не дал нижней цены. Правит Префект гвардии.</p>}
               {due && <div className="auc-due"><div className="auc-due-bar"><i style={{ width: `${(data.due.have / data.due.sum) * 100}%` }} /></div><small>{data.due.note}</small></div>}
               {auc && <p className="auc-note">{auc.note}</p>}

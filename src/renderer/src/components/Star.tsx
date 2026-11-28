@@ -41,7 +41,7 @@ export function StarView({ data, onOpen }: { data: StarData; onOpen: (id: string
   const kf = face(king.id)
   const nights = tab === 'nights'
   return (
-    <PowerScreen kind="star" cls="str" onOpen={onOpen} rules={data.rules}
+    <PowerScreen wide kind="star" cls="str" onOpen={onOpen} rules={data.rules}
       ruler={{ id: king.id, name: king.name, role: 'Король' }}
       why="Король правит, пока держит клятву пяти Мостовых: от их переправ зависят его деньги и дороги."
       status={nightNow ? RES[nightNow.result]?.[0] : closed.length ? 'Мосты закрывают' : 'Мосты открыты'} tone={nightNow ? 'warn' : closed.length ? 'bad' : 'ok'}

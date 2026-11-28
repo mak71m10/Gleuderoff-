@@ -100,7 +100,6 @@ export function HeightsView({ data, onOpen }: { data: HeightsData; onOpen: (id: 
       tap="Нажмите на герб — Дом и его восхождения"
       picture={
         <>
-          <div className="hts-bell"><button className={`vl2-btn${night ? ' on' : ''}`} onClick={() => setNight(!night)} title="Вечерний колокол: подгорники уходят ниже Канатного пояса">🔔 {night ? 'Вернуть день' : 'Ударить в Вечерний колокол'}</button></div>
           <Pic min={600}>
           <svg viewBox={`-84 0 ${W + 84} 470`} className="hts-mount">
             <defs>
@@ -182,10 +181,15 @@ export function HeightsView({ data, onOpen }: { data: HeightsData; onOpen: (id: 
       year={{ min: 0, max: years.length - 1, value: Math.min(yi, years.length - 1), onChange: setYi, now: year, from: years[0], to: years[years.length - 1] }}
       trouble={{
         text: 'Одного голоса князя не хватит против всех: если высоты сложатся против него, решение не пройдёт. Опущенный в Подошву Дом теряет всё — это хуже смерти.',
-        children: changed.length > 0 && (
+        children: (
+          <>
+            <div className="hts-bell"><button className={`vl2-btn${night ? ' on' : ''}`} onClick={() => setNight(!night)} title="Вечерний колокол: подгорники уходят ниже Канатного пояса">🔔 {night ? 'Вернуть день' : 'Ударить в Вечерний колокол'}</button></div>
+            {changed.length > 0 && (
             <ul className="hts-changes">
               {changed.map(({ h, p }) => <li key={h.key}><b style={{ color: h.colors[1] }}>{h.name}</b> → {p.h} саж.: {p.note}</li>)}
             </ul>
+            )}
+          </>
         )
       }}
       sections={[

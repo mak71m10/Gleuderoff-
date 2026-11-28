@@ -131,6 +131,7 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
         children: (
           <>
             <p className="lan-note">{data.chain.note}</p>
+            <p><b>{cur.ruler}</b> ({cur.house}): {cur.note}</p>
             {data.dark.map((d) => <p key={d.year} className="lan-final">🕯 {Math.floor(d.year)} г.: {d.note}</p>)}
           </>
         )

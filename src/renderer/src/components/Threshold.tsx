@@ -63,7 +63,7 @@ export function ThresholdView({ data, onOpen }: { data: ThresholdData; onOpen: (
   const C = 200, CY = 130
   const shut = tab === 'walk' ? open < data.needDoors : status === 'hungry'
   return (
-    <PowerScreen kind="threshold" cls="thr" onOpen={onOpen} rules={data.rules}
+    <PowerScreen wide kind="threshold" cls="thr" onOpen={onOpen} rules={data.rules}
       ruler={year === Y1 ? { id: 'lore-tm-foltest', name: 'Фольтест Темерский', role: 'Король' } : null}
       why="Король правит через пять Ключей-министров и держится Кровом: чем меньше семей под его защитой, тем слабее его слово."
       status={status === 'hungry' ? '⚠ Голодный порог' : status === 'big' ? '🚪 Двери открыты' : '🕯 Слово короля в силе'} tone={status === 'hungry' ? 'bad' : 'ok'}

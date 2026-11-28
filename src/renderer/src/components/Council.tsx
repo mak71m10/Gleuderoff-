@@ -2,9 +2,9 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
 import { Button, assetUrl } from './ui'
-import { PowerHead, PowerRules } from './PowerFrame'
 import { Icon } from './Icon'
 import type { CouncilCandidate, SuccessionCouncil } from '../types'
+import { PowerScreen } from './PowerScreen'
 
 type Round = { round: number; tally: [string, number][]; note: string }
 
@@ -66,44 +66,21 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
     setLog(out)
   }
 
+  const best = Math.max(0, ...live.values())
   return (
-    <div className="council vl">
-      <PowerHead kind="council" title={council.name} kicker="Интерактивные выборы" headline={`нужно ${need} из ${total} голосов`}
-        sub="Переставьте голоса или допустите кандидата и нажмите «Провести выборы». Мир от этого не меняется." />
-      <div className="council-grid">
-        <div className="council-seats">
-          {council.seats.map((seat) => {
-            const holder = byId.get(seat.holderId)
-            const f = holder ? resolve(holder, date) : null
-            return (
-              <div key={seat.id} className="council-seat">
-                <button className="cs-who" onClick={() => holder && onOpen(holder.id)}>
-                  <span className="tn-portrait">{f?.image ? <img src={assetUrl(f.image)} alt="" /> : <Icon name="user" size={18} />}</span>
-                  <span className="cs-text">
-                    <span className="cs-name">{f?.name ?? '—'}</span>
-                    <span className="cs-role">
-                      {seat.role} · {seat.weight === 1 ? '1 голос' : `${seat.weight} голоса`}
-                    </span>
-                  </span>
-                </button>
-                <select
-                  value={votes[seat.id]}
-                  onChange={(e) => {
-                    setVotes({ ...votes, [seat.id]: e.target.value })
-                    setLog(null)
-                  }}
-                >
-                  <option value="">воздержаться</option>
-                  {council.candidates.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {name(c.id)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )
-          })}
-        </div>
+    <PowerScreen kind="council" cls="council" title={council.name} onOpen={onOpen}
+      rules={rules ? undefined : council.rules?.split(String.fromCharCode(10)).filter(Boolean)}
+      about={rules && <div className="council-rules">{rules}</div>}
+      why={`Правителя не наследуют, а выбирают: нужно ${need} из ${total} голосов совета рода.`}
+      status="Пробные выборы" tone="mute"
+      stats={[
+        { v: `${need} из ${total}`, l: 'голосов нужно для избрания' },
+        { v: best, l: 'голосов у первого сейчас', tone: best >= need ? 'ok' : 'warn' },
+        { v: council.rounds, l: 'кругов голосования' }
+      ]}
+      min={0}
+      tap="Нажмите «Провести выборы»; голоса кресел меняются в разделе ниже — мир от этого не меняется"
+      picture={
         <div className="council-cands">
           {council.candidates.map((c) => {
             const n = live.get(c.id) ?? 0
@@ -164,10 +141,47 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
             </ol>
           )}
         </div>
-      </div>
-      <PowerRules rules={rules ? undefined : council.rules?.split(String.fromCharCode(10)).filter(Boolean)}>
-        {rules && <div className="council-rules">{rules}</div>}
-      </PowerRules>
-    </div>
+      }
+      trouble={{
+        text: `Никто не набрал ${need} голосов за ${council.rounds} кругов — ${council.fallback === 'eldest' ? `${council.fallbackLabel}.` : 'совет расходится без правителя.'}`
+      }}
+      sections={[
+        { title: 'Кресла и голоса', body: (
+          <div className="council-seats">
+            {council.seats.map((seat) => {
+              const holder = byId.get(seat.holderId)
+              const f = holder ? resolve(holder, date) : null
+              return (
+                <div key={seat.id} className="council-seat">
+                  <button className="cs-who" onClick={() => holder && onOpen(holder.id)}>
+                    <span className="tn-portrait">{f?.image ? <img src={assetUrl(f.image)} alt="" /> : <Icon name="user" size={18} />}</span>
+                    <span className="cs-text">
+                      <span className="cs-name">{f?.name ?? '—'}</span>
+                      <span className="cs-role">
+                        {seat.role} · {seat.weight === 1 ? '1 голос' : `${seat.weight} голоса`}
+                      </span>
+                    </span>
+                  </button>
+                  <select
+                    value={votes[seat.id]}
+                    onChange={(e) => {
+                      setVotes({ ...votes, [seat.id]: e.target.value })
+                      setLog(null)
+                    }}
+                  >
+                    <option value="">воздержаться</option>
+                    {council.candidates.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {name(c.id)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )
+            })}
+          </div>
+        ) }
+      ]}
+    />
   )
 }
