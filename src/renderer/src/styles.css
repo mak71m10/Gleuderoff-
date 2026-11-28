@@ -3273,3 +3273,22 @@ button.pw-chip:hover { background: var(--panel-2); }
 .vl .vdk-lands button.on { border-style: solid; border-color: #b08a4a; color: #f4ead8; }
 .vdk-lands i { width: 10px; height: 10px; border-radius: 50%; } .vdk-lands small { margin-left: auto; }
 .vdk-note { margin: 12px 0 0; }
+
+/* ================= Тоскана: Сумки имён (Sacks.tsx) ================= */
+.bgs { --acc: #d8b04a; }
+.bgs-table { fill: #1c130c; }
+.bgs-sack path { stroke: #120c08; stroke-width: 2; } .bgs-sack .bgs-string { fill: none; stroke: #e8d8b0; stroke-width: 3; }
+.bgs-sack.open { animation: bgs-shake .5s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes bgs-shake { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
+.bgs-q { fill: #1c130c; font-size: 28px; font-weight: 800; opacity: .75; } .bgs-name { fill: #f0e4c8; font-size: 12.5px; font-weight: 700; } .bgs-lock { font-size: 16px; }
+.bgs-tag rect { fill: #e8d8b0; stroke: #6a5030; } .bgs-tag text { fill: #20160a; font-size: 13px; font-weight: 700; } .bgs-tag rect.bad { fill: #4a1a14; stroke: #e0604a; } .bgs-tag text.bad { fill: #ffc8bc; text-decoration: line-through; }
+.bgs-tag { animation: bgs-in .35s ease; } @keyframes bgs-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.bgs-seat { cursor: pointer; } .bgs-seat rect { fill: #2a2018; stroke: #5a4a34; stroke-width: 2; stroke-dasharray: 4 3; } .bgs-seat rect.full { stroke-dasharray: none; fill: #35281a; stroke-width: 3; } .bgs-seat rect.balia { stroke: #e0604a; fill: #2a100c; }
+.bgs-seat text { fill: #e8dcc0; font-size: 15px; font-weight: 700; }
+.bgs-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vl .bgs-keys button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px; border-radius: 8px; border: 1px dashed #5a4a34; background: rgba(0, 0, 0, .25); color: #a89878; font-size: 14px; }
+.vl .bgs-keys button.on { border-style: solid; border-color: var(--acc); color: #f4e8cc; } .bgs-keys button small { color: #a89878; } .bgs-keys button:not(.on) span { filter: grayscale(1); opacity: .5; }
+.bgs-note { margin: 12px 0 0; }
+.bgs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.bgs-list li { display: flex; align-items: baseline; gap: 8px; cursor: pointer; } .bgs-list i { flex: none; width: 10px; height: 10px; border-radius: 50%; } .bgs-list li.no { color: #d89888; } .bgs-list li.no em { font-size: 12.5px; }
+.vl .vl-card.bgs-card { margin-top: 10px; }

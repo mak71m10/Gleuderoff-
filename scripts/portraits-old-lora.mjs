@@ -35,5 +35,22 @@ export const CUSTOM_OLD = {
   'vuf-bruno': 'one-eared old admiral in a blue naval coat, galleys behind',
   'vuf-colonel': 'lean grey cavalry colonel in a worn steel cuirass, tired eyes',
   'vuf-pierina': 'quiet banker woman in plain dark dress, leather satchel full of promissory notes, small reading lens',
-  'vuf-marisol': 'young dockworkers committee scribe with charcoal-stained fingers, holding wax impressions'
+  'vuf-marisol': 'young dockworkers committee scribe with charcoal-stained fingers, holding wax impressions',
+  // Тоскана
+  'tos-ginevra': 'severe banker wife in dark wine velvet, quill in hand over a thick ledger, thin unsmiling lips',
+  'tos-alessio': 'elegant idle young nobleman in grey gloves and silk doublet, sly half smile',
+  'tos-lisabetta': 'beautiful sharp young banker woman with a small abacus, dark green silk dress',
+  'tos-isotta': 'gaunt widow in black mourning holding a huge iron ring of keys, stone castle cellar',
+  'tos-nerozzo': 'old saddler with awl-pierced fingers stitching a leather bag, leather apron',
+  'tos-barnaba': 'tiny notary with a gold earring and a huge inkwell, reading a small leather tag',
+  'tos-toto': 'eight year old orphan boy in an oversized white shirt, small leather strip in his fingers, bright clever eyes',
+  'tos-agata': 'elderly bookkeeper woman among tall ledgers in a vault, reading spectacles, candle',
+  'tos-bardo': 'tall guard captain in a blued steel breastplate with a silver key badge, drawn sword',
+  'tos-horn': 'red bearded kaltran mercenary captain reading a long contract aloud, leather and steel',
+  'tos-fiammetta': 'vivid middle-aged silk merchant woman in layered bright silks, gold chain of her guild',
+  'tos-orio': 'heavy cautious grain merchant holding a wheat sample, plain brown coat',
+  'tos-luca': 'marble cutter with white dust in his hair, broad wrists, chisel in hand',
+  'tos-nanni': 'old dyer with hands blue up to the elbows, holding a worn paper receipt',
+  'tos-gaspare': 'inconspicuous young clerk spy in plain grey, small folded note, watchful eyes',
+  'tos-benedetta': 'large kind but stern abbess of an orphanage, white wimple, wooden rosary'
 }
