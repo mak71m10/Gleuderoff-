@@ -43,7 +43,11 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
   // 2. Поселения 5 стран волны А (173 провинции)
   const usedSlugs = new Set(CITIES.map((c) => c.slug))
   const nextSlug = (p) => {
-    if (p.cityMapId) return p.cityMapId.replace(/^map-city-/, '')
+    if (p.cityMapId) {
+      const s = p.cityMapId.replace(/^map-city-/, '')
+      usedSlugs.add(s)
+      return s
+    }
     const base = slugOf(p.name)
     let slug = base
     let n = 2
@@ -99,6 +103,16 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
       })
       if (!spec) continue
 
+      const g = spec.grow ?? autoGrow
+      const hasWalls = g.walls !== 0 && g.type !== 'village' && g.type !== 'shrine'
+      const defaultGen = {
+        walls: g.walls ?? (hasWalls ? 1 : 0),
+        citadel: g.type === 'castle' || g.type === 'shrine' ? 1 : 0,
+        coast: g.type === 'port' || g.layout === 'fishing' || p.coastal ? 1 : 0,
+        river: g.type === 'river' ? 1 : 0,
+        plaza: 1,
+        temple: p.settlement?.type === 'temple' ? 1 : 0,
+      }
       const entry = {
         slug,
         name: spec.name ?? p.name,
@@ -113,7 +127,8 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
         ...(spec.citadelName ? { citadelName: spec.citadelName } : {}),
         ...(spec.roof ? { roof: spec.roof } : {}),
         ...(spec.place ? { place: spec.place } : isCap && capPlace ? { place: capPlace.id } : {}),
-        grow: spec.grow ?? autoGrow,
+        gen: spec.gen ?? defaultGen,
+        grow: g,
         districts: spec.districts ?? [],
         landmarks: spec.landmarks ?? [],
         ...(spec.px ? { px: spec.px } : {}),

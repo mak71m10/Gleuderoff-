@@ -198,7 +198,7 @@ function renderCity(c, J, terrain = null) {
   const districts = geoms('districts').map((g) => ({ r: P(flip(g.coordinates[0])), en: g.name, name: g.ru, roof: g.roof, fill: g.fill }))
   // какая стена что значит: из двух меньшая — цитадель; если одна — по параметрам города
   const wallSorted = [...walls].sort((a, b) => area(b.r) - area(a.r))
-  const citadel = c.gen.citadel ? (c.gen.walls ? wallSorted[1] : wallSorted[0]) : null
+  const citadel = c.gen?.citadel ? (c.gen?.walls ? wallSorted[1] : wallSorted[0]) ?? null : null
   // квартал внутри цитадели получает своё имя, остальные — по убыванию площади
   // «водные» названия (с «~») — кварталам, ближайшим к реке или морю, прочие — по убыванию площади
   districts.sort((a, b) => area(b.r) - area(a.r))

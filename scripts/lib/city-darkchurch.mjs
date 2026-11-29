@@ -383,7 +383,12 @@ export function specFor(p, baseGrow, meta = {}) {
   const stType = p.settlement?.type || 'village'
   const isFishing = stType === 'fishing'
   const layout = chooseVillageLayout(p, seed, why)
-  const houses = isFishing ? 32 + (seed % 13) : 28 + (seed % 15)
+  const houses =
+    p.name === 'Кровала' || p.name === 'Пепор'
+      ? 48
+      : isFishing
+        ? 32 + (seed % 13)
+        : 28 + (seed % 15)
   const grow = {
     type: 'village',
     layout,
