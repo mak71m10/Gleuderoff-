@@ -3432,7 +3432,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     if (t === 0) {
       // лиственное: ствол и две шапки; тёмно-зелёное — в цвете экземпляра
       b.cyl(0, 0, 0, 0.09, 0.45, 5, '#5a4632', 0.06, false)
-      const blob = new THREE.IcosahedronGeometry(0.34, 0).toNonIndexed()
+      const blob = new THREE.IcosahedronGeometry(0.34, 0)
       const add = (ox: number, oy: number, oz: number, sc: number): void => {
         const p = blob.attributes.position
         for (let i = 0; i < p.count; i += 3) {
