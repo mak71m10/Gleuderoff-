@@ -99,10 +99,13 @@ export function check() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--watch')) {
-    const seen = new Set(check().done) // уже закрытые до старта не повторяем
+    // при продлении наблюдения известное не повторяем: готовое и неполадки, которые уже были до старта
+    const first = check()
+    const seen = new Set([...first.done, ...(process.argv.includes('--quiet-start') ? first.problems.map((p) => p.replace(/\d+/g, '#')) : [])])
     const go = () => {
       const r = check()
-      for (const p of r.problems) if (!seen.has(p)) { seen.add(p); console.log('⚠ ' + p) }
+      // ключ без чисел: «молчит 20 мин» и «молчит 25 мин» — одна и та же беда
+      for (const p of r.problems) { const k = p.replace(/\d+/g, '#'); if (!seen.has(k)) { seen.add(k); console.log('⚠ ' + p) } }
       for (const d of r.done) if (!seen.has(d)) { seen.add(d); console.log('✅ ' + d) }
     }
     // в простое — учёба по специальности (лимиты в отделы.json)

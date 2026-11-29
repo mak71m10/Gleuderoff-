@@ -71,7 +71,12 @@ function run(m) {
     // журнал письма: всё, что пишет нейросеть, видно в карточке работника в офисе
     const jdir = path.join(ROOT, 'docs/офис/журнал'); fs.mkdirSync(jdir, { recursive: true })
     const journal = fs.createWriteStream(path.join(jdir, m.id + '.log'), { flags: 'a' })
-    const p = spawn(bin, args, { cwd: WT, shell: process.platform === 'win32', env: process.env })
+    // Codex запускаем напрямую через node (без cmd.exe): через оболочку Windows конец ввода не доходит и codex ждёт вечно
+    const codexJs = path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@openai', 'codex', 'bin', 'codex.js')
+    const direct = bin === 'codex' && fs.existsSync(codexJs)
+    const p = direct
+      ? spawn(process.execPath, [codexJs, ...args.map((a) => a.replace(/^"(.*)"$/, '$1'))], { cwd: WT, env: process.env })
+      : spawn(bin, args, { cwd: WT, shell: process.platform === 'win32', env: process.env })
     p.stdin.end(stdin)
     p.stdout.on('data', (d) => { log += d; journal.write(d); process.stdout.write(d) })
     p.stderr.on('data', (d) => { log += d; journal.write(d) })

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
 import { growFor, loadGrowMaps } from './lore/city-grow.mjs'
+import { applyCustomCountries } from './lib/city-custom-countries.mjs'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -14,6 +15,7 @@ const world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf
 const wm = world.maps.find((m) => m.kind === 'world')
 const maps = await loadGrowMaps(wm.width)
 const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+await applyCustomCountries(world, CITIES, ORGANIC)
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 const out = {}
 for (const slug of slugs) {

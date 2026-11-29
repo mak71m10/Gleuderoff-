@@ -10,6 +10,7 @@ import { join } from 'path'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
 import { extractTerrainPatch } from './lib/world-terrain.mjs'
+import { applyCustomCountries } from './lib/city-custom-countries.mjs'
 
 const WORLD = 'resources/default-world/world.json'
 const OUT = 'resources/default-world/maps/cities'
@@ -17,6 +18,7 @@ const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const worldMap = world.maps.find((m) => m.kind === 'world')
 // города, описанные вручную (cities.mjs), и все остальные города, городки, порты и кастры — по описаниям из мира
 const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+await applyCustomCountries(world, CITIES, ORGANIC)
 // 680 (хутора Хравнингов) идёт в world.json раньше 739 (столица lore-no-ting), поэтому слаги у autoCities меняются местами
 const tvCap = CITIES.find((c) => c.place === 'lore-no-ting' && c.slug === 'tingvell2')
 const tv680 = CITIES.find((c) => !c.place && c.province === 'Тингвёлль' && c.slug === 'tingvell')
@@ -135,10 +137,21 @@ const styleOf = (state) =>
     : state === 'Имперские Изгнанники' ? 'exile'
     : state === 'Земли Севера' ? 'norse'
     : state === 'Креит' ? 'viking'
+    : state === 'Церковь Тьмы' ? 'dctm'
+    : state === 'Великая Восточная Башня' ? 'etow'
+    : state === "О'Ндар Хаэль" ? 'ondr'
+    : state === 'Пираты' ? 'pirt'
+    : state === 'Пустошь Наллы' ? 'nall'
+    : state === 'Республика Шеша' ? 'she'
+    : state === 'Вуфинская Республика' ? 'vuf'
+    : state === 'Тоскана' ? 'tos'
     : state === 'Кальтранская Республика' ? 'kalt'
-      : ['Тоскана', 'Вуфинская Республика', 'Республика Шеша'].includes(state) ? 'south'
-        : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
-          : state === 'Корона Аргус' ? 'argus' : 'empire'
+    : state === 'Архиепископия Окрупия' ? 'okr'
+    : state === 'Архиепархия Бувезеона' ? 'buv'
+    : state === 'Архиепархия Луправена' ? 'lup'
+    : state === 'Архиепархия Ошоморида' ? 'osh'
+    : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
+    : state === 'Корона Аргус' ? 'argus' : 'empire'
 
 function renderCity(c, J, terrain = null) {
   const f = (id) => J.features.find((x) => x.id === id)

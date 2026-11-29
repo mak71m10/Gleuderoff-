@@ -17,12 +17,12 @@ const ERA_BY_STYLE: Record<string, ArchEra> = {
   norse: 'nordic', viking: 'nordic', exile: 'nordic',
   dwarf: 'dwarven', deep: 'dwarven',
   gnome: 'gnomish',
-  elf: 'elven', silva: 'elven',
+  elf: 'elven', silva: 'elven', ondr: 'elven',
   alpine: 'alpine', kranz: 'alpine',
-  cray: 'maritime', pavil: 'maritime',
-  south: 'renaissance', kaya: 'renaissance', lrsv: 'renaissance', lyria: 'renaissance',
-  styria: 'gothic', bezd: 'gothic', bolet: 'gothic', ntow: 'gothic',
-  kagia: 'eastern', kogal: 'eastern', tavar: 'eastern'
+  cray: 'maritime', pavil: 'maritime', pirt: 'maritime', vuf: 'maritime',
+  south: 'renaissance', kaya: 'renaissance', lrsv: 'renaissance', lyria: 'renaissance', she: 'renaissance', tos: 'renaissance',
+  styria: 'gothic', bezd: 'gothic', bolet: 'gothic', ntow: 'gothic', okr: 'gothic', buv: 'gothic', lup: 'gothic', osh: 'gothic',
+  kagia: 'eastern', kogal: 'eastern', tavar: 'eastern', etow: 'eastern', dctm: 'eastern', nall: 'eastern'
 }
 
 /**
