@@ -114,6 +114,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const m = allMail().find((x) => x.id === arg)
       if (!m) throw new Error('Нет письма ' + arg)
       console.log('Письмо передано Gemini, разговор', startLetter(m, process.argv.includes('--new')))
+    } else if (cmd === 'nudge') {
+      // толкнуть застрявший офисный разговор: node antigravity.mjs nudge "<текст>"
+      const id = chatId(); if (!id) throw new Error('Нет офисного разговора')
+      agentapi(['send-message', '--title=Напоминание от Claude', id, arg || 'Продолжай текущее письмо с места остановки и в конце ответь через почту.'])
+      console.log('Толкнул разговор', id)
     } else if (cmd === 'pending' || cmd === 'watch') {
       const go = () => { for (const m of pending()) { try { console.log(m.id, '→ разговор', startLetter(m)) } catch (e) { console.error(m.id, e.message) } } }
       go()

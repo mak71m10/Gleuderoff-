@@ -74,6 +74,8 @@ export function check() {
   const out = []
   const now = Date.now()
   const mail = allMail()
+  // диск C: — на нём временные файлы всех нейросетей; при нуле встают все сессии разом
+  try { const s = fs.statfsSync(os.homedir()); const gb = (s.bavail * s.bsize) / 2 ** 30; if (gb < 3) out.push(`На диске C: осталось ${gb.toFixed(1)} ГБ — сессии скоро встанут, нужно освободить место`) } catch { /* нет statfs */ }
   const ag = antigravityOpen()
   const waitingGemini = mail.filter((m) => m.кому === 'Gemini' && m.статус !== 'готово')
   if (!ag && waitingGemini.length) out.push(`Antigravity закрыт, а Gemini ждут письма: ${waitingGemini.length}. Открой Antigravity, потом: node scripts/office/antigravity.mjs pending`)
