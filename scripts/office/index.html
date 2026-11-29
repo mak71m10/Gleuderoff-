@@ -65,7 +65,7 @@
 <div id="modal"><div class="mbox"><button class="x" onclick="closeModal()">✕</button><div id="mbody">Загрузка…</div></div></div>
 <script>
 // ---------- данные ----------
-const COLORS = { Claude: '#d97757', Gemini: '#5b8def', Codex: '#2fb38a' }
+const COLORS = { Claude: '#d97757', Gemini: '#5b8def', Codex: '#2fb38a', Директор: '#d9a646' }
 const STATE_RU = { work: 'работает', idle: 'отдыхает', ask: 'ждёт автора', away: 'ушёл', study: 'учится', interview: 'собеседование' }
 let agents = [], board = [], mail = [], office = { отделы: [], комнаты: [] }, selected = null, officeKey = ''
 const people = new Map() // id → человечек на сцене
@@ -84,7 +84,7 @@ setInterval(poll, 4000)
 
 function esc(t) { return String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]) }
 function deptOf(a) {
-  return office.отделы.find((d) => d.id === a.dept) || office.отделы.find((d) => d.кто.includes(a.main ? 'Claude-главный' : a.who)) || office.отделы[0]
+  return office.отделы.find((d) => d.id === a.dept) || office.отделы.find((d) => d.кто.includes(a.who)) || office.отделы[0]
 }
 function renderLists() {
   const byDept = office.отделы.map((d) => ({ d, list: agents.filter((a) => deptOf(a) === d) }))

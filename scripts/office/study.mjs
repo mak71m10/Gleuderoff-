@@ -1,5 +1,5 @@
 // Учёба в свободное время: кто простаивает, получает урок по своему отделу и пишет конспект в docs/офис/знания/.
-//   node scripts/office/study.mjs          — раздать уроки простаивающим (вызывает check.mjs --watch)
+//   node scripts/office/study.mjs          — раздать уроки простаивающим (вызывает check.mjs --watch --study)
 //   node scripts/office/study.mjs --dry    — только показать, кому что досталось бы
 // Лимиты и темы — docs/офис/отделы.json («учёба» и «темы» у отделов).
 import fs from 'node:fs'
@@ -7,7 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { allMail, BOX } from './mail.mjs'
+import { DIRECTOR, allMail, BOX } from './mail.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const KNOW = path.join(ROOT, 'docs', 'офис', 'знания')
@@ -26,15 +26,6 @@ function lastActivity(who, mail) {
       for (const ext of ['.db', '.db-wal']) { try { t = Math.max(t, fs.statSync(path.join(os.homedir(), '.gemini/antigravity/conversations', id + ext)).mtimeMs) } catch { /* нет */ } }
     } catch { /* нет моста */ }
   }
-  if (who === 'Claude') {
-    const P = path.join(os.homedir(), '.claude', 'projects')
-    // сессии стран (worktree); главная сессия не считается — она говорит с автором
-    try {
-      for (const d of fs.readdirSync(P).filter((x) => /Gleuderoff.*worktrees/i.test(x))) {
-        for (const f of fs.readdirSync(path.join(P, d))) t = Math.max(t, fs.statSync(path.join(P, d, f)).mtimeMs)
-      }
-    } catch { /* нет */ }
-  }
   return t ? (now - t) / 60000 : Infinity
 }
 
@@ -43,7 +34,7 @@ export function planStudy() {
   const st = cfg.учёба || {}
   const mail = allMail()
   const out = []
-  for (const who of ['Gemini', 'Codex', 'Claude']) {
+  for (const who of ['Gemini', 'Codex']) {
     const limit = st.в_день?.[who] ?? 0
     if (!limit) continue
     if (mail.some((m) => m.кому === who && m.статус !== 'готово')) continue // есть работа
@@ -79,7 +70,7 @@ function lesson(who, d, topic) {
     '4. Файлы проекта, кроме конспекта и уроков, не меняй. Это учёба, не работа.',
     '5. Ответь на письмо тремя главными выводами.'
   ].join('\n')
-  const r = spawnSync(process.execPath, [MAILJS, 'send', 'Claude', who, `Учёба: ${topic}`, text], { encoding: 'utf8' })
+  const r = spawnSync(process.execPath, [MAILJS, 'send', DIRECTOR, who, `Учёба: ${topic}`, text], { encoding: 'utf8' })
   return (r.stdout + r.stderr).trim()
 }
 

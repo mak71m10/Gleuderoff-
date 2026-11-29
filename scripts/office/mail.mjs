@@ -9,7 +9,7 @@
 //   node scripts/office/mail.mjs reply <id> <кто> "<текст>" [--done]
 //   node scripts/office/mail.mjs log <id> <кто> "<шаг>"         — шаг работы в журнал (виден в офисе)
 //
-// Кто: Claude, Gemini, Codex, Автор. Статусы: новое → в работе → готово.
+// Кто: Директор, Gemini, Codex, Автор, Claude. Статусы: новое → в работе → готово.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,7 +17,8 @@ import { spawnSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const BOX = path.join(ROOT, 'docs/офис/почта')
-const WHO = ['Claude', 'Gemini', 'Codex', 'Автор']
+export const DIRECTOR = 'Директор'
+const WHO = [DIRECTOR, 'Gemini', 'Codex', 'Автор', 'Claude']
 
 const now = () => new Date().toISOString().slice(0, 19)
 function norm(w) {
@@ -51,6 +52,7 @@ function setHead(id, key, value) {
 export function send(from, to, subject, text, task = '') {
   fs.mkdirSync(BOX, { recursive: true })
   from = norm(from); to = norm(to)
+  if (to === 'Claude') to = DIRECTOR
   let id = `${now().replace(/[-:T]/g, '').slice(2, 14)}-${from}-${to}`.toLowerCase()
   for (let k = 2; fs.existsSync(path.join(BOX, id + '.md')); k++) id = id.replace(/(-\d+)?$/, `-${k}`)
   const head = ['---', `от: ${from}`, `кому: ${to}`, `тема: ${subject}`, `задача: ${task}`, 'статус: новое', `время: ${now()}`, '---', '']

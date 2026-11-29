@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { allMail, BOX } from './mail.mjs'
+import { DIRECTOR, allMail, BOX } from './mail.mjs'
 import { giveStudy } from './study.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -94,8 +94,8 @@ export function check() {
       if (age > 60 * 60_000) out.push(`Codex делает письмо «${m.тема}» уже ${min(age)} мин (${m.id})`)
     }
   }
-  for (const m of mail) if (m.кому === 'Claude' && m.статус === 'новое') out.push(`Письмо для Claude от ${m.от}: «${m.тема}» (${m.id})`)
-  const done = mail.filter((m) => m.от === 'Claude' && m.кому !== 'Claude' && m.статус === 'готово').map((m) => `Готово у ${m.кому}: «${m.тема}» (${m.id})`)
+  for (const m of mail) if (m.кому === DIRECTOR && m.статус === 'новое') out.push(`Письмо для директора от ${m.от}: «${m.тема}» (${m.id})`)
+  const done = mail.filter((m) => m.от === DIRECTOR && m.кому !== DIRECTOR && m.статус === 'готово').map((m) => `Готово у ${m.кому}: «${m.тема}» (${m.id})`)
   return { ok: out.length === 0, problems: out, done, summary: `Antigravity ${ag ? 'открыт' : 'закрыт'}, работник Codex ${cw ? 'работает' : cw === false ? 'не запущен' : 'не проверен'}, писем в работе: ${mail.filter((m) => m.статус === 'в работе').length}, новых: ${mail.filter((m) => m.статус === 'новое').length}` }
 }
 
@@ -111,7 +111,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       for (const d of r.done) if (!seen.has(d)) { seen.add(d); console.log('✅ ' + d) }
     }
     // в простое — учёба по специальности (лимиты в отделы.json)
-    const learn = () => { for (const l of giveStudy()) console.log('📖 ' + l.split('\n')[0]) }
+    const learn = () => {
+      if (process.argv.includes('--study')) {
+        for (const l of giveStudy()) console.log('📖 ' + l.split('\n')[0])
+      }
+    }
     // кадры — раз в час (git по всем копиям небыстрый); печатаем только предупреждения
     const hr = () => { for (const s of staff()) if (s.startsWith('⚠') && !seen.has(s)) { seen.add(s); console.log('👔 ' + s.slice(2)) } }
     go(); learn(); hr(); setInterval(() => { go(); learn() }, 5 * 60_000); setInterval(hr, 60 * 60_000)

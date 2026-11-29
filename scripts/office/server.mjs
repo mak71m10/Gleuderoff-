@@ -1,12 +1,12 @@
 // Пиксельный офис Gleuderoff: кто из помощников что делает.
 // Запуск: npm run office → http://localhost:5300
-// Читает: сессии Claude (~/.claude/projects/*Gleuderoff*), docs/офис/статус.json (Gemini, Codex), docs/офис/доска.md.
+// Читает docs/офис/статус.json, доску задач, почту и разговоры Antigravity.
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { allMail } from './mail.mjs'
+import { DIRECTOR, allMail } from './mail.mjs'
 import { conversationParent } from './antigravity.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -111,12 +111,13 @@ function claudeSessions() {
 function otherAgents() {
   let st = {}
   try { st = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/офис/статус.json'), 'utf8')) } catch { /* файла ещё нет */ }
+  const director = st[DIRECTOR] || {}
   const watch = {
     Gemini: ['scripts/city-organic.mjs', 'scripts/city-maps.mjs', 'src/renderer/src/city3d.ts', 'src/renderer/src/settlementPlans.ts', 'src/renderer/src/components/City3D.tsx', 'src/renderer/src/city3d'],
     Codex: ['../Gleuderoff-codex', 'tools/sd/queue.log']
   }
   const now = Date.now()
-  return ['Gemini', 'Codex'].map((who) => {
+  const agents = ['Gemini', 'Codex'].map((who) => {
     const s = st[who] || {}
     let touched = 0
     for (const p of watch[who]) {
@@ -125,13 +126,20 @@ function otherAgents() {
     const told = s.время ? Date.parse(s.время) : 0
     const last = Math.max(touched, told || 0)
     const age = last ? now - last : Infinity
-    const state = s.состояние === 'ждёт автора' ? 'ask' : age < 10 * 60_000 ? 'work' : age < 60 * 60_000 ? 'idle' : 'away'
+    const active = age < 10 * 60_000 && s.состояние !== 'отдыхает'
+    const state = s.состояние === 'ждёт автора' ? 'ask' : active ? 'work' : age < 60 * 60_000 ? 'idle' : 'away'
     return {
       id: who.toLowerCase(), who, name: who === 'Gemini' ? 'Gemini (Antigravity)' : 'Codex', main: false, model: '',
       state, action: s.делаю || (state === 'work' ? 'правит файлы' : ''), detail: s.задача ? `задача ${s.задача}` : '',
       said: s.сказал || '', ageMin: Number.isFinite(age) ? Math.round(age / 60000) : null
     }
   })
+  return [{
+    id: 'director', who: DIRECTOR, name: 'Codex — директор', main: true, model: '',
+    state: ({ 'работает': 'work', 'ждёт автора': 'ask', 'ушёл': 'away' })[director.состояние] || 'idle',
+    action: director.делаю || '', detail: director.задача ? 'задача ' + director.задача : '',
+    said: director.сказал || '', ageMin: null
+  }, ...agents]
 }
 
 // Каждый разговор Antigravity — отдельный Gemini: постоянный «офисный», его подагенты и разговоры с автором.
@@ -180,7 +188,7 @@ function currentLetter(who, mail) {
 
 // отдел по ключевым словам названия сессии или темы письма, иначе — первый отдел этого помощника без ключей
 function deptFor(a, office, letter) {
-  if (a.main) return office.отделы.find((d) => d.кто.includes('Claude-главный'))?.id
+  if (a.who === DIRECTOR) return office.отделы.find((d) => d.кто.includes(DIRECTOR))?.id
   const mine = office.отделы.filter((d) => d.кто.includes(a.who))
   const text = `${a.name} ${letter?.тема || ''}`
   const hit = mine.find((d) => d.ключи && new RegExp(d.ключи).test(text))
@@ -189,16 +197,17 @@ function deptFor(a, office, letter) {
 
 function enrich(agents, office, mail) {
   for (const a of agents) {
-    const letter = a.who === 'Claude' ? null : a.id === 'codex' || a.name === 'Gemini — офис' ? currentLetter(a.who, mail) : null
+    const hasInbox = a.who === DIRECTOR || a.id === 'codex' || a.name === 'Gemini — офис'
+    const letter = hasInbox ? currentLetter(a.who, mail) : null
     a.letter = letter ? letter.id : ''
     a.dept = deptFor(a, office, letter)
     const study = /^Учёба/.test(letter?.тема || '') || /^Учёба/.test(a.name)
     if (study && a.state !== 'away') { a.state = 'study'; a.action = 'учится: ' + (letter?.тема || a.name).replace(/^Учёба:\s*/, '').slice(0, 50) }
     // собеседование: открытое письмо начальнику «Собеседование: <имя>» от этого работника
     const key = a.name.toLowerCase().slice(0, 18)
-    const interview = mail.find((m) => m.кому === 'Claude' && m.статус !== 'готово' && /^Собеседование/.test(m.тема) &&
+    const interview = mail.find((m) => m.кому === DIRECTOR && m.статус !== 'готово' && /^Собеседование/.test(m.тема) &&
       (a.who === 'Claude' ? !a.main && m.тема.toLowerCase().includes(key) : m.от === a.who))
-    if (interview && a.state !== 'away') { a.state = 'interview'; a.action = 'собеседование у начальника' }
+    if (interview && a.state !== 'away') { a.state = 'interview'; a.action = 'собеседование у директора' }
   }
   return agents
 }
@@ -233,8 +242,8 @@ function claudeSteps(id) {
   return steps.slice(-25).reverse()
 }
 function details(id, office, mail) {
-  const all = enrich([...claudeSessions(), ...geminiChats(), ...otherAgents()], office, mail)
-  const a = all.find((x) => x.id === id)
+  const all = enrich([...geminiChats(), ...otherAgents()], office, mail)
+  const a = all.find((x) => x.id === id) || claudeSessions().find((x) => x.id === id)
   if (!a) return null
   const dept = office.отделы.find((d) => d.id === a.dept)
   const res = { agent: a, dept: dept?.название || '', task: dept?.задача || '', images: recentImages(dept?.картинки), steps: [], letter: null, log: '' }
@@ -276,9 +285,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/state') {
     const office = departments(), mailAll = allMail()
     const chats = geminiChats()
-    const agents = enrich([...claudeSessions(), ...chats, ...otherAgents().filter((a) => !(a.who === 'Gemini' && chats.length))], office, mailAll)
-    // сессия, у которой последнее слово — вопрос автору, стоит у доски
-    for (const a of agents) if (a.who === 'Claude' && a.state !== 'work' && /\?\s*$/.test(a.said)) a.state = 'ask'
+    const agents = enrich([...chats, ...otherAgents().filter((a) => !(a.who === 'Gemini' && chats.length))], office, mailAll)
     const mail = mailAll.slice(-20).reverse().map((m) => ({ id: m.id, from: m.от, to: m.кому, subject: m.тема, status: m.статус, task: m.задача, replies: m.replies, time: m.время }))
     return json({ agents, board: board(), mail, office, time: new Date().toISOString() })
   }
@@ -292,4 +299,4 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
   res.end(fs.readFileSync(path.join(ROOT, 'scripts/office/index.html')))
 })
-server.listen(PORT, () => console.log(`Офис Gleuderoff: http://localhost:${PORT}`))
+server.listen(PORT, '127.0.0.1', () => console.log(`Офис Gleuderoff: http://localhost:${PORT}`))
