@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
+import { PowerScreen, Hot } from './PowerScreen'
 
 type ChaliceData = NonNullable<Entry['base']['chalice']>
 
@@ -16,9 +17,8 @@ const fmt = (n: number) => n.toLocaleString('ru')
 export function ChaliceView({ data, onOpen }: { data: ChaliceData; onOpen: (id: string) => void }) {
   const world = useStore((s) => s.world!)
   const img = useMemo(() => new Map(world.entries.map((e) => [e.id, e.base.image])), [world.entries])
-  const [tab, setTab] = useState<'cup' | 'calls' | 'heirs'>('cup')
   const [yi, setYi] = useState(data.years.length - 1)
-  const [sel, setSel] = useState<string | null>('day')
+  const [sel, setSel] = useState<string | null>(null)
   const cur = data.years[yi]
   const total = Object.values(cur.by).reduce((s, v) => s + v, 0)
   const caste = data.castes.find((c) => c.key === sel)
@@ -46,30 +46,27 @@ export function ChaliceView({ data, onOpen }: { data: ChaliceData; onOpen: (id: 
   const swords = 60
 
   return (
-    <div className="chl">
-      <div className="chl-head">
-        <div>
-          <small>Чаша Наллы в {cur.year} г.</small>
-          <b>Чистых взрослых {cur.pureAdults} · всего {fmt(total)}</b>
-        </div>
-        <div className={`chl-status ${danger <= 0 ? 'hot' : danger <= 10 ? 'edge' : 'calm'}`}>
-          {danger <= 0 ? <>⚠ Пересчёт капель: Чистых меньше {data.limit}</> : <>до Предела Тридцати Трёх — {danger}</>}
-        </div>
-      </div>
-      <div className="chl-tabs">
-        {([['cup', 'Чаша'], ['calls', 'Вызовы чашей'], ['heirs', 'Наследники']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </div>
-
-      {tab === 'cup' && (
+    <PowerScreen kind="chalice" cls="chl" onOpen={onOpen} rules={data.rules}
+      ruler={yi === data.years.length - 1 ? { id: 'lore-mn-arnam', name: 'Арнам Кан Оттект', role: 'Король' } : null}
+      why="Править, владеть землёй и оружием могут только Чистые, а их самих должно остаться не меньше Предела."
+      status={danger <= 0 ? 'Пересчёт капель' : danger <= 10 ? 'Предел близко' : 'Чистых хватает'} tone={danger <= 0 ? 'bad' : danger <= 10 ? 'warn' : 'ok'}
+      stats={[
+        { v: cur.pureAdults, l: `Чистых взрослых, ${cur.year} г.`, tone: danger <= 0 ? 'bad' : danger <= 10 ? 'warn' : 'ok' },
+        { v: data.limit, l: 'Предел: меньше нельзя' },
+        { v: fmt(total), l: 'людей всех пяти каст' }
+      ]}
+      min={0}
+      tap="Нажмите на слой чаши — права этой касты"
+      picture={
         <>
           <div className="chl-row">
             <svg viewBox="0 0 320 270" className="chl-cup">
               <rect x="0" y="0" width="320" height="270" rx="8" className="chl-bg" />
               {bands.map(({ c, y0, y1 }) => (
-                <g key={c.key} className="chl-band" onClick={() => setSel(c.key)}>
+                <Hot key={c.key} className="chl-band" tip={`${c.name}: ${fmt(cur.by[c.key] ?? 0)}`} onClick={() => setSel(sel === c.key ? null : c.key)}>
                   <path d={bandPath(y0, y1)} fill={c.color} opacity={sel === c.key ? 1 : 0.78} stroke={sel === c.key ? '#fff' : '#0a0610'} strokeWidth={sel === c.key ? 1.6 : 0.8} />
                   {y1 - y0 > 11 && <text x="160" y={(y0 + y1) / 2 + 4} textAnchor="middle" className="chl-bt">{c.name} · {fmt(cur.by[c.key] ?? 0)}</text>}
-                </g>
+                </Hot>
               ))}
               <path d={`M150 ${bot + 2} h20 l-3 34 h-14z`} className="chl-stem" />
               <path d={`M118 ${bot + 40} h84 l-8 -6 h-68z`} className="chl-stem" />
@@ -88,46 +85,49 @@ export function ChaliceView({ data, onOpen }: { data: ChaliceData; onOpen: (id: 
               <text x="100" y="262" textAnchor="middle" className="chl-axis">красная черта — {data.limit}-й меч</text>
             </svg>
           </div>
-          <div className="chl-slider"><span>{data.years[0].year}</span><input type="range" min={0} max={data.years.length - 1} value={yi} onChange={(e) => setYi(+e.target.value)} /><span>{data.years[data.years.length - 1].year}</span></div>
-          <div className="chl-years">{data.years.map((y, i) => <button key={y.year} className={i === yi ? 'on' : ''} onClick={() => setYi(i)}>{y.year}</button>)}</div>
-          {caste && (
-            <div className="chl-card" style={{ ['--cc' as string]: caste.color }}>
+          <div className="chl-legend vl-legend">{data.sides.map((s) => <span key={s.key} title={s.who}><i style={{ background: s.color }} />{s.name}</span>)}</div>
+        </>
+      }
+      onUnpick={() => setSel(null)}
+      picked={caste && (
+        <div className="chl-card">
               <b>{caste.name}</b> <small>· восьмушек: {caste.eighths} · {fmt(cur.by[caste.key] ?? 0)} в {cur.year} г.</small>
               <p><b>Можно:</b> {caste.rights}</p>
               <p><b>Нельзя:</b> {caste.bans}</p>
-            </div>
-          )}
-          <div className="chl-legend">{data.sides.map((s) => <span key={s.key} title={s.who}><i style={{ background: s.color }} />{s.name}</span>)}</div>
-        </>
-      )}
-
-      {tab === 'calls' && (
-        <div className="chl-calls">
-          {data.challenges.map((c) => (
-            <div key={c.year} className={`chl-call ${c.result}`}>
-              <b>{Math.floor(c.year)} · {c.by} → {c.target}</b>
-              <small>{c.result === 'muddy' ? 'Мутная чаша: вызванный упал в касте' : 'чаша чиста'}</small>
-              <p>{bold(c.note)}</p>
-            </div>
-          ))}
         </div>
       )}
-
-      {tab === 'heirs' && (
-        <div className="chl-heirs">
-          {data.heirs.map((h) => (
-            <button key={h.id} className="chl-heir" onClick={() => onOpen(h.id)}>
-              <span className="chl-face">{img.get(h.id) ? <img src={assetUrl(img.get(h.id)!)} alt="" /> : h.name[0]}</span>
-              <span>
-                <b>{h.name}</b>
-                <span className="chl-dots">{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < h.eighths ? 'on' : ''} />)}</span>
-                <small>{h.note}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      <ul className="chl-rules">{data.rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>
-    </div>
+      year={{ min: 0, max: data.years.length - 1, value: yi, onChange: setYi, now: data.years[yi].year, from: data.years[0].year, to: data.years[data.years.length - 1].year }}
+      trouble={{
+        tone: danger <= 0 ? 'bad' : danger <= 10 ? 'warn' : undefined,
+        text: `Взрослых Чистых меньше ${data.limit} — нарушена клятва Союза Берегов и начинается пересчёт капель. Проверка чашей может спустить любого Чистого и его потомков в низшую касту.`
+      }}
+      sections={[
+        { title: 'Вызовы чашей', body: (
+          <div className="chl-calls">
+            {data.challenges.map((c) => (
+              <div key={c.year} className={`chl-call ${c.result}`}>
+                <b>{Math.floor(c.year)} · {c.by} → {c.target}</b>
+                <small>{c.result === 'muddy' ? 'Мутная чаша: вызванный упал в касте' : 'чаша чиста'}</small>
+                <p>{bold(c.note)}</p>
+              </div>
+            ))}
+          </div>
+        ) },
+        { title: 'Наследники', body: (
+          <div className="chl-heirs">
+            {data.heirs.map((h) => (
+              <button key={h.id} className="chl-heir" onClick={() => onOpen(h.id)}>
+                <span className="chl-face">{img.get(h.id) ? <img src={assetUrl(img.get(h.id)!)} alt="" /> : h.name[0]}</span>
+                <span>
+                  <b>{h.name}</b>
+                  <span className="chl-dots">{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < h.eighths ? 'on' : ''} />)}</span>
+                  <small>{h.note}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) }
+      ]}
+    />
   )
 }

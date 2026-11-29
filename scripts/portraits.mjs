@@ -4,16 +4,20 @@
 // персонажей — своё описание. Готовые портреты не перерисовываются (удалите файл, чтобы перерисовать).
 // Запуск: node scripts/portraits.mjs [id …]  → resources/default-world/portraits/<id>.webp и поле image в записи
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
-import sharp from 'sharp'
 import { HOUSES } from './lore/empire.mjs'
-import { startSd, stopSd, txt2img } from './sd.mjs'
+import { godPortrait } from './portraits-gods.mjs'
+import { CUSTOM_OLD } from './portraits-old-lora.mjs'
 
+const exportPrompts = process.argv[2] === '--export-prompts'
+const dry = !exportPrompts && process.env.DRY
 const WORLD = 'resources/default-world/world.json'
 const OUT = 'resources/default-world/portraits'
 const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const YEAR = world.calendar.months.reduce((s, m) => s + m.days, 0)
 const yearOf = (d) => (d == null ? null : Math.floor(d / YEAR) + 1)
-mkdirSync(OUT, { recursive: true })
+if (!exportPrompts) mkdirSync(OUT, { recursive: true })
+const sharp = exportPrompts || dry ? null : (await import('sharp')).default
+const sd = exportPrompts || dry ? null : await import('./sd.mjs')
 
 const STYLE = 'oil painting, medieval fantasy court portrait, renaissance old master style, dramatic chiaroscuro lighting, dark ornate background, rich textures, visible brush strokes, highly detailed face, half-length portrait, masterpiece'
 const RP_STYLE = 'oil painting, dutch golden age style, renaissance old master, chiaroscuro lighting, dark background, visible brush strokes, detailed face, half-length portrait'
@@ -67,7 +71,13 @@ const HOUSE_COLORS = {
 const houseOf = new Map(HOUSES.map((h) => [`lore-${h.id}`, h.id]))
 
 // особые описания ключевых персонажей
+// четыре орденские архиепархии
+const ORDER_LANDS = ['Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида']
+const ORDER_STYLE = 'oil painting, austere religious order portrait, el greco and zurbaran style, candlelight, dark monastic stone background, muted colors, painterly, half-length portrait, detailed face, visible brush strokes'
+// ---------- волна А: пять стран вне Лоры. Описания — scripts/portraits-volna.mjs ----------
+import { VOLNA_STYLE, VOLNA_CUSTOM, volnaRace } from './portraits-volna.mjs'
 const CUSTOM = {
+  ...VOLNA_CUSTOM,
   'hm-baltasar': 'thin stooped clerk about forty, short dark beard, short dark hair, (no hat:1.4), red-rimmed tired eyes, ink-stained fingers, plain dark wool doublet with a white linen collar, a small scraping knife on the belt, holding a quill',
   'obl-abbot': 'very old frail monk lying on a pillow, white hair, finger on the lips, copper star on the chest, dark blue habit',
   'obl-severa': 'old nun reading lips intently, white wimple, dark blue habit, silver ink on fingers',
@@ -867,7 +877,7 @@ const CUSTOM_YUG = {
   'kc-waclaw': 'prince known as the Forester, lean face with a short brown beard, a green hunting coat with fur trim, a small gold circlet, a hunting horn at the belt, stern thoughtful look',
   'kc-agnieszka': 'very old Eldest Mother, deeply wrinkled face, pure white hair under a red embroidered headcloth, a heavy wide belt of silver plates over a dark gown, a carved staff, sharp dignified eyes'
 }
-Object.assign(CUSTOM, CUSTOM_YUG)
+Object.assign(CUSTOM, CUSTOM_YUG, CUSTOM_OLD)
 // без короны: незнатные и монахи (корону подсказывает герб рода на знамени)
 const NO_CROWN = new Set(['ag-argus-1', 'ag-joachim'])
 const word = (e) => {
@@ -963,17 +973,30 @@ const bannerFor = (e) => {
 }
 const seedOf = (id) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000000
 
-const IDS = new Set(process.argv.slice(2).map((x) => (x.startsWith('lore-') ? x : `lore-${x}`)))
+const IDS = new Set(process.argv.slice(exportPrompts ? 3 : 2).map((x) => (x.startsWith('lore-') ? x : `lore-${x}`)))
+const VOLNA_TAGS = Object.keys(VOLNA_STYLE)
 const chars = world.entries.filter(
   (e) =>
     e.kind === 'character' &&
-    (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
+    (IDS.size ? IDS.has(e.id) : e.base.tags.some((t) => VOLNA_TAGS.includes(t) || ['Монстарги', 'Дагерфорд', 'Великие дома', 'армия', 'Корона Аргус', 'Республика', 'южные республики', 'Святая церковь', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Кулагон', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Фейноко', 'Таварвайт', 'Павильон Грёз', 'Королевство Редания', 'Империя Кагия', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше', 'Архиепископия Окрупия', 'Архиепархия Бувезеона', 'Архиепархия Луправена', 'Архиепархия Ошоморида'].includes(t)) || ['lore-kaya-head', 'lore-korvin-argus', 'lore-jakasta', 'lore-anselm-fern'].includes(e.id))
 )
+const gods = exportPrompts && IDS.size
+  ? world.entries.filter((e) => e.kind === 'god' && IDS.has(e.id))
+  : []
+if (exportPrompts && IDS.size) {
+  const found = new Set([...chars, ...gods].map((e) => e.id))
+  const missing = [...IDS].filter((id) => !found.has(id))
+  if (missing.length) throw new Error(`Не найдены персонажи или божества: ${missing.join(', ')}`)
+}
+const prompts = gods.map((e) => {
+  const id = e.id.slice(5)
+  return godPortrait(id, seedOf(id) + Number(process.env.SEED_OFFSET ?? 0), NEG)
+})
 let done = 0
 // запись мира с повторами: файл может быть занят dev-сервером или другим процессом
 function saveWorld() {
   for (let t = 0; t < 30; t++) {
-    try { writeFileSync(WORLD, JSON.stringify(world, null, 1)); return } catch (e) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000) }
+    try { writeFileSync(WORLD, JSON.stringify(world)); return } catch (e) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000) }
   }
   throw new Error('не удалось записать world.json')
 }
@@ -1016,9 +1039,11 @@ for (const e of chars) {
   const oblv = e.base.tags.includes('Обливиум Каэлорум')
   const kayaT = e.base.tags.includes('Семья Каяя') && e.id !== 'lore-kaya-head'
   const lrs = e.base.tags.includes('Ла Роше')
-  const rp = e.base.tags.includes('Республика') || southern || holy || sty || man || exile || north || kreit || farvol || highland || cheaf || crydon || gareford || temeria || lyria || kogalym || kulagon || elfborn || silvland || harnmark || olekoht || uunaash || gren || ntw || bzd || boletaria || magnolia || kreccaka || reich || oblv || kayaT || lrs
+  // орденские архиепархии (scripts/lore/old): у людей — орденская одежда из CUSTOM, а не митра
+  const ordenT = ORDER_LANDS.some((t) => e.base.tags.includes(t))
+  const rp = e.base.tags.includes('Республика') || ordenT || southern || holy || sty || man || exile || north || kreit || farvol || highland || cheaf || crydon || gareford || temeria || lyria || kogalym || kulagon || elfborn || silvland || harnmark || olekoht || uunaash || gren || ntw || bzd || boletaria || magnolia || kreccaka || reich || oblv || kayaT || lrs
   if (existsSync(file) && !IDS.size) {
-    e.base.image = `portraits/${id}.webp`
+    if (!exportPrompts) e.base.image = `portraits/${id}.webp`
     continue
   }
   const subject = CUSTOM[id] ?? e.base.props?.look ?? word(e)
@@ -1035,7 +1060,10 @@ for (const e of chars) {
   const gnomeR = /Гном/.test(race), dwarfR = /Дварф/.test(race)
   const halfElf = /Полуэльф/.test(race), elfR = /эльф/i.test(race) && !halfElf
   const sylvaR = /Сильва/.test(race)
-  const prompt = bzd
+  const volna = e.base.tags.find((x) => VOLNA_STYLE[x])
+  const prompt = volna
+    ? `${VOLNA_STYLE[volna]}, portrait of ${volnaRace(race, female, age)}, ${CUSTOM[id] ?? subject}, (fully clothed:1.2)`
+    : bzd
     ? `${BZ_STYLE}, portrait of a (${age} year old ${age < 17 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (northern european features, pale tired skin:1.25), ${CUSTOM[id] ?? subject}, (bareheaded, no hat, no cap:1.5), (fully clothed, long sleeves:1.2)`
     : ntw
     ? `${NT_STYLE}, portrait of a (${age} year old ${age < 17 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (northern european, nordic features, pale skin:1.25), ${CUSTOM[id] ?? subject}, (bareheaded, no hat, no cap:1.5), (fully clothed, long sleeves:1.2)`
@@ -1097,24 +1125,35 @@ for (const e of chars) {
     ? `${NORTH_STYLE}, ${banner}${/Дварф/.test(race) ? `portrait of an (ancient dwarf:1.5), (short stout broad-shouldered dwarf, huge bulbous nose, heavy brow, deep-set eyes, ruddy weathered skin:1.4), ` : `portrait of a (${age} year old ${age < 14 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (scandinavian, pale weathered skin:1.2), `}${CUSTOM[id] ?? subject}`
     : sty
     ? `oil painting, dark gothic medieval portrait, candlelight, deep shadows, black background, visible brush strokes, detailed face, half-length portrait, ${banner}portrait of a (${age} year old ${female ? 'woman' : 'man'}:1.35), (northern european:1.15), ${stHouse ? `(snow white skin, jet black hair:1.35), ${female ? 'black velvet gown' : 'black velvet doublet'} with a silver crescent, cold eyes` : /немая|скита/.test(e.base.title) ? 'grim hooded figure in grey robe, ink-stained hands' : /Капитан/.test(e.base.title) ? 'scarred mercenary general in worn black armor' : /Кастелян/.test(e.base.title) ? 'impoverished nobleman in a patched old doublet, tired face' : /Епископ/.test(e.base.title) ? 'bored bishop in shabby white robes with a golden sun pendant' : /Мастер|Управляющий/.test(e.base.title) ? 'shady merchant in black clothes with rings, sly look' : subject}`
+    : ordenT
+    ? `${ORDER_STYLE}, portrait of a (${age} year old ${age < 14 ? (female ? 'girl' : 'boy') : female ? 'woman' : 'man'}:1.35), (northern european, germanic features, pale skin:1.25), ${CUSTOM[id] ?? subject}, (bareheaded, no mitre:1.3)`
     : rp
-    ? `${holy ? CHURCH_STYLE : southern ? SOUTH_STYLE : RP_STYLE}, ${holy ? '' : banner}portrait of a (${age} year old ${age < 14 ? (e.base.props?.gender === 'Женский' ? 'girl' : 'boy') : e.base.props?.gender === 'Женский' ? 'woman' : 'man'}:1.35), ${holy ? `(european:1.1), ${/Папа/.test(e.base.title) ? 'pope in white and gold papal vestments with a tall white mitre, golden sun pendant' : /паладин|магистр|Командор|Маршал/i.test(e.base.title) ? 'paladin knight in polished white plate armor with a golden sun emblem on the chest, white cloak' : 'archbishop in white and gold robes with a mitre and a golden crozier, golden sun pendant'}, ` : southern ? (/Кальтран/.test(race) ? '(celtic european, pale weathered skin, braided hair:1.15), ' : '(southern european, mediterranean, olive skin, dark hair:1.2), ') : imperial ? '(northern european, pale skin:1.15), ' : ''}${holy ? '' : subject}${exile && !CUSTOM[id] ? ', wearing a fur cloak over a dark crimson imperial uniform with a black dragon, snowy northern fortress behind' : ''}`
+    ? `${holy ? CHURCH_STYLE : southern ? SOUTH_STYLE : RP_STYLE}, ${holy ? '' : banner}portrait of a (${age} year old ${age < 14 ? (e.base.props?.gender === 'Женский' ? 'girl' : 'boy') : e.base.props?.gender === 'Женский' ? 'woman' : 'man'}:1.35), ${holy ? `(european:1.1), ${/Папа/.test(e.base.title) ? 'pope in white and gold papal vestments with a tall white mitre, golden sun pendant' : /паладин|магистр|Командор|Маршал/i.test(e.base.title) ? 'paladin knight in polished white plate armor with a golden sun emblem on the chest, white cloak' : 'archbishop in white and gold robes with a mitre and a golden crozier, golden sun pendant'}, ` : southern ? (/Эльф/.test(race) ? '(elf, long pointed ears, northern european features, pale skin:1.35), ' : /Кальтран/.test(race) ? '(celtic european, pale weathered skin, braided hair:1.15), ' : '(southern european, mediterranean, olive skin, dark hair:1.2), ') : imperial ? '(northern european, pale skin:1.15), ' : ''}${holy ? '' : subject}${exile && !CUSTOM[id] ? ', wearing a fur cloak over a dark crimson imperial uniform with a black dragon, snowy northern fortress behind' : ''}`
     : `${STYLE}, ${banner}portrait of a ${imperial ? (id === 'oktavian-2' ? '(pale european baby:1.2), ' : '(northern european, germanic features, pale skin, deep-set eyes, strong brow ridge, prominent straight nose:1.3), ') : ''}${subject}`
-  if (process.env.DRY) {
+  if (dry) {
     console.log(`${e.base.name}: ${prompt.slice(STYLE.length + 2)}`)
     continue
   }
-  await startSd()
+  const negative = volna ? NEG.replace('(asian:1.5), ', '(asian:1.5), (crown:1.2), ') : farvol || (highland && (dwarfR || gnomeR)) ? `${NEG}, (garden gnome, pointy hat, conical hat, figurine, statue, toy, ceramic, doll:1.6), (crown, tiara:1.4)` : rp ? `${NEG}, (crown, tiara, circlet, diadem:1.5), (picture frame, gilded frame, border:1.4)` : NO_CROWN.has(id) ? `${NEG}, (crown, tiara, circlet, diadem:1.5)` : NEG
+  const seed = seedOf(id) + Number(process.env.SEED_OFFSET ?? 0)
+  if (exportPrompts) {
+    prompts.push({ id, prompt, negative, seed, crop: rp })
+    continue
+  }
+  await sd.startSd()
   const t0 = Date.now()
-  const negative = farvol || (highland && (dwarfR || gnomeR)) ? `${NEG}, (garden gnome, pointy hat, conical hat, figurine, statue, toy, ceramic, doll:1.6), (crown, tiara:1.4)` : rp ? `${NEG}, (crown, tiara, circlet, diadem:1.5), (picture frame, gilded frame, border:1.4)` : NO_CROWN.has(id) ? `${NEG}, (crown, tiara, circlet, diadem:1.5)` : NEG
   // 448×560, а не 512×640: на 512×640 модель не влезает в 4 ГБ видеопамяти и шаг в 5 раз медленнее; потом увеличиваем
-  const png = await txt2img({ prompt, negative, width: 448, height: 560, steps: 7, cfg: 1.8, seed: seedOf(id) + Number(process.env.SEED_OFFSET ?? 0) })
+  const png = await sd.txt2img({ prompt, negative, width: 448, height: 560, steps: 7, cfg: 1.8, seed })
   // республиканцев любит рисовать в раме — обрезаем края
   await (rp ? sharp(png).extract({ left: 24, top: 28, width: 400, height: 504 }).resize(456, 576, { kernel: 'lanczos3' }) : sharp(png).resize(512, 640, { kernel: 'lanczos3' })).webp({ quality: 86 }).toFile(file)
   e.base.image = `portraits/${id}.webp`
   if (!process.env.NOWRITE) saveWorld() // сохраняем после каждого — можно прервать и продолжить
   console.log(`[${++done}/${chars.length}] ${e.base.name} — ${((Date.now() - t0) / 1000).toFixed(0)} с`)
 }
-stopSd()
-if (!process.env.NOWRITE) saveWorld()
-console.log(`Готово: портретов ${chars.filter((e) => e.base.image).length} из ${chars.length}`)
+if (exportPrompts) {
+  console.log(JSON.stringify(prompts))
+} else {
+  sd?.stopSd()
+  if (!process.env.NOWRITE) saveWorld()
+  console.log(`Готово: портретов ${chars.filter((e) => e.base.image).length} из ${chars.length}`)
+}

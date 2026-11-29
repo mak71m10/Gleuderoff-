@@ -277,6 +277,14 @@ export interface EntryFields {
   silence?: { sides: { key: string; name: string; who: string; color: string }[]; priors: { id: string; name: string; parish: string; since: number; side: string; note: string }[]; words: { year: number; who: string; lost: number; note: string }[]; rules: string[] }
   ledger?: { total: number; need: number; sides: { key: string; name: string; who: string; color: string }[]; holders: { key: string; name: string; color: string }[]; shares: { year: number; by: Record<string, number>; note: string }[]; debts: { who: string; marks: number; pledge: string; year: number; note: string }[]; rules: string[] }
   keys?: { sides: { key: string; name: string; who: string; color: string }[]; tribute: { year: number; toFlame: string; flame: string; toGold: string; gold: string; note: string }[]; rules: string[] }
+  standing?: { need: number; day: number; sides: { key: string; name: string; color: string; who: string }[]; years: { year: number; when: string; bell: number; open?: boolean; winner: string; result: string; note: string; cands: { id: string; name: string; side: string; till: number; bearers: string }[] }[]; rules: string[] }
+  parishes?: { need: number; days: number; parishes: { land: string }[]; years: { year: number; colors: string; head: string; note: string; expected?: boolean }[]; rules: string[] }
+  road?: { death: number; plague: number; years: { year: number; note: string; houses: { land: string; prior: string; name: string; came: number; dead: number; closed: boolean }[] }[]; rules: string[] }
+  mouths?: { need: number; out: number; ash: number; years: { year: number; ash: boolean; expected?: boolean; note: string; judges: { id: string; name: string; count: number }[] }[]; rules: string[] }
+  anvil?: { cold: number; relic: number; years: { year: number; head: string; relic: string; cold: boolean; note: string; masters: { id: string; name: string; works: number; lot: number }[] }[]; rules: string[] }
+  primer?: { readers: number; need: number; wait: number; first: number; years: number[]; size: number[][]; words: { word: string; added: number; removed?: number }[]; laws: { id: string; year: number; name: string; words: string[]; read: number[]; note: string }[]; rules: string[] }
+  bags?: { need: number; bags: { key: string; name: string; color: string; who: string }[]; keys: { key: string; name: string; holder: string; who: string; color: string }[]; years: { year: number; balia: boolean; keys: string[]; quota: Record<string, number>; note: string; draws: { bag: string; name: string; id: string; why: string }[] }[]; rules: string[] }
+  disc?: { need: number; partial: number; shards: { key: string; land: string; holder: string; who: string; side: string }[]; sides: { key: string; name: string; color: string; who: string }[]; years: { year: number; present: string[]; expected?: boolean; note: string }[]; rules: string[] }
   /** «Ива» Эльфборна: двенадцать ветвей Домов, знаки, Ночи Голых Ветвей */
   willow?: {
     yearFrom: number; yearTo: number; needGreen: number; rootGreen: number
@@ -307,6 +315,54 @@ export interface EntryFields {
     losses: { y: number; share: number; name: string }[]
     nights: { y: number; title: string; note: string }[]
     rulers: { from: number; to: number | null; name: string; id: string; note: string }[]
+    rules: string[]
+  }
+  /** «Безликий престол» Церкви Тьмы: семь Покровов, знающие лицо главы по годам, Рассветы, Новый храм */
+  veils?: {
+    yearFrom: number; yearTo: number; limit: number; tiers: number
+    gods: { key: string; name: string; color: string; domain: string; order: string; holder: string; cover: string }[]
+    knowers: { id: string | null; name: string; from: number; to: number | null; why: string; kind: string; official: boolean; n: number }[]
+    years: { y: number; official: number; real: number; state: string; tier: number; who: number[]; ruler: string; rulerId: string }[]
+    dawns: { y: number; title: string; note: string }[]
+    rulers: { from: number; to: number | null; name: string; id: string; note: string }[]
+    rules: string[]
+  }
+  /** «Книга Неба» Великой Восточной Башни: пять школ, вес сбывшихся слов за три года, семь судей Исхода */
+  sky?: {
+    yearFrom: number; yearTo: number; window: number; need: number; judgesTotal: number
+    schools: { key: string; name: string; color: string; how: string; heads: { id: string; name: string; from: number; to: number | null }[] }[]
+    years: { y: number; score: Record<string, number>; blind: boolean; win: string; ruler: string; rulerId: string }[]
+    words: { y: number; school: string; by: string; byName: string; text: string; weight: number; yes: number | null; secret?: string }[]
+    judges: { id: string; name: string; role: string }[]
+    rulers: { from: number; to: number; name: string; id: string; school: string; blind: boolean }[]
+    rules: string[]
+  }
+  /** «Красные нити» О'Ндар Хаэль: одиннадцать Домов Матерей, долги жизни по годам, Чистые ночи */
+  threads?: {
+    yearFrom: number; yearTo: number; need: number
+    houses: { key: string; name: string; bg: string; color: string; emblem: string; mother: string; motherName: string; seat: string; text: string; houseId: string }[]
+    years: { y: number; queen: string; queenId: string; house: string; owed: string[]; web: string[][]; clean: boolean }[]
+    deeds: { y: number; op: string; from: string; to: string; note: string; secret?: string }[]
+    queens: { from: number; to: number | null; house: string; id: string; name: string; note: string }[]
+    rules: string[]
+  }
+  /** «Двенадцать клочьев» пиратов: карта общего клада по кланам и годам, переходы, вскрытия, Хранители */
+  hoard?: {
+    yearFrom: number; yearTo: number; need: number; pieces: string[]
+    clans: { key: string; name: string; color: string; bg: string; emblem: string; head: string; headName: string; seat: string; text: string; houseId: string }[]
+    years: { y: number; own: string[]; keeper: string | null; keeperName: string; keeperId: string; lead: string }[]
+    moves: { y: number; piece: number; to: string; how: string; note: string; secret?: string }[]
+    openings: { y: number; title: string; note: string; secret?: string }[]
+    keepers: { from: number; to: number; clan: string; id: string; name: string; note: string }[]
+    rules: string[]
+  }
+  /** «Колодцы без хозяина» Пустоши Наллы: власти нет — колодцы по годам, кто стоит у воды, засухи, стычки, руины */
+  oases?: {
+    yearFrom: number; yearTo: number; temple: number[]; dots: number[][]
+    clans: { key: string; name: string; kind: string; color: string; head: string; headName: string; home: string; text: string; orgId: string }[]
+    wells: { key: string; name: string; x: number; y: number; note: string }[]
+    years: { y: number; hold: Record<string, string>; dry: string[] }[]
+    fights: { y: number; well: string; who: string; from: string; won: boolean; note: string }[]
     rules: string[]
   }
   /** «Великое испытание» Северной Башни: двенадцать кафедр, баллы испытаний, Магистр и Хранитель Ключа */

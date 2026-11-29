@@ -37,6 +37,11 @@ import olekohtLore from './lore/olekoht.mjs'
 import uunaashLore from './lore/uunaash.mjs'
 import greninswordLore from './lore/greninsword.mjs'
 import ntowerLore from './lore/ntower.mjs'
+import darkchurchLore from './lore/darkchurch.mjs'
+import easttowerLore from './lore/easttower.mjs'
+import ondarLore from './lore/ondar.mjs'
+import piratesLore from './lore/pirates.mjs'
+import wastelandLore from './lore/wasteland.mjs'
 import bezdnaLore from './lore/bezdna.mjs'
 import boletariaLore from './lore/boletaria.mjs'
 import magnoliaLore from './lore/magnolia.mjs'
@@ -105,7 +110,12 @@ const E = (id, kind, name, f = {}) => {
       ...(f.smoke ? { smoke: f.smoke } : {}),
       ...(f.ice ? { ice: f.ice } : {}),
       ...(f.tower ? { tower: f.tower } : {}),
-      ...(f.descent ? { descent: f.descent } : {})
+      ...(f.descent ? { descent: f.descent } : {}),
+      ...(f.veils ? { veils: f.veils } : {}),
+      ...(f.sky ? { sky: f.sky } : {}),
+      ...(f.threads ? { threads: f.threads } : {}),
+      ...(f.hoard ? { hoard: f.hoard } : {}),
+      ...(f.oases ? { oases: f.oases } : {})
     },
     history: [],
     from: f.from ?? null,
@@ -208,7 +218,7 @@ races({ E, Y })
 const reigns = monstargs({ E, Y, entries })
 
 world.entries = [...world.entries.filter((e) => !e.id.startsWith('lore-')), ...entries]
-world.version = 68
+world.version = 81
 states({ world, Y, reigns })
 empireLore({ E, Y, world })
 argusLore({ E, Y, world })
@@ -249,6 +259,11 @@ reichLore({ E, Y, world })
 obliviumLore({ E, Y, world })
 kayaLore({ E, Y, world })
 larocheLore({ E, Y, world })
+darkchurchLore({ E, Y, world })
+easttowerLore({ E, Y, world })
+ondarLore({ E, Y, world })
+piratesLore({ E, Y, world })
+wastelandLore({ E, Y, world })
 familiesLore({ E, Y, entries })
 world.entries = [...world.entries.filter((e) => !e.id.startsWith('lore-')), ...entries]
 geo({ world })

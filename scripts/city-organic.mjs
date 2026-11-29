@@ -159,7 +159,7 @@ function build(c, hint, dens) {
 
   // ---- особые места: размеры по 3D-памятникам ----
   const ts = townScale(N + 4)
-  const lms = (c.landmarks || []).map(([name, , rule]) => {
+  const lms = (c.landmarks || []).filter(([, , rule]) => rule !== 'plaza2').map(([name, , rule]) => {
     const kind = monumentKind(name, N)
     const [L, W] = kind ? MON_SIZE[kind].map((x) => x * ts) : rule === 'temple' ? [28 * ts + 6, 15 * ts + 3] : [17, 12]
     return { name, rule: rule || 'center', kind, L, W }
@@ -176,12 +176,23 @@ function build(c, hint, dens) {
     const rc = Math.hypot(lm.L / 2 + 4, lm.W / 2 + 4) + 9
     const tc = type === 'shrine' ? G.shrineAngle ?? -Math.PI / 2 : tc0
     // у замка между цитаделью и внешней стеной — проход ~22 м, чтобы кольца не сливались в двойную линию
-    cc = type === 'shrine' ? polar(rWall(tc) + rc + (G.shrineGap ?? 45), tc) : polar(Math.max(rWall(tc) - rc - (type === 'castle' ? 22 : 14), rc * 0.3), tc)
-    ga = Math.atan2(-cc[1], -cc[0])
-    const dc = 10 / rc, pts = [], n = 14
-    for (let i = 0; i <= n; i++) { const a = ga + dc + (i / n) * (2 * Math.PI - 2 * dc); pts.push(polar(rc * (i === 0 || i === n ? 1 : 1 + 0.04 * Math.sin(i * 2.3 + ph[0])), a).map((v, k) => v + cc[k])) }
-    cit = pts
-    citGate = lerp(pts[0], pts[n], 0.5)
+    let rC = type === 'shrine' ? rWall(tc) + rc + (G.shrineGap ?? 45) : Math.max(rWall(tc) - rc - (type === 'castle' ? 22 : 14), rc * 0.3)
+    const buildCit = (rad) => {
+      const c0 = polar(rad, tc), g0 = Math.atan2(-c0[1], -c0[0])
+      const dc = 13 / rc, pts = [], n = 14
+      for (let i = 0; i <= n; i++) { const a = g0 + dc + (i / n) * (2 * Math.PI - 2 * dc); pts.push(polar(rc * (i === 0 || i === n ? 1 : 1 + 0.04 * Math.sin(i * 2.3 + ph[0])), a).map((v, k) => v + c0[k])) }
+      return { c0, g0, pts, gate: lerp(pts[0], pts[n], 0.5) }
+    }
+    let cur = buildCit(rC)
+    // внешняя стена ломаная (хорды провисают внутрь) — сдвигаем цитадель к центру, если стена режет её кольцо
+    if (!open && !noWall) {
+      const minGap = type === 'castle' ? 12 : 6
+      while (rC > rc * 0.3 && !cur.pts.every((p) => pip(p, wall) && edgeDist(p, wall) >= minGap)) {
+        rC = Math.max(rc * 0.3, rC - 4)
+        cur = buildCit(rC)
+      }
+    }
+    cc = cur.c0; ga = cur.g0; cit = cur.pts; citGate = cur.gate
   }
 
   // ---- площадь: на полпути от центра к главным воротам, с выемкой под ратушу ----
@@ -207,10 +218,10 @@ function build(c, hint, dens) {
 
   // ---- магистрали: от ворот к площади и центру, за стеной — к полям или за мост ----
   const O = [0, 0]
-  const keepOff = (r) => r.map((p, i) => {
-    if (!cit || i === 0 || i === r.length - 1) return p
-    const d = Math.hypot(p[0] - cc[0], p[1] - cc[1]), rcMax = Math.max(...cit.map((q) => Math.hypot(q[0] - cc[0], q[1] - cc[1]))) + 12
-    return d < rcMax ? [cc[0] + ((p[0] - cc[0]) / d) * rcMax, cc[1] + ((p[1] - cc[1]) / d) * rcMax] : p
+  const keepOff = (r) => dense(r, 4).map((p, i) => {
+    if (!cit || i === 0) return p
+    const d = Math.hypot(p[0] - cc[0], p[1] - cc[1]), rcMax = Math.max(...cit.map((q) => Math.hypot(q[0] - cc[0], q[1] - cc[1]))) + 18
+    return d < rcMax ? [cc[0] + ((p[0] - cc[0]) / (d || 1)) * rcMax, cc[1] + ((p[1] - cc[1]) / (d || 1)) * rcMax] : p
   })
   const wobble = (a, b, amp0, step = 10) => {
     const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, f = between(0, 6.3)
@@ -254,10 +265,11 @@ function build(c, hint, dens) {
   }
   const toO = wobble(plazaIn, O, 2)
   if (cit) {
+    const outG = [citGate[0] + Math.cos(ga) * 8, citGate[1] + Math.sin(ga) * 8]
     const into = [citGate[0] + Math.cos(ga + Math.PI) * 13, citGate[1] + Math.sin(ga + Math.PI) * 13]
-    // ворота замка почти у конца дороги от площади: одна дорога насквозь, иначе её конец упирается в стену замка (П5)
-    if (Math.hypot(citGate[0] - O[0], citGate[1] - O[1]) < 15) mains.push({ r: [...toO, ...dense([O, citGate], 10).slice(1), into], w: 7 })
-    else mains.push({ r: toO, w: 7 }, { r: [...dense([O, citGate], 10), into], w: 6 })
+    // ворота замка: входим строго по нормали через середину пролёта, чтобы не задевать угловые башни (П5)
+    if (Math.hypot(citGate[0] - O[0], citGate[1] - O[1]) < 18) mains.push({ r: [...toO, ...dense([O, outG], 10).slice(1), citGate, into], w: 7 })
+    else mains.push({ r: toO, w: 7 }, { r: [...dense([O, outG], 10), citGate, into], w: 6 })
   } else mains.push({ r: toO, w: 7 })
   if (type === 'port') {
     const u0 = -R * 1.5, u1 = R * 1.5, q = []
@@ -268,7 +280,7 @@ function build(c, hint, dens) {
   mains.forEach((m) => mainIdx.add(m.r, m.w))
 
   // ---- места особых зданий ----
-  const Wext = (Math.max(Ru, Rv) * 2 + R * 1.2) * 1.44, minD = 0.165 * Wext + 8
+  const Wext = (Math.max(Ru, Rv) * 2 + R * 1.2) * 1.44, minD = 0.18 * Wext + 10
   const inWall = (p, m) => pip(p, wall) && edgeDist(p, wall) >= m
   const offCit = (p, m) => !cit || (!pip(p, cit) && edgeDist(p, cit) >= m)
   const spotOk = (s, forCit) => {
@@ -306,7 +318,7 @@ function build(c, hint, dens) {
     }
     const p0 = prefer(l)
     let got = null
-    for (const relax of [1, 0.9, 0.8, 0.73, 0.62, 0.5, 0]) {
+    for (const relax of [1, 0.9, 0.82, 0.75, 0.7, 0.6, 0.45, 0]) {
       // сперва ищем по всему городу с полным разносом, и только потом сближаем
       for (let rr = 0; rr <= Math.max(Ru, Rv) * 1.4 && !got; rr += 6)
         for (let k = 0, nk = rr ? Math.max(14, Math.round(rr / 5)) : 1; k < nk && !got; k++) {
@@ -451,7 +463,7 @@ function build(c, hint, dens) {
   const cellsOf = (q) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), out = []; for (let x = Math.floor(Math.min(...xs) / hcell); x <= Math.floor(Math.max(...xs) / hcell); x++) for (let y = Math.floor(Math.min(...ys) / hcell); y <= Math.floor(Math.max(...ys) / hcell); y++) out.push(x * 100003 + y); return out }
   // зазор между домами не меньше ~0.6 м: проверяем чуть раздутый контур
   // план хранит точки в целых пикселях (±0.3 м), поэтому держим запас: каждую сторону отодвигаем на 1 м
-  const fat = (q) => { const un = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l] }, u = un(q[1][0] - q[0][0], q[1][1] - q[0][1]), v = un(q[3][0] - q[0][0], q[3][1] - q[0][1]), sg = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; return q.map(([x, y], i) => [x + (sg[i][0] * u[0] + sg[i][1] * v[0]) * 1.0, y + (sg[i][0] * u[1] + sg[i][1] * v[1]) * 1.0]) }
+  const fat = (q) => { const un = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l] }, u = un(q[1][0] - q[0][0], q[1][1] - q[0][1]), v = un(q[3][0] - q[0][0], q[3][1] - q[0][1]), sg = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; return q.map(([x, y], i) => [x + (sg[i][0] * u[0] + sg[i][1] * v[0]) * 1.8, y + (sg[i][0] * u[1] + sg[i][1] * v[1]) * 1.8]) }
   const hit = (q) => { const g = fat(q); for (const k of cellsOf(g)) for (const id of hmap.get(k) || []) if (houses[id] && sat(g, houses[id].q)) return true; return false }
   const put = (q, out) => { const id = houses.push({ q, out }) - 1; for (const k of cellsOf(q)) { if (!hmap.has(k)) hmap.set(k, []); hmap.get(k).push(id) } }
   const frontage = (r, w, extra = 0, sides = [-1, 1]) => {
@@ -597,7 +609,7 @@ function build(c, hint, dens) {
   if (cit && type !== 'castle' && type !== 'shrine' && !spots.some((s) => Math.hypot(s.c[0] - cc[0], s.c[1] - cc[1]) < 6)) {
     for (const side of [18, 15, 12]) {
       const q = rect(cc[0], cc[1], Math.cos(ga), Math.sin(ga), side, side * 0.9)
-      if (samples(q).every((t) => pip(t, cit) && roadIdx.clear(t) >= 0.4) && !reserved.some((z) => sat(q, z)) && !hit(q)) { keepQ = q; break }
+      if (samples(q).every((t) => pip(t, cit) && roadIdx.clear(t) >= 1.6 && (open || noWall || (pip(t, wall) && edgeDist(t, wall) >= 4.5))) && !reserved.some((z) => sat(q, z)) && !hit(q)) { keepQ = q; break }
     }
   }
   // особое здание (дворец, длинный дом) уже стоит в середине цитадели — оно и есть донжон, вокруг него тоже кольцо служб
@@ -614,14 +626,14 @@ function build(c, hint, dens) {
         x += fw + between(1.2, 2.5)
         if (adiff(a, ga) < 0.38) continue
         const p = [cc[0] + rr * Math.cos(a), cc[1] + rr * Math.sin(a)], q = rect(p[0], p[1], -Math.sin(a), Math.cos(a), fw, dp)
-        if (!samples(q).every((t) => pip(t, cit) && edgeDist(t, cit) >= (type === 'castle' ? 3.2 : 3.6) && roadIdx.clear(t) >= (type === 'castle' ? 0.4 : 1.5))) continue
+        if (!samples(q).every((t) => pip(t, cit) && edgeDist(t, cit) >= 4.6 && roadIdx.clear(t) >= (type === 'castle' ? 1.3 : 1.5))) continue
         if (reserved.some((z, zi) => !(small && spots[zi] === midSpot) && sat(q, z)) || hit(q) || (keepQ && sat(q, rect(cc[0], cc[1], Math.cos(ga), Math.sin(ga), 30, 30))) || (midZone && sat(q, midZone))) continue
         put(q, false); houses[houses.length - 1].ring = true
       }
     }
   }
-  // углы дома не должны заходить на дорогу — common() проверяет только центр (запас 0.5 м под грубую сетку city-check)
-  const onRoad = (h) => h.q.some((p) => roadIdx.clear(p) < 0.5)
+  // углы и середины рёбер дома не должны заходить на дорогу (запас 0.9 м под сетку city-check)
+  const onRoad = (h) => [lerp(h.q[0], h.q[2], 0.5), ...samples(h.q, 3)].some((p) => roadIdx.clear(p) < (h.ring ? 1.3 : 1.65) || wetDist(p) < 1.6 || pip(p, plaza) || edgeDist(p, plaza) < 1.6 || (market && (pip(p, market) || edgeDist(p, market) < 1.6)) || (cit && !h.ring && (pip(p, cit) || edgeDist(p, cit) < 4.5)) || (!open && !noWall && edgeDist(p, wall) < 4.5) || (sea && p[1] > shoreV(p[0]) - 6.5))
   let live = houses.filter((h) => h && !onRoad(h))
   // П7: дом ставится по касательной «своей» улицы, а у стыков и проулков ближе бывает другая — доворачиваем к ближайшей
   {
@@ -642,7 +654,7 @@ function build(c, hint, dens) {
       const d = (Math.min(...ds) + Math.max(...ds)) / 2
       const cs = Math.cos(d), sn = Math.sin(d), nq = q.map(([x, y]) => [c[0] + (x - c[0]) * cs - (y - c[1]) * sn, c[1] + (x - c[0]) * sn + (y - c[1]) * cs])
       const id = houses.indexOf(h); houses[id] = null
-      const ok = !onRoad({ q: nq }) && (h.ring ? samples(nq).every((t) => pip(t, cit) && edgeDist(t, cit) >= (type === 'castle' ? 3.2 : 3.6) && roadIdx.clear(t) >= 0.4) && !hit(nq) && !reserved.some((z) => sat(nq, z)) : (h.out ? okOut : okIn)(nq))
+      const ok = !onRoad({ q: nq }) && (h.ring ? samples(nq).every((t) => pip(t, cit) && edgeDist(t, cit) >= 4.6 && roadIdx.clear(t) >= 1.1) && !hit(nq) && !reserved.some((z) => sat(nq, z)) : (h.out ? okOut : okIn)(nq))
       houses[id] = h
       if (!ok) { houses[id] = null; return false }
       h.q = nq; return true

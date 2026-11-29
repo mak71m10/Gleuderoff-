@@ -54,6 +54,9 @@ export const LAW = {
   dark: { name: 'Призыв Тьмы', levy: 0.1, standing: 0.01, nobles: true, mercs: false, unfree: true, orders: true, text: 'Жрецы зовут всех; обречённых гонят впереди.' }
 }
 export const LAW_STATE = {
+  'Пустошь Наллы': { name: 'Обычай колодца', levy: 0.04, standing: 0.004, nobles: false, mercs: true, unfree: false, orders: false, text: 'Общего закона нет: каждый клан выходит за свой колодец, пока хочет вожак.' },
+  'Пираты': { name: 'Кодекс Берега', levy: 0.03, standing: 0.015, nobles: false, mercs: true, unfree: false, orders: false, text: 'Экипажи набирают капитаны за долю; деревни выставляют дружины, когда чужие паруса у бухты. Весь Берег вместе поднимает только Хранитель клада.' },
+  "О'Ндар Хаэль": { name: 'Долг крови', levy: 0.1, standing: 0.03, nobles: true, mercs: false, unfree: false, orders: true, text: 'Дома выставляют дочерей в Ночную стражу и сыновей в первый ряд — тем больше, чем больше должен Дом.' },
   'Республика': { name: 'Закон о народном ополчении 977 г.', levy: 0.05, standing: 0.006, nobles: false, mercs: true, unfree: false, orders: false, text: 'Каждый гражданин записан в ополчение и держит ружьё дома; постоянная армия — на жалованье Союза ветеранов.' },
   'Корона Аргус': { name: 'Право Совета', levy: 0.02, standing: 0.005, nobles: true, mercs: true, unfree: true, orders: true, text: 'Знать Совета ставит хоругви; Цепной народ идёт в копейщики по приказу надзирателей.' },
   'Семья Каяя': { name: 'Договор контор', levy: 0, standing: 0.002, nobles: false, mercs: true, unfree: false, orders: false, text: 'Своих солдат почти нет — Семья нанимает вольные роты на договор.' },

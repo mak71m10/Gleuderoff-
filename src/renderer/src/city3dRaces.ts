@@ -143,7 +143,19 @@ const TABLES: Record<string, W> = {
   eleon: { eleons: 80, 'high-elves': 8, imperials: 8, gnomes: 2, nords: 2 },
   orcish: { orcs: 75, ogres: 8, gremlins: 8, goliaths: 4, tsions: 5 },
   dark: { 'dark-elves': 40, reig: 15, demons: 5, dukulites: 15, vampires: 8, skugga: 10, tieflings: 7 },
-  desert: { yarmoly: 40, nargi: 30, tabaxi: 10, dragonborn: 8, lizardfolk: 4, roma: 8 }
+  desert: { yarmoly: 40, nargi: 30, tabaxi: 10, dragonborn: 8, lizardfolk: 4, roma: 8 },
+  dctm: { yarmoly: 46, tieflings: 24, orcs: 10, lizardfolk: 10, nargi: 6, dwarves: 4 },
+  etow: { eleons: 46, imperials: 28, gladry: 14, eluins: 6, 'high-elves': 6 },
+  ondr: { 'dark-elves': 86, 'wood-elves': 6, eluins: 4, imperials: 4 },
+  pirt: { nargi: 34, dukulites: 22, gladry: 18, yarmoly: 10, orcs: 8, roma: 4, tabaxi: 2, lizardfolk: 2 },
+  nall: { yarmoly: 40, orcs: 22, tieflings: 16, lizardfolk: 12, nargi: 6, 'dark-elves': 4 },
+  she: { nargi: 30, gladry: 22, yarmoly: 14, dukulites: 8, roma: 6, imperials: 8, tabaxi: 4, dragonborn: 4, lizardfolk: 4 },
+  vuf: { nargi: 28, gladry: 24, dukulites: 12, yarmoly: 12, imperials: 8, roma: 6, tabaxi: 4, dragonborn: 3, lizardfolk: 3 },
+  tos: { nargi: 26, gladry: 26, dukulites: 12, roma: 8, yarmoly: 10, imperials: 10, tabaxi: 4, lizardfolk: 2, gnomes: 2 },
+  okr: { imperials: 52, gladry: 20, dwarves: 10, yarmoly: 6, gnomes: 4, eluins: 4, nargi: 4 },
+  buv: { imperials: 58, gladry: 20, yarmoly: 6, dwarves: 4, 'high-elves': 4, eluins: 5, nargi: 3 },
+  lup: { imperials: 56, gladry: 22, yarmoly: 6, dwarves: 4, eluins: 6, nargi: 4, 'high-elves': 2 },
+  osh: { imperials: 52, gladry: 20, dukulites: 10, yarmoly: 6, eluins: 6, dwarves: 3, nargi: 3 }
 }
 
 /** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */

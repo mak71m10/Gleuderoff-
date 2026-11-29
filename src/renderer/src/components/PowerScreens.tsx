@@ -1,0 +1,106 @@
+import { OrganContext, type OrganInfo } from './PowerFrame'
+import { TingView } from './Ting'
+import { BroodView } from './Brood'
+import { VaultView } from './Vault'
+import { HeightsView } from './Heights'
+import { UrnView } from './Urn'
+import { FleetView } from './Fleet'
+import { LanternView } from './Lantern'
+import { RazryadView } from './Razryad'
+import { ThresholdView } from './Threshold'
+import { AshView } from './Ash'
+import { ChaliceView } from './Chalice'
+import { BeltView } from './Belt'
+import { SentenceView } from './Sentence'
+import { SilenceView } from './Silence'
+import { LedgerView } from './Ledger'
+import { KeysView } from './Keys'
+import { WallView } from './Wall'
+import { AuctionView } from './Auction'
+import { RidgeView } from './Ridge'
+import { PledgeView } from './Pledge'
+import { ReserveView } from './Reserve'
+import { StarView } from './Star'
+import { CartView } from './Cart'
+import { FordsView } from './Fords'
+import { WillowView } from './Willow'
+import { BansView } from './Bans'
+import { KnotsView } from './Knots'
+import { SmokeView } from './Smoke'
+import { IceView } from './Ice'
+import { ExamView } from './Exam'
+import { WellView } from './Well'
+import { StavkaView } from './Stavka'
+import { StandingView } from './Standing'
+import { DiscView } from './Disc'
+import { SacksView } from './Sacks'
+import { PrimerView } from './Primer'
+import { AnvilView } from './Anvil'
+import { MouthsView } from './Mouths'
+import { RoadView } from './Road'
+import { ParishesView } from './Parishes'
+import type { Entry } from '../types'
+
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases'] as const
+import { VeilsView } from './Veils'
+import { SkyView } from './Sky'
+import { ThreadsView } from './Threads'
+import { HoardView } from './Hoard'
+import { OasesView } from './Oases'
+
+
+/** есть ли у организации свой экран-механика власти */
+export const hasPowerScreen = (f: Entry['base']): boolean => KEYS.some((k) => !!f[k])
+
+/** Экран власти организации: у каждой страны свой рисунок, каркас общий (PowerFrame) */
+export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: OrganInfo; onOpen: (id: string) => void }) {
+  return (
+    <OrganContext.Provider value={organ}>
+      {f.stavka && <StavkaView data={f.stavka} onOpen={onOpen} />}
+      {f.ting && <TingView data={f.ting} onOpen={onOpen} />}
+      {f.brood && <BroodView data={f.brood} onOpen={onOpen} />}
+      {f.vault && <VaultView data={f.vault} onOpen={onOpen} />}
+      {f.heights && <HeightsView data={f.heights} onOpen={onOpen} />}
+      {f.urn && <UrnView data={f.urn} onOpen={onOpen} />}
+      {f.fleet && <FleetView data={f.fleet} onOpen={onOpen} />}
+      {f.lantern && <LanternView data={f.lantern} onOpen={onOpen} />}
+      {f.razryad && <RazryadView data={f.razryad} onOpen={onOpen} />}
+      {f.threshold && <ThresholdView data={f.threshold} onOpen={onOpen} />}
+      {f.wall && <WallView data={f.wall} onOpen={onOpen} />}
+      {f.auction && <AuctionView data={f.auction} onOpen={onOpen} />}
+      {f.ridge && <RidgeView data={f.ridge} onOpen={onOpen} />}
+      {f.pledge && <PledgeView data={f.pledge} onOpen={onOpen} />}
+      {f.reserve && <ReserveView data={f.reserve} onOpen={onOpen} />}
+      {f.star && <StarView data={f.star} onOpen={onOpen} />}
+      {f.cart && <CartView data={f.cart} onOpen={onOpen} />}
+      {f.ford && <FordsView data={f.ford} onOpen={onOpen} />}
+      {f.willow && <WillowView data={f.willow} onOpen={onOpen} />}
+      {f.bans && <BansView data={f.bans} onOpen={onOpen} />}
+      {f.knots && <KnotsView data={f.knots} onOpen={onOpen} />}
+      {f.smoke && <SmokeView data={f.smoke} onOpen={onOpen} />}
+      {f.ice && <IceView data={f.ice} onOpen={onOpen} />}
+      {f.tower && <ExamView data={f.tower} onOpen={onOpen} />}
+      {f.descent && <WellView data={f.descent} onOpen={onOpen} />}
+      {f.ash && <AshView data={f.ash} onOpen={onOpen} />}
+      {f.chalice && <ChaliceView data={f.chalice} onOpen={onOpen} />}
+      {f.belt && <BeltView data={f.belt} onOpen={onOpen} />}
+      {f.sentence && <SentenceView data={f.sentence} onOpen={onOpen} />}
+      {f.silence && <SilenceView data={f.silence} onOpen={onOpen} />}
+      {f.ledger && <LedgerView data={f.ledger} onOpen={onOpen} />}
+      {f.keys && <KeysView data={f.keys} onOpen={onOpen} />}
+      {f.standing && <StandingView data={f.standing} onOpen={onOpen} />}
+      {f.disc && <DiscView data={f.disc} onOpen={onOpen} />}
+      {f.bags && <SacksView data={f.bags} onOpen={onOpen} />}
+      {f.primer && <PrimerView data={f.primer} onOpen={onOpen} />}
+      {f.anvil && <AnvilView data={f.anvil} onOpen={onOpen} />}
+      {f.mouths && <MouthsView data={f.mouths} onOpen={onOpen} />}
+      {f.road && <RoadView data={f.road} onOpen={onOpen} />}
+      {f.parishes && <ParishesView data={f.parishes} onOpen={onOpen} />}
+      {f.veils && <VeilsView data={f.veils} onOpen={onOpen} />}
+      {f.sky && <SkyView data={f.sky} onOpen={onOpen} />}
+      {f.threads && <ThreadsView data={f.threads} onOpen={onOpen} />}
+      {f.hoard && <HoardView data={f.hoard} onOpen={onOpen} />}
+      {f.oases && <OasesView data={f.oases} onOpen={onOpen} />}
+    </OrganContext.Provider>
+  )
+}

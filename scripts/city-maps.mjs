@@ -4,11 +4,13 @@
 // Gleuderoff (maps/cities/<slug>.webp), контуры зданий для приложения (maps/cities/<slug>.plan.json),
 // карта города в world.maps, примечательные здания — метками на ней. Параметры городов — lore/cities.mjs.
 import sharp from 'sharp'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
+import { extractTerrainPatch } from './lib/world-terrain.mjs'
+import { applyCustomCountries } from './lib/city-custom-countries.mjs'
 
 const WORLD = 'resources/default-world/world.json'
 const OUT = 'resources/default-world/maps/cities'
@@ -16,9 +18,16 @@ const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const worldMap = world.maps.find((m) => m.kind === 'world')
 // города, описанные вручную (cities.mjs), и все остальные города, городки, порты и кастры — по описаниям из мира
 const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+await applyCustomCountries(world, CITIES, ORGANIC)
+// 680 (хутора Хравнингов) идёт в world.json раньше 739 (столица lore-no-ting), поэтому слаги у autoCities меняются местами
+const tvCap = CITIES.find((c) => c.place === 'lore-no-ting' && c.slug === 'tingvell2')
+const tv680 = CITIES.find((c) => !c.place && c.province === 'Тингвёлль' && c.slug === 'tingvell')
+if (tvCap && tv680) { tvCap.slug = 'tingvell'; tv680.slug = 'tingvell2' }
 for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
 // авто-города с grow из карты мира (lore/city-grow.mjs) строит тот же органический генератор, а не Watabou
 for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
+// эталонный спецплан столицы Высокогорного Княжества
+for (const c of CITIES) if (c.slug === 'himmelskrants') c.custom = 'himmelskrants-plan.mjs'
 // проба типа без правки мира: GROW_TEST='{"slug":{"type":"cross",…}}' — пишет только план и svg, без картинки и world.json
 const GROW_TEST = process.env.GROW_TEST ? JSON.parse(process.env.GROW_TEST) : null
 if (GROW_TEST) for (const c of CITIES) if (GROW_TEST[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: GROW_TEST[c.slug] })
@@ -32,11 +41,13 @@ const seedOf = (s) => ([...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(
 
 /** Где город на карте мира: поселение провинции или место-столица */
 const anchor = (c) => {
-  const p = world.provinces.find((x) => x.name === c.province)
+  const ps = world.provinces.filter((x) => x.name === c.province)
   if (c.place) {
     const pl = world.places.find((x) => x.id === c.place)
+    const p = ps.length > 1 ? ps.reduce((a, b) => (Math.hypot(b.x - pl.x, b.y - pl.y) < Math.hypot(a.x - pl.x, a.y - pl.y) ? b : a)) : ps[0]
     return { p, x: pl.x, y: pl.y, place: pl }
   }
+  const p = ps[0]
   if (p?.settlement) return { p, x: p.settlement.x, y: p.settlement.y }
   // поселения в провинции нет (например, после новой карты 0.44.3) — ищем место, у которого это внутренняя карта
   const pl = world.places.find((x) => x.mapId === 'world' && x.innerMapId === `map-city-${c.slug}`)
@@ -126,12 +137,23 @@ const styleOf = (state) =>
     : state === 'Имперские Изгнанники' ? 'exile'
     : state === 'Земли Севера' ? 'norse'
     : state === 'Креит' ? 'viking'
+    : state === 'Церковь Тьмы' ? 'dctm'
+    : state === 'Великая Восточная Башня' ? 'etow'
+    : state === "О'Ндар Хаэль" ? 'ondr'
+    : state === 'Пираты' ? 'pirt'
+    : state === 'Пустошь Наллы' ? 'nall'
+    : state === 'Республика Шеша' ? 'she'
+    : state === 'Вуфинская Республика' ? 'vuf'
+    : state === 'Тоскана' ? 'tos'
     : state === 'Кальтранская Республика' ? 'kalt'
-      : ['Тоскана', 'Вуфинская Республика', 'Республика Шеша'].includes(state) ? 'south'
-        : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
-          : state === 'Корона Аргус' ? 'argus' : 'empire'
+    : state === 'Архиепископия Окрупия' ? 'okr'
+    : state === 'Архиепархия Бувезеона' ? 'buv'
+    : state === 'Архиепархия Луправена' ? 'lup'
+    : state === 'Архиепархия Ошоморида' ? 'osh'
+    : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
+    : state === 'Корона Аргус' ? 'argus' : 'empire'
 
-function renderCity(c, J) {
+function renderCity(c, J, terrain = null) {
   const f = (id) => J.features.find((x) => x.id === id)
   const vals = f('values')
   // генератор: ось y вверх; у нас — вниз
@@ -176,7 +198,7 @@ function renderCity(c, J) {
   const districts = geoms('districts').map((g) => ({ r: P(flip(g.coordinates[0])), en: g.name, name: g.ru, roof: g.roof, fill: g.fill }))
   // какая стена что значит: из двух меньшая — цитадель; если одна — по параметрам города
   const wallSorted = [...walls].sort((a, b) => area(b.r) - area(a.r))
-  const citadel = c.gen.citadel ? (c.gen.walls ? wallSorted[1] : wallSorted[0]) : null
+  const citadel = c.gen?.citadel ? (c.gen?.walls ? wallSorted[1] : wallSorted[0]) ?? null : null
   // квартал внутри цитадели получает своё имя, остальные — по убыванию площади
   // «водные» названия (с «~») — кварталам, ближайшим к реке или морю, прочие — по убыванию площади
   districts.sort((a, b) => area(b.r) - area(a.r))
@@ -222,6 +244,123 @@ function renderCity(c, J) {
 
   // местность вокруг: лес гуще к краям, в горах — камни
   const land = c.rocky ? '#b3ab93' : c.hills ? '#bdb487' : '#b8b58c'
+  // данные рельефа карты мира для 2D-отмывки и 3D (координаты центра плана -> центр патча terrain)
+  let reliefSvg = ''
+  if (terrain) {
+    const gN = terrain.gridN
+    const mPerPx = 1 / Math.max(0.1, s) // грубо, но для фона карты мира: центр города = (wx, wy)
+    // строим мелкую сетку высот в пределах кадра W x H для отмывки и изолиний
+    const RN = 32, RM = Math.max(16, Math.round((RN * H) / W))
+    const hSample = (px, py) => {
+      // смещение в метрах от центра кадра -> в единицы мира (mPerWorld = 400)
+      const dxW = ((px - W / 2) * mPerPx) / terrain.mPerWorld
+      const dyW = ((py - H / 2) * mPerPx) / terrain.mPerWorld
+      const u = (dxW / terrain.stepW) + (gN - 1) / 2
+      const v = (dyW / terrain.stepW) + (gN - 1) / 2
+      const i = Math.max(0, Math.min(gN - 2, Math.floor(u)))
+      const j = Math.max(0, Math.min(gN - 2, Math.floor(v)))
+      const fu = Math.max(0, Math.min(1, u - i)), fv = Math.max(0, Math.min(1, v - j))
+      const h00 = terrain.h[j * gN + i], h10 = terrain.h[j * gN + i + 1]
+      const h01 = terrain.h[(j + 1) * gN + i], h11 = terrain.h[(j + 1) * gN + i + 1]
+      return (h00 * (1 - fu) + h10 * fu) * (1 - fv) + (h01 * (1 - fu) + h11 * fu) * fv
+    }
+    const gridH = new Float32Array((RN + 1) * (RM + 1))
+    let hMin = 1e9, hMax = -1e9
+    for (let j = 0; j <= RM; j++) for (let i = 0; i <= RN; i++) {
+      const val = hSample((i / RN) * W, (j / RM) * H)
+      gridH[j * (RN + 1) + i] = val
+      if (val < hMin) hMin = val
+      if (val > hMax) hMax = val
+    }
+    if (hMax - hMin > 1.5) {
+      const cw = W / RN, ch = H / RM
+      const shades = []
+      // северо-западное освещение склонов
+      for (let j = 0; j < RM; j++) for (let i = 0; i < RN; i++) {
+        const hL = gridH[j * (RN + 1) + i], hR = gridH[j * (RN + 1) + i + 1]
+        const hT = gridH[j * (RN + 1) + i], hB = gridH[(j + 1) * (RN + 1) + i]
+        const slope = ((hL - hR) + (hT - hB)) * 0.5
+        if (Math.abs(slope) > 0.25) {
+          const op = Math.min(0.24, Math.abs(slope) * 0.015).toFixed(3)
+          const col = slope > 0 ? '#fff7e0' : '#3d3326'
+          shades.push(`<rect x="${(i * cw).toFixed(1)}" y="${(j * ch).toFixed(1)}" width="${(cw + 0.5).toFixed(1)}" height="${(ch + 0.5).toFixed(1)}" fill="${col}" opacity="${op}"/>`)
+        }
+      }
+      // горизонтали (изолинии)
+      const stepH = Math.max(4, Math.round((hMax - hMin) / 10))
+      const contours = []
+      const l0 = Math.ceil(hMin / stepH) * stepH
+      for (let lvl = l0; lvl < hMax; lvl += stepH) {
+        for (let j = 0; j < RM; j++) for (let i = 0; i < RN; i++) {
+          const v0 = gridH[j * (RN + 1) + i], v1 = gridH[j * (RN + 1) + i + 1]
+          const v2 = gridH[(j + 1) * (RN + 1) + i + 1], v3 = gridH[(j + 1) * (RN + 1) + i]
+          const pts = []
+          const edge = (a, b, x0, y0, x1, y1) => { if ((a < lvl) !== (b < lvl)) { const t = (lvl - a) / (b - a); pts.push([x0 + t * (x1 - x0), y0 + t * (y1 - y0)]) } }
+          const x = i * cw, y = j * ch
+          edge(v0, v1, x, y, x + cw, y)
+          edge(v1, v2, x + cw, y, x + cw, y + ch)
+          edge(v2, v3, x + cw, y + ch, x, y + ch)
+          edge(v3, v0, x, y + ch, x, y)
+          if (pts.length >= 2) contours.push(`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`)
+        }
+      }
+      reliefSvg = `<g opacity="0.85">${shades.join('')}</g><path d="${contours.join('')}" fill="none" stroke="#6d5d46" stroke-width="1.2" opacity="0.32"/>`
+    }
+  }
+  // спецслои Химмельскранца (ярусы-террасы, скала вершины, Ступени и канаты Ворота)
+  const kz = f('kranz')
+  let kranzData = null, kranzBgSvg = '', kranzFgSvg = ''
+  if (kz) {
+    const peakP = P(flip(kz.peak.poly))
+    const peakC = T([kz.peak.cx, -kz.peak.cy])
+    const terraces = kz.terraces.map((t) => ({ name: t.name, h: t.h, r: P(flip(t.poly)) }))
+    const lifts = kz.lifts.map((l) => ({ name: l.name, main: !!l.main, top: T([l.top[0], -l.top[1]]), bot: T([l.bot[0], -l.bot[1]]) }))
+    const stairsPts = P(flip(kz.stairs.pts))
+    const stairsGates = kz.stairs.gates.map(([x, y, a]) => [...T([x, -y]), -a])
+    kranzData = {
+      peak: { cx: peakC[0], cy: peakC[1], r: +(kz.peak.r * s).toFixed(1), h: kz.peak.h, poly: peakP.flat() },
+      terraces: terraces.map((t) => ({ name: t.name, h: t.h, r: t.r.flat() })),
+      lifts,
+      stairs: { pts: stairsPts.flat(), gates: stairsGates }
+    }
+    // отмывка и подпорные стены террас (снизу вверх: Террасы -> Карниз -> Венец -> Пик)
+    const tCols = ['#c2b89e', '#cfc5ac', '#dcd3bc']
+    const revT = [...terraces].reverse()
+    kranzBgSvg += revT.map((t, idx) => `<path d="${d(t.r)}" fill="${tCols[idx % tCols.length]}" stroke="#5a4e3f" stroke-width="${(3.2 + idx * 0.8).toFixed(1)}"/>`).join('')
+    // штрихи обрыва по краю внешней платформы (Террасы)
+    const outer = terraces[terraces.length - 1].r
+    const cliffTicks = []
+    for (let i = 0; i < outer.length; i++) {
+      const a = outer[i], b = outer[(i + 1) % outer.length]
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1
+      const nx = dy / L, ny = -dx / L // наружу
+      for (let t = 0.25; t < 0.9; t += 0.35) {
+        const x = a[0] + dx * t, y = a[1] + dy * t, len = (i % 2 ? 18 : 11)
+        cliffTicks.push(`M${x.toFixed(1)} ${y.toFixed(1)}L${(x + nx * len).toFixed(1)} ${(y + ny * len).toFixed(1)}`)
+      }
+    }
+    kranzBgSvg += `<path d="${cliffTicks.join('')}" stroke="#5f5344" stroke-width="1.5" opacity="0.55"/>`
+    // скальный пик вершины Химмельсхорна
+    kranzBgSvg += `<path d="${d(peakP)}" fill="#d8d2c5" stroke="#4a4035" stroke-width="3.2"/>`
+    // Ступени: поперечные ступеньки по трассе и 7 ворот
+    const stepLines = []
+    for (let i = 1; i < stairsPts.length; i++) {
+      const [ax, ay] = stairsPts[i - 1], [bx, by] = stairsPts[i], L = Math.hypot(bx - ax, by - ay) || 1
+      const nx = -(by - ay) / L * 4.5, ny = (bx - ax) / L * 4.5
+      for (let q = 3; q < L - 2; q += 4.5) {
+        const x = ax + ((bx - ax) * q) / L, y = ay + ((by - ay) * q) / L
+        stepLines.push(`M${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)}L${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)}`)
+      }
+    }
+    kranzFgSvg += `<path d="${stepLines.join('')}" stroke="#594a38" stroke-width="1.3" opacity="0.75"/>`
+    kranzFgSvg += stairsGates.map(([gx, gy]) => `<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="4.5" fill="#4f4336" stroke="#efe4c6" stroke-width="1.2"/>`).join('')
+    // Канатные дороги Ворота и станции
+    for (const l of lifts) {
+      kranzFgSvg += `<line x1="${l.top[0].toFixed(1)}" y1="${l.top[1].toFixed(1)}" x2="${l.bot[0].toFixed(1)}" y2="${l.bot[1].toFixed(1)}" stroke="#2d261e" stroke-width="${l.main ? 2.6 : 1.8}" stroke-dasharray="8 5"/>`
+      kranzFgSvg += `<rect x="${(l.top[0] - 6).toFixed(1)}" y="${(l.top[1] - 6).toFixed(1)}" width="12" height="12" fill="#7a4c2e" stroke="#221b14" stroke-width="1.4"/>`
+      kranzFgSvg += `<rect x="${(l.bot[0] - 5).toFixed(1)}" y="${(l.bot[1] - 5).toFixed(1)}" width="10" height="10" fill="#5c4632" stroke="#221b14" stroke-width="1.2"/>`
+    }
+  }
   const trees = []
   const rocks = []
   const forest = c.forest ?? 0.1
@@ -255,13 +394,15 @@ function renderCity(c, J) {
 </defs>
 <rect width="${W}" height="${H}" fill="#3f6f86"/>
 <path d="${d(earth)}" fill="${land}"/>
+${reliefSvg}
+${kranzBgSvg}
 ${water.map((r) => `<path d="${d(r)}" fill="#3f6f86" stroke="#9fc2cc" stroke-width="5" stroke-opacity="0.6"/><path d="${d(r)}" fill="none" stroke="#2c5367" stroke-width="16" stroke-opacity="0.25" stroke-dasharray="2 14"/>`).join('')}
 ${fields.map((r, i) => `<path d="${d(r)}" fill="url(#furrow${ang[i % 4]})" stroke="#8a8150" stroke-width="1.2"/>`).join('')}
 ${greens.map((r) => `<path d="${d(r)}" fill="${c.slug === 'erin' ? 'url(#vines)' : '#7f9156'}" stroke="#5c6b3c" stroke-width="1"/>`).join('')}
 ${rocks.map(([x, y, r]) => `<path d="M${(x - r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}L${x.toFixed(1)} ${(y - r * 0.7).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}Z" fill="#8f877a" stroke="#5a544c" stroke-width="1"/>`).join('')}
 ${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#9fc2cc" stroke-width="${(q.w + 6).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/><path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
 ${roads.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#8a7a58" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d(q.r, false)}" fill="none" stroke="#ddd2b0" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
-${districts.map((q) => `<path d="${d(q.r)}" fill="${q.fill ?? '#d6c9a2'}" fill-opacity="${q.fill ? 0.85 : 0.55}"/>`).join('')}
+${districts.map((q) => q.fill === 'none' ? '' : `<path d="${d(q.r)}" fill="${q.fill ?? '#d6c9a2'}" fill-opacity="${q.fill ? 0.85 : 0.55}"/>`).join('')}
 ${squares.map((r) => `<path d="${d(r)}" fill="#e6dcbc" stroke="#a8966c" stroke-width="1.4"/>`).join('')}
 ${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
 ${planks.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#6b4f33" stroke-width="${Math.max(3, q.w).toFixed(1)}" stroke-linecap="butt"/>`).join('')}
@@ -269,6 +410,7 @@ ${bridges.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#4a4038" st
 <g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b) => `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
 ${B.map((b, i) => `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
 ${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-width="${w.w.toFixed(1)}" stroke-linejoin="round"/>${towers(w)}`).join('')}
+${kranzFgSvg}
 ${trees.map(([x, y, r]) => `<circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="${r.toFixed(1)}" fill="#1f2a14" opacity="0.35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#4f6b34" stroke="#2c3d1c" stroke-width="1"/>`).join('')}
 ${districts.map((q) => { const [x, y] = centroid(q.r); const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
 ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"')}
@@ -293,7 +435,9 @@ ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"'
         dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
         walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),
         // контур суши — для моря в 3D (если суша не на весь кадр, см. scripts/city-earth.mjs)
-        earth: fl(earth)
+        earth: fl(earth),
+        ...(terrain ? { terrain } : {}),
+        ...(kranzData ? { kranz: kranzData } : {})
       }
     })()
   }
@@ -350,11 +494,12 @@ const FORCE = process.argv.includes('force') || process.argv[2] === 'gen'
 for (const c of CITIES) {
   if (only.length && !only.includes(c.slug)) continue
   const src = `source-maps/cities/${c.slug}.json`
+  const anc = anchor(c)
+  const terrain = anc ? await extractTerrainPatch(anc.x, anc.y, worldMap.width) : null
   // свой план вместо генератора Watabou (Хауссер): собирается скриптом из c.custom при каждом запуске
   if (c.custom) {
-    const a = anchor(c)
-    if (!a) { console.log(`${c.name}: нет места на карте — пропущен`); continue }
-    const J = (await import(`./${c.custom}`)).default(c, c.sea ?? (await seaOf(a.x, a.y)))
+    if (!anc) { console.log(`${c.name}: нет места на карте — пропущен`); continue }
+    const J = (await import(`./${c.custom}`)).default(c, c.sea ?? (await seaOf(anc.x, anc.y)), terrain)
     const old = existsSync(src) ? readFileSync(src, 'utf8') : ''
     if (JSON.stringify(J) !== old) writeFileSync(src, JSON.stringify(J))
   }
@@ -362,7 +507,7 @@ for (const c of CITIES) {
     console.log(`${c.name}: нет плана ${src} — сначала сгенерируйте (urls)`)
     continue
   }
-  const { svg, plan, H, marks } = renderCity(c, JSON.parse(readFileSync(src, 'utf8')))
+  const { svg, plan, H, marks } = renderCity(c, JSON.parse(readFileSync(src, 'utf8')), terrain)
   writeFileSync(`source-maps/cities/${c.slug}.svg`, svg)
   // картинку перерисовываем, только если план новее неё (или просили явно)
   const img = `${OUT}/${c.slug}.webp`
@@ -389,14 +534,26 @@ if (toRender.length) {
   const { execFileSync } = await import('child_process')
   const electron = (await import('electron')).default
   execFileSync(electron, ['scripts/city-gen.cjs', listFile(toRender.map(({ c }) => `--render=source-maps/cities/${c.slug}.svg`))], { stdio: 'inherit' })
-  for (const { c, H } of toRender) {
-    const nw = 256, nh = Math.round((256 * H) / W)
-    const R2 = rnd(seedOf(c.slug) + 5)
+  const paperCache = new Map()
+  const getPaper = async (pw, ph) => {
+    const key = `${pw}x${ph}`
+    if (paperCache.has(key)) return paperCache.get(key)
+    const nw = 256, nh = Math.max(16, Math.round((256 * ph) / pw))
+    const R2 = rnd(101 + ph)
     const noise = Buffer.alloc(nw * nh * 3)
     for (let i = 0; i < nw * nh; i++) { const v = 215 + Math.round(R2() * 40); noise[i * 3] = v; noise[i * 3 + 1] = v - 6; noise[i * 3 + 2] = v - 18 }
-    const paper = await sharp(noise, { raw: { width: nw, height: nh, channels: 3 } }).resize(W * (c.px ?? PX), H * (c.px ?? PX), { kernel: 'cubic' }).blur(3).png().toBuffer()
-    await sharp(`source-maps/cities/${c.slug}.png`, { limitInputPixels: false }).composite([{ input: paper, blend: 'multiply' }]).webp({ quality: c.px === 1 ? 76 : 84 }).toFile(`${OUT}/${c.slug}.webp`)
-    rmSync(`source-maps/cities/${c.slug}.png`)
+    const buf = await sharp(noise, { raw: { width: nw, height: nh, channels: 3 } }).resize(pw, ph, { kernel: 'cubic' }).blur(3).png().toBuffer()
+    paperCache.set(key, buf)
+    return buf
+  }
+  const CONC = 6
+  for (let i = 0; i < toRender.length; i += CONC) {
+    await Promise.all(toRender.slice(i, i + CONC).map(async ({ c, H }) => {
+      const pw = W * (c.px ?? PX), ph = H * (c.px ?? PX)
+      const paper = await getPaper(pw, ph)
+      await sharp(`source-maps/cities/${c.slug}.png`, { limitInputPixels: false }).composite([{ input: paper, blend: 'multiply' }]).webp({ quality: c.px === 1 ? 76 : 84 }).toFile(`${OUT}/${c.slug}.webp`)
+      rmSync(`source-maps/cities/${c.slug}.png`)
+    }))
   }
 }
 
@@ -422,5 +579,15 @@ for (const { c, H, marks } of made) {
     })
   )
 }
-writeFileSync(WORLD, JSON.stringify(world, null, 1))
+// на Windows читающие процессы (vite/офис) могут кратко блокировать world.json — пишем через tmp и renameSync
+const jsonStr = JSON.stringify(world)
+const tmpWorld = `${WORLD}.${process.pid}.tmp`
+writeFileSync(tmpWorld, jsonStr)
+for (let attempt = 0; attempt < 8; attempt++) {
+  try { renameSync(tmpWorld, WORLD); break }
+  catch (err) {
+    if (attempt === 7) { rmSync(tmpWorld, { force: true }); throw err }
+    await new Promise((r) => setTimeout(r, 150))
+  }
+}
 console.log('Карты городов в мире:', made.map((m) => m.c.name).join(', '))

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Офис Gleuderoff</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Mono&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#14121a; --panel:#1e1b27; --line:#2f2a3d; --text:#e8e2d4; --dim:#8f879f; --gold:#d9a646; --ask:#e5c04a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px 'PT Sans', sans-serif; height:100vh; display:grid;
+         grid-template-columns:250px 1fr 300px; gap:10px; padding:10px; }
+  .panel { background:var(--panel); border:2px solid var(--line); border-radius:6px; padding:10px; overflow:auto; }
+  h2 { font:700 15px 'PT Sans'; margin:0 0 8px; color:var(--gold); letter-spacing:.5px; }
+  .dept { font:700 12px 'PT Sans'; color:var(--dim); margin:10px 0 2px; text-transform:uppercase; letter-spacing:.6px; display:flex; gap:6px; align-items:center; }
+  .dept i { width:8px; height:8px; border-radius:2px; display:inline-block; }
+  .ag { display:flex; gap:8px; align-items:flex-start; padding:6px; border-radius:4px; cursor:pointer; border:1px solid transparent; }
+  .ag:hover, .ag.sel { background:#2a2536; border-color:var(--line); }
+  .dot { width:10px; height:10px; border-radius:2px; margin-top:4px; flex:none; }
+  .ag b { display:block; font-size:13px; line-height:1.2; }
+  .ag small { color:var(--dim); font-size:12px; display:block; margin-top:2px; }
+  .st { font:11px 'PT Mono'; padding:1px 5px; border-radius:3px; margin-left:4px; }
+  .st.work { background:#2d4a2b; color:#9fe08f; } .st.idle { background:#3a3446; color:#c9bfe0; }
+  .st.ask { background:#4d421c; color:var(--ask); } .st.study { background:#2b3a55; color:#a9c8ff; } .st.interview { background:#4a2b4a; color:#f0b0f0; } .st.away { background:#2a2a2a; color:#888; }
+  #stage { position:relative; background:#0d0c12; border:2px solid var(--line); border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  canvas { image-rendering:pixelated; max-width:100%; max-height:100%; }
+  .task { padding:7px 6px; border-bottom:1px solid var(--line); font-size:13px; }
+  .task .n { font:12px 'PT Mono'; color:var(--dim); margin-right:4px; }
+  .task .who { color:var(--dim); font-size:12px; }
+  .task .s { font:11px 'PT Mono'; float:right; margin-left:6px; }
+  #card { margin-top:10px; padding:8px; background:#16141d; border-radius:4px; font-size:13px; min-height:60px; color:var(--dim); }
+  #card b { color:var(--text); }
+  .clock { font:11px 'PT Mono'; color:var(--dim); margin-top:8px; }
+  #modal { position:fixed; inset:0; background:rgba(5,4,10,.72); display:none; align-items:center; justify-content:center; z-index:10; padding:20px; }
+  #modal.on { display:flex; }
+  .mbox { background:var(--panel); border:2px solid var(--line); border-radius:8px; width:min(980px, 100%); max-height:92vh; overflow:auto; padding:16px 18px; position:relative; }
+  .mbox h3 { margin:0 0 2px; font:700 19px 'PT Sans'; } .mbox .sub { color:var(--dim); font-size:13px; margin-bottom:12px; }
+  .mbox .x { position:absolute; right:12px; top:10px; background:none; border:0; color:var(--dim); font-size:22px; cursor:pointer; }
+  .mgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .mgrid > div { background:#16141d; border-radius:6px; padding:10px; min-width:0; }
+  .mgrid h4 { margin:0 0 6px; font:700 13px 'PT Sans'; color:var(--gold); text-transform:uppercase; letter-spacing:.5px; }
+  .mgrid pre { margin:0; white-space:pre-wrap; word-break:break-word; font:12px/1.45 'PT Mono'; color:#cfc8b8; max-height:300px; overflow:auto; }
+  .step { font-size:13px; padding:3px 0; border-bottom:1px dashed #2a2536; } .step time { color:var(--dim); font:11px 'PT Mono'; margin-right:6px; }
+  .step.said { color:#e8e2d4; }
+  .gal { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px; }
+  .gal a { display:block; background:#0d0c12; border-radius:4px; overflow:hidden; text-decoration:none; color:var(--dim); font-size:11px; }
+  .gal img { width:100%; aspect-ratio:1; object-fit:cover; display:block; image-rendering:auto; } .gal span { display:block; padding:3px 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .full { grid-column:1 / -1; }
+  @media (max-width: 900px) { body { grid-template-columns:1fr; height:auto; } #stage { min-height:320px; } }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2>Сотрудники</h2>
+  <div id="agents"></div>
+  <div id="card">Нажми на человечка или строку, чтобы увидеть, что он делает.</div>
+  <div class="clock" id="clock"></div>
+</div>
+<div id="stage"><canvas id="c"></canvas></div>
+<div class="panel">
+  <h2>Доска задач</h2>
+  <div id="board"></div>
+  <h2 style="margin-top:14px">Почта</h2>
+  <div id="mail"></div>
+</div>
+<div id="modal"><div class="mbox"><button class="x" onclick="closeModal()">✕</button><div id="mbody">Загрузка…</div></div></div>
+<script>
+// ---------- данные ----------
+const COLORS = { Claude: '#d97757', Gemini: '#5b8def', Codex: '#2fb38a', Директор: '#d9a646' }
+const STATE_RU = { work: 'работает', idle: 'отдыхает', ask: 'ждёт автора', away: 'ушёл', study: 'учится', interview: 'собеседование' }
+let agents = [], board = [], mail = [], office = { отделы: [], комнаты: [] }, selected = null, officeKey = ''
+const people = new Map() // id → человечек на сцене
+
+async function poll() {
+  try {
+    const r = await fetch('/state'); const s = await r.json()
+    agents = s.agents; board = s.board; mail = s.mail || []
+    const key = JSON.stringify(s.office)
+    if (key !== officeKey) { officeKey = key; office = s.office; buildOffice() }
+    document.getElementById('clock').textContent = 'обновлено ' + new Date(s.time).toLocaleTimeString('ru-RU')
+    syncPeople(); renderLists()
+  } catch (e) { document.getElementById('clock').textContent = 'нет связи с сервером' }
+}
+setInterval(poll, 4000)
+
+function esc(t) { return String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]) }
+function deptOf(a) {
+  return office.отделы.find((d) => d.id === a.dept) || office.отделы.find((d) => d.кто.includes(a.who)) || office.отделы[0]
+}
+function renderLists() {
+  const byDept = office.отделы.map((d) => ({ d, list: agents.filter((a) => deptOf(a) === d) }))
+  document.getElementById('agents').innerHTML = byDept.map(({ d, list }) => `
+    <div class="dept"><i style="background:${d.цвет}"></i>${esc(d.название)}</div>
+    ${list.length ? list.map((a) => `
+    <div class="ag ${selected === a.id ? 'sel' : ''}" data-id="${a.id}">
+      <div class="dot" style="background:${a.main ? '#f0a070' : COLORS[a.who]}"></div>
+      <div><b>${esc(a.name)}</b>
+      <small>${esc(a.who)}${a.model ? ' · ' + a.model : ''}<span class="st ${a.state}">${STATE_RU[a.state]}</span></small>
+      ${a.action && a.state === 'work' ? `<small>${esc(a.action)}${a.detail ? ': ' + esc(a.detail).slice(0, 60) : ''}</small>` : ''}</div>
+    </div>`).join('') : '<small style="color:var(--dim);font-size:12px;padding-left:14px">пусто</small>'}`).join('')
+  document.querySelectorAll('.ag').forEach((el) => el.onclick = () => select(el.dataset.id))
+  const col = (s) => /готово|слито/.test(s) ? '#9fe08f' : /в работе/.test(s) ? '#8fc0ff' : /автора/.test(s) ? 'var(--ask)' : 'var(--dim)'
+  document.getElementById('board').innerHTML = board.map((t) => `
+    <div class="task"><span class="s" style="color:${col(t.status)}">${esc(t.status)}</span>
+    <span class="n">${t.n}</span>${esc(t.task)}<div class="who">${esc(t.who)}${t.note ? ' — ' + esc(t.note) : ''}</div></div>`).join('')
+  const mcol = (s) => s === 'готово' ? '#9fe08f' : s === 'в работе' ? '#8fc0ff' : 'var(--ask)'
+  document.getElementById('mail').innerHTML = mail.length ? mail.map((m) => `
+    <div class="task"><span class="s" style="color:${mcol(m.status)}">${esc(m.status)}</span>
+    ✉ <b>${esc(m.from)} → ${esc(m.to)}</b>${m.task ? ` <span class="n">№${esc(m.task)}</span>` : ''}
+    <div class="who">${esc(m.subject)}${m.replies ? ` · ответов: ${m.replies}` : ''}</div></div>`).join('')
+    : '<div class="who" style="color:var(--dim);font-size:13px">Писем пока нет.</div>'
+  showCard()
+}
+function select(id) { selected = id; renderLists(); openModal(id) }
+let modalId = null, modalTimer = null
+function closeModal() { modalId = null; clearInterval(modalTimer); document.getElementById('modal').classList.remove('on') }
+document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal() })
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal() })
+function openModal(id) {
+  modalId = id; document.getElementById('modal').classList.add('on'); document.getElementById('mbody').innerHTML = 'Загрузка…'
+  clearInterval(modalTimer); loadModal(); modalTimer = setInterval(loadModal, 4000)
+}
+async function loadModal() {
+  if (!modalId) return
+  const d = await (await fetch('/agent?id=' + encodeURIComponent(modalId))).json()
+  if (!d.agent) { document.getElementById('mbody').innerHTML = 'Сотрудник ушёл.'; return }
+  const a = d.agent, logEl = document.querySelector('#mbody pre.log'), stick = !logEl || logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 20
+  const tm = (s) => s ? new Date(s).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''
+  document.getElementById('mbody').innerHTML = `
+    <h3><span style="color:${a.main ? '#f0a070' : COLORS[a.who]}">■</span> ${esc(a.name)}</h3>
+    <div class="sub">${esc(a.who)}${a.model ? ' · ' + a.model : ''} · ${esc(d.dept)} (${esc(d.task)}) · <span class="st ${a.state}">${STATE_RU[a.state]}</span>${a.ageMin != null ? ' · ' + a.ageMin + ' мин назад' : ''}</div>
+    <div class="mgrid">
+      <div class="full"><h4>Сейчас</h4>${a.action ? esc(a.action) + (a.detail ? ' — ' + esc(a.detail) : '') : 'ничего не делает'}${a.said ? '<br><i style="color:var(--dim)">«' + esc(a.said) + '»</i>' : ''}</div>
+      ${d.letter ? `<div><h4>Поручение${d.letter.task ? ' · задача ' + esc(d.letter.task) : ''}</h4><b>${esc(d.letter.subject)}</b> <span style="color:var(--dim)">от ${esc(d.letter.from)}</span><pre>${esc(d.letter.body)}</pre></div>
+      <div><h4>Журнал работы</h4><pre class="log">${esc(d.log || 'Журнал пока пуст.')}</pre></div>` : ''}
+      ${d.steps?.length ? `<div class="full"><h4>Последние шаги</h4>${d.steps.map((s) => `<div class="step ${s.said ? 'said' : ''}"><time>${tm(s.t)}</time>${esc(s.text)}</div>`).join('')}</div>` : ''}
+      ${d.images?.length ? `<div class="full"><h4>Свежие картинки отдела</h4><div class="gal">${d.images.map((i) => `<a href="${i.url}" target="_blank"><img src="${i.url}" loading="lazy"><span>${esc(i.name)} · ${i.min} мин</span></a>`).join('')}</div></div>` : ''}
+      ${d.done?.length ? `<div class="full"><h4>Сделано недавно</h4>${d.done.map((x) => `<div class="step"><b>${esc(x.subject)}</b> — ${esc(x.answer)}</div>`).join('')}</div>` : ''}
+    </div>`
+  const nl = document.querySelector('#mbody pre.log'); if (nl && stick) nl.scrollTop = nl.scrollHeight
+}
+function showCard() {
+  const a = agents.find((x) => x.id === selected); const el = document.getElementById('card')
+  if (!a) return
+  el.innerHTML = `<b>${esc(a.name)}</b> — ${STATE_RU[a.state]}${a.ageMin != null ? `, ${a.ageMin} мин назад` : ''}<br>
+    Отдел: ${esc(deptOf(a)?.название || '—')}<br>
+    ${a.action ? `Делает: ${esc(a.action)}${a.detail ? ' — ' + esc(a.detail) : ''}<br>` : ''}
+    ${a.said ? `<i>«${esc(a.said)}»</i>` : ''}`
+}
+
+// ---------- план офиса ----------
+const S = 3, COLS = 4, RW = 132, RH = 104, GAP = 12, TOP = 14
+const cv = document.getElementById('c'); const g = cv.getContext('2d')
+const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * S), Math.round(y * S), Math.ceil(w * S), Math.ceil(h * S)) }
+let W = 0, H = 0, rooms = []
+
+function buildOffice() {
+  const list = [
+    ...office.отделы.map((d) => ({ kind: 'dept', d, name: d.название, color: d.цвет })),
+    ...office.комнаты.map((r) => ({ kind: r.вид, name: r.название, color: r.вид === 'переговорная' ? '#b9a27a' : '#8a7a9a' }))
+  ]
+  rooms = list.map((r, i) => {
+    const c = i % COLS, row = Math.floor(i / COLS)
+    const x = GAP + c * (RW + GAP), y = TOP + row * (RH + GAP)
+    const room = { ...r, x, y, w: RW, h: RH, door: { x: x + RW / 2, y: y + RH + GAP / 2 } }
+    if (r.kind === 'dept') {
+      const n = Math.max(1, Math.min(6, r.d.столов || 3))
+      room.desks = Array.from({ length: n }, (_, k) => ({ x: x + 24 + (k % 3) * 42, y: y + 46 + Math.floor(k / 3) * 38 }))
+    }
+    // места, куда приходят отдыхать или ждать
+    room.spots = Array.from({ length: 6 }, (_, k) => ({ x: x + 22 + (k % 3) * 44, y: y + 70 + Math.floor(k / 3) * 16 }))
+    return room
+  })
+  W = GAP + COLS * (RW + GAP); H = TOP + Math.ceil(rooms.length / COLS) * (RH + GAP) + 6
+  cv.width = W * S; cv.height = H * S; g.imageSmoothingEnabled = false
+  for (const p of people.values()) { p.x = Math.min(p.x, W - 4); p.y = Math.min(p.y, H - 4); p.path = [] }
+}
+
+// ---------- люди ----------
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+const roomAt = (x, y) => rooms.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h + GAP / 2)
+const restRooms = () => rooms.filter((r) => ['кухня', 'диван', 'игровая'].includes(r.kind))
+const library = () => rooms.find((r) => r.kind === 'библиотека')
+
+function syncPeople() {
+  if (!rooms.length) return
+  const seen = new Set(), used = new Map()
+  agents.forEach((a) => {
+    const hasMail = mail.some((m) => m.status === 'новое' && m.to === a.who && (a.who !== 'Claude' || a.main))
+    if (a.state === 'away' && !hasMail && !people.has(a.id)) return
+    seen.add(a.id)
+    let p = people.get(a.id)
+    if (!p) { p = { x: GAP / 2, y: TOP + RH + GAP / 2, path: [], goal: null, wait: 0, hair: ['#3b2a20', '#c9a25a', '#6b3b22', '#222', '#a9a9a9', '#7a4a2a'][hash(a.id) % 6] }; people.set(a.id, p) }
+    p.a = a
+    const room = rooms.find((r) => r.kind === 'dept' && r.d === deptOf(a))
+    const k = used.get(room) || 0; used.set(room, k + 1)
+    p.room = room; p.desk = room?.desks[k % room.desks.length]
+  })
+  for (const id of people.keys()) if (!seen.has(id)) people.delete(id)
+}
+
+// куда идти по состоянию
+function goal(p) {
+  const a = p.a
+  if (a.state === 'work' && p.desk) return { ...p.desk, room: p.room }
+  if (a.state === 'ask') { const r = rooms.find((x) => x.kind === 'переговорная') || p.room; const s = r.spots[hash(a.id) % 3]; return { x: s.x, y: r.y + 40, room: r } }
+  if (a.main && agents.some((x) => x.state === 'interview')) { const r = rooms.find((x) => x.kind === 'переговорная'); if (r) return { x: r.x + 66, y: r.y + 88, room: r } }
+  if (a.state === 'interview') { const r = rooms.find((x) => x.kind === 'переговорная') || p.room; const k = hash(a.id) % 3; return { x: r.x + 40 + k * 20, y: r.y + 54, room: r } }
+  if (a.state === 'study' && library()) { const r = library(); const k = hash(a.id) % 4; return { x: r.x + 30 + (k % 2) * 56, y: r.y + 66 + Math.floor(k / 2) * 18, room: r } }
+  if (a.state === 'away') return { x: GAP / 2, y: TOP + RH + GAP / 2, room: null }
+  if (!p.rest || p.wait-- <= 0) {
+    const rr = restRooms(); const r = rr.length ? rr[Math.floor(Math.random() * rr.length)] : p.room
+    const s = r.spots[Math.floor(Math.random() * r.spots.length)]
+    p.rest = { ...s, room: r }; p.wait = 400 + Math.random() * 700
+  }
+  return p.rest
+}
+// путь: к двери своей комнаты → коридор → дверь нужной → место
+function plan(p, tg) {
+  const from = roomAt(p.x, p.y), pts = []
+  if (from && from !== tg.room) { pts.push({ x: from.door.x, y: p.y }, from.door) }
+  if (tg.room && tg.room !== from) { const d = tg.room.door; pts.push({ x: d.x, y: (pts.at(-1) || p).y }, d, { x: tg.x, y: d.y - 8 }) }
+  if (!tg.room) pts.push({ x: tg.x, y: (pts.at(-1) || p).y })
+  pts.push({ x: tg.x, y: tg.y })
+  return pts
+}
+
+// ---------- рисование ----------
+function floor(r) {
+  const base = r.kind === 'dept' ? '#6b4a32' : r.kind === 'переговорная' ? '#5a5048' : r.kind === 'кухня' ? '#7d7a72' : '#5d4a3a'
+  for (let y = r.y + 16; y < r.y + r.h; y += 6) for (let x = r.x; x < r.x + r.w; x += 22) {
+    const off = ((y - r.y) / 6) % 2 ? 11 : 0
+    const xx = Math.max(r.x, x + off - 11), ww = Math.min(r.x + r.w, x + off + 11) - xx
+    if (r.kind === 'библиотека') {
+    for (let s = 0; s < 3; s++) { px(r.x + 6 + s * 42, r.y + 18, 36, 26, '#5a3b26'); for (let i = 0; i < 3; i++) { px(r.x + 6 + s * 42, r.y + 26 + i * 8, 36, 1, '#3e2918'); for (let b = 0; b < 8; b++) px(r.x + 8 + s * 42 + b * 4, r.y + 20 + i * 8, 3, 6, ['#a33', '#36a', '#3a6', '#cc3', '#939', '#c73', '#5aa'][(s * 3 + i + b) % 7]) } }
+    for (let k = 0; k < 2; k++) { px(r.x + 22 + k * 56, r.y + 62, 34, 12, '#7a5236'); px(r.x + 26 + k * 56, r.y + 64, 8, 5, '#f1e9d0'); px(r.x + 40 + k * 56, r.y + 64, 8, 5, '#e8dcc0') }
+    px(r.x + r.w - 18, r.y + 78, 10, 14, '#d9a646'); px(r.x + r.w - 16, r.y + 74, 6, 4, '#f5d78a')
+  }
+  if (r.kind === 'кухня') { px(xx, y, ww, 6, ((x + y) / 6) % 2 ? '#8a877f' : '#77746c') }
+    else { px(xx, y, ww, 6, ((x + y) / 6) % 3 ? base : shade(base, -8)); px(xx, y + 5, ww, 1, shade(base, -22)) }
+  }
+}
+function shade(hex, d) { const n = parseInt(hex.slice(1), 16); const c = (v) => Math.max(0, Math.min(255, v + d)); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})` }
+function wall(r, t) {
+  px(r.x - 2, r.y, r.w + 4, 16, '#2b2f45'); px(r.x - 2, r.y + 14, r.w + 4, 2, '#1c1f30')
+  for (let x = r.x; x < r.x + r.w; x += 9) px(x, r.y, 1, 14, '#30354d')
+  px(r.x - 2, r.y, 2, r.h + 2, '#1c1f30'); px(r.x + r.w, r.y, 2, r.h + 2, '#1c1f30')
+  px(r.x - 2, r.y + r.h, r.w / 2 - 10, 2, '#1c1f30'); px(r.x + r.w / 2 + 12, r.y + r.h, r.w / 2 - 10, 2, '#1c1f30')
+  // табличка отдела
+  px(r.x + 4, r.y + 3, r.w - 8, 9, '#ddd8cc'); px(r.x + 4, r.y + 3, 3, 9, r.color)
+  g.fillStyle = '#2a2a2a'; g.font = `bold ${5 * S}px 'PT Sans'`; g.textAlign = 'center'; g.fillText(r.name, (r.x + r.w / 2 + 1) * S, (r.y + 10) * S); g.textAlign = 'left'
+  // окно
+  const hour = new Date().getHours(); const sky = hour < 6 || hour > 21 ? '#1b2448' : hour < 9 || hour > 18 ? '#e59a5b' : '#7fb8e6'
+  if (r.kind !== 'переговорная') { px(r.x + r.w - 22, r.y + 18, 16, 10, '#1a1a1a'); px(r.x + r.w - 21, r.y + 19, 14, 8, sky); px(r.x + r.w - 14, r.y + 19, 1, 8, '#1a1a1a') }
+}
+function plant(x, y) { px(x, y + 7, 7, 7, '#8a5a3a'); px(x - 2, y, 11, 8, '#2f7a3a'); px(x + 1, y - 3, 5, 5, '#3c9a4a') }
+function deskDraw(d, t, busy, color) {
+  const x = d.x - 13, y = d.y - 16
+  px(x, y, 26, 10, '#8a6040'); px(x, y + 10, 26, 2, '#6a4630'); px(x + 1, y + 12, 2, 5, '#5a3b26'); px(x + 23, y + 12, 2, 5, '#5a3b26')
+  px(d.x - 6, y - 10, 12, 9, '#222'); px(d.x - 1, y - 1, 2, 2, '#333')
+  if (busy) { px(d.x - 5, y - 9, 10, 7, '#1e3b5a'); for (let i = 0; i < 3; i++) px(d.x - 4, y - 8 + i * 2, 3 + ((t / 150 + i * 3) % 6), 1, '#8fd0ff') }
+  else px(d.x - 5, y - 9, 10, 7, '#15151c')
+  px(x + 2, y + 2, 4, 3, color)
+  px(d.x - 5, d.y + 3, 10, 3, '#333'); px(d.x - 5, d.y - 2, 10, 5, '#444')
+}
+function furniture(r, t) {
+  if (r.kind === 'dept') { plant(r.x + 4, r.y + r.h - 16); return }
+  if (r.kind === 'переговорная') {
+    px(r.x + 10, r.y + 18, 60, 22, '#ddd8cc'); px(r.x + 10, r.y + 18, 60, 2, '#888')
+    board.slice(0, 8).forEach((b, i) => {
+      const c = /готово|слито/.test(b.status) ? '#3a8a3a' : /в работе/.test(b.status) ? '#2f6fb3' : /автора/.test(b.status) ? '#c89a1a' : '#888'
+      px(r.x + 13 + (i % 4) * 14, r.y + 23 + Math.floor(i / 4) * 8, 11, 6, c)
+    })
+    px(r.x + 30, r.y + 62, 72, 20, '#7a5236'); px(r.x + 30, r.y + 80, 72, 2, '#5a3b26')
+    for (let i = 0; i < 4; i++) { px(r.x + 36 + i * 17, r.y + 56, 8, 5, '#444'); px(r.x + 36 + i * 17, r.y + 84, 8, 5, '#444') }
+    plant(r.x + r.w - 14, r.y + 20)
+  }
+  if (r.kind === 'кухня') {
+    px(r.x + 4, r.y + 18, r.w - 30, 12, '#c9c4b8'); px(r.x + 4, r.y + 29, r.w - 30, 2, '#9a958a')
+    px(r.x + 10, r.y + 12, 10, 8, '#555'); if (Math.floor(t / 400) % 2) px(r.x + 14, r.y + 9, 1, 2, '#ccc')
+    px(r.x + 30, r.y + 14, 10, 6, '#ddd'); px(r.x + 52, r.y + 18, 14, 22, '#e8e8e8'); px(r.x + 52, r.y + 28, 14, 1, '#aaa')
+    px(r.x + 40, r.y + 60, 50, 18, '#8a6040'); for (let i = 0; i < 3; i++) { px(r.x + 46 + i * 16, r.y + 54, 7, 5, '#5a3b26'); px(r.x + 46 + i * 16, r.y + 80, 7, 5, '#5a3b26') }
+    px(r.x + 50, r.y + 64, 5, 4, '#fff'); px(r.x + 72, r.y + 65, 6, 3, '#c94')
+  }
+  if (r.kind === 'диван') {
+    px(r.x + 14, r.y + 74, 70, 12, '#3d5a80'); px(r.x + 14, r.y + 68, 70, 7, '#4d6f9c'); px(r.x + 11, r.y + 68, 4, 18, '#3d5a80'); px(r.x + 83, r.y + 68, 4, 18, '#3d5a80')
+    px(r.x + 30, r.y + 50, 36, 10, '#7a5236'); px(r.x + 40, r.y + 52, 6, 4, '#fff')
+    px(r.x + 20, r.y + 20, 30, 16, '#222'); px(r.x + 21, r.y + 21, 28, 14, Math.floor(t / 900) % 2 ? '#2a5a8a' : '#2a6a5a')
+    plant(r.x + 6, r.y + 24); plant(r.x + r.w - 14, r.y + 60)
+  }
+  if (r.kind === 'игровая') {
+    px(r.x + 26, r.y + 40, 60, 30, '#2f7a4a'); px(r.x + 26, r.y + 54, 60, 1, '#eee'); px(r.x + 55, r.y + 40, 2, 30, '#ddd')
+    const bx = r.x + 30 + ((Math.sin(t / 300) + 1) / 2) * 52; px(bx, r.y + 52, 2, 2, '#fff')
+    px(r.x + 8, r.y + 20, 14, 18, '#5a2a6a'); px(r.x + 10, r.y + 22, 10, 7, '#1a1a3a'); px(r.x + 12, r.y + 24, 3, 2, '#e5c04a')
+    px(r.x + r.w - 30, r.y + 80, 20, 10, '#8a4a3a'); plant(r.x + r.w - 14, r.y + 22)
+  }
+}
+
+function person(p, t) {
+  const a = p.a, c = a.main ? '#f0a070' : COLORS[a.who]
+  const moving = p.path.length > 0
+  const sitting = !moving && a.state === 'work'
+  const x = Math.round(p.x) - 4, y = Math.round(p.y) - (sitting ? 14 : 16)
+  px(x, y + 16, 8, 2, 'rgba(0,0,0,.3)')
+  const leg = moving ? (Math.floor(t / 150) % 2) : 0
+  if (!sitting) { px(x + 1, y + 12, 2, 4 - leg, '#2b2b3a'); px(x + 5, y + 12, 2, 3 + leg, '#2b2b3a') }
+  px(x, y + 6, 8, 7, c); px(x, y + 12, 8, 1, 'rgba(0,0,0,.25)')
+  const arm = sitting ? (Math.floor(t / 120) % 2) : leg
+  px(x - 1, y + 7 + arm, 1, 4, '#f1c9a5'); px(x + 8, y + 7 + (1 - arm), 1, 4, '#f1c9a5')
+  px(x + 1, y, 6, 6, '#f1c9a5'); px(x + 1, y, 6, 2, p.hair); px(x + 1, y + 2, 1, 2, p.hair)
+  px(x + 2, y + 3, 1, 1, '#222'); px(x + 5, y + 3, 1, 1, '#222')
+  if (a.who === 'Claude') px(x + 3, y + 8, 2, 2, '#fff3e0')
+  if (a.who === 'Gemini') { px(x + 3, y + 8, 2, 2, '#fff'); if (/Подагент/.test(a.name)) px(x + 2, y - 1, 4, 1, '#9fc3ff') }
+  if (a.who === 'Codex') px(x + 2, y + 8, 4, 2, '#0b2a20')
+  if (selected === a.id) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect((x - 2) * S, (y - 2) * S, 12 * S, 21 * S) }
+  g.font = `${3.6 * S}px 'PT Sans'`; g.textAlign = 'center'
+  const short = a.who === 'Claude' ? (a.main ? 'Claude' : a.name.split(/[:«'"]/)[0].trim().slice(0, 16)) : a.name.replace(/\s*\(.*\)/, '').slice(0, 18)
+  g.fillStyle = 'rgba(0,0,0,.6)'; const tw = g.measureText(short).width
+  g.fillRect(p.x * S - tw / 2 - 4, (y + 19) * S, tw + 8, 5 * S); g.fillStyle = '#fff'; g.fillText(short, p.x * S, (y + 22.8) * S)
+  const inbox = mail.filter((m) => m.status === 'новое' && m.to === a.who && (a.who !== 'Claude' || a.main)).length
+  if (inbox) {
+    const ex = x + 10, ey = y - 2 + Math.sin(t / 300) * 1.2
+    px(ex, ey, 8, 6, '#f5efe0'); px(ex, ey, 8, 1, '#c9b98f'); px(ex + 3, ey + 2, 2, 1, '#c9b98f')
+    if (inbox > 1) { g.fillStyle = '#d9534f'; g.font = `bold ${3.4 * S}px 'PT Sans'`; g.fillText(String(inbox), (ex + 9) * S, (ey + 2) * S) }
+  }
+  let bub = ''
+  if (a.state === 'ask') bub = '?'
+  else if (a.state === 'interview' && !moving) bub = '🤝 собеседование'
+  else if (a.state === 'idle' && !moving) bub = '☕'
+  else if (a.state === 'study' && !moving) bub = '📖 ' + (a.action || '').replace(/^учится: /, '').slice(0, 26)
+  else if (a.state === 'work' && !moving) bub = a.action || '…'
+  if (bub) {
+    g.font = `${(bub.length < 3 ? 5 : 3.4) * S}px 'PT Sans'`; const bw = g.measureText(bub).width + 10, bx = p.x * S - bw / 2, by = (y - 9) * S
+    g.fillStyle = a.state === 'ask' ? '#e5c04a' : '#fffdf6'; g.fillRect(bx, by, bw, 6.5 * S)
+    g.fillRect(p.x * S - S, by + 6.5 * S, 2 * S, S)
+    g.fillStyle = '#222'; g.fillText(bub, p.x * S, by + (bub.length < 3 ? 5.4 : 4.6) * S)
+  }
+  g.textAlign = 'left'
+}
+
+let last = performance.now()
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t
+  if (rooms.length) {
+    g.fillStyle = '#3a3630'; g.fillRect(0, 0, cv.width, cv.height) // коридор
+    for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) if ((x + y) % 16 === 0) px(x, y, 8, 8, '#403b34')
+    const busy = new Set([...people.values()].filter((p) => p.a.state === 'work' && !p.path.length).map((p) => p.desk))
+    for (const r of rooms) { floor(r); wall(r, t); furniture(r, t); (r.desks || []).forEach((d) => deskDraw(d, t, busy.has(d), r.color)) }
+    const ps = [...people.values()]
+    for (const p of ps) {
+      const tg = goal(p)
+      if (!p.goal || p.goal.x !== tg.x || p.goal.y !== tg.y) { p.goal = tg; p.path = plan(p, tg) }
+      let sp = 34 * dt
+      while (sp > 0 && p.path.length) {
+        const q = p.path[0], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy)
+        if (d <= sp) { p.x = q.x; p.y = q.y; p.path.shift(); sp -= d } else { p.x += dx / d * sp; p.y += dy / d * sp; sp = 0 }
+      }
+    }
+    ps.sort((a, b) => a.y - b.y).forEach((p) => person(p, t))
+  }
+  requestAnimationFrame(frame)
+}
+poll(); requestAnimationFrame(frame)
+
+cv.addEventListener('click', (e) => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H
+  let best = null, bd = 14
+  for (const p of people.values()) { const d = Math.hypot(p.x - x, p.y - 8 - y); if (d < bd) { bd = d; best = p } }
+  if (best) select(best.a.id)
+})
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
+import { applyCustomCountries } from './lib/city-custom-countries.mjs'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -17,6 +18,7 @@ const world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf
 const log = console.log
 console.log = () => {} // autoCities может печатать своё — глушим
 const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+await applyCustomCountries(world, CITIES, ORGANIC)
 console.log = log
 
 const RANKS = ['столица', 'город', 'городок', 'деревня']

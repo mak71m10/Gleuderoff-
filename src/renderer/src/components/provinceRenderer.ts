@@ -576,13 +576,14 @@ export const SettlementRenderer = L.Renderer.extend({
     const b = this._bounds as L.Bounds
     const dpr = this._dpr
     const scale = Math.pow(2, map.getZoom())
+    const maxPx = window.matchMedia('(pointer: coarse)').matches ? 1400 : 2200
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
     ctx.imageSmoothingQuality = 'high'
     const W = ctx.canvas.width, H = ctx.canvas.height
     for (const it of this._items as SettlementItem[]) {
       const size = SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1) * scale
-      if (size < SETTLEMENT_MIN_PX[it.type] || size > 1400) continue
+      if (size < SETTLEMENT_MIN_PX[it.type] || size > maxPx) continue
       const pt = map.latLngToLayerPoint(L.latLng(-it.y, it.x))
       const x = (pt.x - b.min!.x) * dpr
       const y = (pt.y - b.min!.y) * dpr
