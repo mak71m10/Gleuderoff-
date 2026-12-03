@@ -2,6 +2,7 @@
 // у каждого города, взятого Республикой, особые места (Красная гора, Летний двор, Площадь Правосудия, Пакгауз №7…),
 // места казней Охоты (977–978) и стачек на карте, смена власти по годам. Придумано по поручению автора (02.11.2026).
 // Детерминированно. Запуск после history-provinces.mjs: node scripts/republic-detail.mjs
+import { withOldNames } from './lib/renamed.mjs'
 import { readFileSync, writeFileSync } from 'fs'
 import { DISTRICTS, GOVERNORS, REPUBLIC_HOUSES, liberation } from './lore/republic.mjs'
 import { STRIKES } from './lore/republic-power.mjs'
@@ -14,7 +15,7 @@ const admin = new Map(world.adminRegions.map((a) => [a.id, a]))
 const rep = world.states.find((s) => s.base.name === 'Республика')
 const stateById = new Map(world.states.map((s) => [s.id, s]))
 const provs = world.provinces.filter((p) => p.state === rep.id)
-const byName = new Map(world.provinces.map((p) => [p.name, p]))
+const byName = withOldNames(new Map(world.provinces.map((p) => [p.name, p])), world.provinces)
 const areaOf = (p) => admin.get(p.areaId)?.name
 
 let s = 2021977

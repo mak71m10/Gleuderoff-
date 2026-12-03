@@ -13,6 +13,7 @@
 // Также: великие дома за регионами Империи (adminRegions.houseId), места битв (places «battle») и хроники битв.
 // Запуск после provinces.mjs, smooth-provinces.mjs и seed-lore.mjs: node scripts/history-provinces.mjs
 import { readFileSync, writeFileSync } from 'fs'
+import { RENAMED } from './lib/renamed.mjs'
 import { HOUSES } from './lore/empire.mjs'
 import { ARMIES as EMPIRE_ARMIES, BATTLES as EMPIRE_BATTLES } from './lore/battles.mjs'
 import { ARGUS_ARMIES, ARGUS_BATTLES, ARGUS_REBELS, PRINCIPALITIES } from './lore/argus.mjs'
@@ -563,9 +564,11 @@ const LOC = {
   'center:exiles': () => centroid(provs.filter((p) => nameOf(p) === 'Имперские Изгнанники'))
 }
 // «prov:Имя» — у поселения провинции с этим именем
+// переименованные поздними *-detail провинции ищем и по старому имени (lib/renamed.mjs)
 const locOf = (key) => {
   if (!key.startsWith('prov:')) return LOC[key]()
-  const p = provs.find((q) => q.name === key.slice(5))
+  const name = key.slice(5)
+  const p = provs.find((q) => q.name === name) ?? provs.find((q) => q.id === RENAMED.get(name))
   if (!p) throw new Error(`Нет провинции ${key}`)
   return settlementPt(p)
 }
