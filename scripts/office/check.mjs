@@ -37,7 +37,7 @@ function convAge(id) {
 export function staff() {
   const out = []
   const mail = allMail()
-  for (const who of ['Gemini', 'Codex']) {
+  for (const who of ['Gemini', 'Codex', 'DeepSeek']) {
     const done = mail.filter((m) => m.кому === who && m.статус === 'готово' && !/^Учёба/.test(m.тема))
     const failed = done.filter((m) => { const a = m.body.split('### Ответ').at(-1) || ''; return /Не получилось/.test(a) && !/usage limit|лимит подписки/i.test(a) })
     out.push(`${who}: сделано ${done.length - failed.length}, провалено ${failed.length}`)
@@ -80,6 +80,12 @@ export function check() {
   const waitingGemini = mail.filter((m) => m.кому === 'Gemini' && m.статус !== 'готово')
   if (!ag && waitingGemini.length) out.push(`Antigravity закрыт, а Gemini ждут письма: ${waitingGemini.length}. Открой Antigravity, потом: node scripts/office/antigravity.mjs pending`)
   const codexMail = mail.filter((m) => m.кому === 'Codex' && m.статус !== 'готово')
+  const deepseekMail = mail.filter((m) => m.кому === 'DeepSeek' && m.статус !== 'готово')
+  if (deepseekMail.length) {
+    let status = ''
+    try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/офис/статус.json'), 'utf8')).DeepSeek?.сказал } catch { /* статус ещё не записан */ }
+    out.push(`DeepSeek: в очереди ${deepseekMail.length}. ${status || 'Состояние: node scripts/office/deepseek.mjs queue'}`)
+  }
   const cw = codexWorker()
   if (cw === false && codexMail.length) out.push(`Работник Codex не запущен, а Codex ждут письма: ${codexMail.length}. Запусти: node scripts/office/worker.mjs codex`)
   let office = ''

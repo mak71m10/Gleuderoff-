@@ -1,6 +1,8 @@
 import type { StateTech } from './tech'
 import type { AreaEcon, ProvinceRes, StateEcon } from './economy'
 import type { StateMilitary } from './military'
+import type { KhutbaData } from './components/Khutba'
+import type { StipendData } from './components/Stipend'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -229,6 +231,18 @@ export type EntryKind =
   | 'note'
 
 export interface EntryFields {
+  stipend?: StipendData
+  khutba?: KhutbaData
+  dryMeasure?: {
+    incumbent: string
+    clans: { id: string; name: string; seat: string; entryId: string; color: string; supplies: [number, number, number] }[]
+  }
+  mandate?: {
+    termDays: number
+    deadline: number
+    failuresToSuspend: number
+    routes: { id: string; name: string; seat: string; duty: string; steward: string; official: string; arrived: number; matches: boolean; failures: number }[]
+  }
   name: string
   title: string
   image: string

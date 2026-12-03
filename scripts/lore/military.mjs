@@ -54,6 +54,9 @@ export const LAW = {
   dark: { name: 'Призыв Тьмы', levy: 0.1, standing: 0.01, nobles: true, mercs: false, unfree: true, orders: true, text: 'Жрецы зовут всех; обречённых гонят впереди.' }
 }
 export const LAW_STATE = {
+  'Ятаган': { name: 'Пайковая вахта', levy: 0.03, standing: 0.012, nobles: true, mercs: false, unfree: false, orders: false, text: 'Семь замковых домов выставляют сменные когорты за зерновую долю. При нехватке хлеба легионы и общий склад переходят под пайковую печать регента.' },
+  'Орда': { name: 'Договор сухого года', levy: 0.1, standing: 0.045, nobles: false, mercs: false, unfree: false, orders: false, text: 'Каждый клан выставляет свой постоянный караул. Первый клык распоряжается общим запасом и созывает временный табор по договорным долям.' },
+  'Ноксворд': { name: 'Устав трёх служб', levy: 0.025, standing: 0.007, nobles: false, mercs: false, unfree: false, orders: false, text: 'Округа содержат постоянные когорты по договору службы. Общий сбор объявляет державный хранитель после сверки, а при междуслужье действуют окружные караулы.' },
   'Пустошь Наллы': { name: 'Обычай колодца', levy: 0.04, standing: 0.004, nobles: false, mercs: true, unfree: false, orders: false, text: 'Общего закона нет: каждый клан выходит за свой колодец, пока хочет вожак.' },
   'Пираты': { name: 'Кодекс Берега', levy: 0.03, standing: 0.015, nobles: false, mercs: true, unfree: false, orders: false, text: 'Экипажи набирают капитаны за долю; деревни выставляют дружины, когда чужие паруса у бухты. Весь Берег вместе поднимает только Хранитель клада.' },
   "О'Ндар Хаэль": { name: 'Долг крови', levy: 0.1, standing: 0.03, nobles: true, mercs: false, unfree: false, orders: true, text: 'Дома выставляют дочерей в Ночную стражу и сыновей в первый ряд — тем больше, чем больше должен Дом.' },

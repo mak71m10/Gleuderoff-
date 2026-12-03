@@ -9,7 +9,7 @@
 //   node scripts/office/mail.mjs reply <id> <кто> "<текст>" [--done]
 //   node scripts/office/mail.mjs log <id> <кто> "<шаг>"         — шаг работы в журнал (виден в офисе)
 //
-// Кто: Директор, Gemini, Codex, Автор, Claude. Статусы: новое → в работе → готово.
+// Кто: Директор, Gemini, Codex, DeepSeek, Автор, Claude. Статусы: новое → в работе → готово.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const BOX = path.join(ROOT, 'docs/офис/почта')
 export const DIRECTOR = 'Директор'
-const WHO = [DIRECTOR, 'Gemini', 'Codex', 'Автор', 'Claude']
+const WHO = [DIRECTOR, 'Gemini', 'Codex', 'DeepSeek', 'Автор', 'Claude']
 
 const now = () => new Date().toISOString().slice(0, 19)
 function norm(w) {
@@ -69,6 +69,10 @@ export function reply(id, who, text, done = false) {
 export function take(id, who) {
   setHead(id, 'статус', 'в работе')
   fs.appendFileSync(path.join(BOX, id + '.md'), `\n_${norm(who)} взял в работу, ${now()}_\n`)
+}
+
+export function requeue(id) {
+  setHead(id, 'статус', 'новое')
 }
 
 // ---------- командная строка ----------

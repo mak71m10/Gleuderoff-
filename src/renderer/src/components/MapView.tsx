@@ -795,7 +795,7 @@ export function MapView() {
     baseLayer.current?.remove()
     baseLayer.current = null
     const st = selStateId ? world.states.find((s) => s.id === selStateId) : undefined
-    const mil = milAt(st?.base.military, date)
+    const mil = st && existsAt(st, date) ? milAt(st.base.military, date) : undefined
     if (!mil || !mapDef.provinceMap || !layers.armies) return
     const layer = L.layerGroup([], { pane: 'armies' }).addTo(map)
     baseLayer.current = layer
@@ -817,13 +817,16 @@ export function MapView() {
       L.marker([-p.y, p.x], { pane: 'armies', title: `${p.name}: гарнизон — ${f.name}${parent ? `, ${parent.name}` : ''} (${men(f.id).toLocaleString('ru-RU')})`, icon: L.divIcon({ className: 'army-wrap army-base-wrap', iconSize: [0, 0], html: `<div class="army-post" style="--c:${color}"></div>` }) }).addTo(layer)
     }
     // флот: якорь в каждом порту, где стоят эскадры
-    const ports = new Map<number, { name: string; count: number }[]>()
-    for (const s of mil.navy?.squadrons ?? []) if (s.base != null && s.count > 0) (ports.get(s.base) ?? ports.set(s.base, []).get(s.base)!).push({ name: s.name, count: s.count })
+    const ports = new Map<number, { name: string; count: number; merchant?: boolean }[]>()
+    for (const s of mil.navy?.squadrons ?? []) if (s.base != null && s.count > 0) (ports.get(s.base) ?? ports.set(s.base, []).get(s.base)!).push(s)
     for (const [pid, list] of ports) {
       const p = provById.get(pid)
       if (!p) continue
-      const n = list.reduce((s, x) => s + x.count, 0)
-      L.marker([-p.y, p.x], { pane: 'armies', title: `${p.name}: ${list.map((x) => `${x.name} (${x.count})`).join(', ')}`, icon: L.divIcon({ className: 'army-wrap army-base-wrap', iconSize: [0, 0], html: `<div class="navy-anchor" style="--c:${color}">⚓<b>${n}</b></div>` }) }).addTo(layer)
+      const warships = list.reduce((n, s) => n + (s.merchant ? 0 : s.count), 0)
+      const merchants = list.reduce((n, s) => n + (s.merchant ? s.count : 0), 0)
+      const counts = [warships && `${warships} воен.`, merchants && `${merchants} торг.`].filter(Boolean).join(' · ')
+      const title = `${p.name}: ${list.map((s) => `${s.name} (${s.count}, ${s.merchant ? 'торговая' : 'военная'})`).join(', ')}`
+      L.marker([-p.y, p.x], { pane: 'armies', title, icon: L.divIcon({ className: 'army-wrap army-base-wrap', iconSize: [0, 0], html: `<div class="navy-anchor" style="--c:${color}">${warships ? '⚓' : '▣'}<b>${counts}</b></div>` }) }).addTo(layer)
     }
     for (const [pid, list] of byProv) {
       const p = provById.get(pid)
@@ -842,7 +845,7 @@ export function MapView() {
       L.marker([-p.y, p.x], { pane: 'armies', title, icon: L.divIcon({ className: 'army-wrap army-base-wrap', iconSize: [0, 0], html }) }).addTo(layer)
     }
     return () => { layer.remove(); if (baseLayer.current === layer) baseLayer.current = null }
-  }, [selStateId, world.states, world.provinces, mapDef.id, mapDef.provinceMap, layers.armies])
+  }, [selStateId, world.states, world.provinces, mapDef.id, mapDef.provinceMap, layers.armies, date])
 
   // --- объёмные поселения ---
   const settleLayer = useRef<InstanceType<typeof SettlementRenderer> | null>(null)

@@ -114,10 +114,11 @@ function otherAgents() {
   const director = st[DIRECTOR] || {}
   const watch = {
     Gemini: ['scripts/city-organic.mjs', 'scripts/city-maps.mjs', 'src/renderer/src/city3d.ts', 'src/renderer/src/settlementPlans.ts', 'src/renderer/src/components/City3D.tsx', 'src/renderer/src/city3d'],
-    Codex: ['../Gleuderoff-codex', 'tools/sd/queue.log']
+    Codex: ['../Gleuderoff-codex', 'tools/sd/queue.log'],
+    DeepSeek: []
   }
   const now = Date.now()
-  const agents = ['Gemini', 'Codex'].map((who) => {
+  const agents = ['Gemini', 'Codex', 'DeepSeek'].map((who) => {
     const s = st[who] || {}
     let touched = 0
     for (const p of watch[who]) {
@@ -129,7 +130,7 @@ function otherAgents() {
     const active = age < 10 * 60_000 && s.состояние !== 'отдыхает'
     const state = s.состояние === 'ждёт автора' ? 'ask' : active ? 'work' : age < 60 * 60_000 ? 'idle' : 'away'
     return {
-      id: who.toLowerCase(), who, name: who === 'Gemini' ? 'Gemini (Antigravity)' : 'Codex', main: false, model: '',
+      id: who.toLowerCase(), who, name: who === 'Gemini' ? 'Gemini (Antigravity)' : who, main: false, model: '',
       state, action: s.делаю || (state === 'work' ? 'правит файлы' : ''), detail: s.задача ? `задача ${s.задача}` : '',
       said: s.сказал || '', ageMin: Number.isFinite(age) ? Math.round(age / 60000) : null
     }
@@ -183,7 +184,10 @@ function geminiChats() {
 
 // текущее письмо помощника: самое свежее «в работе»
 function currentLetter(who, mail) {
-  return [...mail].reverse().find((m) => m.кому === who && m.статус === 'в работе') || null
+  const active = [...mail].reverse().find((m) => m.кому === who && m.статус === 'в работе')
+  if (active || who !== 'DeepSeek') return active || null
+  const pending = mail.filter((m) => m.от === DIRECTOR && m.кому === who && m.статус === 'новое')
+  return pending.find((m) => m.тема === 'Приглашение на собеседование') || pending[0] || null
 }
 
 // отдел по ключевым словам названия сессии или темы письма, иначе — первый отдел этого помощника без ключей
@@ -197,7 +201,7 @@ function deptFor(a, office, letter) {
 
 function enrich(agents, office, mail) {
   for (const a of agents) {
-    const hasInbox = a.who === DIRECTOR || a.id === 'codex' || a.name === 'Gemini — офис'
+    const hasInbox = a.who === DIRECTOR || ['codex', 'deepseek'].includes(a.id) || a.name === 'Gemini — офис'
     const letter = hasInbox ? currentLetter(a.who, mail) : null
     a.letter = letter ? letter.id : ''
     a.dept = deptFor(a, office, letter)

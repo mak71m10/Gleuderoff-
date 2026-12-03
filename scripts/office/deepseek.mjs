@@ -1,0 +1,120 @@
+// Локальный работник DeepSeek. В API уходит только текст выбранного поручения.
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync, appendFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { allMail, BOX, DIRECTOR, reply, requeue, send, take } from './mail.mjs'
+
+const NAME = 'DeepSeek'
+const INVITATION = 'Приглашение на собеседование'
+const INTERVIEW = 'Собеседование: DeepSeek'
+const statusPath = path.join(BOX, '..', 'статус.json')
+const knownErrors = { 401: 'Ключ API отклонён', 402: 'Недостаточно средств на балансе API', 429: 'Достигнут лимит запросов' }
+
+async function ask(text) {
+  if (!text.trim()) throw new Error('В поручении нет текста.')
+  const key = process.env.DEEPSEEK_API_KEY?.trim()
+  if (!key) throw new Error('В окружении не задана переменная DEEPSEEK_API_KEY.')
+  const response = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    redirect: 'error',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'deepseek-flash', max_tokens: 3072,
+      messages: [
+        { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. Помечай допущения и приводи основания из материалов поручения.' },
+        { role: 'user', content: text },
+      ],
+    }),
+    signal: AbortSignal.timeout(90_000),
+  })
+  if (!response.ok) throw new Error(`${knownErrors[response.status] || 'Ошибка DeepSeek'} (HTTP ${response.status}).`)
+  const result = await response.json()
+  const choice = result.choices?.[0]
+  const answer = choice?.message?.content?.trim()
+  if (!answer || choice.finish_reason !== 'stop') throw new Error('DeepSeek не вернул полный текст ответа.')
+  return answer
+}
+
+function status(состояние, делаю, задача = '', сказал = '') {
+  const data = existsSync(statusPath) ? JSON.parse(readFileSync(statusPath, 'utf8')) : {}
+  data[NAME] = { состояние, делаю, задача, сказал, время: new Date().toISOString() }
+  writeFileSync(statusPath, JSON.stringify(data, null, 2) + '\n')
+}
+
+function log(id, text) {
+  const dir = path.join(BOX, '..', 'журнал')
+  mkdirSync(dir, { recursive: true })
+  const time = new Intl.DateTimeFormat('sv-SE', { timeStyle: 'medium', timeZone: 'Europe/Riga' }).format(new Date())
+  appendFileSync(path.join(dir, id + '.log'), `[${time}] ${NAME}: ${text}\n`)
+}
+
+function pending(mail) {
+  return mail.filter((m) => m.от === DIRECTOR && m.кому === NAME && m.статус !== 'готово')
+    .sort((a, b) => Number(b.тема === INVITATION) - Number(a.тема === INVITATION) || a.время.localeCompare(b.время) || Number(a.задача) - Number(b.задача))
+}
+
+function accepted(mail) {
+  return mail.some((m) => m.от === NAME && m.кому === DIRECTOR && m.тема === INTERVIEW && m.статус === 'готово' && /### Ответ Директор[^\n]*\n\s*Принят(?=[.!\s]|$)/u.test(m.body))
+}
+
+async function dispatch() {
+  mkdirSync(BOX, { recursive: true })
+  const lock = path.join(BOX, '.deepseek.lock')
+  let fd
+  try { fd = openSync(lock, 'wx') } catch (error) {
+    if (error.code === 'EEXIST') throw new Error('Очередь уже запущена. Если прежний процесс прерван, проверь файл .deepseek.lock в папке почты.')
+    throw error
+  }
+  try {
+    writeFileSync(fd, `${process.pid}\n`)
+    const mail = allMail()
+    const hired = accepted(mail)
+    const jobs = pending(mail).filter((m) => hired || m.тема === INVITATION)
+    if (!jobs.length && !hired) {
+      status('ждёт автора', 'жду решения директора', '', 'Собеседование требует решения директора.')
+      return
+    }
+    for (const job of jobs) {
+      const briefing = job.body.split(/\n(?:_DeepSeek взял в работу|### Ответ)/)[0].trim()
+      take(job.id, NAME)
+      log(job.id, 'Поручение взято.')
+      status('работает', job.тема.slice(0, 60), job.задача)
+      let answer
+      try { answer = await ask(briefing) } catch (error) {
+        requeue(job.id)
+        log(job.id, error.message)
+        status('ждёт автора', 'очередь на паузе', job.задача, error.message)
+        throw error
+      }
+      if (job.тема === INVITATION) send(NAME, DIRECTOR, INTERVIEW, answer, job.задача)
+      reply(job.id, NAME, answer, true)
+      log(job.id, 'Ответ записан в офисную почту.')
+      console.log(`Ответ получен по задаче ${job.задача || job.id}.`)
+    }
+    if (hired) status('отдыхает', '', '', 'Очередь выполнена.')
+    else status('ждёт автора', 'жду решения директора', '', 'Ответ на собеседование в почте директора.')
+  } finally {
+    closeSync(fd)
+    unlinkSync(lock)
+  }
+}
+
+if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  const [mode, file, ...extra] = process.argv.slice(2)
+  try {
+    if (extra.length) throw new Error('Запуск: deepseek.mjs queue|dispatch или preview|run <поручение.md>')
+    if (mode === 'queue' && !file) {
+      for (const job of pending(allMail())) console.log(`${job.задача} · ${job.статус} · ${job.тема}`)
+    } else if (mode === 'dispatch' && !file) {
+      await dispatch()
+    } else if (file && (mode === 'preview' || mode === 'run')) {
+      const text = readFileSync(file, 'utf8').trim()
+      console.log(mode === 'preview' ? text : await ask(text))
+    } else {
+      throw new Error('Запуск: deepseek.mjs queue|dispatch или preview|run <поручение.md>')
+    }
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+}
