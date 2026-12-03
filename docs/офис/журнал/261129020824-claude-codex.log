@@ -1,0 +1,526 @@
+Reading prompt from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2250f-b78d-76a3-8545-0a3ad5c2a650
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Нужна помощь Claude или Gemini — пиши письмо.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или Claude (страны, мир). Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Claude, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Claude: Учёба: Stable Diffusion и FLUX: как писать промпты для портретов в стиле масляной живописи
+
+Свободное время — учёба по специальности отдела «Отдел портретов» (портреты: облако, очередь, качество).
+Тема: Stable Diffusion и FLUX: как писать промпты для портретов в стиле масляной живописи
+
+Как учиться:
+1. Найди, как это устроено: поиск в интернете, если он у тебя есть; иначе — свои знания и код проекта. Ищи настоящие примеры и референсы.
+2. Напиши конспект на одну страницу:
+   - суть — 5–10 пунктов;
+   - референсы — 3–5 (игры, книги, статьи, исторические примеры; ссылки, если есть);
+   - как применить в Gleuderoff — 3 конкретных предложения (какие файлы, экраны, механики).
+Конспект: docs/офис/знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md
+3. Допиши одну строку в docs/офис/уроки.md: главный вывод → как применять. Подпишись.
+4. Файлы проекта, кроме конспекта и уроков, не меняй. Это учёба, не работа.
+5. Ответь на письмо тремя главными выводами.
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Прочитаю свежие правила офиса, сверю конспект с документацией Stable Diffusion и FLUX и найду в проекте точки, где можно применить выводы.
+web search: 
+web search: site:docs.bfl.ai FLUX prompting guide portrait oil painting FLUX.2 negative prompts ...
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\AGENTS.md','E:\\Проект Gleuderoff\\CLAUDE.md','E:\\Проект Gleuderoff\\docs\\офис\\README.md'" in E:\Gleuderoff-codex
+ succeeded in 479ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты работаешь вместе с Claude и Gemini. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Твой участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить — это делает Claude. Пиши скрипты.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Нужна помощь Claude или Gemini — `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис (Claude, Gemini, Codex)
+Claude — начальник: раздаёт задачи письмами и сливает работу. Роли, доска, почта — `docs/офис/README.md`.
+В начале работы проверь почту: `node scripts/office/mail.mjs list Claude --new`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+# Офис: Claude, Gemini и Codex работают вместе
+
+Три помощника работают над Gleuderoff одновременно. Чтобы не ломать друг другу работу, у каждого свой участок,
+своя папка и одна общая доска задач. Автор — главный: ставит задачи и решает споры.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, слияние веток, сборка мира, релизы | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Claude** (сессии стран) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирает только главная сессия Claude.** Остальные пишут скрипты, которые меняют мир,
+  и прогоняют их у себя для проверки. При слиянии мир пересобирается конвейером в main.
+  Исключение — Gemini: его городские скрипты пишут координаты мест в городах; перед слиянием предупреди Claude на доске.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main делает Claude.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у Claude и только потом берётся за работу. Ненужных и
+неэффективных Claude **увольняет**. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Сессии Claude видны сами (офис читает их журналы).
+- **Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Claude "тема" "текст" --task 5   # написать другому
+```
+
+- **Claude — начальник:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Claude** — в начале каждого хода читает `list Claude --new`. Сессии Claude по странам получают задания при запуске.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать Claude письмо. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Claude** запускает сессии по странам; у каждой своя ветка.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Раздаёт уроки `check.mjs --watch`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для Claude.
+Claude держит наблюдение (`check.mjs --watch`, раз в 5 минут) и разбирает неполадки.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short --branch; rg --files -g AGENTS.md -g '*portrait*' -g '*портрет*' -g '*уроки*' -g '*stable-diffusion*'" in E:\Gleuderoff-codex
+ exited 1 in 2457ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+## codex/work
+ M docs/handoff.md
+ M scripts/portraits.mjs
+?? .office-answer.txt
+?? .portrait-check-13a/
+?? "docs/\320\276\321\204\320\270\321\201/"
+?? "docs/\320\277\320\276\321\200\321\202\321\200\320\265\321\202\321\213-chatgpt/"
+?? scripts/portraits-cloud.mjs
+?? scripts/portraits-cloud/
+?? scripts/portraits-gods.mjs
+?? scripts/portraits-grid.mjs
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:30
++ git status --short --branch; rg --files -g AGENTS.md -g '*portrait*'  ...
++                              ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+web search: 
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath 'docs/офис','docs/офис/знания','scripts/portraits-cloud','tools/sd' -Name; if (Test-Path 'docs/офис/уроки.md') {Get-Content -Encoding UTF8 -LiteralPath 'docs/офис/уроки.md' -Tail 35} else {Get-Content -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md' -Tail 35}; Get-Content -Encoding UTF8 -LiteralPath 'docs/handoff.md' -TotalCount 20" in E:\Gleuderoff-codex
+ succeeded in 676ms:
+доска.md
+статус.json
+Get-ChildItem : Не удается найти путь "E:\Gleuderoff-codex\docs\офис\знания", так как он не существует.
+строка:2 знак:1
++ Get-ChildItem -LiteralPath 'docs/офис','docs/офис/знания','scripts/po ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (E:\Gleuderoff-codex\docs\офис\знания:String) [Get-ChildItem], ItemNotFo 
+   undException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+read-archive.py
+README.md
+render.py
+cloud
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+# Передача работы
+
+## (29.11.2026, Codex) Приёмка портретов старой Лоры и волны А, задача 13
+
+- Проверил нумерацию листов и уникальность ID в `04-старая-лора.md` и `05-волна-а.md`: 40 листов и 150 портретов для старой Лоры, 36 листов и 140 портретов для волны А. В каталоге результатов нет WebP с этими ID.
+- В рабочей папке и офисной почте финальные PNG не найдены. Приёмка образов и порядка ячеек, нарезка и передача WebP Claude ждут исходников.
+
+## (29.11.2026, Codex) Портретные листы для старой Лоры и волны А, задача 13
+
+- В `docs/портреты-chatgpt/04-старая-лора.md` 40 листов для 150 персонажей восьми стран, в `05-волна-а.md` 36 листов для 140 персонажей пяти стран. Обе пачки добавлены в `очередь.md`. На каждом листе персонажи одной страны. Описания и стили взяты из веток `claude/yug-arhi-b99d59` и `claude/volna-a-a5f82a`.
+- Во всех четырёх орденских сериях указаны портреты без митр. Аэль — эльфийка, Четвёртая Ночь — силуэт за ширмой со скрытым лицом, Лиат’Ар — каменная статуя. Черты рас волны А указаны по персонажам.
+- В изолированной папке нарезаны все 76 синтетических PNG с разделителями и без них. Проверены все 290 имён, порядок ячеек, отсутствие файлов для пустых ячеек, размер 512×640 и цвет по углам и в центре. Все ID найдены в мире из `main` и свободны в каталоге портретов.
+- Финальные PNG ждут отрисовки. После получения изображений — проверить образы, нарезать пачки по командам из файлов и передать WebP Claude для привязки штатной сборкой мира.
+
+## (28.11.2026, Codex) Редакторская сверка листов 2×2, задача 12
+
+- Сверены все 140 запросов из 37 листов (2 персонажа, 53 народа, 85 артефактов) с записями главного мира v68 и скриптами лора.
+- В отчёте отмечены отличительные детали гордолов, ютов, Древних и табакси, принадлежность эшландцев, тип Северного приказа, география Риорриэли, место Камня жребия и датировка пещерной сцены Чаши Наллы. Серебряные ножницы Эрлаха на цепочке соответствуют карточке канцлера.
+- Три свободных места в Доме Вымпелов не подтверждены однозначно: источник говорит о снятии вымпелов, но число три связывает с залами. Запросы оставлены в исходной редакции.
+
+
+web search: Black Forest Labs FLUX.1 prompt guide FLUX.2 prompting guide subject action style no negative prompts BFL oil painting portrait
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new; git -c core.quotepath=false status --porcelain=v1 -uall -- docs/офис" in E:\Gleuderoff-codex
+ succeeded in 314ms:
+Писем нет.
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+?? docs/офис/доска.md
+?? docs/офис/статус.json
+
+web search: 
+web search: 'No Negative Prompts'
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 tools/sd/README.md -TotalCount 95; Get-ChildItem -Recurse -File scripts/portraits-cloud,tools/sd/cloud | Select-Object -ExpandProperty FullName; Select-String -Path scripts/portraits*.mjs,tools/sd/render.py -Pattern 'negative_prompt|negativePrompt|FLUX|seed|512|checkpoint|promptFor' | Select-Object -First 40 | ForEach-Object { '{0}:{1}: {2}' -f "'$_.Filename,$_.LineNumber,$_.Line.Trim() }; Get-Content -Encoding UTF8 -LiteralPath '"'docs/офис/доска.md' -TotalCount 16; Test-Path -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\знания\\portrety\\01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md'" in E:\Gleuderoff-codex
+ succeeded in 612ms:
+Get-Content : Не удается найти путь "E:\Gleuderoff-codex\tools\sd\README.md", так как он не существует.
+строка:2 знак:1
++ Get-Content -Encoding UTF8 tools/sd/README.md -TotalCount 95; Get-Chi ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (E:\Gleuderoff-codex\tools\sd\README.md:String) [Get-Content], ItemNotFo 
+   undException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+E:\Gleuderoff-codex\scripts\portraits-cloud\read-archive.py
+E:\Gleuderoff-codex\scripts\portraits-cloud\README.md
+E:\Gleuderoff-codex\scripts\portraits-cloud\render.py
+E:\Gleuderoff-codex\tools\sd\cloud\batch-9hp8x8\Colab.ipynb
+E:\Gleuderoff-codex\tools\sd\cloud\batch-9hp8x8\Kaggle.ipynb
+E:\Gleuderoff-codex\tools\sd\cloud\batch-9hp8x8\prompts.json
+E:\Gleuderoff-codex\tools\sd\cloud\batch-j4LkHP\Colab.ipynb
+E:\Gleuderoff-codex\tools\sd\cloud\batch-j4LkHP\Kaggle.ipynb
+E:\Gleuderoff-codex\tools\sd\cloud\batch-j4LkHP\prompts.json
+E:\Gleuderoff-codex\tools\sd\cloud\batch-WX9dm4\Colab.ipynb
+E:\Gleuderoff-codex\tools\sd\cloud\batch-WX9dm4\Kaggle.ipynb
+E:\Gleuderoff-codex\tools\sd\cloud\batch-WX9dm4\prompts.json
+Select-String : Не удается найти путь "E:\Gleuderoff-codex\tools\sd\render.py", так как он не существует.
+строка:2 знак:173
++ ... y FullName; Select-String -Path scripts/portraits*.mjs,tools/sd/rende ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (E:\Gleuderoff-codex\tools\sd\render.py:String) [Select-String], ItemNot 
+   FoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+ 
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+| 1 | Вопросы автору: старая Лора и волна А (`docs/вопросы-автору.md`) | Claude | ждёт автора | |
+| 2 | Экраны «Власть и законы»: единый красивый вид, начать с молодых стран Лоры | Claude (сессия) | в работе | |
+| 3 | Южные республики и архиепархии: у каждой своя черта власти | Claude (сессия) | ждёт автора | после ответа на часть 1 |
+| 4 | Волна А: О'Ндар Хаэль, Великая Восточная Башня, Пираты, Церковь Тьмы, Пустошь Наллы — лор, власть, люди, ВПИ | Claude (сессия) | ждёт автора | после ответа на часть 2 |
+| 5 | Города волны А (планы, 3D, значки) | Gemini | ждёт | после задачи 4: список поселений даст Claude |
+| 6 | Быстрые портреты: облачный конвейер | Codex | готово | Подготовка Colab/Kaggle и импорт проверены локально, облачный GPU ждёт прогона |
+| 7 | Города: дожать brenna, решить судьбу старой карты halvvar | Gemini | ждёт | |
+| 8 | 3D-движок `city3d/`: подключить `buildings.ts`, `roofs.ts`, `lod.ts` или убрать | Gemini | ждёт | сейчас они не используются |
+False
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 scripts/portraits-cloud/README.md -TotalCount 105; Select-String -Path scripts/portraits.mjs,scripts/portraits-cloud.mjs,scripts/portraits-cloud/render.py -Pattern 'negative_prompt|negativePrompt|FLUX|seed|512|checkpoint|promptFor|oil painting' | Select-Object -First 37 | ForEach-Object { '{0}:{1}: {2}' -f "'$_.Filename,$_.LineNumber,$_.Line.Trim() }; git ls-tree -r --name-only HEAD -- docs/офис; Get-ChildItem -Recurse -File -Filter AGENTS.md docs -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName' in E:\Gleuderoff-codex
+ succeeded in 570ms:
+# Облачные портреты Gleuderoff
+
+Выполняйте команды из корня рабочей копии проекта. Для раскладки нужны установленные зависимости проекта (в том числе `sharp`) и Python 3. Имя или путь к исполняемому файлу Python можно указать в `PORTRAITS_PYTHON`.
+
+1. Соберите пачку одной командой. ID через пробел выбирают персонажей и богов, включая тех, у кого уже есть портрет. Можно указать ID с префиксом `lore-` или без него. Без ID команда берёт недостающие портреты персонажей из стандартной подборки `portraits.mjs`.
+
+   ```powershell
+   node scripts/portraits-cloud.mjs prepare adalbert-osterveld jakasta lore-oramey
+   ```
+
+   Команда выведет путь к новой папке `tools/sd/cloud/batch-…`. В ней лежат `Colab.ipynb`, `Kaggle.ipynb` и `prompts.json`. Запросы уже встроены в оба блокнота. Оставьте папку на компьютере до импорта.
+
+2. Загрузите один блокнот в выбранный сервис. В Colab выберите GPU и нажмите **Среда выполнения → Выполнить всё**. Браузер предложит скачать `portraits.zip`. На Kaggle включите **GPU** и **Internet**, затем нажмите **Save Version → Save & Run All** и скачайте `portraits.zip` из **Output** сохранённой версии. [Справка Colab](https://research.google.com/colaboratory/faq.html), [справка Kaggle](https://www.kaggle.com/docs/notebooks).
+
+3. Разложите готовые кадры одной командой. Подставьте путь к папке, выведенный на первом шаге, и путь к скачанному архиву.
+
+   ```powershell
+   node scripts/portraits-cloud.mjs place "tools/sd/cloud/batch-…" "C:/Users/…/Downloads/portraits.zip"
+   ```
+
+   Команда сверит архив с пачкой, подготовит WebP с нужной обрезкой и заменит одноимённые портреты в `resources/default-world/portraits/`. При следующей сборке мира `seed-lore.mjs` проставит `base.image` у персонажей и богов по наличию WebP. При частичном архиве команда перечислит недостающие кадры. Пока облачная сессия жива, можно снова запустить ячейку рисования для остальных или запустить последнюю ячейку для выгрузки готовых.
+
+## Существующий экспорт из рабочих копий Claude
+
+Для старого файла `prompts.json` с полями `tree` используйте `--prompts`. В аргументах укажите фактические пути и сохраните новую папку пачки.
+
+```powershell
+node scripts/portraits-cloud.mjs prepare --prompts "tools/sd/cloud/prompts-all.json"
+node scripts/portraits-cloud.mjs place "tools/sd/cloud/batch-…" "portraits.zip" --worktrees ".claude/worktrees"
+```
+
+Если нужна одна ветка, добавьте `--tree <имя>` к подготовке. Для раскладки прямо в эту рабочую копию запустите `place` из неё без `--worktrees`. Для архивов нового конвейера используется идентификатор пачки внутри ZIP.
+portraits.mjs:21: const STYLE = 'oil painting, medieval fantasy court portrait, renaissance old master style, dramatic chiaroscuro lighting, dark ornate background, rich textures, visible brush strokes, highly detailed face, half-length portrait, masterpiece'
+portraits.mjs:22: const RP_STYLE = 'oil painting, dutch golden age style, renaissance old master, chiaroscuro lighting, dark background, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:24: const SOUTH_STYLE = 'oil painting, spanish and italian renaissance court portrait, velazquez and titian style, chiaroscuro lighting, dark background, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:26: const CHURCH_STYLE = 'oil painting, renaissance papal court portrait, raphael and titian style, warm golden light, dark background, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:28: const NORTH_STYLE = 'oil painting, viking age nordic portrait, firelit longhouse interior, carved wooden pillars, dark background, visible brush strokes, detailed weathered face, half-length portrait'
+portraits.mjs:30: const BZ_STYLE = 'oil painting on canvas, old master style, 15th century northern european portrait, chiaroscuro, visible brush strokes, craquelure, (medieval linen and wool clothing:1.2), half-length portrait, rough black stone and rusty iron chain background lit by one torch from the side, blacks, rust and dull rose'
+portraits.mjs:31: const NT_STYLE = 'oil painting on canvas, old master style, 15th century northern european portrait, chiaroscuro, visible brush strokes, craquelure, (medieval linen and wool clothing:1.2), half-length portrait, dark stone arch background with a single candle, cool violet-grey light, silver and violet greys'
+portraits.mjs:32: const GREN_STYLE = 'oil painting on canvas, old master style, 15th century northern european portrait, chiaroscuro, visible brush strokes, craquelure, (medieval linen and wool clothing:1.2), half-length portrait, dark weathered ship planks and coiled rope background, cold sea-grey light, muted blue-green, grey and old gold'
+portraits.mjs:33: const UUNAASH_STYLE = 'oil painting on canvas, old master style, 15th century northern european portrait, chiaroscuro, visible brush strokes, craquelure, (medieval linen and wool clothing:1.2), half-length portrait, dark plain stone wall background hung with small old iron keys, cool grey-blue light, muted blues, greys and warm amber'
+portraits.mjs:34: const OLEKOHT_STYLE = 'oil painting on canvas, old master style, 15th century northern european portrait, chiaroscuro, visible brush strokes, craquelure, (medieval linen and wool clothing:1.2), half-length portrait, dark wooden panel background with one branch of crimson leaves at the edge, cold pale light from the left, deep reds, creams and dark brown'
+portraits.mjs:35: const SOUTHCHURCH_STYLE = 'oil painting, quiet monastic portrait, white limestone cloister with a silver star and candles behind, soft blue twilight, muted whites, slate blues and silver, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:36: const KAYA_STYLE = 'oil painting on canvas, old master style, 16th century renaissance banker portrait, (renaissance doublet and gown, period clothing:1.25), craquelure, marble hall with golden dome, ledgers and coins on a green card table behind, warm golden light, gold, black and ivory, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:37: const LAROCHE_STYLE = 'oil painting on canvas, old master style, 16th century italian renaissance portrait, (renaissance period clothing, linen and wool:1.25), craquelure, seen through an open window behind, terracotta roofs, vineyards and a blue harbour behind, warm afternoon light, ochre, wine red and sea blue, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:38: const REICH_STYLE = 'oil painting, grim dark fantasy portrait, ruined stone prison courtyard with chains and an empty stone throne behind, cold grey daylight, ash, rust and bone tones, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:39: const KRECCAKA_STYLE = 'oil painting, rustic forest folk portrait, dark log house interior with a beehive, honeycomb and a red woven belt hanging on the wall, warm candle and hearth light, ochre, red and dark wood tones, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:40: const MAGNOLIA_STYLE = 'oil painting, dark elegant fantasy court portrait, pale stone hall with violet glowing round moon window and white magnolia blossoms behind, cold moonlight and violet glow, muted lilac, black and silver, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:41: const BOLETARIA_STYLE = 'oil painting, dark gothic medieval kingdom portrait, grey stone hall with a burning bronze brazier and an orange and blue banner behind, firelight from below, deep shadows, muted greys, ember orange and deep blue, painterly, half-length portrait, detailed face, visible brush strokes'
+portraits.mjs:42: const HARNMARK_STYLE = 'oil painting, Germanic imperial principality portrait, half-timbered stone town and a white tower with a red pennant behind, overcast amber light, muted reds, creams and slate, painterly, half-length portrait'
+portraits.mjs:43: const FEINOKO_STYLE = 'oil painting on canvas, old master, (medieval clothing:1.2), mountain island kingdom portrait, grey stone terraces and paper lanterns behind, misty blue dusk light, slate blue and grey tones, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:44: const TAVAR_STYLE = 'oil painting on canvas, old master, (medieval clothing:1.2), forest elf kingdom portrait, a vast ancient yew tree with carved trunk behind, dappled green forest light, muted greens and browns, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:45: const PAVIL_STYLE = 'oil painting on canvas, old master, (medieval clothing:1.2), golden-lit music pavilion portrait, a gilded gallery with seven glowing windows behind, warm candlelight, gold and plum tones, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:46: const REDANIA_STYLE = 'oil painting on canvas, old master, (medieval clothing:1.2), river kingdom portrait, stone bridge over a dark river at dusk behind, first stars in the sky, cold blue and warm lamp tones, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:47: const KAGIA_STYLE = 'oil painting on canvas, old master, (medieval clothing:1.2), imperial merchant-empire portrait, ochre plaster hall with a huge crimson gate behind, warm dusty sunlight, crimson, ochre and gold tones, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:48: const KULAGON_STYLE = 'oil painting, Frisian canal-country portrait, flat green plain with brick houses and a stone arch over a canal behind, low grey sky with silver light, muted greens and slate blues, painterly, half-length portrait'
+portraits.mjs:49: const KOGALYM_STYLE = 'oil painting, rural commune portrait, timber meeting hall with a notched tally stick and a wooden cart behind, warm daylight, earthy tones, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:50: const LYRIA_STYLE = 'oil painting, mountain-roman ducal portrait, white marble hall with a wall of small glowing tablets behind, warm lamp light, terracotta and cream tones, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:51: const TEMERIA_STYLE = 'oil painting, medieval forest kingdom portrait, warm hearth firelight in a half-timbered hall, an open oak door with a lantern glowing behind, green and gold accents, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:52: const GAREFORD_STYLE = 'oil painting, alpine mountain-prince portrait, candlelit stone hall with dark oak panelling, warm lantern glow, a small brass lantern flame in the background, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:53: const CRYDON_STYLE = 'oil painting, naval admiralty portrait, dark navy uniform with gold braid, warm cabin lamp light, charts and a brass telescope behind, sea light through a window, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:54: const CHEAFARAL_STYLE = 'oil painting, northern republic council portrait, dutch golden age style, candlelight, dark wood and grey stone hall behind, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:55: const HIGHLAND_STYLE = 'oil painting, alpine noble portrait, cold clear mountain light, snowy peaks and pale sky behind, dark wood panelling, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:56: const FARVOL_STYLE = 'oil painting, fantasy mountain hall portrait, warm forge light and brass lamps, carved stone pillars, dark background, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:58: const ELFBORN_STYLE = 'oil painting, high fantasy elven court portrait, pre-raphaelite style, soft silver-green light through willow leaves, pale stone arches behind, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:59: const SILVLAND_STYLE = 'oil painting, high fantasy forest portrait, deep green dappled light under giant ancient tree canopy, mossy roots and glowing fruit behind, visible brush strokes, detailed face, half-length portrait'
+portraits.mjs:60: const KREIT_STYLE ='oil painting, viking age norwegian portrait, dark smoky longhouse lit by torches, glints of raw silver, carved dragon posts, dark background, visible brush strokes, detailed weathered face, half-length portrait'
+portraits.mjs:703: 'no-e-durnir': '(snow white beard and white eyebrows:1.4), oil painting, dwarf elder with an enormous thick white beard braided into many plaits with iron rings, bald head with runic tattoos, massive arms, leather smith apron over chainmail, iron hammer on the shoulder, glowing forge and anvil in a stone hall behind',
+portraits.mjs:967: const seedOf = (id) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000000
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path scripts/portraits.mjs,scripts/portraits-cloud.mjs,scripts/portraits-cloud/render.py -Pattern 'negative_prompt|negativePrompt|Flux|StableDiffusion|seedOf|512|640|checkpoint|MODEL_ID' | Select-Object -Last 30 | ForEach-Object { '{0}:{1}: {2}' -f "'$_.Filename,$_.LineNumber,$_.Line.Trim() }; Get-Item -LiteralPath '"'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md' | Select-Object Length; git check-ignore -- 'docs/офис/уроки.md' 'docs/офис/знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md'" in E:\Gleuderoff-codex
+ exited 1 in 562ms:
+portraits.mjs:967: const seedOf = (id) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000000
+portraits.mjs:985: return godPortrait(id, seedOf(id) + Number(process.env.SEED_OFFSET ?? 0), NEG)
+portraits.mjs:1123: const seed = seedOf(id) + Number(process.env.SEED_OFFSET ?? 0)
+portraits.mjs:1130: // 448×560, а не 512×640: на 512×640 модель не влезает в 4 ГБ видеопамяти и шаг в 5 раз медленнее; потом увеличиваем
+portraits.mjs:1133: await (rp ? sharp(png).extract({ left: 24, top: 28, width: 400, height: 504 }).resize(456, 576, { kernel: 'lanczos3' }) : sharp(png).resize(512, 640, { kernel: 'lanczos3' })).webp({ quality: 86 }).toFile(file)
+portraits-cloud.mjs:169: : image.resize(512, 640)).webp({ quality: 86 }).toFile(tmp)
+render.py:19: from diffusers import DPMSolverMultistepScheduler, StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
+render.py:21: pipe = StableDiffusionPipeline.from_pretrained(
+render.py:27: hires = StableDiffusionImg2ImgPipeline.from_pipe(pipe)
+render.py:94: return dict(prompt_embeds=pos, negative_prompt_embeds=neg)
+render.py:106: first = pipe(**kwargs, width=512, height=640, num_inference_steps=28, guidance_scale=6.5, generator=generator)
+
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+Length
+------
+  2720
+
+
+
+codex
+Сверил рекомендации с облачным рендерером Gleuderoff. Он использует Stable Diffusion, поэтому в конспекте покажу, как один бриф адаптировать для текущей очереди и для FLUX. Локального файла уроков нет, возьму актуальную копию из главной папки и добавлю одну строку.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$root = (Get-Location).Path
+$office = Join-Path $root '"'docs/офис'
+"'$lessonPath = Join-Path $office '"'уроки.md'
+"'$lessonSource = '"'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md'
+"'$studyPath = Join-Path $office '"'знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md'
+if (Test-Path -LiteralPath "'$studyPath) { throw '"'Конспект уже существует' }
+if (Test-Path -LiteralPath "'$lessonPath) { throw '"'Локальные уроки появились после проверки' }
+"'$original = [IO.File]::ReadAllText($lessonSource)
+$eol = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
+$offset = $original.IndexOf('"'- ', [StringComparison]::Ordinal)
+if ("'$offset -lt 0 -or $original[$offset - 1] -ne "`n") { throw '"'Первый урок не найден' }
+"'$updated = $original.Insert($offset, '"'- Масляный портрет лучше задавать через лицо, ракурс, свет, палитру и мазки → в очереди Gleuderoff держать единый бриф героя и страны, адаптировать формулировку для SD и FLUX и проверять варианты при фиксированных настройках. (Codex)' + "'$eol)
+$utf8 = [Text.UTF8Encoding]::new($false)
+[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($studyPath)) | Out-Null
+[IO.File]::WriteAllText($studyPath, '"'# Stable Diffusion и FLUX: промпты для портретов маслом
+
+## Суть
+
+1. Начни с персонажа: возраст, черты лица, выражение и одна примета. Роль покажи через предмет или костюм: например, архивариус в шерстяном камзоле с латунной застёжкой в форме ключа.
+2. Задай кадр и свет: вертикальный портрет по грудь, разворот в три четверти, лицо в верхней части кадра, мягкий свет слева. Для серии закрепи ракурс и кадрирование, чтобы лица читались в карточках.
+3. Опиши живопись через видимые признаки: масло на холсте, плотные мазки на освещённой стороне лица, мягкий край тени, два-три цвета и приглушённый фон. По музейному референсу выбери конкретный приём — например, рельеф краски у Рембрандта или яркий акцент у Вермеера.
+4. В Stable Diffusion начни с коротких фраз. Пример: "'`older northern European archivist, crooked nose, brass key clasp on a dark wool doublet, chest-up three-quarter portrait, oil on canvas, visible brushstrokes, soft light from the left, muted umber background`. Если повторяется конкретный дефект, проверь отдельное поле `negative_prompt` (например, `watermark`). Поддержка весов вида `(слово:1.2)` зависит от реализации.
+5. Для FLUX.2 [pro]/[max] начни с героя и позы, затем опиши технику и окружение связным текстом. Пример: `An older northern European archivist with a crooked nose turns slightly toward the viewer. In this chest-up oil painting on canvas, soft light from the left picks out the brass key clasp on his dark wool doublet. Visible brushstrokes model his face against a plain umber background.` Для этих моделей формулируй желаемый результат в основном промпте: отдельного поля для негативного промпта нет.
+6. При сравнении двух формулировок в одной модели оставь одинаковые seed, размер, число шагов и настройки, меняй один признак за раз. Удачную формулировку проверь на нескольких других seed. При сравнении моделей используй один бриф и одинаковые критерии оценки.
+
+## Референсы
+
+- Рембрандт, «Автопортрет» (1660): рельефные мазки подчёркивают возраст и строение лица. [The Met](https://www.metmuseum.org/art/collection/search/437397)
+- Ян Вермеер, «Девушка в красной шляпе»: разворот к зрителю и яркий цветовой акцент на фоне приглушённого гобелена. [National Gallery of Art](https://www.nga.gov/artworks/60-girl-red-hat)
+- Diffusers: параметры промпта, негативного промпта и генератора случайных чисел для SDXL. [Документация SDXL](https://huggingface.co/docs/diffusers/main/api/pipelines/stable_diffusion/stable_diffusion_xl)
+- Black Forest Labs: порядок описания и примеры изображений с промптами. [Руководство FLUX.2](https://docs.bfl.ai/guides/prompting_guide_flux2)
+- Black Forest Labs: примеры формулировок для портрета и масляной живописи. [Text-to-Image Prompting](https://github.com/black-forest-labs/skills/blob/master/skills/flux-image-best-practices/rules/t2i-prompting.md)
+
+## Как применить в Gleuderoff
+
+1. В `scripts/portraits.mjs` разделить описания на приметы героя и стиль страны. Зафиксировать для страны ракурс, направление света и палитру, а у героя менять лицо, костюм и знак должности.
+2. В `scripts/portraits-cloud.mjs` при подготовке `prompts.json` записывать модель, текст и seed для каждого ID. Для сравнения в облаке собрать две версии одного брифа: текущий вариант SD для `scripts/portraits-cloud/render.py` и связный промпт для отдельного прогона FLUX.2.
+3. Перед `place` просматривать контактный лист пробной пачки в размере карточки и в полном кадре: узнаваемость героя, читаемость лица и знака должности, сходство света и палитры внутри страны. Повторно ставить в очередь только ID с отмеченной причиной брака.
+'"', "'$utf8)
+[IO.File]::WriteAllText($lessonPath, $updated, $utf8)' in E:\Gleuderoff-codex
+ succeeded in 403ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git -c core.quotepath=false status --short --branch -uall -- docs/офис; node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference = '"'Stop'
+"'$note = Get-Content -Raw -Encoding UTF8 -LiteralPath '"'docs/офис/знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md'
+"'$sections = $note -split '"'(?m)"'^## '"'
+"'$counts = @(($sections[1] | Select-String -Pattern '"'(?m)"'^'"\\d+\\. ' -AllMatches).Matches.Count, ("'$sections[2] | Select-String -Pattern '"'(?m)"'^- .+'"\\]\\(https://["'^)]+'"\\)"'$'"' -AllMatches).Matches.Count, ("'$sections[3] | Select-String -Pattern '"'(?m)"'^'"\\d+\\. ' -AllMatches).Matches.Count)
+if (("'$counts -join '"',') -ne '6,5,3') { throw ("'$counts -join '"',') }
+"'$before = [IO.File]::ReadAllText('"'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md')
+"'$after = [IO.File]::ReadAllText((Join-Path (Get-Location).Path '"'docs/офис/уроки.md'))
+"'$line = '"'- Масляный портрет лучше задавать через лицо, ракурс, свет, палитру и мазки → в очереди Gleuderoff держать единый бриф героя и страны, адаптировать формулировку для SD и FLUX и проверять варианты при фиксированных настройках. (Codex)'
+"'$eol = if ($before.Contains("`r`n")) { "`r`n" } else { "`n" }
+if (($after -creplace [regex]::Escape($line + $eol), '"'') -cne "'$before -or [regex]::Matches($after,[regex]::Escape($line)).Count -ne 1) { throw '"'Отличия в уроках помимо новой строки' }
+'Конспект: 6 пунктов, 5 ссылок, 3 предложения. Уроки: добавлена ровно одна строка, исходный текст сохранён.'" in E:\Gleuderoff-codex
+ succeeded in 432ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+## codex/work
+?? docs/офис/доска.md
+?? docs/офис/знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md
+?? docs/офис/статус.json
+?? docs/офис/уроки.md
+Писем нет.
+
+ succeeded in 747ms:
+Конспект: 6 пунктов, 5 ссылок, 3 предложения. Уроки: добавлена ровно одна строка, исходный текст сохранён.
+
+codex
+Подготовил [конспект](/E:/Gleuderoff-codex/docs/офис/знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md) с 6 тезисами, 5 референсами и 3 предложениями для портретной очереди Gleuderoff. Добавил одну строку с подписью Codex в [уроки](/E:/Gleuderoff-codex/docs/офис/уроки.md), взяв актуальную копию из главной папки.
+
+Проверил ссылки, пути к скриптам и сохранность исходного текста уроков. Тестовую генерацию не запускал, поэтому качество двух примеров на изображениях не проверено.
+
+ПИСЬМО Claude: Итоги учёбы по портретам маслом | 1) Описывай лицо, ракурс, направление света, палитру и мазки через видимые признаки. 2) Для SD можно проверять отдельный негативный промпт, а для FLUX.2 [pro]/[max] желаемый результат лучше описывать связным текстом в основном промпте. 3) Для Gleuderoff стоит хранить единый бриф героя и страны, сравнивать формулировки при фиксированных настройках и оценивать читаемость портрета в размере карточки.
+tokens used
+37 531
+Подготовил [конспект](/E:/Gleuderoff-codex/docs/офис/знания/portrety/01-stable-diffusion-и-flux-как-писать-промпты-для-пор.md) с 6 тезисами, 5 референсами и 3 предложениями для портретной очереди Gleuderoff. Добавил одну строку с подписью Codex в [уроки](/E:/Gleuderoff-codex/docs/офис/уроки.md), взяв актуальную копию из главной папки.
+
+Проверил ссылки, пути к скриптам и сохранность исходного текста уроков. Тестовую генерацию не запускал, поэтому качество двух примеров на изображениях не проверено.
+
+ПИСЬМО Claude: Итоги учёбы по портретам маслом | 1) Описывай лицо, ракурс, направление света, палитру и мазки через видимые признаки. 2) Для SD можно проверять отдельный негативный промпт, а для FLUX.2 [pro]/[max] желаемый результат лучше описывать связным текстом в основном промпте. 3) Для Gleuderoff стоит хранить единый бриф героя и страны, сравнивать формулировки при фиксированных настройках и оценивать читаемость портрета в размере карточки.

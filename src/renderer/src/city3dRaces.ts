@@ -155,7 +155,15 @@ const TABLES: Record<string, W> = {
   okr: { imperials: 52, gladry: 20, dwarves: 10, yarmoly: 6, gnomes: 4, eluins: 4, nargi: 4 },
   buv: { imperials: 58, gladry: 20, yarmoly: 6, dwarves: 4, 'high-elves': 4, eluins: 5, nargi: 3 },
   lup: { imperials: 56, gladry: 22, yarmoly: 6, dwarves: 4, eluins: 6, nargi: 4, 'high-elves': 2 },
-  osh: { imperials: 52, gladry: 20, dukulites: 10, yarmoly: 6, eluins: 6, dwarves: 3, nargi: 3 }
+  osh: { imperials: 52, gladry: 20, dukulites: 10, yarmoly: 6, eluins: 6, dwarves: 3, nargi: 3 },
+  // Джака: пустынные нарги, дукулиты, ярмольские лекари и звездочёты, табакси, синти-рома, гулямы
+  jaka: { nargi: 58, dukulites: 22, yarmoly: 12, tabaxi: 3, roma: 3, imperials: 2 },
+  // Ятаган: горные колонисты-имперцы, дварфийские каменщики и кузнецы, гномьи казначеи и арбалетчики
+  yatagan: { imperials: 66, dwarves: 20, gnomes: 12, gladry: 2 },
+  // Ноксворд: имперцы и гладры речных канцелярий, гномы и дварфы мастерских, ярмолы и вольные возчики
+  noks: { imperials: 64, gladry: 16, gnomes: 8, dwarves: 7, yarmoly: 3, roma: 2 },
+  // Орда Красного Клыка: пустынные орки, огры, гремлины, горные голиафы и ционы
+  orda: { orcs: 68, ogres: 11, gremlins: 10, goliaths: 4, tsions: 4, imperials: 3 }
 }
 
 /** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */

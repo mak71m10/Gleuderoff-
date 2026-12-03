@@ -11,6 +11,10 @@ import * as modOndar from './city3d/ondar'
 import * as modPirates from './city3d/pirates'
 import * as modWasteland from './city3d/wasteland'
 import * as modLora8 from './city3d/lora8'
+import * as modJaka from './city3d/jaka'
+import * as modYatagan from './city3d/yatagan'
+import * as modNoksvord from './city3d/noksvord'
+import * as modOrda from './city3d/orda'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
   dctm: modDarkChurch,
@@ -18,6 +22,10 @@ const CUSTOM_MODULES: Record<string, Country3dModule> = {
   ondr: modOndar,
   pirt: modPirates,
   nall: modWasteland,
+  jaka: modJaka,
+  yatagan: modYatagan,
+  noks: modNoksvord,
+  orda: modOrda,
   she: modLora8,
   vuf: modLora8,
   tos: modLora8,
@@ -181,7 +189,15 @@ export const STYLES: Record<string, Style> = {
   okr: { plaster: ['#c8c4bc', '#bab5ac', '#d6d0c6', '#ada89e'], roof: ['#24242a', '#2e2c34', '#1e1e24', '#34323a'], timber: '#3a3430', stone: '#787678', wall: '#626066', shutter: ['#2a2a30', '#5a2a24'], pitch: 0.58, framed: false, floors: 0, grass: '#728c4e', grass2: '#7e9656', dirt: '#9e9688', pave: '#828084', lit: 0.5, conifer: 0.25, tower: '#222228' },
   buv: { plaster: ['#cfc8be', '#bfb8ae', '#dcd6cc', '#b4ada2'], roof: ['#4e2624', '#3a2020', '#5c2c28', '#302428'], timber: '#3a2e2a', stone: '#867e78', wall: '#78706a', shutter: ['#4e2220', '#2a262c'], pitch: 0.54, framed: false, floors: 0, grass: '#748e4e', grass2: '#809858', dirt: '#b2a696', pave: '#989088', lit: 0.38, conifer: 0.2, tower: '#4e2624' },
   lup: { plaster: ['#efeae0', '#f5f0e6', '#e4ded2', '#ece6da'], roof: ['#3a664c', '#4a785c', '#2f543e', '#626a62'], timber: '#5a5244', stone: '#c4beb2', wall: '#d6d0c2', shutter: ['#3a664c', '#58685c'], pitch: 0.5, framed: false, floors: 0, grass: '#7aa552', grass2: '#88b05a', dirt: '#cfc6ac', pave: '#dad2be', lit: 0.42, conifer: 0.15, tower: '#3a664c' },
-  osh: { plaster: ['#eae8e2', '#dedcd6', '#f2f0ea', '#c6c4be'], roof: ['#2c303a', '#3a404c', '#523a32', '#262a32'], timber: '#4a443e', stone: '#9a9894', wall: '#b8b4ac', shutter: ['#2c3a50', '#1e2026'], pitch: 0.52, framed: false, floors: 0, grass: '#769a50', grass2: '#84a65a', dirt: '#c6beac', pave: '#c4c0b6', lit: 0.38, conifer: 0.2, tower: '#2c303a' }
+  osh: { plaster: ['#eae8e2', '#dedcd6', '#f2f0ea', '#c6c4be'], roof: ['#2c303a', '#3a404c', '#523a32', '#262a32'], timber: '#4a443e', stone: '#9a9894', wall: '#b8b4ac', shutter: ['#2c3a50', '#1e2026'], pitch: 0.52, framed: false, floors: 0, grass: '#769a50', grass2: '#84a65a', dirt: '#c6beac', pave: '#c4c0b6', lit: 0.38, conifer: 0.2, tower: '#2c303a' },
+  // Джака: тёпло-охристая штукатурка предгорий, базальтовые низы, терракотово-медноватые плоские крыши
+  jaka: { plaster: ['#e2caa0', '#d8bc8c', '#c9aa76', '#e8d6b4', '#bfa170'], roof: ['#8c5b3a', '#70442a', '#2c262e', '#a06a42', '#3a2c24'], timber: '#4a321e', stone: '#322b32', wall: '#c9a66b', shutter: ['#2a5864', '#9a6828', '#3a241a'], pitch: 0.2, framed: false, floors: 1, grass: '#a69862', grass2: '#b2a46c', dirt: '#b89a6a', pave: '#b6a27c', lit: 0.52, conifer: 0.08, tower: '#c99848' },
+  // Ятаган: горно-террасный дзёкамати — дварфийский камень внизу, белёные ярусы и сливово-синие крыши
+  yatagan: { plaster: ['#ede6da', '#e0d6c6', '#cfc4b0', '#f3ede2', '#bfb4a0'], roof: ['#342230', '#4d1b36', '#252630', '#5b1e3f', '#1c1d24'], timber: '#3c251d', stone: '#3a3c42', wall: '#504e56', shutter: ['#4d1b36', '#3c251d', '#d8b468'], pitch: 0.85, framed: true, floors: 1, grass: '#6e8c54', grass2: '#7a985c', dirt: '#988c74', pave: '#908e92', lit: 0.58, conifer: 0.72, tower: '#4d1b36' },
+  // Ноксворд: известняковые низы, светлая штукатурка, патинированная зелёная медь крыш и навесов
+  noks: { plaster: ['#e8e2d2', '#ded6c2', '#f0ebdc', '#d2c9b4', '#e4dcc8'], roof: ['#3c6e5c', '#4a7e68', '#2e584a', '#568872', '#46505a'], timber: '#4a3624', stone: '#aca492', wall: '#c2baa6', shutter: ['#3c6e5c', '#2a4a5e', '#b89642'], pitch: 0.92, framed: true, floors: 1, grass: '#6d964e', grass2: '#7ba458', dirt: '#a89b7c', pave: '#b4ad9a', lit: 0.62, conifer: 0.45, tower: '#3c6e5c' },
+  // Орда Красного Клыка: красная глина и саман, плоские террасы со спусками, ржавый песчаник
+  orda: { plaster: ['#b8684c', '#a4523b', '#c47a58', '#8e4c36', '#cc8c66'], roof: ['#944e38', '#7d402e', '#a85e44', '#6b3626', '#563226'], timber: '#4a3020', stone: '#6e4234', wall: '#9a503a', shutter: ['#3a241a', '#b8684c', '#cf7954'], pitch: 0.16, framed: false, floors: 0, grass: '#9c7848', grass2: '#ab8450', dirt: '#a46b4c', pave: '#9e7054', lit: 0.36, conifer: 0.04, tower: '#a4523b' }
 }
 
 // ---------- сборка геометрии: плоские грани, цвет в вершинах ----------
@@ -788,7 +804,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   const N = blds.length
   const marks = new Map<number, string>((plan.landmarks ?? []).map((l) => [l.b, l.name]))
   // локации автора: их здания не сносятся, и название тоже может дать модель («Банк», «Собор»…)
-  for (const q of opts.places) if (q.building != null && !marks.has(q.building)) marks.set(q.building, q.name)
+  const hasPlanMarks = (plan.landmarks?.length ?? 0) > 0
+  for (const q of opts.places) {
+    if (q.building == null || marks.has(q.building)) continue
+    if (hasPlanMarks && q.id.startsWith('city-')) continue
+    marks.set(q.building, q.name)
+  }
   function pointIn([x, y]: P2, r: P2[]): boolean {
     let c = false
     for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c
@@ -995,7 +1016,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   g.scale(pxPerM, pxPerM)
   g.lineCap = g.lineJoin = 'round'
   // поля: борозды по длинной стороне
-  const FIELD_BASE = S.style === 'deep' ? ['#4a3f4a', '#3f4a3a', '#5a4a3a', '#46403a'] : S.style === 'styria' || S.style === 'ondr' ? ['#5f5d42', '#52543a', '#665d44', '#4a5236'] : S.style === 'dctm' || S.style === 'nall' ? ['#a6925c', '#988450', '#b09a64', '#8c7a48'] : S.style === 'south' || S.style === 'she' || S.style === 'vuf' || S.style === 'tos' ? ['#9a8b52', '#828648', '#a08e5a', '#707b40'] : ['#8e844a', '#7c8244', '#6d7c3e', '#887846', '#667a3c']
+  const FIELD_BASE = S.style === 'deep' ? ['#4a3f4a', '#3f4a3a', '#5a4a3a', '#46403a'] : S.style === 'styria' || S.style === 'ondr' ? ['#5f5d42', '#52543a', '#665d44', '#4a5236'] : S.style === 'dctm' || S.style === 'nall' || S.style === 'jaka' || S.style === 'orda' ? ['#a6925c', '#988450', '#b09a64', '#8c7a48'] : S.style === 'south' || S.style === 'she' || S.style === 'vuf' || S.style === 'tos' || S.style === 'yatagan' || S.style === 'noks' ? ['#9a8b52', '#828648', '#a08e5a', '#707b40'] : ['#8e844a', '#7c8244', '#6d7c3e', '#887846', '#667a3c']
   const FIELD = FIELD_BASE.map((col) => mixHex(st.grass, col, 0.55))
   fields.forEach((r, i) => {
     const col = FIELD[i % FIELD.length]
@@ -1023,7 +1044,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   })
   greens.forEach((r) => { trace(g, r); g.fillStyle = mixHex(st.grass, '#2f4a22', 0.35); g.fill() })
   // берег
-  const sand = S.style === 'styria' || S.style === 'ondr' ? '#585258' : S.style === 'dctm' || S.style === 'nall' ? '#ceb884' : '#d6c79a'
+  const sand = S.style === 'styria' || S.style === 'ondr' ? '#585258' : S.style === 'dctm' || S.style === 'nall' || S.style === 'jaka' || S.style === 'orda' ? '#ceb884' : '#d6c79a'
   waters.forEach((r) => { trace(g, r); g.strokeStyle = sand; g.lineWidth = 7; g.stroke() })
   rivers.forEach((q) => { trace(g, q.r, false); g.strokeStyle = sand; g.lineWidth = q.w + 5; g.stroke() })
   // земля кварталов и площади: утоптанная земля и мостовая
@@ -1383,7 +1404,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     roof: S.style === 'styria' || S.style === 'ondr' ? '#241f2c' : S.style === 'okr' ? '#24242a' : st.roof[0],
     dark: S.style === 'styria' ? '#1f1c24' : st.tower,
     pillar: mixHex(st.plaster[2], '#ffffff', 0.3),
-    banner: S.style === 'styria' ? '#2a1a2a' : S.style === 'dctm' || S.style === 'nall' ? '#2a2228' : S.style === 'ondr' ? '#8e1e2c' : S.style === 'lup' ? '#3a664c' : S.style === 'osh' ? '#f0eee8' : S.style === 'buv' ? '#7a2220' : S.style === 'church' ? '#d8c070' : '#8f2f2f',
+    banner: S.style === 'styria' ? '#2a1a2a' : S.style === 'dctm' || S.style === 'nall' ? '#2a2228' : S.style === 'jaka' ? '#c99848' : S.style === 'yatagan' ? '#66123f' : S.style === 'noks' ? '#3c6e5c' : S.style === 'orda' ? '#a4523b' : S.style === 'ondr' ? '#8e1e2c' : S.style === 'lup' ? '#3a664c' : S.style === 'osh' ? '#f0eee8' : S.style === 'buv' ? '#7a2220' : S.style === 'church' ? '#d8c070' : '#8f2f2f',
     timber: st.timber
   }
   const monOut: MonOut = { smoke: [], beacon: [] }
@@ -1734,7 +1755,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     // окна, двери, фахверк
     const shutter = vik ? '' : look ? look.shutter : rv() < 0.5 ? town.shutters[Math.floor(rv() * 2)] : st.shutter[Math.floor(rv() * st.shutter.length)]
     // ящики с цветами под окнами первого этажа — у людей и эльфов, не у каждого дома
-    const flowers = !vik && !kind && cult !== 'dwarf' && cult !== 'orc' && S.style !== 'styria' && rv() < (cult === 'elf' ? 0.7 : 0.35) * town.flowers
+    const flowers = !vik && !kind && cult !== 'dwarf' && cult !== 'orc' && S.style !== 'styria' && S.style !== 'jaka' && S.style !== 'orda' && rv() < (cult === 'elf' ? 0.7 : 0.35) * town.flowers
     const litHere = kind === 'temple' ? 0.9 : st.lit
     const wq = (e: (typeof edges)[number], t0: number, t1: number, y0: number, y1: number, off: number): [V3, V3, V3, V3] => {
       const ax = e.a[0] + (e.b[0] - e.a[0]) * t0 + e.n[0] * off, az = e.a[1] + (e.b[1] - e.a[1]) * t0 + e.n[1] * off
@@ -2461,7 +2482,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   const gatehouse = (cx: number, cz: number, ux: number, uz: number, nx: number, nz: number, th: number, wh: number): void => {
     if (gateList.some((g) => Math.hypot(g.x - cx, g.z - cz) < 3)) return
     const y = bridgeAt(cx, cz) ?? heightAt(cx, cz), s = chunkAt(cx, cz).solid, rot = Math.atan2(uz, ux)
-    const kind = dwStyle || gnStyle ? 'dwarf' : elStyle ? 'elf' : S.style === 'south' || S.style === 'she' || S.style === 'vuf' || S.style === 'tos' || S.style === 'pirt' || S.style === 'etow' || S.style === 'dctm' || S.style === 'nall' ? 'south' : S.style === 'styria' || S.style === 'ondr' || S.style === 'okr' || S.style === 'buv' ? 'dark' : 'human'
+    const kind = dwStyle || gnStyle ? 'dwarf' : elStyle ? 'elf' : S.style === 'south' || S.style === 'she' || S.style === 'vuf' || S.style === 'tos' || S.style === 'pirt' || S.style === 'etow' || S.style === 'dctm' || S.style === 'nall' || S.style === 'jaka' || S.style === 'orda' ? 'south' : S.style === 'styria' || S.style === 'ondr' || S.style === 'okr' || S.style === 'buv' ? 'dark' : 'human'
     const D = th + 3.4 // глубина башни поперёк стены
     const rd = gateRoad(cx, cz, nx, nz)
     const pw = gateSpan(ux, uz, nx, nz, rd, D / 2)
@@ -3453,7 +3474,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true })
     const m = new THREE.InstancedMesh(geo, mat, list.length)
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
-    const greensOf = S.style === 'styria' || S.style === 'ondr' ? ['#30442a', '#3d5232', '#263a24'] : S.style === 'dctm' || S.style === 'nall' ? ['#7a7a42', '#6e7238', '#8a8648'] : S.style === 'etow' || S.style === 'pirt' ? ['#427e38', '#528e40', '#366c32'] : S.style === 'south' || S.style === 'she' || S.style === 'vuf' || S.style === 'tos' ? ['#6a8440', '#7c8f45', '#5d7a3a'] : ['#4f8038', '#5f9040', '#3f7234', '#6f9a44']
+    const greensOf = S.style === 'styria' || S.style === 'ondr' ? ['#30442a', '#3d5232', '#263a24'] : S.style === 'dctm' || S.style === 'nall' || S.style === 'orda' ? ['#7a7a42', '#6e7238', '#8a8648'] : S.style === 'etow' || S.style === 'pirt' || S.style === 'noks' ? ['#427e38', '#528e40', '#366c32'] : S.style === 'south' || S.style === 'she' || S.style === 'vuf' || S.style === 'tos' || S.style === 'jaka' ? ['#6a8440', '#7c8f45', '#5d7a3a'] : ['#4f8038', '#5f9040', '#3f7234', '#6f9a44']
     list.forEach((q, i) => {
       const w = q.h * (t ? 0.8 + R() * 0.3 : 0.85 + R() * 0.45)
       Q.setFromAxisAngle(UP, R() * 6.28)
@@ -3765,8 +3786,20 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   labels.visible = false
   const labelCache = new Map<string, { sp: THREE.Sprite; name: string; tex: THREE.Texture; mat: THREE.SpriteMaterial }>()
   const setPlaces = (list: CityPlace[]): void => {
+    const merged: CityPlace[] = hasPlanMarks
+      ? [
+          ...list.filter((q) => !q.id.startsWith('city-') || (plan.landmarks ?? []).some((l) => l.b === q.building && l.name === q.name)),
+          ...(plan.landmarks ?? [])
+            .filter((l) => !list.some((q) => q.id.startsWith('city-') && q.building === l.b && q.name === l.name))
+            .map((l, idx) => {
+              const at = monAt.get(l.b)
+              const ctr: P2 = at ? [at.x, at.z] : blds[l.b] ? centerOf(blds[l.b].r) : center
+              return { id: `plan-lm-${idx}`, name: l.name, x: ctr[0] * k, y: ctr[1] * k, building: l.b }
+            })
+        ]
+      : list
     const seen = new Set<string>()
-    for (const q of list) {
+    for (const q of merged) {
       seen.add(q.id)
       const old = labelCache.get(q.id)
       if (old && old.name === q.name) continue
