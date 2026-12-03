@@ -81,6 +81,7 @@ for (const st of W.states) {
   const colors = () => [her[0] ?? b.color, rnd() < 0.5 ? her[1] ?? '#d8c48a' : pick(['#e8e2d0', '#1c1c1c', '#c8a040', '#7a1a1a', '#284a7a'])]
 
   const companies = [], formations = []
+  const independentStrength = new Map()
   let cn = 0, fn = 0
   const newCompany = (t) => {
     const [a] = wpick(areaW.length ? areaW.map((x) => [x, x[1]]) : [[[null, 1], 1]])
@@ -130,6 +131,7 @@ for (const st of W.states) {
     for (let i = 0; i < nb; i++) bats.push(battalion(mixFor(kind), i, cap < 3 ? cap : 6))
     const f = { id: `f${++fn}`, level: 'regiment', name: title, children: bats.map((x) => x.id), cmd: cmd(), lore, colors: colors(), base: null, kind }
     formations.push(f)
+    if (AL?.independent) independentStrength.set(f.id, men)
     return f
   }
   const genericName = (i) => `${ORDINAL[i % ORDINAL.length]} ${ladder.regiment} «${EPITHETS[hash(st.id + i) % EPITHETS.length]}»`
@@ -205,6 +207,25 @@ for (const st of W.states) {
     usedT.add(t.id)
   }
 
+  // Для независимых отрядов численность берётся из лора после распределения уставов.
+  if (AL?.independent) {
+    const byCompany = new Map(companies.map((c) => [c.id, c]))
+    const byFormation = new Map(formations.map((f) => [f.id, f]))
+    for (const regiment of regiments) {
+      const troops = regiment.children.flatMap((id) => byFormation.get(id).companies.map((cid) => byCompany.get(cid)))
+      const generated = troops.reduce((sum, c) => sum + c.men, 0)
+      const target = independentStrength.get(regiment.id)
+      let seen = 0, assigned = 0
+      for (const company of troops) {
+        seen += company.men
+        const next = Math.floor(target * seen / generated)
+        company.men = next - assigned
+        assigned = next
+      }
+      totalMen += target - generated
+    }
+  }
+
   // ---- места базирования: гвардия у столицы, строевые — в городах и крепостях у границ, ополчение — в глубине ----
   const RANK = { capital: 6, city: 5, castle: 4, port: 4, town: 3, temple: 2, tower: 2, fishing: 1, village: 1 }
   const own = new Set(provs.map((p) => p.id))
@@ -235,7 +256,17 @@ for (const st of W.states) {
     used.set(best.id, (used.get(best.id) ?? 0) + 1)
     return best.id
   }
-  for (const r of regiments) r.base = place(r.kind, r.name)
+  for (const r of regiments) {
+    const settlement = AL?.bases?.[r.name]
+    if (!settlement) {
+      r.base = place(r.kind, r.name)
+      continue
+    }
+    const base = provs.find((p) => p.name === settlement)
+    if (!base) throw new Error(`База ${settlement} для ${r.name} отсутствует в ${name}`)
+    r.base = base.id
+    used.set(base.id, (used.get(base.id) ?? 0) + 1)
+  }
   // гарнизоны: если городов больше, чем полков, батальоны (кроме первого) расходятся по ближним свободным городам
   const provById = new Map(provs.map((p) => [p.id, p]))
   const spare = provs.filter((p) => rank(p) >= 3 && !used.has(p.id))
@@ -295,7 +326,7 @@ for (const st of W.states) {
 
   // корпуса и армии: зонтики лора — армии со своими полками (база — столица);
   // остальные полки — корпуса по сторонам света от столицы
-  for (const e of mine.filter((x) => childrenOf(x.id).length)) {
+  for (const e of mine.filter((x) => !AL?.independent && childrenOf(x.id).length)) {
     const kids = regiments.filter((r) => r.parent === e.id)
     const a = { id: `f${++fn}`, level: 'army', name: e.base.name, children: wrap(kids).map((r) => r.id), cmd: cmd(), lore: e.id, colors: colors(), base: capProv?.id ?? pick(provs).id }
     formations.push(a); roots.push(a.id)
@@ -304,7 +335,7 @@ for (const st of W.states) {
   const units = wrap(regiments.filter((r) => r.parent !== 'done'))
   const gcorps = units.filter((u) => u.level === 'corps')
   const free = units.filter((u) => u.level === 'regiment')
-  if (units.length > 3) {
+  if (!AL?.independent && units.length > 3) {
     let corps = free
     if (free.length > 3) {
     corps = []

@@ -1,5 +1,5 @@
 import logoUrl from './assets/logo.webp'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore, type View } from './store'
 import { KINDS, KIND_ORDER } from './constants'
 import { MapView } from './components/MapView'
@@ -13,14 +13,18 @@ import { TurnButton } from './components/Turn'
 import { CodexView, StatesView } from './components/Codex'
 import { SettingsView } from './components/Settings'
 import { Icon, type IconName } from './components/Icon'
+import './workspace.css'
 
-const NAV: { view: View; label: string; icon: IconName }[] = [
+type Destination = { view: View; label: string; icon: IconName }
+
+const WORLD: Destination[] = [
   { view: 'map', label: 'Карта', icon: 'map' },
   { view: 'states', label: 'Государства', icon: 'crown' },
   { view: 'battle', label: 'Сражение', icon: 'sword' },
-  { view: 'market', label: 'Рынок', icon: 'balance' },
-  ...KIND_ORDER.map((k) => ({ view: k as View, label: KINDS[k].plural, icon: KINDS[k].icon }))
+  { view: 'market', label: 'Рынок', icon: 'balance' }
 ]
+const REFERENCE: Destination[] = KIND_ORDER.map((kind) => ({ view: kind, label: KINDS[kind].plural, icon: KINDS[kind].icon }))
+const SETTINGS: Destination = { view: 'settings', label: 'Настройки', icon: 'gear' }
 
 export default function App() {
   const world = useStore((s) => s.world)
@@ -33,8 +37,10 @@ export default function App() {
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
   const masterMode = useStore((s) => s.masterMode)
-  // на телефоне меню выезжает сбоку по кнопке
   const [navOpen, setNavOpen] = useState(false)
+  const navToggle = useRef<HTMLButtonElement>(null)
+  const navClose = useRef<HTMLButtonElement>(null)
+  const main = useRef<HTMLElement>(null)
 
   useEffect(() => {
     load()
@@ -56,70 +62,99 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  useEffect(() => {
+    if (!navOpen) return
+    navClose.current?.focus()
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return
+      event.stopImmediatePropagation()
+      closeNavigation()
+    }
+    window.addEventListener('keydown', closeOnEscape, true)
+    return () => window.removeEventListener('keydown', closeOnEscape, true)
+  }, [navOpen])
+
+  function closeNavigation(): void {
+    setNavOpen(false)
+    navToggle.current?.focus()
+  }
+
+  function destination(item: Destination) {
+    const active = view === item.view
+    return (
+      <button
+        key={item.view}
+        type="button"
+        className={`nav-item ${active ? 'active' : ''}`}
+        title={item.label}
+        aria-label={item.label}
+        aria-current={active ? 'page' : undefined}
+        onClick={() => {
+          setView(item.view)
+          setNavOpen(false)
+          if (navOpen) main.current?.focus({ preventScroll: true })
+        }}
+      >
+        <Icon name={item.icon} size={19} />
+        <span>{item.label}</span>
+      </button>
+    )
+  }
+
   if (!world) return <div className="splash">Gleuderoff</div>
 
   return (
-    <div className={`app ${masterMode ? '' : 'player-mode'} ${navOpen ? 'nav-open' : ''}`}>
-      <button className="nav-burger" onClick={() => setNavOpen(!navOpen)} aria-label="Меню">
+    <div className={`app workspace ${masterMode ? '' : 'player-mode'} ${navOpen ? 'nav-open' : ''}`}>
+      <button ref={navToggle} type="button" className="nav-burger" onClick={() => setNavOpen(true)} aria-label="Открыть меню" aria-controls="workspace-navigation" aria-expanded={navOpen}>
         <span />
         <span />
         <span />
       </button>
-      <div className="nav-backdrop" onClick={() => setNavOpen(false)} />
-      <nav className="sidebar">
+      <div className="nav-backdrop" aria-hidden="true" onClick={closeNavigation} />
+      <nav id="workspace-navigation" className="sidebar" aria-label="Разделы Gleuderoff">
         <div className="brand">
           <img className="brand-logo" src={logoUrl} alt="" />
           <span className="brand-name">Gleuderoff</span>
+          <button ref={navClose} type="button" className="workspace-nav-close" onClick={closeNavigation} aria-label="Закрыть меню">
+            <Icon name="x" size={19} />
+          </button>
         </div>
         <div className="nav-items">
-          {NAV.map((n) => (
-            <button
-              key={n.view}
-              className={`nav-item ${view === n.view ? 'active' : ''}`}
-              title={n.label}
-              onClick={() => {
-                setView(n.view)
-                setNavOpen(false)
-              }}
-            >
-              <Icon name={n.icon} />
-              <span>{n.label}</span>
-            </button>
-          ))}
+          <div className="workspace-nav-group" role="group" aria-label="Мир">
+            <span className="workspace-nav-label" aria-hidden="true">Мир</span>
+            {WORLD.map(destination)}
+          </div>
+          <div className="workspace-nav-group" role="group" aria-label="Справочник">
+            <span className="workspace-nav-label" aria-hidden="true">Справочник</span>
+            {REFERENCE.map(destination)}
+          </div>
         </div>
         <div className="nav-bottom">
           <TurnButton />
           <div className="undo-row">
-            <button onClick={undo} disabled={!canUndo} title="Отменить (Ctrl+Z)">
+            <button type="button" onClick={undo} disabled={!canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить">
               <Icon name="undo" size={16} />
             </button>
-            <button onClick={redo} disabled={!canRedo} title="Повторить (Ctrl+Y)">
+            <button type="button" onClick={redo} disabled={!canRedo} title="Повторить (Ctrl+Y)" aria-label="Повторить">
               <Icon name="redo" size={16} />
             </button>
-            <span className={`save-state ${saveState}`}>
+            <span className={`save-state ${saveState}`} role="status">
               {{ saved: 'Сохранено', dirty: 'Есть правки', saving: 'Сохраняю…', error: 'Ошибка сохранения' }[saveState]}
             </span>
           </div>
-          <button
-            className={`nav-item ${view === 'settings' ? 'active' : ''}`}
-            onClick={() => {
-              setView('settings')
-              setNavOpen(false)
-            }}
-          >
-            <Icon name="gear" />
-            <span>Настройки</span>
-          </button>
+          {destination(SETTINGS)}
         </div>
       </nav>
-      <main className="main">
+      <main ref={main} className="main" tabIndex={-1}>
         <div className="main-view">
           {view === 'map' && (
             <>
               <MapView />
               <MapToolbar />
-              <MapModeBar />
-              <LayersPanel />
+              <div className="map-options">
+                <MapModeBar />
+                <LayersPanel />
+              </div>
               <Inspector />
             </>
           )}

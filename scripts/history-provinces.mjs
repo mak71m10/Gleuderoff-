@@ -17,6 +17,8 @@ import { HOUSES } from './lore/empire.mjs'
 import { ARMIES as EMPIRE_ARMIES, BATTLES as EMPIRE_BATTLES } from './lore/battles.mjs'
 import { ARGUS_ARMIES, ARGUS_BATTLES, ARGUS_REBELS, PRINCIPALITIES } from './lore/argus.mjs'
 import { REPUBLIC_ARMIES, REPUBLIC_BATTLES, UPRISINGS, liberation } from './lore/republic.mjs'
+import { jakaArmies } from './jaka-detail.mjs'
+import { yataganArmies } from './yatagan-detail.mjs'
 
 const BATTLES = [...EMPIRE_BATTLES, ...ARGUS_BATTLES, ...REPUBLIC_BATTLES]
 const ARMIES = [...EMPIRE_ARMIES, ...ARGUS_ARMIES, ...REPUBLIC_ARMIES]
@@ -631,6 +633,7 @@ world.armies = ARMIES.map((a) => {
 })
 
 // векторные участки карты мира больше не нужны — их заменили провинции
+world.armies.push(...jakaArmies(D), ...yataganArmies(D))
 world.regions = world.regions.filter((r) => r.mapId !== 'world')
 writeFileSync(WORLD, JSON.stringify(world, null, 1))
 const changes = provs.reduce((s, p) => s + p.owners.length - 1, 0)

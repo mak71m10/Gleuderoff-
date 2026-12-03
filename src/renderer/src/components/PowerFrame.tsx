@@ -19,10 +19,14 @@ export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
   | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road' | 'parishes'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 export const HOW: Record<PowerKind, string> = {
+  stipend: 'Сёгун командует легионами, пока хватает 65 коку зерна. Ниже этой границы амбарами и пайками распоряжается сиккэн.',
+  khutba: 'Диван сохраняет власть, пока имя шейха читают на шести кафедрах из девяти. Военные беки получают долю налогов только за службу.',
+  dryMeasure: 'Силу клана определяет его самый малый запас: вода, корм или обоз. Правит клан с наибольшей подтверждённой мерой.',
+  mandate: 'Хранитель ведёт общий сбор, пока ни одна из трёх служб не провалила две сверки подряд.',
   council: 'Правителя выбирает совет рода кругами: кто набрал нужное число голосов, тот и правит.',
   stavka: 'У каждого генерала столько голоса, сколько сабель ему присягнуло; добыча набегов двигает власть.',
   ting: 'Девять Седых выбирают конунга Круга; вызвать его может любой хёвдинг, если за вызов положат три камня.',
