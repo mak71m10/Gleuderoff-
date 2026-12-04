@@ -8,7 +8,8 @@ const args = process.argv.slice(2)
 const local = args[0] === 'qwen'
 if (local) args.shift()
 const NAME = local ? 'Qwen' : 'DeepSeek'
-const MODEL = 'qwen3.8:27b'
+// 27B (17 ГБ) не помещалась в 16 ГБ памяти этого ПК и не отвечала — с 04.12.2026 работает 8B (~5 ГБ, модели на E:\Ollama\models)
+const MODEL = process.env.QWEN_MODEL || 'qwen3:8b'
 const INVITATION = 'Приглашение на собеседование'
 const INTERVIEW = `Собеседование: ${NAME}`
 const statusPath = path.join(BOX, '..', 'статус.json')
@@ -23,10 +24,11 @@ async function ask(text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: MODEL, stream: false, think: false, keep_alive: '30s',
-        options: { num_ctx: 4096, num_predict: 1000 },
+        // num_gpu: 0 — на R9 380 (Vulkan) Ollama выдаёт мусор из иероглифов; на процессоре ~2,5 ток/с, но верно
+        options: { num_ctx: 4096, num_predict: 1000, num_gpu: 0 },
         messages: [{ role: 'system', content: 'Ты редактор офиса Gleuderoff. Пиши по-русски. Приводи основания из поручения, помечай нехватку данных и не заявляй о выполненных командах.' }, { role: 'user', content: text }],
       }),
-      signal: AbortSignal.timeout(600_000),
+      signal: AbortSignal.timeout(900_000),
     })
     const result = await response.json()
     if (!response.ok) throw new Error(`Ollama (HTTP ${response.status}): ${result.error || 'запрос отклонён'}`)
