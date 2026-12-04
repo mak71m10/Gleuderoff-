@@ -7,6 +7,7 @@ const path = require('path')
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('-'))
 const outArg = process.argv.find((a) => a.startsWith('--out='))
+const TIMES = process.argv.includes('--times')
 const OUT = outArg ? outArg.slice(6) : path.join(__dirname, '..', 'source-maps', 'shots')
 if (!args.length) {
   console.log('Использование: npx electron scripts/city-shoot.cjs [--out=dir] <slug1> <slug2> ...')
@@ -116,9 +117,45 @@ app.whenReady().then(async () => {
     if (info3d.ok) {
       const img3d = await win.webContents.capturePage()
       fs.writeFileSync(path.join(OUT, `${slug}-3d.png`), img3d.toPNG())
+      if (TIMES) {
+        const setDayBtn = async (label) => {
+          await win.webContents.executeJavaScript(`new Promise((res) => {
+            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${label}');
+            if (btn) btn.click();
+            setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(res)), 750);
+          })`)
+        }
+        await setDayBtn('Вечер')
+        fs.writeFileSync(path.join(OUT, `${slug}-3d-evening.png`), (await win.webContents.capturePage()).toPNG())
+        await setDayBtn('Ночь')
+        fs.writeFileSync(path.join(OUT, `${slug}-3d-night.png`), (await win.webContents.capturePage()).toPNG())
+
+        // Крупные планы ключевых ориентиров (днём и ночью) для проверки деталей и свечения
+        const closeShots = await win.webContents.executeJavaScript(`(() => {
+          const c = window.__city3d;
+          const lms = c?.plan?.landmarks || [];
+          return lms.slice(0, 3).map((l, idx) => ({ idx, b: l.b, name: l.name, top: c.city.buildingTop(l.b) })).filter(x => x.top);
+        })()`)
+        for (const lm of closeShots.slice(0, 3)) {
+          await setDayBtn('День')
+          await win.webContents.executeJavaScript(`new Promise((res) => {
+            const c = window.__city3d;
+            const [tx, ty, tz] = ${JSON.stringify(lm.top)};
+            const gy = c.city.heightAt(tx, tz);
+            const midY = gy + Math.max(4, (ty - gy) * 0.45);
+            c.orbit.target.set(tx, midY, tz);
+            c.cam.position.set(tx + 46, Math.max(gy + 26, ty + 16), tz + 54);
+            c.orbit.update();
+            requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 250)));
+          })`)
+          fs.writeFileSync(path.join(OUT, `${slug}-3d-lm${lm.idx}-day.png`), (await win.webContents.capturePage()).toPNG())
+          await setDayBtn('Ночь')
+          fs.writeFileSync(path.join(OUT, `${slug}-3d-lm${lm.idx}-night.png`), (await win.webContents.capturePage()).toPNG())
+        }
+      }
     }
     const dt = ((Date.now() - t0) / 1000).toFixed(1)
-    console.log(`${slug}: ${dt}с | 3D=${info3d.ok ? 'ок' : 'таймаут'} camY=${info3d.camY} gndY=${info3d.groundY} | ошибок консоли: ${errors.length}`)
+    console.log(`${slug}: ${dt}с | 3D=${info3d.ok ? 'ок' : 'таймаут'} camY=${info3d.camY} gndY=${info3d.groundY} | ошибок консоли: ${errors.length}${errors.length ? ' [' + errors[0] + ']' : ''}`)
   }
   app.quit()
 })

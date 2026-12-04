@@ -42,6 +42,12 @@ import easttowerLore from './lore/easttower.mjs'
 import ondarLore from './lore/ondar.mjs'
 import piratesLore from './lore/pirates.mjs'
 import wastelandLore from './lore/wasteland.mjs'
+import noksvordLore from './lore/noksvord.mjs'
+import ordaLore from './lore/orda.mjs'
+import jakaLore from './lore/jaka.mjs'
+import { applyJakaDetail } from './jaka-detail.mjs'
+import yataganLore from './lore/yatagan.mjs'
+import { applyYataganDetail } from './yatagan-detail.mjs'
 import bezdnaLore from './lore/bezdna.mjs'
 import boletariaLore from './lore/boletaria.mjs'
 import magnoliaLore from './lore/magnolia.mjs'
@@ -115,7 +121,11 @@ const E = (id, kind, name, f = {}) => {
       ...(f.sky ? { sky: f.sky } : {}),
       ...(f.threads ? { threads: f.threads } : {}),
       ...(f.hoard ? { hoard: f.hoard } : {}),
-      ...(f.oases ? { oases: f.oases } : {})
+      ...(f.oases ? { oases: f.oases } : {}),
+      ...(f.mandate ? { mandate: f.mandate } : {}),
+      ...(f.dryMeasure ? { dryMeasure: f.dryMeasure } : {}),
+      ...(f.khutba ? { khutba: f.khutba } : {}),
+      ...(f.stipend ? { stipend: f.stipend } : {})
     },
     history: [],
     from: f.from ?? null,
@@ -264,9 +274,15 @@ easttowerLore({ E, Y, world })
 ondarLore({ E, Y, world })
 piratesLore({ E, Y, world })
 wastelandLore({ E, Y, world })
+noksvordLore({ E, Y, world })
+ordaLore({ E, Y, world })
+jakaLore({ E, Y, world })
+yataganLore({ E, Y, world })
 familiesLore({ E, Y, entries })
 world.entries = [...world.entries.filter((e) => !e.id.startsWith('lore-')), ...entries]
 geo({ world })
+applyJakaDetail(world, Y)
+applyYataganDetail(world, Y)
 
 // Календарь: настоящее время лора и эпохи
 Object.assign(world.calendar, {

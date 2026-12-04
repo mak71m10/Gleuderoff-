@@ -15,6 +15,14 @@
       "name": "web-build",
       "url": "http://localhost:5200",
       "port": 5200
+    },
+    {
+      "name": "office",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/office/server.mjs"
+      ],
+      "port": 5300
     }
   ]
 }

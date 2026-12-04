@@ -1,0 +1,2187 @@
+WARNING: proceeding, even though we could not create PATH aliases: Недостаточно места на диске. (os error 112)
+Reading prompt from stdin...
+2026-11-29T06:33:15.830788Z ERROR codex_models_manager::manager: failed to load models cache: EOF while parsing a value at line 1 column 0
+2026-11-29T06:33:16.067343Z ERROR codex_models_manager::manager: failed to write models cache: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:16.080834Z ERROR codex_models_manager::manager: failed to write models cache: Недостаточно места на диске. (os error 112)
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a22602-0335-7603-9493-db13b63eec08
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Нужна помощь Claude или Gemini — пиши письмо.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или Claude (страны, мир). Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Claude, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Claude (задача 6 на доске): Портреты: нарисуй все листы 05-волна-а
+
+Проба с листом 01 удалась — теперь рисуешь сам. Возьми docs/портреты-chatgpt/05-волна-а.md. Для каждого раздела «Лист NN» нарисуй картинку своим инструментом рисования по блоку text, без изменений. Каждый лист скопируй в свою копию: docs/портреты-chatgpt/листы/05-волна-а/лист-NN.png (номер с двумя цифрами, как в разделе). После каждого листа посмотри на него (view_image). Перерисуй, если есть хоть что-то из этого: подписи, буквы, рамки; не 4 ячейки; в ячейке два человека; лицо не северноевропейское; предмет во рту или на лице; лицо обрезано краем. Не больше двух перерисовок на лист — потом оставь лучший вариант и запиши в отчёт. Если упрёшься в лимит рисования, напиши, сколько листов успел: продолжишь с того же места. Нарезку, мир и коммит не трогай — режет Claude. В отчёте: сколько листов готово, какие перерисованы и почему, какие плохие.
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+2026-11-29T06:33:16.461700Z ERROR codex_models_manager::manager: failed to load models cache: EOF while parsing a value at line 1 column 0
+2026-11-29T06:33:16.719083Z ERROR codex_models_manager::manager: failed to write models cache: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:17.069288Z ERROR codex_rollout::recorder: rollout writer failed for C:\Users\mak71\.codex\sessions\2026\11\29\rollout-2026-11-29T08-33-16-01a22602-0335-7603-9493-db13b63eec08.jsonl; buffered rollout items will be retried: Недостаточно места на диске. (os error 112); error_kind=StorageFull; raw_os_error=Some(112)
+2026-11-29T06:33:17.236233Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:18.381398Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:19.160210Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:19.911128Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:21.729725Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:21.746108Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:21.984077Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:33:23.878343Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+codex
+Прочитаю офисные правила и промпты, затем применю навык imagegen. Каждый лист проверю сразу после генерации.
+2026-11-29T06:33:23.895164Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:26.629365Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:26.745941Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'docs/портреты-chatgpt/05-волна-а.md'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'E:/Проект Gleuderoff/AGENTS.md'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'C:/Users/mak71/.codex/skills/.system/imagegen/SKILL.md'" in E:\Gleuderoff-codex
+2026-11-29T06:33:37.092709Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ succeeded in 0ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты работаешь вместе с Claude и Gemini. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Твой участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить — это делает Claude. Пиши скрипты.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Нужна помощь Claude или Gemini — `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+2026-11-29T06:33:37.166527Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ succeeded in 0ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+2026-11-29T06:33:37.218893Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ succeeded in 0ms:
+# Волна А
+
+Отправляйте по одному запросу из блока `text`. Для каждого следующего листа той же страны можно приложить предыдущий как образец палитры и мазка. Сохраняйте PNG этой пачки в отдельной папке как `лист-01.png`, `лист-02.png` и далее. ID идут по ячейкам, «—» скрипт пропускает.
+
+| Страна | Портретов | Листы |
+|---|---:|---|
+| Церковь Тьмы | 30 | 01–08 |
+| Великая Восточная Башня | 28 | 09–15 |
+| О'Ндар Хаэль | 28 | 16–22 |
+| Пираты | 28 | 23–29 |
+| Пустошь Наллы | 26 | 30–36 |
+
+```powershell
+node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/05-волна-а.md
+```
+
+## Лист 01
+
+ID по порядку: `ct-ash` `ct-salt` `ct-mute` `ct-night`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Отец Пепла. 68 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Измождённый старый жрец. Лицо вымазано серым пеплом, руки в саже, простая чёрная ряса. В руке полумаска, суровый ревностный взгляд.
+2. Мать Соль. 63 года. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Старая жрица с побелевшими от соли кончиками пальцев. Серебро на концах рогов, кристаллы соли на подоле чёрной рясы с капюшоном. Спокойная властность.
+3. Молчальник. 60 лет. Орк: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Могучий молчаливый жрец со шрамом у плотно сжатых губ. Крупные костяшки лежат на деревянной ширме, тёмный шерстяной плащ.
+4. Четвёртая Ночь. Фигура целиком скрыта за расписной кожаной ширмой. Видны только женский силуэт за ширмой и одна рука с глиняной чашкой воды. Лицо полностью скрыто.
+```
+
+## Лист 02
+
+ID по порядку: `ct-hadiya` `ct-nura` `ct-merak` `ct-grum`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Хадия Морр. 61 год. Европейские черты, сильный пустынный загар, тёмные волосы. Жилистая водоноска в платке с деревянным коромыслом и двумя кожаными бурдюками. Добрые усталые глаза.
+2. Нура Морр. 54 года. Европейские черты, сильный пустынный загар, тёмные волосы. Полная ворчливая женщина в коричневой шали зашивает кожаный бурдюк большой иглой. Беспокойный взгляд.
+3. Мерак Полутень. 49 лет. Полуэльф: европейские черты и слегка заострённые уши. Худой секретарь с чернилами на губах и обгрызенным пером. Чёрная ряса писца, тяжёлая печать в руке, настороженный взгляд.
+4. Грум Каменноручий. 53 года. Голиаф: массивное сложение, пятнистая каменно-серая кожа с тёмными узорами, бритая голова. Каменотёс-великан в кожаном фартуке держит глыбу чёрного мрамора. Позади меловой рисунок ступенчатого храма.
+```
+
+## Лист 03
+
+ID по порядку: `ct-vetria` `ct-yuvin` `ct-hakim` `ct-damir`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ветрия. 38 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Бритоголовая женщина с чёрной лентой на горле, в тёмном облачении исповедницы. Мягкая холодная улыбка.
+2. Ювин. 42 года. Гном небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Крошечный лекарь с линзой на ремешке и закатанными рукавами. Держит занозу пинцетом, нервничает.
+3. Хаким. 64 года. Европейские черты, сильный пустынный загар, тёмные волосы. Старый горбатый водонос с беззубой улыбкой. Латаная ряса и медный ковш.
+4. Дамир. 12 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Юный служка с оттопыренными ушами, чёрной нитью на запястье и связкой свечей. Испуганный взгляд.
+```
+
+## Лист 04
+
+ID по порядку: `ct-ezra` `ct-sihra` `ct-varg` `ct-yasim`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Эзра Кальм. 59 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Грузный трактирщик в засаленном фартуке считает на толстых пальцах. Позади ряд сапог, взгляд проницательный.
+2. Сихра Вдова. 66 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Пожилая плакальщица с откинутой чёрной вуалью и горстью соли на раскрытой ладони. Скорбное лицо.
+3. Варг Кесс. 48 лет. Полуорк: зеленовато-серая кожа, небольшие нижние клыки, тяжёлое надбровье. Караванный капитан со сломанным клыком под медным колпачком. Начищенные сапоги, дорожный плащ, кривой меч, уверенный взгляд.
+4. Ясим Песчаная. 82 года. Европейские черты, сильный пустынный загар, тёмные волосы. Очень старая слепая провидица с молочно-белыми глазами. Из-под платка выглядывает маленькая живая ящерица. Костяные амулеты.
+```
+
+## Лист 05
+
+ID по порядку: `ct-lilit` `ct-oren` `ct-nerea` `ct-treas`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Лилит Ашер. 35 лет. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Хозяйка танцевального дома с выкрашенными в алый цвет рогами. Громко смеётся, шёлковая шаль до подбородка, золотые серьги.
+2. Орен Каз. 55 лет. Дварф: низкий рост, широкие плечи, крупный нос, тяжёлое надбровье. Инженер колодцев с длинной бородой, заправленной за пояс. Моток верёвки через плечо, детали деревянного ворота.
+3. Нерея Чешуя. 41 год. Людоящерица: ящероподобная голова, серо-зелёная чешуя, без волос. Рыбачка с ожерельем из рыбьих позвонков и сетью через плечо. Позади ночное море.
+4. Фитц Гарронт. 57 лет. Гном небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Лысый казначей в хорошем тёмном кафтане. Костяные счёты и две книги учёта, подозрительный взгляд.
+```
+
+## Лист 06
+
+ID по порядку: `ct-keeper` `ct-tessa` `ct-morvein` `ct-ssarr`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Абу Нур. 78 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Старый слепой учёный читает пальцами выпуклые буквы в огромной чёрной книге. Безмятежное лицо.
+2. Тесса Ройн. 31 год. Североевропейские черты и светлая обветренная кожа. Бледная светловолосая воительница в потёртой имперской кожаной броне с выскобленным орлом. Короткий меч, суровый взгляд.
+3. Морвейн Ис’Каэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Древняя жрица с белой косой до колен в чёрной шёлковой рясе. Приподняла палец, словно собирается шепнуть.
+4. Ссарр Медный. 63 года. Драконорождённый: драконья голова и металлическая чешуя, без волос. Весёлый жрец с медной чешуёй и зелёной патиной по краям чешуек. Широко улыбается, благословляя каменный блок.
+```
+
+## Лист 07
+
+ID по порядку: `ct-elder` `ct-karim` `ct-asiya` `ct-nassir`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Староста Умар. 70 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Деревенский староста-жрец в простом облачении, с посохом из пальмового дерева. Ворчливый вид.
+2. Брат Карим. 37 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Полный добродушный с виду паломник с чётками из финиковых косточек и корзиной сладостей. Тёплая улыбка, холодные глаза.
+3. Асия Хадуд. 42 года. Европейские черты, сильный пустынный загар, тёмные волосы. Женщина с проседью в тёмных волосах, старым шрамом от ножа на раскрытой ладони и рваным пустынным плащом. Тревога во взгляде.
+4. Нассир ибн Ваэль. 44 года. Европейские черты, сильный пустынный загар, тёмные волосы. Чужеземный посланник с бородой, выкрашенной хной. Богатый шёлк, перстни, маленький сундук золота.
+```
+
+## Лист 08
+
+ID по порядку: `ct-tarik` `ct-girta` `—` `—`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Тарик Ржавый. 33 года. Европейские черты, сильный пустынный загар, тёмные волосы. Торговец камнем в кожаных перчатках с ржавыми пятнами. Позади верблюды, на лице жадная весёлая улыбка.
+2. Гирта Сажа. 29 лет. Дварфийка: низкий рост, широкие плечи, крупный нос, тяжёлое надбровье. Без бороды. Шахтёрка с короткими опалёнными волосами и сажей на щеках. Щурится от света, в руке закрытая фляга.
+3. Пустая ячейка, однотонный тёмно-серый фон.
+4. Пустая ячейка, однотонный тёмно-серый фон.
+```
+
+## Лист 09
+
+ID по порядку: `et-sennet` `et-ilvara` `et-maro` `et-tessel`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Сеннет Спящий. 29 лет. Южноевропейские черты и загорелая оливковая кожа. Молодой провидец с припухшими веками, смолой на пальцах и дымящимся кадилом. Тёмно-фиолетовая студенческая мантия, мягкая угрожающая улыбка.
+2. Ильвара Кесс. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Пожилая астрономка с короткими серебристыми волосами и медным визирным кольцом на большом пальце. Синяя мантия с высоким воротом, суровый взгляд.
+3. Маро Тидел. 48 лет. Полуэльф: европейские черты и слегка заострённые уши. Обветренный босой провидец в грубой льняной одежде. Фляжка морской воды на шее, ветер треплет волосы.
+4. Тессель Орч. 51 год. Гномка небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Маленькая математик с тремя перьями за ухом и толстым сводом таблиц осадков под мышкой. Острый взгляд.
+```
+
+## Лист 10
+
+ID по порядку: `et-korin` `et-aurel` `et-nivia` `et-brann`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Корин Альбек. 46 лет. Южноевропейские черты и загорелая оливковая кожа. Учёный со старым следом кислотного ожога на щеке. Кожаный фартук поверх мантии, стеклянная реторта в руке.
+2. Аурель Долгий Взгляд. Островной эльф: европейские черты, длинные заострённые уши, высокое стройное сложение. Древний эльф с одним помутневшим глазом смотрит в бронзовую трубу. Глубокий синий плащ.
+3. Нивия Солёная. 72 года. Южноевропейские черты и загорелая оливковая кожа. Широкоплечая громкоголосая женщина с длинной косой, в которой застряли водоросли. Ожерелье из раковин, обветренное лицо.
+4. Бранн Мерик. 71 год. Южноевропейские черты и загорелая оливковая кожа. Сутулый счетовод с мозолью и чернилами на пальце. Счёты, костяной жребий в пальцах.
+```
+
+## Лист 11
+
+ID по порядку: `et-oda` `et-hanna` `et-udo` `et-reslin`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ода Морвен. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Старуха задремала сидя. В белые волосы вплетены сухие стебельки полыни, на плечах серая шаль.
+2. Ханна Реттиг. 58 лет. Южноевропейские черты и загорелая оливковая кожа. Плотная громкоголосая пекарка с мукой на бровях. Рукава закатаны, под мышкой буханка.
+3. Удо Лодочник. 61 год. Южноевропейские черты и загорелая оливковая кожа. Смуглый загорелый лодочник, у которого недостаёт одного пальца. Моток верёвки, выгоревшая рубаха.
+4. Реслин Хольт. 65 лет. Южноевропейские черты и загорелая оливковая кожа. Худой бледный ректор в чёрной мантии. Маленькая линза на цепочке, кашляет.
+```
+
+## Лист 12
+
+ID по порядку: `et-mirta` `et-fenn` `et-karsa` `et-oll`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Мирта Коса. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Молодая рыбачка со старым шрамом от гарпуна на предплечье. Прямой взгляд, рыболовная сеть.
+2. Фенн Горшечник. 53 года. Южноевропейские черты и загорелая оливковая кожа. Гончар с засохшей глиной на пальцах постукивает по кувшину, прислушиваясь к звуку трещины.
+3. Карса Вельт. 47 лет. Североевропейские черты и светлая обветренная кожа. Строгая меняла в чёрном платье. На поясе весы для монет.
+4. Олль Старый. 79 лет. Южноевропейские черты и загорелая оливковая кожа. Очень старый рисовод в соломенной накидке опирается на мотыгу как на посох.
+```
+
+## Лист 13
+
+ID по порядку: `et-keeper` `et-liran` `et-dara` `et-rhem`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Эльва Тинь. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Худощавая хранительница записей с огромной книгой в кожаном переплёте. На пальцах чёрные чернила каракатицы.
+2. Старшина Лиран Ваор. Островной эльф: европейские черты, длинные заострённые уши, высокое стройное сложение. Прямой, несмотря на возраст, старшина с серпом за поясом. Простая некрашеная одежда, угрюмый взгляд.
+3. Дара Кольт. 38 лет. Южноевропейские черты и загорелая оливковая кожа. Высокая капитан стражи с копьём. Тёмно-синий стёганый доспех с латунными пуговицами-звёздами.
+4. Рем Альда. 44 года. Южноевропейские черты и загорелая оливковая кожа. Начальник гавани с заплетённой бородой и латунной подзорной трубой. Позади синий парус.
+```
+
+## Лист 14
+
+ID по порядку: `et-lia` `et-gart` `et-bodil` `et-pimm`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Лия Санти. 18 лет. Южноевропейские черты и загорелая оливковая кожа. Молодая студентка с обкусанными ногтями и рисунками углём на манжетах. Испуганный, решительный взгляд.
+2. Гарт Ойсен. 26 лет. Южноевропейские черты и загорелая оливковая кожа. Молчаливый коренастый служитель со старыми ожогами на руках несёт кувшин воды и отводит взгляд.
+3. Бодиль Тессмар. 56 лет. Южноевропейские черты и загорелая оливковая кожа. Грузная повариха с покрасневшими руками, половником и горшком бульона. Гордая улыбка.
+4. Пимм Заклёпка. 52 года. Гном небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Лысый мастер инструментов с тремя парами очков на лбу. Латунный квадрант и инструменты.
+```
+
+## Лист 15
+
+ID по порядку: `et-ingrid` `et-amadu` `et-ivo` `et-celeb`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ингрид Квит. 31 год. Североевропейские черты и светлая обветренная кожа. Проворная молодая женщина в серой северной шерстяной одежде и железной сеточке для волос. Запечатанное письмо.
+2. Амаду Сельян. 59 лет. Североевропейские черты и светлая обветренная кожа. Учтивый посланник в тёмно-синем тюрбане и шёлковом одеянии. На трости вращающийся шар.
+3. Иво Малый. 14 лет. Южноевропейские черты и загорелая оливковая кожа. Голодный мальчик-ученик считает на пальцах. На нём чужая мантия с плеча старшего.
+4. Келеб Санатарь. Островной эльф: европейские черты, длинные заострённые уши, высокое стройное сложение. Спокойный эльф-лекарь в сером фартуке с рядом пузырьков на поясе.
+```
+
+## Лист 16
+
+ID по порядку: `od-siareth` `od-nerys` `od-velka` `od-irhaal`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Сиарэт Ваэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Высокая королева с одиннадцатью белыми косами и шестью багряными нитями на запястьях. Заколка-корона из чёрного стекла, чёрно-багряное платье с высоким воротом, холодный настороженный взгляд.
+2. Нэрис Ваэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Тонкогубая принцесса со старыми следами ожогов на губах. Серебряная ложечка на цепочке, тёмное платье, недоверчивый взгляд.
+3. Вэлька Ис’Каэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Очень старая жрица с пепельно-тёмными глазами и мягкой улыбкой. Фиолетово-чёрное храмовое облачение, пояс с вышитыми именами.
+4. Ирхааль Ут-Мор. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Женщина с коротко остриженными в знак траура волосами. Серая нить на горле, простое серое платье, горькая гордость во взгляде.
+```
+
+## Лист 17
+
+ID по порядку: `od-thessra` `od-nimue` `od-ravena` `od-isvara`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Тессра Вельтаар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Жилистая охотница с тремя шрамами от когтей на щеке. Копьё и тёмно-зелёная кожаная одежда.
+2. Нимуэ Шаэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Матриарх-ныряльщица со светлыми следами соли на тёмной коже. Нити чёрного жемчуга, мокрые волосы.
+3. Равэна Квэн. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Матриарх-капитан в морском кафтане. Золотая серьга в виде якоря, волосы до плеч, широкая ухмылка.
+4. Исвара Оссар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Матриарх-отравительница в перчатках из кожи ската. Маленький зелёный пузырёк, спокойная опасная улыбка.
+```
+
+## Лист 18
+
+ID по порядку: `od-ildra` `od-yllia` `od-maelis` `od-sorre`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ильдра Нир’Ильт. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Стекольщица со старым ожогом на половине лица. На шее осколок чёрного зеркала, отсвет печи.
+2. Иллия Тэрис. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Близорукая астрологиня с бледной звездой, вытатуированной на веке. Сумка повитухи.
+3. Мэлис Зильрэ. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Пряха с исколотыми пальцами, в слишком нарядном для неё шёлковом платье. Усталые глаза.
+4. Сорре Аш’Ниэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Древняя судья, слепая на один глаз. На коленях чёрная доска с одиннадцатью крючками и красными нитями.
+```
+
+## Лист 19
+
+ID по порядку: `od-zayl` `od-iriss` `od-kaelen` `od-dreven`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Зайль Вельтаар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Старая королева-охотница верхом в седле. Выгоревшая кожаная одежда, взгляд с сожалением.
+2. Ирисс Ут-Мор. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Свергнутая королева сидит неподвижно, сложив руки на коленях. Простая серая рубаха, молчаливый взгляд.
+3. Каэлен Меч. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Бритоголовый молчаливый телохранитель с красной полосой поперёк лба. Два изогнутых клинка.
+4. Древен Безматеринский. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Широкоплечий кузнец с руками в саже. Из-под пояса чуть видна спрятанная нить, вызывающий взгляд.
+```
+
+## Лист 20
+
+ID по порядку: `od-saiva` `od-quilla` `od-vessa` `od-talin`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Сайва Ис’Каэр. 76 лет. Полуэльфийка: европейские черты и слегка заострённые уши. Молодая жрица с чуть зеленоватой кожей под слоем размазанной золы. Горящий взгляд.
+2. Квилла Оссар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Старая лекарка в чёрном фартуке. Считает пульс, рядом корзинка с пиявками.
+3. Весса Квэн. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Морская капитанша с выступившей на лице солью. Кривой обсидиановый нож, тёмные паруса позади.
+4. Талин Нир’Ильт. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Сутулый зеркальных дел мастер в кожаном нагруднике полирует замшей зеркало из чёрного обсидиана.
+```
+
+## Лист 21
+
+ID по порядку: `od-miraen` `od-ashka` `od-orrin` `od-hesk`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Мираэн Шаэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Молодая ловчиха жемчуга с жемчужной нитью в мокрых белых волосах. Любопытные глаза.
+2. Ашка Вельтаар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Командир ночной стражи с узкой чёрной повязкой на лице и двумя изогнутыми мечами за спиной.
+3. Орин Зильрэ. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Мягкий и робкий музыкант в шёлковой рубахе, с костяной флейтой.
+4. Хеск Аш’Ниэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Молодая хранительница записей с испачканными чернилами пальцами и мотком нити на локте.
+```
+
+## Лист 22
+
+ID по порядку: `od-liatar` `od-elatir` `od-morra` `od-nasha`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Лиат’Ар Изгнанница. Выветренная каменная статуя древней женщины держит оборванную нить. Лицо, руки и одежда высечены из камня. За статуей туман гавани.
+2. Элатир Пленный. Эльф с поверхности: светлая кожа, европейские черты, длинные заострённые уши, высокий и стройный. Пленный светлокожий эльф с поверхности. Светлые волосы с обрезанной косой, инструменты корабельного плотника.
+3. Морра Тэрис. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Круглолицая смеющаяся повитуха. Сумка с инструментами, за поясом письма.
+4. Наша Ут-Мор. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Девочка с ободранными коленями и нитью на мизинце. В руке метательный дротик.
+```
+
+## Лист 23
+
+ID по порядку: `pi-rocco` `pi-sabina` `pi-nando` `pi-gianni`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Рокко Морганти. 52 года. Южноевропейские черты и загорелая оливковая кожа. Грузный пиратский вожак в чужом кружевном воротнике. Кожаный нагрудный кошель с клочками карты, перстни, расчётливая улыбка.
+2. Сабина «Игла» Морганти. 25 лет. Южноевропейские черты и загорелая оливковая кожа. Молодая капитанша-фехтовальщица с тонким шрамом от уха до губы. Две рапиры и красный кушак.
+3. Нандо Квартирмейстер. 61 год. Южноевропейские черты и загорелая оливковая кожа. Сухощавый старый квартирмейстер с седой щетиной. Три счётных шнура с узелками на поясе.
+4. Красный Джанни. 74 года. Южноевропейские черты и загорелая оливковая кожа. Великан с рыжей бородой и красной повязкой на одном глазу. Абордажная сабля.
+```
+
+## Лист 24
+
+ID по порядку: `pi-marta` `pi-isabo` `pi-guccio` `pi-dina`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Марта «Чайный Зуб» Ферраро. 66 лет. Южноевропейские черты и загорелая оливковая кожа. Старая обветренная капитанша с потемневшими зубами чинит парус большой иглой.
+2. Изабо Ферраро. 32 года. Южноевропейские черты и загорелая оливковая кожа. Загорелая глава клана с татуировкой якоря на тыльной стороне ладони. Чёрный вдовий кушак.
+3. Гуччо Весло. 59 лет. Южноевропейские черты и загорелая оливковая кожа. Лысый старший гребец с огромными плечами, в руке колотушка для барабана.
+4. Дина Кормчая. 39 лет. Южноевропейские черты и загорелая оливковая кожа. Кормчая с короткой чёрной косой и слезящимися от соли глазами. Ручной лот на лине.
+```
+
+## Лист 25
+
+ID по порядку: `pi-bianca` `pi-lucia` `pi-tancred` `pi-olaf`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Бьянка Луката. 66 лет. Южноевропейские черты и загорелая оливковая кожа. Невысокая женщина в бессменном вдовьем платье с жемчужными пуговицами. Жёсткий взгляд.
+2. Лючия Луката. 24 года. Южноевропейские черты и загорелая оливковая кожа. Молодая женщина в старом перешитом траурном платье с жемчужными пуговицами. Понимающая улыбка.
+3. Танкред Цепной. 42 года. Полуэльф: европейские черты и слегка заострённые уши. Бывший галерный раб с пепельно-седой гривой и круговыми шрамами от кандалов. Оборванная цепь.
+4. Олаф Беглый. 35 лет. Североевропейские черты и светлая обветренная кожа. Северный дезертир с выбритым затылком и старым клеймом на лбу.
+```
+
+## Лист 26
+
+ID по порядку: `pi-gharza` `pi-mogu` `pi-pietro` `pi-benno`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Гхарза Клык. 33 года. Орчанка: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Огромная капитанша-орчанка с серебряным колпачком на левом клыке. Сидит на пороховой бочке, рядом топор.
+2. Могу Пушкарь. 56 лет. Орк: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Старый орк-пушкарь, глухой на одно ухо. Лицо в саже, в руках ядро.
+3. Пьетро Чайка. 64 года. Южноевропейские черты и загорелая оливковая кожа. Морщинистый рыбак курит трубку с крышечкой от дождя. Рядом весло.
+4. Бенно Нотарий. 70 лет. Южноевропейские черты и загорелая оливковая кожа. Худой старый судья в потёртой мантии из захваченного груза. Книга в обложке из промасленного полотна.
+```
+
+## Лист 27
+
+ID по порядку: `pi-carla` `pi-joris` `pi-bruno` `pi-zelda`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Карла Картограф. 47 лет. Гномка небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Гномка-картограф с лупой на медном держателе и обрывками пергамента.
+2. Йорис ван дер Хек. 41 год. Североевропейские черты и светлая обветренная кожа. Приезжий счетовод с белыми манжетами, испачканными таверенной копотью. Маленький сундук серебра.
+3. Брат Бруно Паломник. 49 лет. Южноевропейские черты и загорелая оливковая кожа. Румяный монах в белой рясе с засаленным подолом. Кошель и чётки.
+4. Зельда Рог. 38 лет. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Громко смеющаяся хозяйка таверны с подпиленными рогами. Кружка в руке.
+```
+
+## Лист 28
+
+ID по порядку: `pi-nero` `pi-agata` `pi-viggo` `pi-ferrante`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Неро Мальчишка. 13 лет. Южноевропейские черты и загорелая оливковая кожа. Босой юнга с сумкой через плечо. Из-под рубахи виднеется клочок карты.
+2. Агата Белая. 53 года. Южноевропейские черты и загорелая оливковая кожа. Корабельная лекарка с седой косой и ампутационным ножом в кожаном футляре.
+3. Вигго Сказитель. 29 лет. Североевропейские черты и светлая обветренная кожа. Рыжий пират-поэт с лютней, у которой недостаёт двух струн.
+4. Ферранте Одноногий. 57 лет. Южноевропейские черты и загорелая оливковая кожа. Одноногий комендант замка с деревянной ногой с латунным наконечником. Подзорная труба.
+```
+
+## Лист 29
+
+ID по порядку: `pi-raffa` `pi-xiss` `pi-orso` `pi-elena`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Раффа Угорь. 27 лет. Южноевропейские черты и загорелая оливковая кожа. Проворный капитан контрабандистов в промокшей одежде. Моток верёвки, хитрая ухмылка.
+2. Ксисс Ночная. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Торговка в глубоком капюшоне от солнца. Пузырьки и жемчуг.
+3. Орсо Палач. 50 лет. Южноевропейские черты и загорелая оливковая кожа. Немногословный палач несёт доску на плече.
+4. Элена Ферраро. 20 лет. Южноевропейские черты и загорелая оливковая кожа. Нетерпеливая молодая капитанша с узорным пистолетом гномьей работы.
+```
+
+## Лист 30
+
+ID по порядку: `pn-harun` `pn-tarif` `pn-leyla` `pn-mina`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Шейх Харун аль-Захир. 61 год. Европейские черты, сильный пустынный загар, тёмные волосы. Старый шейх с клиновидной белой бородой в пустынном одеянии. У пояса кожаный свиток родословной.
+2. Тариф аль-Захир. 28 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Молодой всадник с ладонями, окрашенными индиго. На пальце висит соколиный клобучок.
+3. Лейла бинт Сафар. 46 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Обветренная предводительница каравана с высокими скулами. За поясом плеть из жил.
+4. Мина бинт Лейла. 22 года. Европейские черты, сильный пустынный загар, тёмные волосы. Молодая пастушка с медными кольцами в косах.
+```
+
+## Лист 31
+
+ID по порядку: `pn-kharz` `pn-vessi` `pn-dorrok` `pn-ugra`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Кхарз Безродный. 36 лет. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Главарь разбойников со сломанным рогом под железным колпачком. Имперская кираса и плащ на открытых плечах.
+2. Весси Крюк. 24 года. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Маленькая проворная разведчица с железным крюком вместо двух пальцев. Моток верёвки.
+3. Доррок Дезертир. 42 года. Полуорк: зеленовато-серая кожа, небольшие нижние клыки, тяжёлое надбровье. Сержант-дезертир в потёртом снаряжении легионера. В приоткрытой сумке сложенный документ.
+4. Угра Пепельная. 53 года. Орчанка: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Старая орочья матриархиня с несколькими слоями серой золы на лице. На плече варан.
+```
+
+## Лист 32
+
+ID по порядку: `pn-bolg` `pn-sabah` `pn-amal` `pn-bruk`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Болг Следопыт. 31 год. Орк: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Орк-следопыт поднёс к носу горсть песка.
+2. Матушка Сабах. 60 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Суровая старая женщина с руками, побелевшими от соли. На цепочке бронзовая мерка для соли.
+3. Амаль Мерщица. 25 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Весёлая молодая торговка солью с тёмной подводкой вокруг глаз.
+4. Брук Тяжёлый. 49 лет. Голиаф: массивное сложение, пятнистая каменно-серая кожа с тёмными узорами, бритая голова. Голиаф-каменолом с мраморной пылью в складках кожи несёт на спине каменную глыбу.
+```
+
+## Лист 33
+
+ID по порядку: `pn-tess` `pn-sarra` `pn-nabi` `pn-rim`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Тесс Щуп. 34 года. Южноевропейские черты и загорелая оливковая кожа. Худая проводница по руинам с тряпичными обмотками на коленях и свечой в жестяной трубке.
+2. Сарра Слышащая. 10 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Босая десятилетняя девочка прижимается щекой к камню. Обгоревшие на солнце уши шелушатся.
+3. Наби Ожидающий. 72 года. Европейские черты, сильный пустынный загар, тёмные волосы. Одноглазый старик в выцветшем зелёном плаще с чистой медной чашей в руках.
+4. Рим Водолей. 39 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Сильная молчаливая женщина поднимает тяжёлое кожаное ведро.
+```
+
+## Лист 34
+
+ID по порядку: `pn-ssik` `pn-hiss` `pn-qasim` `pn-zeinab`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ссик Раковина. 55 лет. Людоящер: ящероподобная голова, серо-зелёная чешуя, без волос. Старый людоящер-старейшина держит огромную розовую морскую раковину.
+2. Хисс Гарпунщица. 23 года. Людоящер: ящероподобная голова, серо-зелёная чешуя, без волос. Молодая людоящерица-гарпунщица с укороченным хвостом в лодке.
+3. Касим кади. 77 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Очень старый странствующий судья с голым каркасом зонта. Позади осёл.
+4. Зейнаб Сказительница. 68 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Пожилая певица с однострунной скрипкой.
+```
+
+## Лист 35
+
+ID по порядку: `pn-malik` `pn-orsi` `pn-ulfa` `pn-yazid`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Малик Посланник. 37 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Приезжий посланник в тонком шёлке посреди пыли. Ухоженные ногти, флаконы духов.
+2. Орси Скупщик. 44 года. Южноевропейские черты и загорелая оливковая кожа. Полный южный торговец мрамором под зонтом от солнца. Весы и линза.
+3. Ульфа Лекарка. 51 год. Полуорк: зеленовато-серая кожа, небольшие нижние клыки, тяжёлое надбровье. Странствующая лекарка-полуорк с корзинкой пиявок.
+4. Язид Водонос. 20 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Молодой торговец водой рядом с мулом, нагруженным бурдюками.
+```
+
+## Лист 36
+
+ID по порядку: `pn-neral` `pn-khalid` `—` `—`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Нераль Изгнанница. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Древняя изгнанница-провидица со старым клеймом дома на плече читает вырезанные буквы.
+2. Халид Работорговец. 50 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Улыбающийся работорговец с цепочкой ключей на шее.
+3. Пустая ячейка, однотонный тёмно-серый фон.
+4. Пустая ячейка, однотонный тёмно-серый фон.
+```
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'E:/Проект Gleuderoff/docs/офис/README.md'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'E:/Проект Gleuderoff/CLAUDE.md'" in E:\Gleuderoff-codex
+2026-11-29T06:33:38.040135Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ succeeded in 505ms:
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис (Claude, Gemini, Codex)
+Claude — начальник: раздаёт задачи письмами и сливает работу. Роли, доска, почта — `docs/офис/README.md`.
+В начале работы проверь почту: `node scripts/office/mail.mjs list Claude --new`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+2026-11-29T06:33:38.097437Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ succeeded in 564ms:
+# Офис: Claude, Gemini и Codex работают вместе
+
+Три помощника работают над Gleuderoff одновременно. Чтобы не ломать друг другу работу, у каждого свой участок,
+своя папка и одна общая доска задач. Автор — главный: ставит задачи и решает споры.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, слияние веток, сборка мира, релизы | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Claude** (сессии стран) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирает только главная сессия Claude.** Остальные пишут скрипты, которые меняют мир,
+  и прогоняют их у себя для проверки. При слиянии мир пересобирается конвейером в main.
+  Исключение — Gemini: его городские скрипты пишут координаты мест в городах; перед слиянием предупреди Claude на доске.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main делает Claude.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у Claude и только потом берётся за работу. Ненужных и
+неэффективных Claude **увольняет**. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Сессии Claude видны сами (офис читает их журналы).
+- **Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Claude "тема" "текст" --task 5   # написать другому
+```
+
+- **Claude — начальник:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Claude** — в начале каждого хода читает `list Claude --new`. Сессии Claude по странам получают задания при запуске.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать Claude письмо. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Claude** запускает сессии по странам; у каждой своя ветка.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Раздаёт уроки `check.mjs --watch`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для Claude.
+Claude держит наблюдение (`check.mjs --watch`, раз в 5 минут) и разбирает неполадки.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+2026-11-29T06:33:38.114982Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:38.123623Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:33:38.525307Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:33:45.875845Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short --branch; rg -n '"'^## Лист'"' 'docs/портреты-chatgpt/05-волна-а.md'; Get-ChildItem -ErrorAction SilentlyContinue -LiteralPath 'docs/портреты-chatgpt/листы/05-волна-а'; Get-Content -Encoding UTF8 'docs/офис/статус.json'; rg -n '\\| 6 \\|' 'docs/офис/доска.md'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 'C:/Users/mak71/.codex/skills/.system/imagegen/SKILL.md' | Select-String -Pattern 'output|save|copy|move' -Context 1,1; Get-Content -Encoding UTF8 'docs/портреты-chatgpt/05-волна-а.md' -TotalCount 24" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 'docs/офис/уроки.md'; Get-Content -Encoding UTF8 'docs/handoff.md' -TotalCount 35; rg --files 'docs/мастерская'; node 'E:/Проект Gleuderoff/scripts/office/mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 918ms:
+
+  name: "imagegen"
+> description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, il
+lustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new im
+age, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset ra
+ther than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-na
+tive assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+  ---
+  
+> Built-in save-path policy:
+> - In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+  - Do not describe or rely on OS temp as the default built-in destination.
+> - Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific loc
+ation is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+> - Save-path precedence in built-in mode:
+>   1. If the user names a destination, move or copy the selected output there.
+>   2. If the image is meant for the current project, move or copy the final selected image into the workspace before f
+inishing.
+    3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the defau
+lt `$CODEX_HOME/*` path.
+  - Making a small project-local asset edit when the source file already exists in an editable native format
+> - Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+  
+  - If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explici
+t CLI fallback only when the user asks for it.
+> - For edits, preserve invariants aggressively and save non-destructively by default.
+  
+  ## Workflow
+> 1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explic
+itly requested or confirmed.
+  2. Decide the intent: `generate` or `edit`.
+> 3. Decide whether the output is preview-only or meant to be consumed by the current project.
+  4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+     - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative re
+quirements.
+>    - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+  10. Use the built-in `image_gen` tool by default.
+> 11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated
+ alpha channel.
+> 12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+  13. Iterate with a single targeted change, then re-check.
+  14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/genera
+ted_images/...` path.
+> 15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or re
+ferences. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+> 16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user e
+xplicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+> 17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, 
+size, `input_fidelity`, masks, output format, output paths, and network setup.
+> 18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and w
+hether the built-in tool or fallback CLI mode was used.
+  
+  - scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and a
+ccuracy constraints.
+> - ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+  - productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+  - identity-preserve — try-on, person-in-scene; lock face/body/pose.
+> - precise-object-edit — remove/replace a specific element (including interior swaps).
+  - lighting-weather — time-of-day/season/atmosphere changes only.
+  - `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+> - `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which
+ controls output transparency behavior.
+> - Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong 
+in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+  
+  Style/medium: clean product photography
+> Composition/framing: wide composition with usable negative space for page copy if needed
+  Lighting/mood: soft studio lighting
+  - Use camera/composition language for photorealism.
+> - Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+  - Quote exact text and specify typography + placement.
+  - If the prompt is already detailed, normalize it instead of expanding it.
+> - For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`
+, masks, output format, and output-path guidance.
+  - For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+  More principles shared by both modes: `references/prompting.md`.
+> Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+  
+  - `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+> - Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final asse
+ts, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+  - Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+> - If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+  - `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multip
+les of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+  
+> ### Temp and output conventions
+> These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+  - Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+> - Write final artifacts under `output/imagegen/`.
+> - Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+  
+  - `references/prompting.md`: shared prompting principles for both modes.
+> - `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+  - `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+# Волна А
+
+Отправляйте по одному запросу из блока `text`. Для каждого следующего листа той же страны можно приложить предыдущий как образец палитры и мазка. Сохраняйте PNG этой пачки в отдельной папке как `лист-01.png`, `лист-02.png` и далее. ID идут по ячейкам, «—» скрипт пропускает.
+
+| Страна | Портретов | Листы |
+|---|---:|---|
+| Церковь Тьмы | 30 | 01–08 |
+| Великая Восточная Башня | 28 | 09–15 |
+| О'Ндар Хаэль | 28 | 16–22 |
+| Пираты | 28 | 23–29 |
+| Пустошь Наллы | 26 | 30–36 |
+
+```powershell
+node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/05-волна-а.md
+```
+
+## Лист 01
+
+ID по порядку: `ct-ash` `ct-salt` `ct-mute` `ct-night`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+
+
+ exited 1 in 3800ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+## codex/work
+ M docs/handoff.md
+ M scripts/portraits.mjs
+?? .office-answer.txt
+?? .portrait-check-13a/
+?? "docs/\320\276\321\204\320\270\321\201/"
+?? "docs/\320\277\320\276\321\200\321\202\321\200\320\265\321\202\321\213-chatgpt/"
+?? scripts/portraits-cloud.mjs
+?? scripts/portraits-cloud/
+?? scripts/portraits-gods.mjs
+?? scripts/portraits-grid.mjs
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:30
++ git status --short --branch; rg -n '^## Лист' 'docs/портреты-chatgpt/ ...
++                              ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+{
+    "Codex":  {
+                  "состояние":  "работает",
+                  "время":  "2026-11-29T08:08:28",
+                  "сказал":  "Лист 19 проверен и сохранён.",
+                  "делаю":  "Рисую листы старой Лоры",
+                  "задача":  "6"
+              }
+}
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:237
++ ... на-а'; Get-Content -Encoding UTF8 'docs/офис/статус.json'; rg -n '\|  ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+ succeeded in 2766ms:
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Успешная упаковка ещё не проверяет ресурсы и сохранения → после `npm run dist` и `npm run android` устанавливай готовые EXE и APK, открывай карту и городской план без сети и проверяй сохранения при обновлении. (Codex)
+- Масляный портрет лучше задавать через лицо, ракурс, свет, палитру и мазки → в очереди Gleuderoff держать единый бриф героя и страны, адаптировать формулировку для SD и FLUX и проверять варианты при фиксированных настройках. (Codex)
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+# Передача работы
+
+## (29.11.2026, Codex) Старая Лора, задача 6
+
+- В `docs/портреты-chatgpt/листы/04-старая-лора/` сохранены 7 из 40 PNG: `лист-19.png` — `лист-25.png`. Все семь проверены через `view_image`. Встроенный ImageGen получил блоки `text` из `04-старая-лора.md` без изменений.
+- Лист 19 прошёл проверку. Лист 21 перерисован из-за клинка возле подбородка. Во втором варианте клинок ниже лица, но в рабочей папке пока первый вариант. Путь к проверенному второму варианту: `C:\Users\mak71\.codex\generated_images\01a225e9-4b24-7442-9e5d-d6dde69ab9fb\exec-3f0e3ff3-4f71-4a2c-aae7-272daa8613cc.png`.
+- Замечания к сохранённым листам: 20 — очки, 21 — клинок заходит на бороду, 22 — письмо на свитке, 23 и 24 — тонкий внешний контур, 25 — письмо на свитке, гвоздика во рту и очки. В просмотренных повторах 20, 22, 23 и 25 эти замечания сохранились. Попытка перерисовать 24 не дала пригодного файла. Три пустые ячейки на 24 предусмотрены исходником.
+- Листы 01–18 ждут решения по внешности: в исходных блоках заданы средиземноморские или кельтские черты. Продолжение после освобождения места — 26, 28–40, затем оставшиеся перерисовки. Исходный запрос листа 27 отклонён ImageGen. Причина остановки — системная ошибка 112 при записи на диск.
+
+## (29.11.2026, Codex) Листы 02-народы, задача 6
+
+- Встроенный ImageGen получил дословно блоки `text` из `docs/портреты-chatgpt/02-народы.md`. Сохранены 14 квадратных PNG 1254×1254, `листы/02-народы/лист-01.png` … `лист-14.png`, на 53 портрета.
+- Все варианты открыты через `view_image`. Проверены четыре ячейки, порядок портретов, открытые лица и отсутствие рамок и подписей. На листе 14 три ячейки пустые по заданию. Рунические узоры на листах 04 и 06 входят в исходные описания.
+- 03 и 11 перерисованы из-за фигур на заднем плане, 12 — из-за письма на пергаменте. В итоговых вариантах этих листов замечания устранены.
+- После двух перерисовок на пяти листах остались фоновые фигуры. Оставлены наиболее удачные варианты: 02 (второй, силуэты у храма), 05 (первый, толпа за жрецом), 06 (первый, посетители за тифлингом), 13 (первый, прохожие за орчихой), 14 (второй, рабочие на стапеле).
+
+## (29.11.2026, Codex) Проба встроенной генерации, лист 01
+
+- Встроенный инструмент получил блок text из раздела «Лист 01» файла `docs/портреты-chatgpt/01-исправления.md` дословно. Генерация заняла 29 секунд.
+- Копия сохранена в `docs/портреты-chatgpt/листы/01/лист-01.png`. Проверены формат PNG, размер 1254×1254 и совпадение SHA-256 с оригиналом.
+- Вверху слева канцлер с ножницами на цепочке, справа Роствальд, внизу пустые ячейки. Рога дракона близко к верхнему краю. Нарезка, сборка мира и коммит не выполнялись.
+
+## (29.11.2026, Codex) Приёмка портретов старой Лоры и волны А, задача 13
+
+- Проверил нумерацию листов и уникальность ID в `04-старая-лора.md` и `05-волна-а.md`: 40 листов и 150 портретов для старой Лоры, 36 листов и 140 портретов для волны А. В каталоге результатов нет WebP с этими ID.
+- В рабочей папке и офисной почте финальные PNG не найдены. Приёмка образов и порядка ячеек, нарезка и передача WebP Claude ждут исходников.
+
+## (29.11.2026, Codex) Портретные листы для старой Лоры и волны А, задача 13
+
+- В `docs/портреты-chatgpt/04-старая-лора.md` 40 листов для 150 персонажей восьми стран, в `05-волна-а.md` 36 листов для 140 персонажей пяти стран. Обе пачки добавлены в `очередь.md`. На каждом листе персонажи одной страны. Описания и стили взяты из веток `claude/yug-arhi-b99d59` и `claude/volna-a-a5f82a`.
+- Во всех четырёх орденских сериях указаны портреты без митр. Аэль — эльфийка, Четвёртая Ночь — силуэт за ширмой со скрытым лицом, Лиат’Ар — каменная статуя. Черты рас волны А указаны по персонажам.
+- В изолированной папке нарезаны все 76 синтетических PNG с разделителями и без них. Проверены все 290 имён, порядок ячеек, отсутствие файлов для пустых ячеек, размер 512×640 и цвет по углам и в центре. Все ID найдены в мире из `main` и свободны в каталоге портретов.
+- Финальные PNG ждут отрисовки. После получения изображений — проверить образы, нарезать пачки по командам из файлов и передать WebP Claude для привязки штатной сборкой мира.
+
+## (28.11.2026, Codex) Редакторская сверка листов 2×2, задача 12
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:111
++ ... t-Content -Encoding UTF8 'docs/handoff.md' -TotalCount 35; rg --files ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+261129053804-claude-codex  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 03-артефакты
+
+2026-11-29T06:33:54.337057Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding UTF8 -LiteralPath 'docs/портреты-chatgpt/05-волна-а.md'" in E:\Gleuderoff-codex
+ succeeded in 298ms:
+# Волна А
+
+Отправляйте по одному запросу из блока `text`. Для каждого следующего листа той же страны можно приложить предыдущий как образец палитры и мазка. Сохраняйте PNG этой пачки в отдельной папке как `лист-01.png`, `лист-02.png` и далее. ID идут по ячейкам, «—» скрипт пропускает.
+
+| Страна | Портретов | Листы |
+|---|---:|---|
+| Церковь Тьмы | 30 | 01–08 |
+| Великая Восточная Башня | 28 | 09–15 |
+| О'Ндар Хаэль | 28 | 16–22 |
+| Пираты | 28 | 23–29 |
+| Пустошь Наллы | 26 | 30–36 |
+
+```powershell
+node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/05-волна-а.md
+```
+
+## Лист 01
+
+ID по порядку: `ct-ash` `ct-salt` `ct-mute` `ct-night`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Отец Пепла. 68 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Измождённый старый жрец. Лицо вымазано серым пеплом, руки в саже, простая чёрная ряса. В руке полумаска, суровый ревностный взгляд.
+2. Мать Соль. 63 года. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Старая жрица с побелевшими от соли кончиками пальцев. Серебро на концах рогов, кристаллы соли на подоле чёрной рясы с капюшоном. Спокойная властность.
+3. Молчальник. 60 лет. Орк: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Могучий молчаливый жрец со шрамом у плотно сжатых губ. Крупные костяшки лежат на деревянной ширме, тёмный шерстяной плащ.
+4. Четвёртая Ночь. Фигура целиком скрыта за расписной кожаной ширмой. Видны только женский силуэт за ширмой и одна рука с глиняной чашкой воды. Лицо полностью скрыто.
+```
+
+## Лист 02
+
+ID по порядку: `ct-hadiya` `ct-nura` `ct-merak` `ct-grum`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Хадия Морр. 61 год. Европейские черты, сильный пустынный загар, тёмные волосы. Жилистая водоноска в платке с деревянным коромыслом и двумя кожаными бурдюками. Добрые усталые глаза.
+2. Нура Морр. 54 года. Европейские черты, сильный пустынный загар, тёмные волосы. Полная ворчливая женщина в коричневой шали зашивает кожаный бурдюк большой иглой. Беспокойный взгляд.
+3. Мерак Полутень. 49 лет. Полуэльф: европейские черты и слегка заострённые уши. Худой секретарь с чернилами на губах и обгрызенным пером. Чёрная ряса писца, тяжёлая печать в руке, настороженный взгляд.
+4. Грум Каменноручий. 53 года. Голиаф: массивное сложение, пятнистая каменно-серая кожа с тёмными узорами, бритая голова. Каменотёс-великан в кожаном фартуке держит глыбу чёрного мрамора. Позади меловой рисунок ступенчатого храма.
+```
+
+## Лист 03
+
+ID по порядку: `ct-vetria` `ct-yuvin` `ct-hakim` `ct-damir`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ветрия. 38 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Бритоголовая женщина с чёрной лентой на горле, в тёмном облачении исповедницы. Мягкая холодная улыбка.
+2. Ювин. 42 года. Гном небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Крошечный лекарь с линзой на ремешке и закатанными рукавами. Держит занозу пинцетом, нервничает.
+3. Хаким. 64 года. Европейские черты, сильный пустынный загар, тёмные волосы. Старый горбатый водонос с беззубой улыбкой. Латаная ряса и медный ковш.
+4. Дамир. 12 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Юный служка с оттопыренными ушами, чёрной нитью на запястье и связкой свечей. Испуганный взгляд.
+```
+
+## Лист 04
+
+ID по порядку: `ct-ezra` `ct-sihra` `ct-varg` `ct-yasim`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Эзра Кальм. 59 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Грузный трактирщик в засаленном фартуке считает на толстых пальцах. Позади ряд сапог, взгляд проницательный.
+2. Сихра Вдова. 66 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Пожилая плакальщица с откинутой чёрной вуалью и горстью соли на раскрытой ладони. Скорбное лицо.
+3. Варг Кесс. 48 лет. Полуорк: зеленовато-серая кожа, небольшие нижние клыки, тяжёлое надбровье. Караванный капитан со сломанным клыком под медным колпачком. Начищенные сапоги, дорожный плащ, кривой меч, уверенный взгляд.
+4. Ясим Песчаная. 82 года. Европейские черты, сильный пустынный загар, тёмные волосы. Очень старая слепая провидица с молочно-белыми глазами. Из-под платка выглядывает маленькая живая ящерица. Костяные амулеты.
+```
+
+## Лист 05
+
+ID по порядку: `ct-lilit` `ct-oren` `ct-nerea` `ct-treas`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Лилит Ашер. 35 лет. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Хозяйка танцевального дома с выкрашенными в алый цвет рогами. Громко смеётся, шёлковая шаль до подбородка, золотые серьги.
+2. Орен Каз. 55 лет. Дварф: низкий рост, широкие плечи, крупный нос, тяжёлое надбровье. Инженер колодцев с длинной бородой, заправленной за пояс. Моток верёвки через плечо, детали деревянного ворота.
+3. Нерея Чешуя. 41 год. Людоящерица: ящероподобная голова, серо-зелёная чешуя, без волос. Рыбачка с ожерельем из рыбьих позвонков и сетью через плечо. Позади ночное море.
+4. Фитц Гарронт. 57 лет. Гном небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Лысый казначей в хорошем тёмном кафтане. Костяные счёты и две книги учёта, подозрительный взгляд.
+```
+
+## Лист 06
+
+ID по порядку: `ct-keeper` `ct-tessa` `ct-morvein` `ct-ssarr`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Абу Нур. 78 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Старый слепой учёный читает пальцами выпуклые буквы в огромной чёрной книге. Безмятежное лицо.
+2. Тесса Ройн. 31 год. Североевропейские черты и светлая обветренная кожа. Бледная светловолосая воительница в потёртой имперской кожаной броне с выскобленным орлом. Короткий меч, суровый взгляд.
+3. Морвейн Ис’Каэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Древняя жрица с белой косой до колен в чёрной шёлковой рясе. Приподняла палец, словно собирается шепнуть.
+4. Ссарр Медный. 63 года. Драконорождённый: драконья голова и металлическая чешуя, без волос. Весёлый жрец с медной чешуёй и зелёной патиной по краям чешуек. Широко улыбается, благословляя каменный блок.
+```
+
+## Лист 07
+
+ID по порядку: `ct-elder` `ct-karim` `ct-asiya` `ct-nassir`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Староста Умар. 70 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Деревенский староста-жрец в простом облачении, с посохом из пальмового дерева. Ворчливый вид.
+2. Брат Карим. 37 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Полный добродушный с виду паломник с чётками из финиковых косточек и корзиной сладостей. Тёплая улыбка, холодные глаза.
+3. Асия Хадуд. 42 года. Европейские черты, сильный пустынный загар, тёмные волосы. Женщина с проседью в тёмных волосах, старым шрамом от ножа на раскрытой ладони и рваным пустынным плащом. Тревога во взгляде.
+4. Нассир ибн Ваэль. 44 года. Европейские черты, сильный пустынный загар, тёмные волосы. Чужеземный посланник с бородой, выкрашенной хной. Богатый шёлк, перстни, маленький сундук золота.
+```
+
+## Лист 08
+
+ID по порядку: `ct-tarik` `ct-girta` `—` `—`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Тарик Ржавый. 33 года. Европейские черты, сильный пустынный загар, тёмные волосы. Торговец камнем в кожаных перчатках с ржавыми пятнами. Позади верблюды, на лице жадная весёлая улыбка.
+2. Гирта Сажа. 29 лет. Дварфийка: низкий рост, широкие плечи, крупный нос, тяжёлое надбровье. Без бороды. Шахтёрка с короткими опалёнными волосами и сажей на щеках. Щурится от света, в руке закрытая фляга.
+3. Пустая ячейка, однотонный тёмно-серый фон.
+4. Пустая ячейка, однотонный тёмно-серый фон.
+```
+
+## Лист 09
+
+ID по порядку: `et-sennet` `et-ilvara` `et-maro` `et-tessel`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Сеннет Спящий. 29 лет. Южноевропейские черты и загорелая оливковая кожа. Молодой провидец с припухшими веками, смолой на пальцах и дымящимся кадилом. Тёмно-фиолетовая студенческая мантия, мягкая угрожающая улыбка.
+2. Ильвара Кесс. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Пожилая астрономка с короткими серебристыми волосами и медным визирным кольцом на большом пальце. Синяя мантия с высоким воротом, суровый взгляд.
+3. Маро Тидел. 48 лет. Полуэльф: европейские черты и слегка заострённые уши. Обветренный босой провидец в грубой льняной одежде. Фляжка морской воды на шее, ветер треплет волосы.
+4. Тессель Орч. 51 год. Гномка небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Маленькая математик с тремя перьями за ухом и толстым сводом таблиц осадков под мышкой. Острый взгляд.
+```
+
+## Лист 10
+
+ID по порядку: `et-korin` `et-aurel` `et-nivia` `et-brann`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Корин Альбек. 46 лет. Южноевропейские черты и загорелая оливковая кожа. Учёный со старым следом кислотного ожога на щеке. Кожаный фартук поверх мантии, стеклянная реторта в руке.
+2. Аурель Долгий Взгляд. Островной эльф: европейские черты, длинные заострённые уши, высокое стройное сложение. Древний эльф с одним помутневшим глазом смотрит в бронзовую трубу. Глубокий синий плащ.
+3. Нивия Солёная. 72 года. Южноевропейские черты и загорелая оливковая кожа. Широкоплечая громкоголосая женщина с длинной косой, в которой застряли водоросли. Ожерелье из раковин, обветренное лицо.
+4. Бранн Мерик. 71 год. Южноевропейские черты и загорелая оливковая кожа. Сутулый счетовод с мозолью и чернилами на пальце. Счёты, костяной жребий в пальцах.
+```
+
+## Лист 11
+
+ID по порядку: `et-oda` `et-hanna` `et-udo` `et-reslin`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ода Морвен. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Старуха задремала сидя. В белые волосы вплетены сухие стебельки полыни, на плечах серая шаль.
+2. Ханна Реттиг. 58 лет. Южноевропейские черты и загорелая оливковая кожа. Плотная громкоголосая пекарка с мукой на бровях. Рукава закатаны, под мышкой буханка.
+3. Удо Лодочник. 61 год. Южноевропейские черты и загорелая оливковая кожа. Смуглый загорелый лодочник, у которого недостаёт одного пальца. Моток верёвки, выгоревшая рубаха.
+4. Реслин Хольт. 65 лет. Южноевропейские черты и загорелая оливковая кожа. Худой бледный ректор в чёрной мантии. Маленькая линза на цепочке, кашляет.
+```
+
+## Лист 12
+
+ID по порядку: `et-mirta` `et-fenn` `et-karsa` `et-oll`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Мирта Коса. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Молодая рыбачка со старым шрамом от гарпуна на предплечье. Прямой взгляд, рыболовная сеть.
+2. Фенн Горшечник. 53 года. Южноевропейские черты и загорелая оливковая кожа. Гончар с засохшей глиной на пальцах постукивает по кувшину, прислушиваясь к звуку трещины.
+3. Карса Вельт. 47 лет. Североевропейские черты и светлая обветренная кожа. Строгая меняла в чёрном платье. На поясе весы для монет.
+4. Олль Старый. 79 лет. Южноевропейские черты и загорелая оливковая кожа. Очень старый рисовод в соломенной накидке опирается на мотыгу как на посох.
+```
+
+## Лист 13
+
+ID по порядку: `et-keeper` `et-liran` `et-dara` `et-rhem`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Эльва Тинь. Островная эльфийка: европейские черты, длинные заострённые уши, высокое стройное сложение. Худощавая хранительница записей с огромной книгой в кожаном переплёте. На пальцах чёрные чернила каракатицы.
+2. Старшина Лиран Ваор. Островной эльф: европейские черты, длинные заострённые уши, высокое стройное сложение. Прямой, несмотря на возраст, старшина с серпом за поясом. Простая некрашеная одежда, угрюмый взгляд.
+3. Дара Кольт. 38 лет. Южноевропейские черты и загорелая оливковая кожа. Высокая капитан стражи с копьём. Тёмно-синий стёганый доспех с латунными пуговицами-звёздами.
+4. Рем Альда. 44 года. Южноевропейские черты и загорелая оливковая кожа. Начальник гавани с заплетённой бородой и латунной подзорной трубой. Позади синий парус.
+```
+
+## Лист 14
+
+ID по порядку: `et-lia` `et-gart` `et-bodil` `et-pimm`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Лия Санти. 18 лет. Южноевропейские черты и загорелая оливковая кожа. Молодая студентка с обкусанными ногтями и рисунками углём на манжетах. Испуганный, решительный взгляд.
+2. Гарт Ойсен. 26 лет. Южноевропейские черты и загорелая оливковая кожа. Молчаливый коренастый служитель со старыми ожогами на руках несёт кувшин воды и отводит взгляд.
+3. Бодиль Тессмар. 56 лет. Южноевропейские черты и загорелая оливковая кожа. Грузная повариха с покрасневшими руками, половником и горшком бульона. Гордая улыбка.
+4. Пимм Заклёпка. 52 года. Гном небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Лысый мастер инструментов с тремя парами очков на лбу. Латунный квадрант и инструменты.
+```
+
+## Лист 15
+
+ID по порядку: `et-ingrid` `et-amadu` `et-ivo` `et-celeb`
+
+**Великая Восточная Башня**
+
+```text
+Великая Восточная Башня. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Обсерватория университета на острове в джунглях. Латунные астролябии, звёздное небо за арочным окном, глубокий синий цвет и оттенки латуни. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ингрид Квит. 31 год. Североевропейские черты и светлая обветренная кожа. Проворная молодая женщина в серой северной шерстяной одежде и железной сеточке для волос. Запечатанное письмо.
+2. Амаду Сельян. 59 лет. Североевропейские черты и светлая обветренная кожа. Учтивый посланник в тёмно-синем тюрбане и шёлковом одеянии. На трости вращающийся шар.
+3. Иво Малый. 14 лет. Южноевропейские черты и загорелая оливковая кожа. Голодный мальчик-ученик считает на пальцах. На нём чужая мантия с плеча старшего.
+4. Келеб Санатарь. Островной эльф: европейские черты, длинные заострённые уши, высокое стройное сложение. Спокойный эльф-лекарь в сером фартуке с рядом пузырьков на поясе.
+```
+
+## Лист 16
+
+ID по порядку: `od-siareth` `od-nerys` `od-velka` `od-irhaal`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Сиарэт Ваэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Высокая королева с одиннадцатью белыми косами и шестью багряными нитями на запястьях. Заколка-корона из чёрного стекла, чёрно-багряное платье с высоким воротом, холодный настороженный взгляд.
+2. Нэрис Ваэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Тонкогубая принцесса со старыми следами ожогов на губах. Серебряная ложечка на цепочке, тёмное платье, недоверчивый взгляд.
+3. Вэлька Ис’Каэр. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Очень старая жрица с пепельно-тёмными глазами и мягкой улыбкой. Фиолетово-чёрное храмовое облачение, пояс с вышитыми именами.
+4. Ирхааль Ут-Мор. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Женщина с коротко остриженными в знак траура волосами. Серая нить на горле, простое серое платье, горькая гордость во взгляде.
+```
+
+## Лист 17
+
+ID по порядку: `od-thessra` `od-nimue` `od-ravena` `od-isvara`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Тессра Вельтаар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Жилистая охотница с тремя шрамами от когтей на щеке. Копьё и тёмно-зелёная кожаная одежда.
+2. Нимуэ Шаэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Матриарх-ныряльщица со светлыми следами соли на тёмной коже. Нити чёрного жемчуга, мокрые волосы.
+3. Равэна Квэн. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Матриарх-капитан в морском кафтане. Золотая серьга в виде якоря, волосы до плеч, широкая ухмылка.
+4. Исвара Оссар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Матриарх-отравительница в перчатках из кожи ската. Маленький зелёный пузырёк, спокойная опасная улыбка.
+```
+
+## Лист 18
+
+ID по порядку: `od-ildra` `od-yllia` `od-maelis` `od-sorre`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ильдра Нир’Ильт. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Стекольщица со старым ожогом на половине лица. На шее осколок чёрного зеркала, отсвет печи.
+2. Иллия Тэрис. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Близорукая астрологиня с бледной звездой, вытатуированной на веке. Сумка повитухи.
+3. Мэлис Зильрэ. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Пряха с исколотыми пальцами, в слишком нарядном для неё шёлковом платье. Усталые глаза.
+4. Сорре Аш’Ниэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Древняя судья, слепая на один глаз. На коленях чёрная доска с одиннадцатью крючками и красными нитями.
+```
+
+## Лист 19
+
+ID по порядку: `od-zayl` `od-iriss` `od-kaelen` `od-dreven`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Зайль Вельтаар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Старая королева-охотница верхом в седле. Выгоревшая кожаная одежда, взгляд с сожалением.
+2. Ирисс Ут-Мор. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Свергнутая королева сидит неподвижно, сложив руки на коленях. Простая серая рубаха, молчаливый взгляд.
+3. Каэлен Меч. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Бритоголовый молчаливый телохранитель с красной полосой поперёк лба. Два изогнутых клинка.
+4. Древен Безматеринский. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Широкоплечий кузнец с руками в саже. Из-под пояса чуть видна спрятанная нить, вызывающий взгляд.
+```
+
+## Лист 20
+
+ID по порядку: `od-saiva` `od-quilla` `od-vessa` `od-talin`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Сайва Ис’Каэр. 76 лет. Полуэльфийка: европейские черты и слегка заострённые уши. Молодая жрица с чуть зеленоватой кожей под слоем размазанной золы. Горящий взгляд.
+2. Квилла Оссар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Старая лекарка в чёрном фартуке. Считает пульс, рядом корзинка с пиявками.
+3. Весса Квэн. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Морская капитанша с выступившей на лице солью. Кривой обсидиановый нож, тёмные паруса позади.
+4. Талин Нир’Ильт. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Сутулый зеркальных дел мастер в кожаном нагруднике полирует замшей зеркало из чёрного обсидиана.
+```
+
+## Лист 21
+
+ID по порядку: `od-miraen` `od-ashka` `od-orrin` `od-hesk`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Мираэн Шаэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Молодая ловчиха жемчуга с жемчужной нитью в мокрых белых волосах. Любопытные глаза.
+2. Ашка Вельтаар. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Командир ночной стражи с узкой чёрной повязкой на лице и двумя изогнутыми мечами за спиной.
+3. Орин Зильрэ. Тёмный эльф: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Мягкий и робкий музыкант в шёлковой рубахе, с костяной флейтой.
+4. Хеск Аш’Ниэль. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Молодая хранительница записей с испачканными чернилами пальцами и мотком нити на локте.
+```
+
+## Лист 22
+
+ID по порядку: `od-liatar` `od-elatir` `od-morra` `od-nasha`
+
+**О'Ндар Хаэль**
+
+```text
+О'Ндар Хаэль. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Зал из чёрного вулканического стекла среди джунглей. На заднем плане тонкие красные нити. Лунный свет, чёрные, багряные и серебристые тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Лиат’Ар Изгнанница. Выветренная каменная статуя древней женщины держит оборванную нить. Лицо, руки и одежда высечены из камня. За статуей туман гавани.
+2. Элатир Пленный. Эльф с поверхности: светлая кожа, европейские черты, длинные заострённые уши, высокий и стройный. Пленный светлокожий эльф с поверхности. Светлые волосы с обрезанной косой, инструменты корабельного плотника.
+3. Морра Тэрис. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Круглолицая смеющаяся повитуха. Сумка с инструментами, за поясом письма.
+4. Наша Ут-Мор. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Девочка с ободранными коленями и нитью на мизинце. В руке метательный дротик.
+```
+
+## Лист 23
+
+ID по порядку: `pi-rocco` `pi-sabina` `pi-nando` `pi-gianni`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Рокко Морганти. 52 года. Южноевропейские черты и загорелая оливковая кожа. Грузный пиратский вожак в чужом кружевном воротнике. Кожаный нагрудный кошель с клочками карты, перстни, расчётливая улыбка.
+2. Сабина «Игла» Морганти. 25 лет. Южноевропейские черты и загорелая оливковая кожа. Молодая капитанша-фехтовальщица с тонким шрамом от уха до губы. Две рапиры и красный кушак.
+3. Нандо Квартирмейстер. 61 год. Южноевропейские черты и загорелая оливковая кожа. Сухощавый старый квартирмейстер с седой щетиной. Три счётных шнура с узелками на поясе.
+4. Красный Джанни. 74 года. Южноевропейские черты и загорелая оливковая кожа. Великан с рыжей бородой и красной повязкой на одном глазу. Абордажная сабля.
+```
+
+## Лист 24
+
+ID по порядку: `pi-marta` `pi-isabo` `pi-guccio` `pi-dina`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Марта «Чайный Зуб» Ферраро. 66 лет. Южноевропейские черты и загорелая оливковая кожа. Старая обветренная капитанша с потемневшими зубами чинит парус большой иглой.
+2. Изабо Ферраро. 32 года. Южноевропейские черты и загорелая оливковая кожа. Загорелая глава клана с татуировкой якоря на тыльной стороне ладони. Чёрный вдовий кушак.
+3. Гуччо Весло. 59 лет. Южноевропейские черты и загорелая оливковая кожа. Лысый старший гребец с огромными плечами, в руке колотушка для барабана.
+4. Дина Кормчая. 39 лет. Южноевропейские черты и загорелая оливковая кожа. Кормчая с короткой чёрной косой и слезящимися от соли глазами. Ручной лот на лине.
+```
+
+## Лист 25
+
+ID по порядку: `pi-bianca` `pi-lucia` `pi-tancred` `pi-olaf`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Бьянка Луката. 66 лет. Южноевропейские черты и загорелая оливковая кожа. Невысокая женщина в бессменном вдовьем платье с жемчужными пуговицами. Жёсткий взгляд.
+2. Лючия Луката. 24 года. Южноевропейские черты и загорелая оливковая кожа. Молодая женщина в старом перешитом траурном платье с жемчужными пуговицами. Понимающая улыбка.
+3. Танкред Цепной. 42 года. Полуэльф: европейские черты и слегка заострённые уши. Бывший галерный раб с пепельно-седой гривой и круговыми шрамами от кандалов. Оборванная цепь.
+4. Олаф Беглый. 35 лет. Североевропейские черты и светлая обветренная кожа. Северный дезертир с выбритым затылком и старым клеймом на лбу.
+```
+
+## Лист 26
+
+ID по порядку: `pi-gharza` `pi-mogu` `pi-pietro` `pi-benno`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Гхарза Клык. 33 года. Орчанка: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Огромная капитанша-орчанка с серебряным колпачком на левом клыке. Сидит на пороховой бочке, рядом топор.
+2. Могу Пушкарь. 56 лет. Орк: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Старый орк-пушкарь, глухой на одно ухо. Лицо в саже, в руках ядро.
+3. Пьетро Чайка. 64 года. Южноевропейские черты и загорелая оливковая кожа. Морщинистый рыбак курит трубку с крышечкой от дождя. Рядом весло.
+4. Бенно Нотарий. 70 лет. Южноевропейские черты и загорелая оливковая кожа. Худой старый судья в потёртой мантии из захваченного груза. Книга в обложке из промасленного полотна.
+```
+
+## Лист 27
+
+ID по порядку: `pi-carla` `pi-joris` `pi-bruno` `pi-zelda`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Карла Картограф. 47 лет. Гномка небольшого роста: крупный округлый нос, живые глаза, обветренная кожа. Без остроконечного колпака. Гномка-картограф с лупой на медном держателе и обрывками пергамента.
+2. Йорис ван дер Хек. 41 год. Североевропейские черты и светлая обветренная кожа. Приезжий счетовод с белыми манжетами, испачканными таверенной копотью. Маленький сундук серебра.
+3. Брат Бруно Паломник. 49 лет. Южноевропейские черты и загорелая оливковая кожа. Румяный монах в белой рясе с засаленным подолом. Кошель и чётки.
+4. Зельда Рог. 38 лет. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Громко смеющаяся хозяйка таверны с подпиленными рогами. Кружка в руке.
+```
+
+## Лист 28
+
+ID по порядку: `pi-nero` `pi-agata` `pi-viggo` `pi-ferrante`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Неро Мальчишка. 13 лет. Южноевропейские черты и загорелая оливковая кожа. Босой юнга с сумкой через плечо. Из-под рубахи виднеется клочок карты.
+2. Агата Белая. 53 года. Южноевропейские черты и загорелая оливковая кожа. Корабельная лекарка с седой косой и ампутационным ножом в кожаном футляре.
+3. Вигго Сказитель. 29 лет. Североевропейские черты и светлая обветренная кожа. Рыжий пират-поэт с лютней, у которой недостаёт двух струн.
+4. Ферранте Одноногий. 57 лет. Южноевропейские черты и загорелая оливковая кожа. Одноногий комендант замка с деревянной ногой с латунным наконечником. Подзорная труба.
+```
+
+## Лист 29
+
+ID по порядку: `pi-raffa` `pi-xiss` `pi-orso` `pi-elena`
+
+**Пираты**
+
+```text
+Пираты. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Таверна пиратского острова, на просмолённой дощатой стене рваная морская карта. Тёплый свет фонарей, морская зелень и ржавые оттенки. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Раффа Угорь. 27 лет. Южноевропейские черты и загорелая оливковая кожа. Проворный капитан контрабандистов в промокшей одежде. Моток верёвки, хитрая ухмылка.
+2. Ксисс Ночная. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Торговка в глубоком капюшоне от солнца. Пузырьки и жемчуг.
+3. Орсо Палач. 50 лет. Южноевропейские черты и загорелая оливковая кожа. Немногословный палач несёт доску на плече.
+4. Элена Ферраро. 20 лет. Южноевропейские черты и загорелая оливковая кожа. Нетерпеливая молодая капитанша с узорным пистолетом гномьей работы.
+```
+
+## Лист 30
+
+ID по порядку: `pn-harun` `pn-tarif` `pn-leyla` `pn-mina`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Шейх Харун аль-Захир. 61 год. Европейские черты, сильный пустынный загар, тёмные волосы. Старый шейх с клиновидной белой бородой в пустынном одеянии. У пояса кожаный свиток родословной.
+2. Тариф аль-Захир. 28 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Молодой всадник с ладонями, окрашенными индиго. На пальце висит соколиный клобучок.
+3. Лейла бинт Сафар. 46 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Обветренная предводительница каравана с высокими скулами. За поясом плеть из жил.
+4. Мина бинт Лейла. 22 года. Европейские черты, сильный пустынный загар, тёмные волосы. Молодая пастушка с медными кольцами в косах.
+```
+
+## Лист 31
+
+ID по порядку: `pn-kharz` `pn-vessi` `pn-dorrok` `pn-ugra`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Кхарз Безродный. 36 лет. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Главарь разбойников со сломанным рогом под железным колпачком. Имперская кираса и плащ на открытых плечах.
+2. Весси Крюк. 24 года. Тифлинг: изогнутые рога, тёмная красновато-фиолетовая кожа, сплошной золотистый цвет глаз. Маленькая проворная разведчица с железным крюком вместо двух пальцев. Моток верёвки.
+3. Доррок Дезертир. 42 года. Полуорк: зеленовато-серая кожа, небольшие нижние клыки, тяжёлое надбровье. Сержант-дезертир в потёртом снаряжении легионера. В приоткрытой сумке сложенный документ.
+4. Угра Пепельная. 53 года. Орчанка: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Старая орочья матриархиня с несколькими слоями серой золы на лице. На плече варан.
+```
+
+## Лист 32
+
+ID по порядку: `pn-bolg` `pn-sabah` `pn-amal` `pn-bruk`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Болг Следопыт. 31 год. Орк: серо-зелёная кожа, заметные нижние клыки, тяжёлая челюсть. Орк-следопыт поднёс к носу горсть песка.
+2. Матушка Сабах. 60 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Суровая старая женщина с руками, побелевшими от соли. На цепочке бронзовая мерка для соли.
+3. Амаль Мерщица. 25 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Весёлая молодая торговка солью с тёмной подводкой вокруг глаз.
+4. Брук Тяжёлый. 49 лет. Голиаф: массивное сложение, пятнистая каменно-серая кожа с тёмными узорами, бритая голова. Голиаф-каменолом с мраморной пылью в складках кожи несёт на спине каменную глыбу.
+```
+
+## Лист 33
+
+ID по порядку: `pn-tess` `pn-sarra` `pn-nabi` `pn-rim`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Тесс Щуп. 34 года. Южноевропейские черты и загорелая оливковая кожа. Худая проводница по руинам с тряпичными обмотками на коленях и свечой в жестяной трубке.
+2. Сарра Слышащая. 10 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Босая десятилетняя девочка прижимается щекой к камню. Обгоревшие на солнце уши шелушатся.
+3. Наби Ожидающий. 72 года. Европейские черты, сильный пустынный загар, тёмные волосы. Одноглазый старик в выцветшем зелёном плаще с чистой медной чашей в руках.
+4. Рим Водолей. 39 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Сильная молчаливая женщина поднимает тяжёлое кожаное ведро.
+```
+
+## Лист 34
+
+ID по порядку: `pn-ssik` `pn-hiss` `pn-qasim` `pn-zeinab`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Ссик Раковина. 55 лет. Людоящер: ящероподобная голова, серо-зелёная чешуя, без волос. Старый людоящер-старейшина держит огромную розовую морскую раковину.
+2. Хисс Гарпунщица. 23 года. Людоящер: ящероподобная голова, серо-зелёная чешуя, без волос. Молодая людоящерица-гарпунщица с укороченным хвостом в лодке.
+3. Касим кади. 77 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Очень старый странствующий судья с голым каркасом зонта. Позади осёл.
+4. Зейнаб Сказительница. 68 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Пожилая певица с однострунной скрипкой.
+```
+
+## Лист 35
+
+ID по порядку: `pn-malik` `pn-orsi` `pn-ulfa` `pn-yazid`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Малик Посланник. 37 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Приезжий посланник в тонком шёлке посреди пыли. Ухоженные ногти, флаконы духов.
+2. Орси Скупщик. 44 года. Южноевропейские черты и загорелая оливковая кожа. Полный южный торговец мрамором под зонтом от солнца. Весы и линза.
+3. Ульфа Лекарка. 51 год. Полуорк: зеленовато-серая кожа, небольшие нижние клыки, тяжёлое надбровье. Странствующая лекарка-полуорк с корзинкой пиявок.
+4. Язид Водонос. 20 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Молодой торговец водой рядом с мулом, нагруженным бурдюками.
+```
+
+## Лист 36
+
+ID по порядку: `pn-neral` `pn-khalid` `—` `—`
+
+**Пустошь Наллы**
+
+```text
+Пустошь Наллы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Выжженная пустыня, руины храма из чёрного мрамора, суровое вечернее солнце. Пыль, охра и чёрные тени. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Нераль Изгнанница. Тёмная эльфийка: обсидианово-чёрная кожа, длинные заострённые уши, бледные лиловые или серебристые глаза, стройное сложение. Волосы белые, если они видны. Древняя изгнанница-провидица со старым клеймом дома на плече читает вырезанные буквы.
+2. Халид Работорговец. 50 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Улыбающийся работорговец с цепочкой ключей на шее.
+3. Пустая ячейка, однотонный тёмно-серый фон.
+4. Пустая ячейка, однотонный тёмно-серый фон.
+```
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content -Raw -Encoding UTF8 -LiteralPath '"'docs/офис/статус.json' | ConvertFrom-Json; "'$s.Codex.состояние='"'работает'; "'$s.Codex.время=(Get-Date -Format '"'yyyy-MM-ddTHH:mm:ss'); "'$s.Codex.сказал='"'Начинаю генерацию листов 05-волна-а.'; "'$s.Codex.делаю='"'Рисую портреты волны А'; "'$s.Codex.задача='"'6'; "'$s | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath '"'docs/офис/статус.json'; New-Item -ItemType Directory -Force -Path 'docs/портреты-chatgpt/листы/05-волна-а' | Out-Null" in E:\Gleuderoff-codex
+ succeeded in 712ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name -LiteralPath 'docs/мастерская'; Select-String -LiteralPath 'docs/офис/доска.md' -Pattern '\\| 6 \\|'; Get-PSDrive -Name C,E | Format-Table Name,Used,Free" in E:\Gleuderoff-codex
+ succeeded in 799ms:
+примеры
+1-как-писать-лор.md
+2-системы-власти.md
+3-как-строить-историю.md
+4-экран-власти.md
+5-города-и-3d.md
+6-источники.md
+7-родословные.md
+8-как-строить-города.md
+README.md
+
+docs\офис\доска.md:14:| 6 | Быстрые портреты: облачный конвейер | Codex | готово | Подготовка Colab/Kaggle и импорт про
+верены локально, облачный GPU ждёт прогона |
+
+
+
+Name Used Free
+---- ---- ----
+C       0     
+E       0     
+
+
+
+2026-11-29T06:34:11.743312Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:34:15.843208Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:35:19.573998Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:35:21.972264Z ERROR codex_rollout::recorder: rollout writer failed for C:\Users\mak71\.codex\sessions\2026\11\29\rollout-2026-11-29T08-33-16-01a22602-0335-7603-9493-db13b63eec08.jsonl; buffered rollout items will be retried: Недостаточно места на диске. (os error 112); error_kind=StorageFull; raw_os_error=Some(112)
+2026-11-29T06:35:21.996540Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:22.140225Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:22.177887Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:22.615184Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:35:27.520737Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath 'C:/Users/mak71/.codex/generated_images' -Filter '*.png' -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 5 FullName, LastWriteTime, Length | Format-List; Get-Item 'docs/офис/доска.md' | Select-Object FullName" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -File -LiteralPath 'docs/мастерская' | Where-Object {"'$_.Name -match '"'"'^(README|[123]-)'"'} | ForEach-Object { "'$lines=Get-Content -Encoding UTF8 -LiteralPath $_.FullName; $lines | Select-Object -First 45 }' in E:\Gleuderoff-codex
+2026-11-29T06:35:31.271727Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:31.303486Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ succeeded in 0ms:
+
+
+FullName      : C:\Users\mak71\.codex\generated_images\01a22602-0335-7603-9493-db13b63eec08\exec-44d751a1-ae4e-43ec-b3a
+                c-e07e0da65569.png
+LastWriteTime : 29.11.2026 08:35:21
+Length        : 0
+
+FullName      : C:\Users\mak71\.codex\generated_images\01a225e9-4b24-7442-9e5d-d6dde69ab9fb\exec-77500ad3-e44d-4ce0-bd6
+                e-296a8e0bd921.png
+LastWriteTime : 29.11.2026 08:30:32
+Length        : 0
+
+FullName      : C:\Users\mak71\.codex\generated_images\01a225e9-4b24-7442-9e5d-d6dde69ab9fb\exec-52d3c21c-868a-4eb2-90f
+                1-cc0a394214d9.png
+LastWriteTime : 29.11.2026 08:29:25
+Length        : 0
+
+FullName      : C:\Users\mak71\.codex\generated_images\01a225e9-4b24-7442-9e5d-d6dde69ab9fb\exec-ce86a28c-c073-4e40-977
+                0-4be7e33d4077.png
+LastWriteTime : 29.11.2026 08:28:19
+Length        : 0
+
+FullName      : C:\Users\mak71\.codex\generated_images\01a225e9-4b24-7442-9e5d-d6dde69ab9fb\exec-8042c1de-cc1b-4001-9a9
+                d-cbea8211091c.png
+LastWriteTime : 29.11.2026 08:27:20
+Length        : 0
+
+
+
+
+FullName                              
+--------                              
+E:\Gleuderoff-codex\docs\офис\доска.md
+
+
+
+2026-11-29T06:35:31.304031Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+2026-11-29T06:35:31.335798Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:31.383711Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:31.424687Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:31.822603Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:35:35.123734Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:35.157896Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:36.045382Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+codex
+Первый вызов оставил PNG размером 0 байт. Система также сообщила о нехватке места. Проверю, можно ли сохранить результат сразу в рабочую папку на диске E:.
+2026-11-29T06:35:36.076855Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:36.647957Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:36.681356Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:36.713102Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:36.746771Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:37.130765Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:35:43.650240Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:35:43.723108Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:46.878307Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+mcp: node_repl/js started
+2026-11-29T06:36:47.289540Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+mcp: node_repl/js (failed)
+2026-11-29T06:36:47.337572Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:47.374138Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:47.816350Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:36:52.067782Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:52.100761Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:53.996598Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:54.030202Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:55.039781Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:55.073079Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:55.470857Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:36:57.547305Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:57.581794Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+apply patch
+2026-11-29T06:36:59.954579Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:36:59.954727Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 2.3 seconds
+Output:
+Failed to write file E:\Gleuderoff-codex\.wave-a-transfer-test
+
+patch: failed
+E:\Gleuderoff-codex\.wave-a-transfer-test
+2026-11-29T06:36:59.995446Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:00.040116Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:00.560126Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:37:04.023167Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:04.058881Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+mcp: node_repl/js started
+2026-11-29T06:37:04.161021Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+mcp: node_repl/js (failed)
+2026-11-29T06:37:04.193998Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:04.225878Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:04.700302Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:37:07.760150Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:07.805663Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[IO.DriveInfo]::new('E').AvailableFreeSpace; [IO.DriveInfo]::new('C').AvailableFreeSpace; Get-ChildItem -Force -Filter '.wave-a-transfer-test'; Get-ChildItem -LiteralPath 'docs/портреты-chatgpt/листы/05-волна-а'" in E:\Gleuderoff-codex
+2026-11-29T06:37:09.721690Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:09.722117Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+2026-11-29T06:37:09.757547Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:09.791155Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:10.215467Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:37:11.825830Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:11.870486Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:37:46.476827Z ERROR codex_models_manager::manager: failed to write models cache: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:02.517891Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:02.648790Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:02.681492Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:03.138147Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:38:05.986952Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:06.018588Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:11.485610Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:11.534543Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Location; [IO.DriveInfo]::new('E').AvailableFreeSpace; [IO.DriveInfo]::new('C').AvailableFreeSpace; Get-ChildItem -LiteralPath 'docs/портреты-chatgpt/листы/05-волна-а' -File; Get-Item -ErrorAction SilentlyContinue -LiteralPath '.wave-a-transfer-test'" in E:\Gleuderoff-codex
+2026-11-29T06:38:14.055643Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited 1 in 295ms:
+
+Path               
+----               
+E:\Gleuderoff-codex
+142170361856
+0
+
+
+
+apply patch
+2026-11-29T06:38:16.411693Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+patch: completed
+E:\Gleuderoff-codex\docs\портреты-chatgpt\05-волна-а-отчёт.md
+2026-11-29T06:38:16.528291Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:16.566313Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:17.347383Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:38:20.138901Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:20.173969Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:22.069205Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:22.108038Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+apply patch
+2026-11-29T06:38:23.139776Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:23.175707Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:23.610789Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:38:24.554712Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:24.563119Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 2.3 seconds
+Output:
+Failed to write file E:\Gleuderoff-codex\.wave-a-01.b64
+
+patch: failed
+E:\Gleuderoff-codex\.wave-a-01.b64
+2026-11-29T06:38:25.605082Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:25.638292Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:25.668769Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:25.698495Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:26.309732Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:38:29.361139Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:29.392653Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:32.760216Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:34.596586Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node -e \"const fs=require('node:fs');let data='';process.stdin.setEncoding('ascii');process.stdin.on('data',s=>{data+=s;const end=data.indexOf('"'!'"');if(end>=0){fs.writeFileSync(process.argv[1],Buffer.from(data.slice(0,end),'base64'),{flag:'wx'});process.exit(0)}})\" 'docs/портреты-chatgpt/листы/05-волна-а/лист-01.png'" in E:\Gleuderoff-codex
+2026-11-29T06:38:34.628292Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:34.628608Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node -e \"const fs=require('node:fs');let data='';process.stdin.setEncoding('ascii');process.stdin.on('data',s=>{data+=s;const end=data.indexOf('"'!'"');if(end>=0){fs.writeFileSync(process.argv[1],Buffer.from(data.slice(0,end),'base64'),{flag:'wx'});process.exit(0)}})\" 'docs/портреты-chatgpt/листы/05-волна-а/лист-01.png'" in E:\Gleuderoff-codex
+2026-11-29T06:38:36.472335Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:36.472624Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node -e \"const fs=require('node:fs');let data='';process.stdin.setEncoding('ascii');process.stdin.on('data',s=>{data+=s;const end=data.indexOf('"'!'"');if(end>=0){fs.writeFileSync(process.argv[1],Buffer.from(data.slice(0,end),'base64'),{flag:'wx'});process.exit(0)}})\" 'docs/портреты-chatgpt/листы/05-волна-а/лист-01.png'" in E:\Gleuderoff-codex
+2026-11-29T06:38:38.293022Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:38.293313Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node -e \"const fs=require('node:fs');let data='';process.stdin.setEncoding('ascii');process.stdin.on('data',s=>{data+=s;const end=data.indexOf('"'!'"');if(end>=0){fs.writeFileSync(process.argv[1],Buffer.from(data.slice(0,end),'base64'),{flag:'wx'});process.exit(0)}})\" 'docs/портреты-chatgpt/листы/05-волна-а/лист-01.png'" in E:\Gleuderoff-codex
+2026-11-29T06:38:40.143075Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:40.143347Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:40.177409Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:40.209837Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:40.647037Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:38:44.753344Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:44.784186Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:51.596553Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:51.638871Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath 'docs/портреты-chatgpt/листы/05-волна-а' -File; Get-Item -ErrorAction SilentlyContinue -LiteralPath 'docs/портреты-chatgpt/05-волна-а-отчёт.md','.wave-a-transfer-test','.wave-a-01.b64'; Get-Content -Raw -Encoding UTF8 -LiteralPath 'docs/офис/статус.json'; node 'E:/Проект Gleuderoff/scripts/office/mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+2026-11-29T06:38:53.455109Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:53.455504Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+apply patch
+2026-11-29T06:38:55.645824Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:55.645952Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 2.1 seconds
+Output:
+Failed to write file E:\Gleuderoff-codex\docs\handoff.md
+
+patch: failed
+E:\Gleuderoff-codex\docs\handoff.md
+2026-11-29T06:38:55.678440Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:55.710075Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:56.101720Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:38:58.875461Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:38:58.907281Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:05.518343Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:05.556779Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'; "'$s=Get-Content -Raw -Encoding UTF8 -LiteralPath '"'docs/офис/статус.json' | ConvertFrom-Json; "'$s.Codex.состояние='"'отдыхает'; "'$s.Codex.время=(Get-Date -Format '"'yyyy-MM-ddTHH:mm:ss'); "'$s.Codex.сказал='"'Системный диск заполнен. Готово 0 из 36 листов.'; "'$s.Codex.делаю='"'Жду освобождения диска'; "'$s | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath '"'docs/офис/статус.json'; Get-ChildItem -LiteralPath 'docs/портреты-chatgpt/листы/05-волна-а' -File; Get-Item -LiteralPath 'docs/портреты-chatgpt/05-волна-а-отчёт.md' | Select-Object Name,Length" in E:\Gleuderoff-codex
+2026-11-29T06:39:07.369855Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+ exited -1 in 0ms:
+Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:07.370358Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: helper_log_failed: failed to write setup log line: Недостаточно места на диске. (os error 112)\")" }
+2026-11-29T06:39:07.402502Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:07.434291Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:07.902200Z ERROR codex_models_manager::manager: failed to renew cache TTL: EOF while parsing a value at line 1 column 0
+2026-11-29T06:39:10.071575Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:10.102366Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:16.171487Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+codex
+**Готово 0 из 36 листов волны А.** ImageGen отрисовал лист 01 по исходному блоку `text`. На предпросмотре четыре ячейки без подписей и рамок. Перерисовок по замечаниям не было.
+
+На диске C: осталось 0 байт. Ошибка Windows 112 оставила PNG пустым и заблокировала перенос в `docs/портреты-chatgpt/листы/05-волна-а/`. Проверку через `view_image` выполнить не удалось. После освобождения места продолжу с листа 01.
+
+В промптах листов 09–15, 23–29, 33 и 35 прямо заданы южноевропейские черты. Это расходится с критерием проверки, а промпты нужно передавать дословно.
+
+ПИСЬМО Claude: Задача 6 — волна А остановилась на листе 01 | Готово 0 из 36 PNG. На C: 0 байт, ImageGen вернул предпросмотр, но запись завершилась ошибкой Windows 112. После освобождения места продолжить с листа 01. В листах 09–15, 23–29, 33 и 35 исходник задаёт южноевропейские черты, уточни критерий приёмки для этих листов.
+2026-11-29T06:39:16.204946Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:16.238357Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:16.270047Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+warning: Failed to save the conversation transcript; Codex will continue retrying. Error: thread-store internal error: Недостаточно места на диске. (os error 112)
+2026-11-29T06:39:16.361085Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: Недостаточно места на диске. (os error 112)
+tokens used
+52 539
+**Готово 0 из 36 листов волны А.** ImageGen отрисовал лист 01 по исходному блоку `text`. На предпросмотре четыре ячейки без подписей и рамок. Перерисовок по замечаниям не было.
+
+На диске C: осталось 0 байт. Ошибка Windows 112 оставила PNG пустым и заблокировала перенос в `docs/портреты-chatgpt/листы/05-волна-а/`. Проверку через `view_image` выполнить не удалось. После освобождения места продолжу с листа 01.
+
+В промптах листов 09–15, 23–29, 33 и 35 прямо заданы южноевропейские черты. Это расходится с критерием проверки, а промпты нужно передавать дословно.
+
+ПИСЬМО Claude: Задача 6 — волна А остановилась на листе 01 | Готово 0 из 36 PNG. На C: 0 байт, ImageGen вернул предпросмотр, но запись завершилась ошибкой Windows 112. После освобождения места продолжить с листа 01. В листах 09–15, 23–29, 33 и 35 исходник задаёт южноевропейские черты, уточни критерий приёмки для этих листов.

@@ -1,0 +1,1012 @@
+Reading prompt from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a224f6-fdbe-70e3-8aa0-e4a0e1f2e11b
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Нужна помощь Claude или Gemini — пиши письмо.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или Claude (страны, мир). Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Claude, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Codex: Приёмка портретов старой Лоры и волны А
+
+После получения финальных PNG сверь образы и порядок ячеек с листами 04 и 05, нарежь пачки и передай проверенные WebP Claude.
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Прочитаю правила офиса и проверю, поступили ли финальные PNG и листы 04 и 05. По ним сверю образы и порядок ячеек перед нарезкой.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short --branch; rg --files -g '*.png' -g '*.webp' -g '*04*' -g '*05*' -g 'AGENTS.md' -g '*портрет*' -g '*Лор*'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\AGENTS.md','E:\\Проект Gleuderoff\\CLAUDE.md','E:\\Проект Gleuderoff\\docs\\офис\\README.md'" in E:\Gleuderoff-codex
+ succeeded in 406ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты работаешь вместе с Claude и Gemini. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Твой участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить — это делает Claude. Пиши скрипты.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Нужна помощь Claude или Gemini — `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис (Claude, Gemini, Codex)
+Claude — начальник: раздаёт задачи письмами и сливает работу. Роли, доска, почта — `docs/офис/README.md`.
+В начале работы проверь почту: `node scripts/office/mail.mjs list Claude --new`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+# Офис: Claude, Gemini и Codex работают вместе
+
+Три помощника работают над Gleuderoff одновременно. Чтобы не ломать друг другу работу, у каждого свой участок,
+своя папка и одна общая доска задач. Автор — главный: ставит задачи и решает споры.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, слияние веток, сборка мира, релизы | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Claude** (сессии стран) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирает только главная сессия Claude.** Остальные пишут скрипты, которые меняют мир,
+  и прогоняют их у себя для проверки. При слиянии мир пересобирается конвейером в main.
+  Исключение — Gemini: его городские скрипты пишут координаты мест в городах; перед слиянием предупреди Claude на доске.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main делает Claude.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у Claude и только потом берётся за работу. Ненужных и
+неэффективных Claude **увольняет**. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Сессии Claude видны сами (офис читает их журналы).
+- **Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Claude "тема" "текст" --task 5   # написать другому
+```
+
+- **Claude — начальник:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Claude** — в начале каждого хода читает `list Claude --new`. Сессии Claude по странам получают задания при запуске.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать Claude письмо. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Claude** запускает сессии по странам; у каждой своя ветка.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Раздаёт уроки `check.mjs --watch`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для Claude.
+Claude держит наблюдение (`check.mjs --watch`, раз в 5 минут) и разбирает неполадки.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+
+ exited 1 in 2781ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+## codex/work
+ M docs/handoff.md
+ M scripts/portraits.mjs
+?? .office-answer.txt
+?? .portrait-check-13a/
+?? "docs/\320\276\321\204\320\270\321\201/"
+?? "docs/\320\277\320\276\321\200\321\202\321\200\320\265\321\202\321\213-chatgpt/"
+?? scripts/portraits-cloud.mjs
+?? scripts/portraits-cloud/
+?? scripts/portraits-gods.mjs
+?? scripts/portraits-grid.mjs
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:30
++ git status --short --branch; rg --files -g '*.png' -g '*.webp' -g '*0 ...
++                              ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git -c core.quotepath=false ls-files --cached --others --exclude-standard | Select-String -Pattern 'портрет|portrait|\\.(png|webp)"'$'"' | Select-Object -First 100" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath 'docs\\портреты-chatgpt','.portrait-check-13a','docs\\офис' -Force | Select-Object FullName,Length; Get-Content -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md','E:\\Проект Gleuderoff\\docs\\офис\\доска.md'; Get-Content -Encoding UTF8 -LiteralPath 'docs\\handoff.md' -TotalCount 50" in E:\Gleuderoff-codex
+ succeeded in 477ms:
+Писем нет.
+
+ succeeded in 738ms:
+
+FullName                                                         Length
+--------                                                         ------
+E:\Gleuderoff-codex\docs\портреты-chatgpt\01-исправления.md        2452
+E:\Gleuderoff-codex\docs\портреты-chatgpt\02-народы.md            23519
+E:\Gleuderoff-codex\docs\портреты-chatgpt\03-артефакты.md         34395
+E:\Gleuderoff-codex\docs\портреты-chatgpt\04-старая-лора.md       94688
+E:\Gleuderoff-codex\docs\портреты-chatgpt\05-волна-а.md           93576
+E:\Gleuderoff-codex\docs\портреты-chatgpt\боги.md                 26923
+E:\Gleuderoff-codex\docs\портреты-chatgpt\очередь.md               1013
+E:\Gleuderoff-codex\.portrait-check-13a\inspect.mjs                3467
+E:\Gleuderoff-codex\.portrait-check-13a\old-dry.mjs              229561
+E:\Gleuderoff-codex\.portrait-check-13a\old-ru.txt                26843
+E:\Gleuderoff-codex\.portrait-check-13a\old-world.json         15145665
+E:\Gleuderoff-codex\.portrait-check-13a\old.json                 122536
+E:\Gleuderoff-codex\.portrait-check-13a\portraits-old-lora.mjs    16277
+E:\Gleuderoff-codex\.portrait-check-13a\portraits-volna.mjs       17789
+E:\Gleuderoff-codex\.portrait-check-13a\wave-dry.mjs             228799
+E:\Gleuderoff-codex\.portrait-check-13a\wave-world.json        16171769
+E:\Gleuderoff-codex\.portrait-check-13a\wave.json                115013
+E:\Gleuderoff-codex\docs\офис\доска.md                             3258
+E:\Gleuderoff-codex\docs\офис\статус.json                           436
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+| 1 | Вопросы автору: старая Лора и волна А (`docs/вопросы-автору.md`) | Claude | готово | автор ответил 28.11 |
+| 2 | Экраны «Власть и законы»: один первый экран у всех 45 стран | Claude (сессия vlast-ekrany) | слито | 9895db30 |
+| 3 | Южные республики и архиепархии (святые ордены): власть, люди, экраны, ВПИ | Claude (сессия yug-arhi) | слито | v69–v76, 7ac1adc5; портреты 150 людей — у Codex |
+| 4 | Волна А: О'Ндар Хаэль, Восточная Башня, Пираты, Церковь Тьмы, Пустошь Наллы | Claude (сессия volna-a) | слито | v77–v81, 007d65ad; портреты 140 людей — у Codex |
+| 5 | Города 13 новых стран: волна А и облик 8 старых стран Лоры | Gemini | в работе | письмо 261128214112, по подагенту на страну |
+| 6 | Портреты через ChatGPT: листы 2×2 и нарезка; первыми — 45 богов | Codex | готово | 45 богов нарезаны и стоят в мире 28.11; листы готовы: docs/портреты-chatgpt/боги.md; нарезка — scripts/portraits-grid.mjs |
+| 7 | Города: дожать brenna, решить судьбу старой карты halvvar | Gemini | готово | city-check 2790 из 2790; halvvar удалён, tingvell2 для 680 |
+| 8 | 3D-движок `city3d/`: подключить `buildings.ts`, `roofs.ts`, `lod.ts` или убрать | Gemini | готово | убраны, документ обновлён |
+
+## Просьбы к хозяевам файлов
+
+| От кого | Кому | Что нужно |
+|---|---|---|
+| | | |
+# Передача работы
+
+## (29.11.2026, Codex) Портретные листы для старой Лоры и волны А, задача 13
+
+- В `docs/портреты-chatgpt/04-старая-лора.md` 40 листов для 150 персонажей восьми стран, в `05-волна-а.md` 36 листов для 140 персонажей пяти стран. Обе пачки добавлены в `очередь.md`. На каждом листе персонажи одной страны. Описания и стили взяты из веток `claude/yug-arhi-b99d59` и `claude/volna-a-a5f82a`.
+- Во всех четырёх орденских сериях указаны портреты без митр. Аэль — эльфийка, Четвёртая Ночь — силуэт за ширмой со скрытым лицом, Лиат’Ар — каменная статуя. Черты рас волны А указаны по персонажам.
+- В изолированной папке нарезаны все 76 синтетических PNG с разделителями и без них. Проверены все 290 имён, порядок ячеек, отсутствие файлов для пустых ячеек, размер 512×640 и цвет по углам и в центре. Все ID найдены в мире из `main` и свободны в каталоге портретов.
+- Финальные PNG ждут отрисовки. После получения изображений — проверить образы, нарезать пачки по командам из файлов и передать WebP Claude для привязки штатной сборкой мира.
+
+## (28.11.2026, Codex) Редакторская сверка листов 2×2, задача 12
+
+- Сверены все 140 запросов из 37 листов (2 персонажа, 53 народа, 85 артефактов) с записями главного мира v68 и скриптами лора.
+- В отчёте отмечены отличительные детали гордолов, ютов, Древних и табакси, принадлежность эшландцев, тип Северного приказа, география Риорриэли, место Камня жребия и датировка пещерной сцены Чаши Наллы. Серебряные ножницы Эрлаха на цепочке соответствуют карточке канцлера.
+- Три свободных места в Доме Вымпелов не подтверждены однозначно: источник говорит о снятии вымпелов, но число три связывает с залами. Запросы оставлены в исходной редакции.
+
+## (28.11.2026, Codex) Все недостающие иллюстрации для ChatGPT, задача 12
+
+- По главному миру подготовлены 37 листов 2×2: один для канцлера и Роствальда, 14 для 53 народов и 22 для 85 артефактов. У библиотеки Сантареи уже есть WebP. У остальных персонажей ссылки из мира ведут к существующим файлам.
+- В `docs/портреты-chatgpt/очередь.md` отмечены четыре пачки: боги нарезаны, новые ждут генерации. Места и символы обозначены в запросах. Облик Роствальда, часть одежды и прочие неописанные детали трактованы для иллюстраций.
+- На тестовых PNG `portraits-grid.mjs` создал 140 WebP 512×640. Сверены ID, порядок ячеек, имена и условие поиска файлов из главного `seed-lore.mjs`. React-рендер Кодекса вывел все 53 миниатюры народов, все 86 миниатюр артефактов и изображения в карточках обоих типов. Правка интерфейса не требуется.
+- Итоговые изображения ещё предстоит нарисовать. Рабочий мир и файлы портретов не менялись.
+
+## (28.11.2026, Codex) Портреты богов для ChatGPT, задача 11
+
+- В `docs/портреты-chatgpt/боги.md` подготовлены 12 запросов для квадратных листов 2×2 по 45 согласованным образам. На последнем листе Оркен и три пустые ячейки.
+- `node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/боги.md` нарезает листы, удаляет распознанные полосы у середины, сохраняет WebP 512×640 с качеством 86.
+- Проверены все 45 ID и пиксели нарезанных тестовых портретов, смещённые и тонкие полосы, сетки без полос, повторный запуск, отсутствующий лист, неквадратный PNG и дубли ID. Синтаксис Node и TypeScript проверены. Отрисовка в ChatGPT предстоит автору.
+- При повторной проверке все 45 WebP побайтово совпали с эталонной нарезкой. Для листа 12 проверены три пустые ячейки одинакового цвета и добавлено требование контрастных разделителей.
+
+## (28.11.2026, Codex) Портреты богов, задача 10
+
+- В `scripts/portraits-gods.mjs` собраны 45 образов по карточкам лора и Книгам Света, Тьмы и Хаоса. Для Сестёр Наллы подготовлена групповая икона. Дом Света и Дом Тьмы имеют тип `religion`.
+- `node scripts/portraits-cloud.mjs prepare <id …>` принимает богов и персонажей в одной пачке. Блокноты Colab и Kaggle и исходный манифест лежат в `E:/Gleuderoff-codex/tools/sd/cloud/batch-WX9dm4`.
+- `place` раскладывает WebP, затем штатный `seed-lore.mjs` заполняет `base.image`. На отдельной копии мира подтверждены три ссылки после импорта тестовых PNG, включая Сестёр Наллы и Лаэнтара. Проверены соответствие обоих блокнотов манифесту, синтаксис Python-ячеек, смешанный экспорт и `npx tsc --noEmit`. Реальная отрисовка ещё предстоит.
+- По новому письму Claude нужны листы 2×2 для ChatGPT и отдельная команда нарезки. Это самостоятельная часть, переданная следующему заданию Codex.
+
+## (28.11.2026, Codex) Компактная запись мира, задача 9
+
+- В `scripts/portraits.mjs` функция `saveWorld()` пишет мир через `JSON.stringify(world)`.
+- На текущих данных запись без отступов занимает 15 714 898 байт вместо 20 861 991. Проверено совпадение данных после чтения JSON. Файл мира не пересобирался. Синтаксис скрипта и `tsc --noEmit` проверены.
+
+## (28.11.2026, Codex) Облачные портреты, задача 6
+
+- `node scripts/portraits-cloud.mjs prepare [id …]` собирает пачку с блокнотами Colab и Kaggle. Старый экспорт из рабочих копий принимается через `--prompts`.
+- `node scripts/portraits-cloud.mjs place <папка-пачки> <архив>` проверяет принадлежность ZIP пачке и раскладывает WebP с нужной обрезкой. Для пачки из нескольких веток укажите `--worktrees <папка>`. Инструкция в `scripts/portraits-cloud/README.md`.
+- Локально проверены генерация обоих блокнотов из 275 запросов, синтаксис Python-ячеек, упаковка, частичная раскладка тестовых PNG по двум рабочим копиям, оба размера WebP и отклонение неподходящих архивов. `tsc --noEmit` прошёл. Хеш `world.json` совпал.
+- Реальная генерация на GPU Colab и Kaggle ещё не проверена.
+
+
+Последний релиз: 0.48.0 (https://github.com/mak71m10/Gleuderoff-/releases/tag/v0.48.0), world v68 — ревизия противоречий: журнал казны и «Ход», всё на дату, армия из населения, война из дипломатии, честная торговля.
+
+
+
+ exited 1 in 861ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+
+.portrait-check-13a/inspect.mjs
+.portrait-check-13a/old-dry.mjs
+.portrait-check-13a/old-ru.txt
+.portrait-check-13a/old-world.json
+.portrait-check-13a/old.json
+.portrait-check-13a/portraits-old-lora.mjs
+.portrait-check-13a/portraits-volna.mjs
+.portrait-check-13a/wave-dry.mjs
+.portrait-check-13a/wave-world.json
+.portrait-check-13a/wave.json
+docs/портреты-chatgpt/01-исправления.md
+docs/портреты-chatgpt/02-народы.md
+docs/портреты-chatgpt/03-артефакты.md
+docs/портреты-chatgpt/04-старая-лора.md
+docs/портреты-chatgpt/05-волна-а.md
+docs/портреты-chatgpt/боги.md
+docs/портреты-chatgpt/очередь.md
+scripts/portraits-cloud.mjs
+scripts/portraits-cloud/README.md
+scripts/portraits-cloud/read-archive.py
+scripts/portraits-cloud/render.py
+scripts/portraits-gods.mjs
+scripts/portraits-grid.mjs
+android/app/src/main/res/drawable-land-hdpi/splash.png
+android/app/src/main/res/drawable-land-mdpi/splash.png
+android/app/src/main/res/drawable-land-xhdpi/splash.png
+android/app/src/main/res/drawable-land-xxhdpi/splash.png
+android/app/src/main/res/drawable-land-xxxhdpi/splash.png
+android/app/src/main/res/drawable-port-hdpi/splash.png
+android/app/src/main/res/drawable-port-mdpi/splash.png
+android/app/src/main/res/drawable-port-xhdpi/splash.png
+android/app/src/main/res/drawable-port-xxhdpi/splash.png
+android/app/src/main/res/drawable-port-xxxhdpi/splash.png
+android/app/src/main/res/drawable/splash.png
+android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+build/icon.png
+resources/default-world/books/chainlaw-0.webp
+resources/default-world/books/chaos-1.webp
+resources/default-world/books/dark-1.webp
+resources/default-world/books/dark-2.webp
+resources/default-world/books/history-1.webp
+resources/default-world/books/history-2.webp
+resources/default-world/books/history-3.webp
+resources/default-world/books/history-4.webp
+resources/default-world/books/history-5.webp
+resources/default-world/books/houses-0.webp
+resources/default-world/books/houses-1.webp
+resources/default-world/books/houses-2.webp
+resources/default-world/books/houses-3.webp
+resources/default-world/books/lands-0.webp
+resources/default-world/books/lands-1.webp
+resources/default-world/books/lands-2.webp
+resources/default-world/books/light-1.webp
+resources/default-world/books/light-2.webp
+resources/default-world/books/magic-1.webp
+resources/default-world/books/magic-2.webp
+resources/default-world/books/magic-3.webp
+resources/default-world/books/monstargs-0.webp
+resources/default-world/books/monstargs-1.webp
+resources/default-world/books/monstargs-2.webp
+resources/default-world/books/monstargs-3.webp
+resources/default-world/books/oath-0.webp
+resources/default-world/books/peoples-0.webp
+resources/default-world/books/peoples-1.webp
+resources/default-world/books/peoples-2.webp
+resources/default-world/books/peoples-3.webp
+resources/default-world/books/peoples-4.webp
+resources/default-world/books/requiem-0.webp
+resources/default-world/books/war-0.webp
+resources/default-world/books/war-1.webp
+resources/default-world/books/war-2.webp
+resources/default-world/books/war-3.webp
+resources/default-world/maps/base.webp
+resources/default-world/maps/cities/aeaninor.webp
+resources/default-world/maps/cities/aeanlante.webp
+resources/default-world/maps/cities/aeanven.webp
+resources/default-world/maps/cities/aearnor.webp
+resources/default-world/maps/cities/aeasven.webp
+resources/default-world/maps/cities/aeenmiel.webp
+resources/default-world/maps/cities/aeennor.webp
+resources/default-world/maps/cities/aeinesse.webp
+resources/default-world/maps/cities/aelanor.webp
+resources/default-world/maps/cities/aelavatar.webp
+resources/default-world/maps/cities/aeoresse.webp
+resources/default-world/maps/cities/aeorinor.webp
+resources/default-world/maps/cities/aerenre.webp
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'scripts\\portraits-grid.mjs'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'docs\\офис\\статус.json','docs\\офис\\доска.md','docs\\портреты-chatgpt\\очередь.md'; Get-Content -Encoding UTF8 -LiteralPath 'docs\\портреты-chatgpt\\04-старая-лора.md','docs\\портреты-chatgpt\\05-волна-а.md' -TotalCount 26" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
+
+const output = fileURLToPath(new URL('../resources/default-world/portraits', import.meta.url))
+const usage = 'node scripts/portraits-grid.mjs <папка с листами> docs/портреты-chatgpt/боги.md'
+const safeId = /^[a-z0-9][a-z0-9_-]*$/
+const deviceName = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/
+
+function readSheets(markdown) {
+  const sections = markdown.split(/^## Лист((?:[ \t][^\r\n]*)?)\r?$/m)
+  if (sections.length === 1) throw new Error('Нет разделов «## Лист 01»')
+  const sheets = new Map()
+  const ids = new Set()
+  for (let i = 1; i < sections.length; i += 2) {
+    const number = sections[i].trim()
+    if (!/^\d{2,}$/.test(number)) throw new Error(`Неверный номер листа: ${number}`)
+    const file = `лист-${number}.png`
+    const row = sections[i + 1].match(/^\s*ID по порядку:[ \t]*(.+)/)
+    const slots = row?.[1].trim().split(/[ \t]+/).map((part) => part.match(/^`([^`]+)`$/)?.[1])
+    if (sheets.has(file) || slots?.length !== 4 || slots.every((id) => id === '—')) {
+      throw new Error(`Ожидались уникальный номер листа и четыре позиции ID: ${file}`)
+    }
+    for (const id of slots) {
+      if (id === '—') continue
+      if (!id || !safeId.test(id) || deviceName.test(id) || ids.has(id)) {
+        throw new Error(`Неверный или повторный ID «${id ?? ''}»: ${file}`)
+      }
+      ids.add(id)
+    }
+    sheets.set(file, slots)
+  }
+  return sheets
+}
+
+function splitAxis(data, size, vertical) {
+  const middle = Math.floor(size / 2)
+  const radius = Math.max(2, Math.round(size * 0.04))
+  const maxWidth = Math.max(2, Math.round(size * 0.025))
+  // Образцы по обе стороны от перекрестия, вдали от внешних краёв.
+  const samples = Array.from({ length: 20 }, (_, i) => (i + 1) / 21)
+    .filter((fraction) => Math.abs(fraction - 0.5) > 0.08)
+    .map((fraction) => Math.floor(fraction * size))
+  const offset = (line, sample) => 3 * (vertical ? sample * size + line : line * size + sample)
+  const distance = (a, b) => Math.max(
+    Math.abs(data[a] - data[b]), Math.abs(data[a + 1] - data[b + 1]), Math.abs(data[a + 2] - data[b + 2]),
+  )
+  const referenceSample = samples[Math.floor(samples.length / 4)]
+  const reference = (line) => offset(line, referenceSample)
+  const similar = (line, color) => samples.filter((sample) => distance(offset(line, sample), color) <= 24).length
+  const uniform = (line, color) => similar(line, color) >= samples.length * 0.9
+
+  let best = [middle, middle]
+  let bestDistance = Infinity
+  for (let start = middle - radius; start <= middle + radius;) {
+    const color = reference(start)
+    if (!uniform(start, color)) {
+      start++
+      continue
+    }
+    let end = start + 1
+    while (end <= middle + radius && uniform(end, color)) end++
+    const fromCenter = Math.abs((start + end) / 2 - size / 2)
+    // Отсекаем однотонные участки, у которых нет двух различимых краёв.
+    const edgeGap = Math.max(1, Math.round(size * 0.002))
+    if (end - start <= maxWidth && fromCenter < bestDistance &&
+        similar(start - edgeGap, color) <= samples.length * 0.6 &&
+        similar(end + edgeGap - 1, color) <= samples.length * 0.6) {
+      best = [start, end]
+      bestDistance = fromCenter
+    }
+    start = end
+  }
+  return best
+}
+
+async function cutSheet(input, slots, staging) {
+  const image = sharp(input)
+  const { format, width, height } = await image.metadata()
+  if (format !== 'png' || width !== height || width < 32) {
+    throw new Error('Ожидался квадратный PNG размером от 32×32')
+  }
+  const { data, info } = await image.flatten({ background: '#ffffff' }).toColourspace('srgb')
+    .raw().toBuffer({ resolveWithObject: true })
+  const [leftEnd, rightStart] = splitAxis(data, width, true)
+  const [topEnd, bottomStart] = splitAxis(data, width, false)
+  const columns = [[0, leftEnd], [rightStart, width]]
+  const rows = [[0, topEnd], [bottomStart, height]]
+  for (const [i, id] of slots.entries()) {
+    if (id === '—') continue
+    const [left, right] = columns[i % 2]
+    const [top, bottom] = rows[Math.floor(i / 2)]
+    await sharp(data, { raw: { width, height, channels: info.channels } })
+      .extract({ left, top, width: right - left, height: bottom - top })
+      .resize(512, 640)
+      .webp({ quality: 86 })
+      .toFile(path.join(staging, `${id}.webp`))
+  }
+}
+
+async function main(args) {
+  if (args.length === 1 && args[0] === '--help') {
+    console.log(usage)
+    return
+  }
+  if (args.length !== 2) throw new Error(usage)
+  const [folder, manifest] = args
+  const sheets = readSheets(await fs.readFile(manifest, 'utf8'))
+  const available = new Set(await fs.readdir(folder))
+  const missing = [...sheets.keys()].filter((file) => !available.has(file))
+  if (missing.length) throw new Error(`Не найдены листы: ${missing.join(', ')}`)
+
+  await fs.mkdir(output, { recursive: true })
+  const staging = await fs.mkdtemp(path.join(output, '.grid-'))
+  try {
+    for (const [file, slots] of sheets) {
+      try {
+        await cutSheet(path.join(folder, file), slots, staging)
+      } catch (error) {
+        throw new Error(`${file}: ${error.message}`)
+      }
+    }
+    const portraits = await fs.readdir(staging)
+    for (const file of portraits) await fs.rename(path.join(staging, file), path.join(output, file))
+    console.log(`Листов обработано: ${sheets.size}. Портретов сохранено: ${portraits.length}.`)
+  } finally {
+    await fs.rm(staging, { recursive: true, force: true })
+  }
+}
+
+try {
+  await main(process.argv.slice(2))
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
+}
+
+ succeeded in 0ms:
+{
+    "Codex":  {
+                  "состояние":  "отдыхает",
+                  "время":  "2026-11-29T03:40:39",
+                  "сказал":  "Проверены все 290 тестовых портретов. Пачки ждут отрисовки.",
+                  "делаю":  "Подготовил портретные листы",
+                  "задача":  "13"
+              }
+}
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+| 1 | Вопросы автору: старая Лора и волна А (`docs/вопросы-автору.md`) | Claude | ждёт автора | |
+| 2 | Экраны «Власть и законы»: единый красивый вид, начать с молодых стран Лоры | Claude (сессия) | в работе | |
+| 3 | Южные республики и архиепархии: у каждой своя черта власти | Claude (сессия) | ждёт автора | после ответа на часть 1 |
+| 4 | Волна А: О'Ндар Хаэль, Великая Восточная Башня, Пираты, Церковь Тьмы, Пустошь Наллы — лор, власть, люди, ВПИ | Claude (сессия) | ждёт автора | после ответа на часть 2 |
+| 5 | Города волны А (планы, 3D, значки) | Gemini | ждёт | после задачи 4: список поселений даст Claude |
+| 6 | Быстрые портреты: облачный конвейер | Codex | готово | Подготовка Colab/Kaggle и импорт проверены локально, облачный GPU ждёт прогона |
+| 7 | Города: дожать brenna, решить судьбу старой карты halvvar | Gemini | ждёт | |
+| 8 | 3D-движок `city3d/`: подключить `buildings.ts`, `roofs.ts`, `lod.ts` или убрать | Gemini | ждёт | сейчас они не используются |
+| 9 | Компактная запись мира в скрипте портретов | Codex | готово | JSON совпадает после чтения, размер меньше на 24,7 %, TypeScript прошёл |
+| 10 | Портреты богов: описания, подготовка пачки и привязка | Codex | готово | 45 запросов, оба блокнота проверены, пробный импорт проставил 3 ссылки при сборке |
+| 11 | Портреты богов: листы ChatGPT 2×2 и нарезка | Codex | готово | 12 листов, 45 WebP на тестовых сетках, TypeScript прошёл |
+| 12 | Все недостающие иллюстрации: листы для ChatGPT | Codex | готово | 37 листов и очередь, 140 пробных WebP, изображения в Кодексе и редакторская сверка 140 запросов по миру v68 |
+| 13 | Портреты старой Лоры и волны А | Codex | готово | 76 листов по 13 странам, нарезка всех 290 тестовых WebP проверена, очередь ждёт отрисовки |
+
+## Просьбы к хозяевам файлов
+
+| От кого | Кому | Что нужно |
+|---|---|---|
+| | | |
+# Очередь иллюстраций для ChatGPT
+
+| Файл | Листов | Статус |
+|---|---:|---|
+| [боги.md](боги.md) | 12 | нарезано |
+| [01-исправления.md](01-исправления.md) | 1 | ждёт |
+| [02-народы.md](02-народы.md) | 14 | ждёт |
+| [03-артефакты.md](03-артефакты.md) | 22 | ждёт |
+| [04-старая-лора.md](04-старая-лора.md) | 40 | ждёт |
+| [05-волна-а.md](05-волна-а.md) | 36 | ждёт |
+
+Храните PNG каждой пачки в отдельной папке. Нумерация листов начинается с 01 в каждой пачке. Когда все листы скачаны, поставьте «нарисовано». После успешной нарезки в WebP поставьте «нарезано». Пачки новых стран добавляйте отдельными строками по мере поступления писем.
+# Старая Лора
+
+Отправляйте по одному запросу из блока `text`. Для каждого следующего листа той же страны можно приложить предыдущий как образец палитры и мазка. Сохраняйте PNG этой пачки в отдельной папке как `лист-01.png`, `лист-02.png` и далее. ID идут по ячейкам, «—» скрипт пропускает.
+
+| Страна | Портретов | Листы |
+|---|---:|---|
+| Республика Шеша | 17 | 01–05 |
+| Вуфинская Республика | 16 | 06–09 |
+| Тоскана | 16 | 10–13 |
+| Кальтранская Республика | 18 | 14–18 |
+| Архиепископия Окрупия · Орден Наковальни | 21 | 19–24 |
+| Архиепархия Бувезеона · Орден Пламени | 19 | 25–29 |
+| Архиепархия Луправена · Орден Чаши | 23 | 30–35 |
+| Архиепархия Ошоморида · Святой орден | 20 | 36–40 |
+
+```powershell
+node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/04-старая-лора.md
+```
+
+## Лист 01
+
+ID по порядку: `she-lucia` `she-beatriz` `she-cosimo` `she-tibaldo`
+
+**Республика Шеша**
+
+```text
+# Волна А
+
+Отправляйте по одному запросу из блока `text`. Для каждого следующего листа той же страны можно приложить предыдущий как образец палитры и мазка. Сохраняйте PNG этой пачки в отдельной папке как `лист-01.png`, `лист-02.png` и далее. ID идут по ячейкам, «—» скрипт пропускает.
+
+| Страна | Портретов | Листы |
+|---|---:|---|
+| Церковь Тьмы | 30 | 01–08 |
+| Великая Восточная Башня | 28 | 09–15 |
+| О'Ндар Хаэль | 28 | 16–22 |
+| Пираты | 28 | 23–29 |
+| Пустошь Наллы | 26 | 30–36 |
+
+```powershell
+node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/05-волна-а.md
+```
+
+## Лист 01
+
+ID по порядку: `ct-ash` `ct-salt` `ct-mute` `ct-night`
+
+**Церковь Тьмы**
+
+```text
+Церковь Тьмы. Квадратный PNG, сетка 2×2 из четырёх равных ячеек. Масляная живопись на холсте, видимые мазки. Портреты по пояс, тщательно проработанные видимые лица. Без надписей и рамок. Тонкие контрастные однотонные разделители точно по центру по обеим осям. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз. Ночное святилище в пустыне, один фиолетовый светильник, глубокие тени. Приглушённые фиолетовые, угольные и песочные тона. Дополните фактуру лёгким кракелюром. Одежда закрывает тело. Детали конкретной ячейки задают её фон и композицию.
+
+1. Отец Пепла. 68 лет. Европейские черты, сильный пустынный загар, тёмные волосы. Измождённый старый жрец. Лицо вымазано серым пеплом, руки в саже, простая чёрная ряса. В руке полумаска, суровый ревностный взгляд.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Force -Name; Get-ChildItem -LiteralPath 'tools','docs','resources\\default-world\\portraits' -Directory -Force -ErrorAction SilentlyContinue | Select-Object FullName; Get-ChildItem -LiteralPath . -File -Recurse -Force -Include '*.png','*.zip','*.7z' -ErrorAction SilentlyContinue | Where-Object { "'$_.FullName -notmatch '"'\\\\(node_modules|\\.git|android|resources|build|video|vk)\\\\' } | Select-Object -First 120 FullName,Length" in E:\Gleuderoff-codex
+ succeeded in 567ms:
+.claude
+.portrait-check-13a
+android
+build
+docs
+resources
+scripts
+source-lore
+source-maps
+src
+tools
+.git
+.gitignore
+.office-answer.txt
+capacitor.config.json
+CLAUDE.md
+electron-builder.yml
+electron.vite.config.ts
+GEMINI.md
+MAP_PLAN.md
+package-lock.json
+package.json
+PROGRESS.md
+QUESTIONS.md
+README.md
+ROADMAP.md
+tsconfig.json
+vite.web.config.ts
+
+FullName                                                              
+--------                                                              
+E:\Gleuderoff-codex\tools\sd                                          
+E:\Gleuderoff-codex\docs\references                                   
+E:\Gleuderoff-codex\docs\лор                                          
+E:\Gleuderoff-codex\docs\мастерская                                   
+E:\Gleuderoff-codex\docs\офис                                         
+E:\Gleuderoff-codex\docs\портреты-chatgpt                             
+E:\Gleuderoff-codex\resources\default-world\portraits\dep             
+E:\Gleuderoff-codex\.git                                              
+E:\Gleuderoff-codex\.gitignore                                        
+E:\Gleuderoff-codex\.office-answer.txt                                
+E:\Gleuderoff-codex\capacitor.config.json                             
+E:\Gleuderoff-codex\CLAUDE.md                                         
+E:\Gleuderoff-codex\electron-builder.yml                              
+E:\Gleuderoff-codex\electron.vite.config.ts                           
+E:\Gleuderoff-codex\GEMINI.md                                         
+E:\Gleuderoff-codex\MAP_PLAN.md                                       
+E:\Gleuderoff-codex\package-lock.json                                 
+E:\Gleuderoff-codex\package.json                                      
+E:\Gleuderoff-codex\PROGRESS.md                                       
+E:\Gleuderoff-codex\QUESTIONS.md                                      
+E:\Gleuderoff-codex\README.md                                         
+E:\Gleuderoff-codex\ROADMAP.md                                        
+E:\Gleuderoff-codex\tsconfig.json                                     
+E:\Gleuderoff-codex\vite.web.config.ts                                
+E:\Gleuderoff-codex\.claude\launch.json                               
+E:\Gleuderoff-codex\.claude\agents\vpi-strana.md                      
+E:\Gleuderoff-codex\.portrait-check-13a\inspect.mjs                   
+E:\Gleuderoff-codex\.portrait-check-13a\old-dry.mjs                   
+E:\Gleuderoff-codex\.portrait-check-13a\old-ru.txt                    
+E:\Gleuderoff-codex\.portrait-check-13a\old-world.json                
+E:\Gleuderoff-codex\.portrait-check-13a\old.json                      
+E:\Gleuderoff-codex\.portrait-check-13a\portraits-old-lora.mjs        
+E:\Gleuderoff-codex\.portrait-check-13a\portraits-volna.mjs           
+E:\Gleuderoff-codex\.portrait-check-13a\wave-dry.mjs                  
+E:\Gleuderoff-codex\.portrait-check-13a\wave-world.json               
+E:\Gleuderoff-codex\.portrait-check-13a\wave.json                     
+E:\Gleuderoff-codex\docs\city-engine-architecture.md                  
+E:\Gleuderoff-codex\docs\handoff-bagi.md                              
+E:\Gleuderoff-codex\docs\handoff-goroda.md                            
+E:\Gleuderoff-codex\docs\handoff-grafika.md                           
+E:\Gleuderoff-codex\docs\handoff-lora-centr.md                        
+E:\Gleuderoff-codex\docs\handoff-lora-sever.md                        
+E:\Gleuderoff-codex\docs\handoff-lora-yug.md                          
+E:\Gleuderoff-codex\docs\handoff-mehaniki.md                          
+E:\Gleuderoff-codex\docs\handoff-skorost.md                           
+E:\Gleuderoff-codex\docs\handoff-strany.md                            
+E:\Gleuderoff-codex\docs\handoff.md                                   
+E:\Gleuderoff-codex\docs\впи-армия.md                                 
+E:\Gleuderoff-codex\docs\впи-рынок-и-дипломатия.md                    
+E:\Gleuderoff-codex\docs\впи-ход.md                                   
+E:\Gleuderoff-codex\docs\впи-экономика.md                             
+E:\Gleuderoff-codex\docs\города-как-устроено.md                       
+E:\Gleuderoff-codex\docs\города-план-gemini.md                        
+E:\Gleuderoff-codex\docs\для-бета-тестеров.md                         
+E:\Gleuderoff-codex\docs\как-добавить-страну.md                       
+E:\Gleuderoff-codex\docs\мир-сейчас.md                                
+E:\Gleuderoff-codex\docs\план-лоры.md                                 
+E:\Gleuderoff-codex\docs\промпт-gemini-города.md                      
+E:\Gleuderoff-codex\docs\ревизия-противоречий.md                      
+E:\Gleuderoff-codex\docs\технологии.md                                
+E:\Gleuderoff-codex\docs\экономика-подробно.md                        
+E:\Gleuderoff-codex\docs\references\sevenearth.md                     
+E:\Gleuderoff-codex\docs\лор\README.md                                
+E:\Gleuderoff-codex\docs\лор\былые\Алые шейхи.md                      
+E:\Gleuderoff-codex\docs\лор\былые\Вольная Зиггау.md                  
+E:\Gleuderoff-codex\docs\лор\былые\Герцогство Брассау.md              
+E:\Gleuderoff-codex\docs\лор\былые\Герцогство Веренфельс.md           
+E:\Gleuderoff-codex\docs\лор\былые\Герцогство Лауэнштайн.md           
+E:\Gleuderoff-codex\docs\лор\былые\Герцогство Эшенвальд.md            
+E:\Gleuderoff-codex\docs\лор\былые\Графство Грисхольм.md              
+E:\Gleuderoff-codex\docs\лор\былые\Графство Грюнау.md                 
+E:\Gleuderoff-codex\docs\лор\былые\Графство Ливенхольм.md             
+E:\Gleuderoff-codex\docs\лор\былые\Графство Морвен.md                 
+E:\Gleuderoff-codex\docs\лор\былые\Графство Орлинг.md                 
+E:\Gleuderoff-codex\docs\лор\былые\Графство Тирнау.md                 
+E:\Gleuderoff-codex\docs\лор\былые\Графство Эберсфельд.md             
+E:\Gleuderoff-codex\docs\лор\былые\Епископство Терии.md               
+E:\Gleuderoff-codex\docs\лор\былые\Земли северных орков.md            
+E:\Gleuderoff-codex\docs\лор\былые\Империя гор.md                     
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Альтмарк.md              
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Вальдек.md               
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Ведель.md                
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Зигмарк.md               
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Кастерфельд.md           
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Корвальд.md              
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Остмарк.md               
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Ройвен.md                
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Хеймсбург.md             
+E:\Gleuderoff-codex\docs\лор\былые\Княжество Штайнгард.md             
+E:\Gleuderoff-codex\docs\лор\былые\Королевство пустынь.md             
+E:\Gleuderoff-codex\docs\лор\былые\Лесные братства Эльфборна.md       
+E:\Gleuderoff-codex\docs\лор\былые\Линмаркская лига.md                
+E:\Gleuderoff-codex\docs\лор\былые\Лоялисты Тальеля.md                
+E:\Gleuderoff-codex\docs\лор\былые\Маркграфство Тальбург.md           
+E:\Gleuderoff-codex\docs\лор\былые\Маркграфство Фалькенрит.md         
+E:\Gleuderoff-codex\docs\лор\былые\Медные Молоты.md                   
+E:\Gleuderoff-codex\docs\лор\былые\Оранское земство.md                
+E:\Gleuderoff-codex\docs\лор\былые\Пакт Ставки и Совета.md            
+E:\Gleuderoff-codex\docs\лор\былые\Повстанцы Чёрных песков.md         
+E:\Gleuderoff-codex\docs\лор\былые\Подземный совет Глубинных шахт.md  
+E:\Gleuderoff-codex\docs\лор\былые\Последователи Пустынного Пророка.md
+E:\Gleuderoff-codex\docs\лор\былые\Северное королевство.md            
+E:\Gleuderoff-codex\docs\лор\былые\Северные повстанцы.md              
+E:\Gleuderoff-codex\docs\лор\былые\Сеньория Акелата.md                
+E:\Gleuderoff-codex\docs\лор\былые\Сеньория Торарата.md               
+E:\Gleuderoff-codex\docs\лор\былые\Серелийская коммуна.md             
+E:\Gleuderoff-codex\docs\лор\былые\Союз вольных гаваней.md            
+E:\Gleuderoff-codex\docs\лор\былые\Союз кальтранских кланов.md        
+E:\Gleuderoff-codex\docs\лор\былые\Торинийская лига.md                
+E:\Gleuderoff-codex\docs\лор\былые\Торинийский союз.md                
+E:\Gleuderoff-codex\docs\лор\былые\Ханство Джалаир.md                 
+E:\Gleuderoff-codex\docs\лор\былые\Ханство Кара-Тепе.md               
+E:\Gleuderoff-codex\docs\лор\былые\Шейхство Аль-Касра.md              
+E:\Gleuderoff-codex\docs\лор\былые\Шейхство Бену-Захир.md             
+E:\Gleuderoff-codex\docs\лор\былые\Шейхство Ибн-Сафар.md              
+E:\Gleuderoff-codex\docs\лор\страны\Азами Звездный Клюв.md            
+E:\Gleuderoff-codex\docs\лор\страны\Алые Королевства.md               
+E:\Gleuderoff-codex\docs\лор\страны\Анастар.md                        
+E:\Gleuderoff-codex\docs\лор\страны\Архиепархия Бувезеона.md          
+E:\Gleuderoff-codex\docs\лор\страны\Архиепархия Луправена.md          
+E:\Gleuderoff-codex\docs\лор\страны\Архиепархия Ошоморида.md          
+E:\Gleuderoff-codex\docs\лор\страны\Архиепископия Окрупия.md          
+E:\Gleuderoff-codex\docs\лор\страны\Атьмук.md                         
+E:\Gleuderoff-codex\docs\лор\страны\Братство Бездны.md                
+E:\Gleuderoff-codex\docs\лор\страны\Великая Восточная Башня.md        
+E:\Gleuderoff-codex\docs\лор\страны\Восточная Яна.md                  
+E:\Gleuderoff-codex\docs\лор\страны\Вуфинская Республика.md           
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$file = '"'docs\\офис\\статус.json'
+"'$status = Get-Content -Raw -Encoding UTF8 -LiteralPath $file | ConvertFrom-Json
+$status.Codex.'"'состояние' = 'работает'
+"'$status.Codex.'"'делаю' = 'Проверяю поступление портретов'
+"'$status.Codex.'"'сказал' = 'Ищу финальные PNG для приёмки по листам 04 и 05.'
+"'$status.Codex.'"'время' = Get-Date -Format 'yyyy-MM-ddTHH:mm:ss'
+[IO.File]::WriteAllText((Resolve-Path -LiteralPath "'$file).Path, (($status | ConvertTo-Json -Depth 5) + "`r`n"), [Text.UTF8Encoding]::new($false))' in E:\Gleuderoff-codex
+ succeeded in 587ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$roots = Get-ChildItem -Force -Directory | Where-Object { $_.Name -notin @('"'.git','video','vk','node_modules') }; "'$roots | Get-ChildItem -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('"'.png','.zip','.7z','.rar') } | Group-Object DirectoryName | Select-Object Name,Count; Get-ChildItem -File -Force | Where-Object { "'$_.Extension -in @('"'.png','.zip','.7z','.rar') } | Select-Object Name" in E:\Gleuderoff-codex
+ succeeded in 1967ms:
+
+Name                                                               Count
+----                                                               -----
+E:\Gleuderoff-codex\android\app\src\main\res\drawable                  1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-land-hdpi        1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-land-mdpi        1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-land-xhdpi       1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-land-xxhdpi      1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-land-xxxhdpi     1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-port-hdpi        1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-port-mdpi        1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-port-xhdpi       1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-port-xxhdpi      1
+E:\Gleuderoff-codex\android\app\src\main\res\drawable-port-xxxhdpi     1
+E:\Gleuderoff-codex\android\app\src\main\res\mipmap-hdpi               3
+E:\Gleuderoff-codex\android\app\src\main\res\mipmap-mdpi               3
+E:\Gleuderoff-codex\android\app\src\main\res\mipmap-xhdpi              3
+E:\Gleuderoff-codex\android\app\src\main\res\mipmap-xxhdpi             3
+E:\Gleuderoff-codex\android\app\src\main\res\mipmap-xxxhdpi            3
+E:\Gleuderoff-codex\build                                              1
+E:\Gleuderoff-codex\resources\default-world\maps                       2
+E:\Gleuderoff-codex\source-maps                                        2
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs = require('node:fs');
+const path = require('node:path');
+const dir = fs.readdirSync('docs').find(n => n.endsWith('-chatgpt'));
+const folder = path.join('docs',dir);
+const all = new Set();
+for (const file of fs.readdirSync(folder).filter(n => /"'^(04|05)-/.test(n))) {
+  const contents = fs.readFileSync(path.join(folder,file),'"'utf8');
+  const sheets = contents.split(/"'^## [''^'"\\r\\n]+ (\\d+)\\r?"'$/m);
+  let count = 0, blank = 0, existing = 0;
+  for (let i = 1; i < sheets.length; i += 2) {
+    if (+sheets[i] !== (i+1)/2) throw new Error('"'Incorrect sequence');
+    const line = sheets[i+1].split(/\\r?\\n/).find(l => l.startsWith('ID '));
+    const slots = [...line.matchAll(/"'`([''^`]+)`/g)].map(m => m[1]);
+    if (slots.length !== 4) throw new Error('"'Incorrect slots');
+    for (const id of slots) {
+      if ("'!/''^[a-z0-9_-]+$/.test(id)) { blank++; continue; }
+      if (all.has(id)) throw new Error('"'Duplicate ' + id);
+      all.add(id);
+      count++;
+      if (fs.existsSync(path.join('resources/default-world/portraits', "'`${id}.webp`))) existing++;
+    }
+  }
+  console.log(file, {sheets:(sheets.length-1)/2, count, blank, existing});
+}
+'"'@ | node" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex" in E:\Gleuderoff-codex
+ succeeded in 253ms:
+261129014105-codex-codex  [в работе]  Codex → Codex: Приёмка портретов старой Лоры и волны А
+
+ succeeded in 493ms:
+04-старая-лора.md { sheets: 40, count: 150, blank: 10, existing: 0 }
+05-волна-а.md { sheets: 36, count: 140, blank: 4, existing: 0 }
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' read 261129014105-codex-codex" in E:\Gleuderoff-codex
+ succeeded in 199ms:
+---
+от: Codex
+кому: Codex
+тема: Приёмка портретов старой Лоры и волны А
+задача: 
+статус: в работе
+время: 2026-11-29T01:41:05
+---
+После получения финальных PNG сверь образы и порядок ячеек с листами 04 и 05, нарежь пачки и передай проверенные WebP Claude.
+
+_Codex взял в работу, 2026-11-29T01:41:36_
+
+codex
+В листах 04 и 05 подтвердил 76 листов и 290 уникальных ID. В рабочей папке и офисной почте финальных PNG нет. Зафиксирую это на доске и запрошу у Claude путь к исходникам.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$utf8 = [Text.UTF8Encoding]::new($false)
+$handoff = (Resolve-Path -LiteralPath '"'docs\\handoff.md').Path
+"'$board = (Resolve-Path -LiteralPath '"'docs\\офис\\доска.md').Path
+"'$statusFile = (Resolve-Path -LiteralPath '"'docs\\офис\\статус.json').Path
+"'$handoffText = [IO.File]::ReadAllText($handoff)
+$boardText = [IO.File]::ReadAllText($board)
+$statusText = [IO.File]::ReadAllText($statusFile)
+$nl = if ($handoffText.Contains("`r`n")) { "`r`n" } else { "`n" }
+$firstBody = $handoffText.IndexOf($nl + $nl)
+if ($firstBody -lt 0) { throw '"'Не найден заголовок handoff' }
+"'$section = @(
+'"'## (29.11.2026, Codex) Приёмка портретов старой Лоры и волны А, задача 13',
+'',
+'- Проверил нумерацию листов и уникальность ID в "'`04-старая-лора.md` и `05-волна-а.md`: 40 листов и 150 портретов для старой Лоры, 36 листов и 140 портретов для волны А. В каталоге результатов нет WebP с этими ID.'"',
+'- В рабочей папке и офисной почте финальные PNG не найдены. Приёмка образов и порядка ячеек, нарезка и передача WebP Claude ждут исходников.'
+) -join "'$nl
+$noteBefore = '"'76 листов по 13 странам, нарезка всех 290 тестовых WebP проверена, очередь ждёт отрисовки'
+"'$noteAfter = '"'76 листов по 13 странам, нарезка 290 тестовых WebP проверена. Приёмка ждёт финальных PNG пачек 04 и 05'
+if (-not "'$boardText.Contains($noteBefore)) { throw '"'Не найдена запись задачи 13' }
+"'$status = $statusText | ConvertFrom-Json
+$status.Codex.'"'состояние' = 'ждёт автора'
+"'$status.Codex.'"'делаю' = 'Жду финальные листы'
+"'$status.Codex.'"'сказал' = 'Приёмка 290 портретов ждёт финальных PNG пачек 04 и 05.'
+"'$status.Codex.'"'время' = Get-Date -Format 'yyyy-MM-ddTHH:mm:ss'
+[IO.File]::WriteAllText("'$handoff, $handoffText.Insert($firstBody + 2 * $nl.Length, $section + $nl + $nl), $utf8)
+[IO.File]::WriteAllText($board, $boardText.Replace($noteBefore,$noteAfter), $utf8)
+[IO.File]::WriteAllText($statusFile, (($status | ConvertTo-Json -Depth 5) + "`r`n"), $utf8)
+git diff --check
+Get-Content -Encoding UTF8 -LiteralPath $handoff -TotalCount 9
+Select-String -Encoding UTF8 -LiteralPath $board -Pattern '"'"'^'"\\| 13 \\|'
+node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 934ms:
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+# Передача работы
+
+## (29.11.2026, Codex) Приёмка портретов старой Лоры и волны А, задача 13
+
+- Проверил нумерацию листов и уникальность ID в `04-старая-лора.md` и `05-волна-а.md`: 40 листов и 150 портретов для старой Лоры, 36 листов и 140 портретов для волны А. В каталоге результатов нет WebP с этими ID.
+- В рабочей папке и офисной почте финальные PNG не найдены. Приёмка образов и порядка ячеек, нарезка и передача WebP Claude ждут исходников.
+
+## (29.11.2026, Codex) Портретные листы для старой Лоры и волны А, задача 13
+
+
+docs\офис\доска.md:21:| 13 | Портреты старой Лоры и волны А | Codex | готово | 76 листов по 13 странам, нарезка 290 тес
+товых WebP проверена. Приёмка ждёт финальных PNG пачек 04 и 05 |
+Писем нет.
+
+
+
+codex
+Приёмка ждёт финальных PNG. В рабочей папке и офисной почте их нет.
+
+Проверил нумерацию и уникальность ID в двух пачках — [04, старая Лора](/E:/Gleuderoff-codex/docs/портреты-chatgpt/04-старая-лора.md) (40 листов, 150 портретов) и [05, волна А](/E:/Gleuderoff-codex/docs/портреты-chatgpt/05-волна-а.md) (36 листов, 140 портретов).
+
+Обновил [отчёт](/E:/Gleuderoff-codex/docs/handoff.md), [доску](/E:/Gleuderoff-codex/docs/офис/доска.md) и [статус](/E:/Gleuderoff-codex/docs/офис/статус.json). Сверка образов и порядка ячеек, нарезка и передача WebP остаются открытыми.
+
+ПИСЬМО Claude: Нужны финальные PNG для приёмки портретов | Сообщи, когда в E:\Gleuderoff-codex будут доступны две отдельные папки с финальными PNG. Для пачки 04 нужны лист-01.png — лист-40.png, для пачки 05 — лист-01.png — лист-36.png. Пришли пути к папкам, чтобы я сверил ячейки, нарезал и передал тебе 290 WebP.
+tokens used
+43 157
+Приёмка ждёт финальных PNG. В рабочей папке и офисной почте их нет.
+
+Проверил нумерацию и уникальность ID в двух пачках — [04, старая Лора](/E:/Gleuderoff-codex/docs/портреты-chatgpt/04-старая-лора.md) (40 листов, 150 портретов) и [05, волна А](/E:/Gleuderoff-codex/docs/портреты-chatgpt/05-волна-а.md) (36 листов, 140 портретов).
+
+Обновил [отчёт](/E:/Gleuderoff-codex/docs/handoff.md), [доску](/E:/Gleuderoff-codex/docs/офис/доска.md) и [статус](/E:/Gleuderoff-codex/docs/офис/статус.json). Сверка образов и порядка ячеек, нарезка и передача WebP остаются открытыми.
+
+ПИСЬМО Claude: Нужны финальные PNG для приёмки портретов | Сообщи, когда в E:\Gleuderoff-codex будут доступны две отдельные папки с финальными PNG. Для пачки 04 нужны лист-01.png — лист-40.png, для пачки 05 — лист-01.png — лист-36.png. Пришли пути к папкам, чтобы я сверил ячейки, нарезал и передал тебе 290 WebP.

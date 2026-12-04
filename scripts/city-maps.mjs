@@ -150,6 +150,10 @@ const styleOf = (state) =>
     : state === 'Архиепархия Бувезеона' ? 'buv'
     : state === 'Архиепархия Луправена' ? 'lup'
     : state === 'Архиепархия Ошоморида' ? 'osh'
+    : state === 'Джака' ? 'jaka'
+    : state === 'Ятаган' ? 'yatagan'
+    : state === 'Ноксворд' ? 'noks'
+    : state === 'Орда' ? 'orda'
     : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
     : state === 'Корона Аргус' ? 'argus' : 'empire'
 
@@ -176,6 +180,18 @@ function renderCity(c, J, terrain = null) {
   }
   const pad = Math.max(x1 - x0, y1 - y0) * 0.22
   x0 -= pad; x1 += pad; y0 -= pad; y1 += pad
+  const existingMap = process.env.NO_WORLD === '1' ? world.maps.find((m) => m.id === `map-city-${c.slug}`) : null
+  if (existingMap?.height && existingMap?.width) {
+    const wantRatio = existingMap.height / existingMap.width
+    const spanX = x1 - x0, spanY = y1 - y0
+    if (spanY / spanX < wantRatio) {
+      const dy = (spanX * wantRatio - spanY) / 2
+      y0 -= dy; y1 += dy
+    } else if (spanY / spanX > wantRatio) {
+      const dx = (spanY / wantRatio - spanX) / 2
+      x0 -= dx; x1 += dx
+    }
+  }
   const s = W / (x1 - x0)
   const H = Math.round((y1 - y0) * s)
   const T = ([x, y]) => [+((x - x0) * s).toFixed(1), +((y - y0) * s).toFixed(1)]
@@ -198,7 +214,7 @@ function renderCity(c, J, terrain = null) {
   const districts = geoms('districts').map((g) => ({ r: P(flip(g.coordinates[0])), en: g.name, name: g.ru, roof: g.roof, fill: g.fill }))
   // какая стена что значит: из двух меньшая — цитадель; если одна — по параметрам города
   const wallSorted = [...walls].sort((a, b) => area(b.r) - area(a.r))
-  const citadel = c.gen.citadel ? (c.gen.walls ? wallSorted[1] : wallSorted[0]) : null
+  const citadel = c.gen?.citadel ? (c.gen?.walls ? wallSorted[1] : wallSorted[0]) ?? null : null
   // квартал внутри цитадели получает своё имя, остальные — по убыванию площади
   // «водные» названия (с «~») — кварталам, ближайшим к реке или морю, прочие — по убыванию площади
   districts.sort((a, b) => area(b.r) - area(a.r))
@@ -243,7 +259,7 @@ function renderCity(c, J, terrain = null) {
   const free = (x, y) => { const gx = Math.floor(x / G), gy = Math.floor(y / G); return gx >= 0 && gy >= 0 && gx < gw && gy < gh && !busy[gy * gw + gx] && inside([x, y], earth) && !water.some((w) => inside([x, y], w)) }
 
   // местность вокруг: лес гуще к краям, в горах — камни
-  const land = c.rocky ? '#b3ab93' : c.hills ? '#bdb487' : '#b8b58c'
+  const land = c.land ?? (c.rocky ? '#b3ab93' : c.hills ? '#bdb487' : '#b8b58c')
   // данные рельефа карты мира для 2D-отмывки и 3D (координаты центра плана -> центр патча terrain)
   let reliefSvg = ''
   if (terrain) {
@@ -412,7 +428,7 @@ ${B.map((b, i) => `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
 ${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-width="${w.w.toFixed(1)}" stroke-linejoin="round"/>${towers(w)}`).join('')}
 ${kranzFgSvg}
 ${trees.map(([x, y, r]) => `<circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="${r.toFixed(1)}" fill="#1f2a14" opacity="0.35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#4f6b34" stroke="#2c3d1c" stroke-width="1"/>`).join('')}
-${districts.map((q) => { const [x, y] = centroid(q.r); const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
+${districts.map((q) => { const [x, y] = centroid(q.r); if (x < 90 || x > W - 90 || y < 105 || y > H - 35) return ''; const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
 ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"')}
 <g transform="translate(${W - 90} ${H - 100})"><circle r="44" fill="#efe4c6" opacity="0.6"/><path d="M0 -40L9 0L0 40L-9 0Z" fill="#3a2a1c"/><path d="M0 -40L9 0L-9 0Z" fill="#a8323a"/><path d="M-40 0L0 7L40 0L0 -7Z" fill="#3a2a1c" opacity="0.6"/>${text(0, -50, 'С', 22, '#2a1d12', 'font-weight="bold"')}</g>
 </svg>`
@@ -555,6 +571,11 @@ if (toRender.length) {
       rmSync(`source-maps/cities/${c.slug}.png`)
     }))
   }
+}
+
+if (process.env.NO_WORLD === '1') {
+  console.log('NO_WORLD (world.json не изменён):', made.map((m) => `${m.c.slug}:${W}x${m.H}`).join(', '))
+  process.exit(0)
 }
 
 // ---- в мир: карта города, метки примечательных зданий, ссылка из места или провинции ----
