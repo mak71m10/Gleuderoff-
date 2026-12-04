@@ -1,0 +1,18 @@
+/* «Устав перевоза» Лагосы (Consignment.tsx) */
+.csg.vl.vl { --acc: #5fb0a8; background: linear-gradient(180deg, #16282a 0, #0e0f12 360px); }
+.csg-svg { display: block; width: 100%; }
+.csg-card b { display: block; font-family: var(--serif); font-size: 19px; }
+.csg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.csg-slider { flex-basis: 100%; min-width: 0; }
+.csg .csg-slider .vl-year { margin-top: 0; }
+.csg-orders { flex-basis: 100%; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 6px; }
+.csg-orders li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid #35504c; border-radius: 8px; background: #12201f; font-size: 13.5px; }
+.csg-orders li.off { border-color: #5a3a38; background: #1e1414; color: #b8a6a2; }
+.csg-orders li > span { font-weight: 700; color: #8ad8b0; }
+.csg-orders li.off > span { color: #f08070; }
+.csg-orders small { font-size: 12px; white-space: nowrap; }
+.csg-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; }
+.csg .csg-years button { display: grid; gap: 1px; min-height: 48px; padding: 5px 6px; border: 1px solid #35504c; border-radius: 8px; background: #12201f; color: #eee6d6; text-align: left; cursor: pointer; }
+.csg .csg-years button.pora { border-color: #6a3c38; background: #241616; }
+.csg .csg-years button.on { border-color: #fff; }
+.csg-years small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

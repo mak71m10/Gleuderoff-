@@ -2,6 +2,7 @@ import type { StateTech } from './tech'
 import type { AreaEcon, ProvinceRes, StateEcon } from './economy'
 import type { StateMilitary } from './military'
 import type { KhutbaData } from './components/Khutba'
+import type { ConsignmentData } from './components/Consignment'
 import type { StipendData } from './components/Stipend'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
@@ -233,6 +234,7 @@ export type EntryKind =
 export interface EntryFields {
   stipend?: StipendData
   khutba?: KhutbaData
+  consignment?: ConsignmentData
   dryMeasure?: {
     incumbent: string
     clans: { id: string; name: string; seat: string; entryId: string; color: string; supplies: [number, number, number] }[]

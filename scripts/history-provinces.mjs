@@ -20,6 +20,7 @@ import { ARGUS_ARMIES, ARGUS_BATTLES, ARGUS_REBELS, PRINCIPALITIES } from './lor
 import { REPUBLIC_ARMIES, REPUBLIC_BATTLES, UPRISINGS, liberation } from './lore/republic.mjs'
 import { jakaArmies } from './jaka-detail.mjs'
 import { yataganArmies } from './yatagan-detail.mjs'
+import { lagosaArmies } from './lagosa-detail.mjs'
 
 const BATTLES = [...EMPIRE_BATTLES, ...ARGUS_BATTLES, ...REPUBLIC_BATTLES]
 const ARMIES = [...EMPIRE_ARMIES, ...ARGUS_ARMIES, ...REPUBLIC_ARMIES]
@@ -183,6 +184,7 @@ const deepmines = hist('deepmines', 'Подземный совет Глубин�
 const redSheikhs = hist('redsheikhs', 'Алые шейхи', '#a83a2a', { government: 'Восстание шейхов', culture: 'Нарги', religionId: 'lore-house-dark', description: 'Самое большое восстание юга после Джакасты (611–614). Подавлено Изольдой I Железной Вдовой лично (черновик).' })
 const blackSands = hist('blacksands', 'Повстанцы Чёрных песков', '#3a2a1a', { government: 'Восстание', culture: 'Нарги', description: 'Голодное восстание юга (863–865); Конрад I помиловал рядовых (черновик).' })
 const partisans = hist('elfpartisans', 'Лесные братства Эльфборна', '#2f6a3a', { government: 'Партизанские отряды', culture: 'Эльфы', heraldry: H_('plain', ['#1f3a24'], 'tree', '#c9d8b0'), description: 'Эльфийские отряды, тридцать семь лет воевавшие с легионами в чаще и не прекратившие войну после Договора Серебряных Ив (черновик).' })
+const boats = hist('lagosaboats', 'Лодочные роды Лагосы', '#5f8f8a', { government: 'Старшие семьи лодочников', culture: 'Серелийцы', religionId: 'lore-house-light', description: 'Рыбацкие и торговые семьи на сваях и террасах западного берега до наместничества (618).' })
 // распад
 const pact = hist('pact', 'Пакт Ставки и Совета', '#3a4a6a', {
   government: 'Военно-аристократическая хунта', culture: 'Имперцы', heraldry: H_('bicolor-v', ['#3a4a6a', '#1a1a1a'], 'scales', '#c9a45c'),
@@ -479,6 +481,16 @@ empireEv.history.push(
   { id: 'lore-fall-980', date: D(980.1), patch: { name: 'Империя', government: 'Парламентская монархия (власть Верховного совета)' } }
 )
 
+// Лагоса (scripts/lore/lagosa.mjs): лодочные роды, наместничество с 618 г., уход наместника в 977 г.
+{
+  const lagosa = stateByName.get('Лагоса').id
+  const list = provs.filter((p) => p.state === lagosa)
+  const lag = provById.get(698)
+  for (const p of list) { setInit(p, boats); ev.set(p.id, []) }
+  sweep(list, 618.4, 0.2, empire, lag)
+  sweep(list, 977.3, 0.2, lagosa, lag)
+}
+
 // ---------- запись владельцев ----------
 for (const p of provs) {
   const list = ev.get(p.id).sort((a, b) => a[0] - b[0])
@@ -636,7 +648,7 @@ world.armies = ARMIES.map((a) => {
 })
 
 // векторные участки карты мира больше не нужны — их заменили провинции
-world.armies.push(...jakaArmies(D), ...yataganArmies(D))
+world.armies.push(...jakaArmies(D), ...yataganArmies(D), ...lagosaArmies(D, provById))
 world.regions = world.regions.filter((r) => r.mapId !== 'world')
 writeFileSync(WORLD, JSON.stringify(world, null, 1))
 const changes = provs.reduce((s, p) => s + p.owners.length - 1, 0)
