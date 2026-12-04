@@ -13,10 +13,13 @@
 // Также: великие дома за регионами Империи (adminRegions.houseId), места битв (places «battle») и хроники битв.
 // Запуск после provinces.mjs, smooth-provinces.mjs и seed-lore.mjs: node scripts/history-provinces.mjs
 import { readFileSync, writeFileSync } from 'fs'
+import { RENAMED } from './lib/renamed.mjs'
 import { HOUSES } from './lore/empire.mjs'
 import { ARMIES as EMPIRE_ARMIES, BATTLES as EMPIRE_BATTLES } from './lore/battles.mjs'
 import { ARGUS_ARMIES, ARGUS_BATTLES, ARGUS_REBELS, PRINCIPALITIES } from './lore/argus.mjs'
 import { REPUBLIC_ARMIES, REPUBLIC_BATTLES, UPRISINGS, liberation } from './lore/republic.mjs'
+import { jakaArmies } from './jaka-detail.mjs'
+import { yataganArmies } from './yatagan-detail.mjs'
 
 const BATTLES = [...EMPIRE_BATTLES, ...ARGUS_BATTLES, ...REPUBLIC_BATTLES]
 const ARMIES = [...EMPIRE_ARMIES, ...ARGUS_ARMIES, ...REPUBLIC_ARMIES]
@@ -561,9 +564,11 @@ const LOC = {
   'center:exiles': () => centroid(provs.filter((p) => nameOf(p) === 'Имперские Изгнанники'))
 }
 // «prov:Имя» — у поселения провинции с этим именем
+// переименованные поздними *-detail провинции ищем и по старому имени (lib/renamed.mjs)
 const locOf = (key) => {
   if (!key.startsWith('prov:')) return LOC[key]()
-  const p = provs.find((q) => q.name === key.slice(5))
+  const name = key.slice(5)
+  const p = provs.find((q) => q.name === name) ?? provs.find((q) => q.id === RENAMED.get(name))
   if (!p) throw new Error(`Нет провинции ${key}`)
   return settlementPt(p)
 }
@@ -631,6 +636,7 @@ world.armies = ARMIES.map((a) => {
 })
 
 // векторные участки карты мира больше не нужны — их заменили провинции
+world.armies.push(...jakaArmies(D), ...yataganArmies(D))
 world.regions = world.regions.filter((r) => r.mapId !== 'world')
 writeFileSync(WORLD, JSON.stringify(world, null, 1))
 const changes = provs.reduce((s, p) => s + p.owners.length - 1, 0)

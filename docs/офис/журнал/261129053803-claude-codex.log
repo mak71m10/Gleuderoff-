@@ -1,0 +1,930 @@
+Reading prompt from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a225cf-930d-71c1-b990-5842169eeae0
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Нужна помощь Claude или Gemini — пиши письмо.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или Claude (страны, мир). Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Claude, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Claude (задача 6 на доске): Портреты: нарисуй все листы 02-народы
+
+Проба с листом 01 удалась — теперь рисуешь сам. Возьми docs/портреты-chatgpt/02-народы.md. Для каждого раздела «Лист NN» нарисуй картинку своим инструментом рисования по блоку text, без изменений. Каждый лист скопируй в свою копию: docs/портреты-chatgpt/листы/02-народы/лист-NN.png (номер с двумя цифрами, как в разделе). После каждого листа посмотри на него (view_image). Перерисуй, если есть хоть что-то из этого: подписи, буквы, рамки; не 4 ячейки; в ячейке два человека; лицо не северноевропейское; предмет во рту или на лице; лицо обрезано краем. Не больше двух перерисовок на лист — потом оставь лучший вариант и запиши в отчёт. Если упрёшься в лимит рисования, напиши, сколько листов успел: продолжишь с того же места. Нарезку, мир и коммит не трогай — режет Claude. В отчёте: сколько листов готово, какие перерисованы и почему, какие плохие.
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Прочитаю свежие правила офиса и задания для листов. Для отрисовки использую навык imagegen и проверю каждый результат перед сохранением.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\AGENTS.md','E:\\Проект Gleuderoff\\CLAUDE.md','E:\\Проект Gleuderoff\\docs\\офис\\README.md'" in E:\Gleuderoff-codex
+ succeeded in 1616ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты работаешь вместе с Claude и Gemini. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Твой участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить — это делает Claude. Пиши скрипты.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Нужна помощь Claude или Gemini — `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис (Claude, Gemini, Codex)
+Claude — начальник: раздаёт задачи письмами и сливает работу. Роли, доска, почта — `docs/офис/README.md`.
+В начале работы проверь почту: `node scripts/office/mail.mjs list Claude --new`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+# Офис: Claude, Gemini и Codex работают вместе
+
+Три помощника работают над Gleuderoff одновременно. Чтобы не ломать друг другу работу, у каждого свой участок,
+своя папка и одна общая доска задач. Автор — главный: ставит задачи и решает споры.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, слияние веток, сборка мира, релизы | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Claude** (сессии стран) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирает только главная сессия Claude.** Остальные пишут скрипты, которые меняют мир,
+  и прогоняют их у себя для проверки. При слиянии мир пересобирается конвейером в main.
+  Исключение — Gemini: его городские скрипты пишут координаты мест в городах; перед слиянием предупреди Claude на доске.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main делает Claude.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у Claude и только потом берётся за работу. Ненужных и
+неэффективных Claude **увольняет**. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Сессии Claude видны сами (офис читает их журналы).
+- **Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Claude "тема" "текст" --task 5   # написать другому
+```
+
+- **Claude — начальник:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Claude** — в начале каждого хода читает `list Claude --new`. Сессии Claude по странам получают задания при запуске.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать Claude письмо. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Claude** запускает сессии по странам; у каждой своя ветка.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Раздаёт уроки `check.mjs --watch`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для Claude.
+Claude держит наблюдение (`check.mjs --watch`, раз в 5 минут) и разбирает неполадки.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'C:\\Users\\mak71\\.codex\\skills\\.system\\imagegen\\SKILL.md'; rg -n '"'^#|''^```'"' 'docs/портреты-chatgpt/02-народы.md'; git status --short --branch; Get-ChildItem -LiteralPath 'docs/портреты-chatgpt/листы' -Recurse -File | Select-Object -ExpandProperty FullName" in E:\Gleuderoff-codex
+ succeeded in 2623ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:99
++ ...  'C:\Users\mak71\.codex\skills\.system\imagegen\SKILL.md'; rg -n '^#| ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+## codex/work
+ M docs/handoff.md
+ M scripts/portraits.mjs
+?? .office-answer.txt
+?? .portrait-check-13a/
+?? "docs/\320\276\321\204\320\270\321\201/"
+?? "docs/\320\277\320\276\321\200\321\202\321\200\320\265\321\202\321\213-chatgpt/"
+?? scripts/portraits-cloud.mjs
+?? scripts/portraits-cloud/
+?? scripts/portraits-gods.mjs
+?? scripts/portraits-grid.mjs
+E:\Gleuderoff-codex\docs\портреты-chatgpt\листы\01\лист-01.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'docs/портреты-chatgpt/02-народы.md' -TotalCount 105; (Select-String -LiteralPath 'docs/портреты-chatgpt/02-народы.md' -Encoding UTF8 -Pattern '"'^## Лист '"').Line" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+# Народы и расы
+
+Отправляйте по одному запросу из блока `text`. Сохраните квадратные PNG отдельной папкой как `лист-01.png` … `лист-14.png`. ID идут в порядке ячеек. «—» скрипт пропускает.
+
+```powershell
+node scripts/portraits-grid.mjs "<папка с листами>" docs/портреты-chatgpt/02-народы.md
+```
+
+Для многорасовых общин выбран один представитель. Крой и материалы одежды дополняют лор там, где он их не задаёт.
+
+## Лист 01
+
+ID по порядку: `humans` `gladry` `yarmoly` `nargi`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Люди. Светлокожая североевропейская мастерица в шерстяном платье и кожаном фартуке держит чертёж. Фон — каменный город Лоры.
+2. Гладры. Кареглазый темноволосый гладр среднего сложения, кожа слегка смуглая. Льняная рубаха и шерстяная куртка, за ним поля и перелески центра континента.
+3. Ярмолы. Высокий стройный ярмол с янтарной кожей, карими глазами и гладко выбритой головой. Длинный запахнутый кафтан, позади восточный берег.
+4. Нарги. Невысокая стройная наргийка с коричневыми кожей, глазами и волосами, в лёгкой льняной накидке. За ней выгоревшие южные холмы.
+```
+
+## Лист 02
+
+ID по порядку: `nords` `imperials` `dukulites` `gordols`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Норды. Высокий светлокожий норд с вороными волосами и стальными глазами, в плотном плаще с меховым воротом. За ним заснеженные склоны.
+2. Имперцы. Имперская горожанка центра Лоры с североевропейским лицом, в тёмной парче. В руках книга и циркуль, в глубине резные арки Хауссера.
+3. Дукулиты. Темнокожая дукулитка в тёмной тканой накидке поверх пластинчатого доспеха. За ней храм южных богов Тьмы, освещённый жаровнями.
+4. Гордолы. Гордольский переплётчик запада, из Лизы, с североевропейским лицом. Перед ним кожа и шило, позади полки Великой библиотеки.
+```
+
+## Лист 03
+
+ID по порядку: `yuts` `roma` `momits` `dwarves`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Юты. Ремесленница с восточного острова ютов в многослойном льняном одеянии чинит резные садовые ножницы. За ней ухоженный сад и туманный пролив.
+2. Синти и Рома. Смуглая темноволосая ремесленница из народа синти и рома в дорожной шерстяной одежде. Позади повозки на постимперском тракте.
+3. Момиты. Момит, похожий на человека, в короткой рабочей куртке чинит деревянное весло. За ним скалистый берег полуострова Ханадзима.
+4. Дварфы. Крепкий дварф с красноватой кожей и густой рыжей бородой, в кожаном фартуке. На фоне горной кузни тёплый отблеск горна.
+```
+
+## Лист 04
+
+ID по порядку: `gnomes` `elves` `high-elves` `wood-elves`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Гномы. Невысокий смуглый гном со светлыми глазами, крупным носом и торчащими русыми волосами. Вышитый серый жилет, подстриженная борода, ювелирный верстак.
+2. Эльфы. Изящная эльфийка с бронзовой кожей, заострёнными ушами и серебристыми глазами. Вышитый плащ, камень с рунами Факур на фоне Эльфборна.
+3. Высшие эльфы. Солнечный высший эльф с бронзовой кожей, медными волосами и золотыми глазами. Светлая мантия с золотым шитьём, руническая галерея Эльфборна.
+4. Лесные эльфы. Меднокожая темноволосая лесная эльфийка с ореховыми глазами. Оливковый плащ с матовой застёжкой, сумерки в родном лесу.
+```
+
+## Лист 05
+
+ID по порядку: `dark-elves` `sylva` `eleons` `eluins`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Тёмные эльфы. Стройная тёмная эльфийка с обсидиановой кожей, белыми волосами и бледно-сиреневыми глазами. Плотная тёмная ткань, подземная ниша Наллы.
+2. Сильва. Взрослый человекоподобный сильва с корой и листьями вместо кожи, запястья из стеблей. Лубяной пояс, осенняя листва, за спиной ствол Материнского дерева.
+3. Элеоны. Элеон-корабел смешанного человеческого и эльфийского происхождения, с чёрными волосами и густой бородой. Морской кафтан, причалы Крайдонианской Лиги.
+4. Элуины. Элуинский жрец, светлый ладэс, в простой светлой мантии. За ним праздничная площадь Олекохта в День Элу.
+```
+
+## Лист 06
+
+ID по порядку: `dalorians` `tieflings` `demons` `vampires`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Далорианцы. Невысокая крепкая далорианка из простолюдинов с чисто-синей кожей, острыми чертами и округлым лбом. Тканая куртка, тихий двор Далории.
+2. Тифлинги. Тифлинг с красной кожей, бараньими рогами, хвостом и глазами без зрачков. Дорожный плащ, позади далорианский постоялый двор.
+3. Демоны. Рогатая демонесса с парой кожистых крыльев в тёмном одеянии артефактора. Простой стол с руническими пластинами в зале демонического города.
+4. Вампиры. Бледный вампир с серебристыми волосами и едва заметными клыками, в застёгнутом тёмном камзоле. За ним каменная ниша и ночное окно.
+```
+
+## Лист 07
+
+ID по порядку: `undead` `ancients` `skugga` `reig-zirogi`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Нежить. Мертвец с серым высохшим лицом и мутными глазами, укутанный в ветхий капюшон. За ним заросшие стены пустого замка.
+2. Древние. Бессмертный пустынник Ипа’Ракула с запавшими щеками и выцветшим покрывалом. У пояса нетронутая сумка с провизией, вдали южные дюны.
+3. Скугга. Высокая бескрылая скугга с бледной кожей, чёрными волосами и длинными крепкими когтями. Приталенный тёмный плащ, ход подземного города.
+4. Рейг-Зироги. Подтянутый рейг-зирог с фиолетовой кожей и зелёными глазами в плотной тёмной куртке. За ним чаща, в руках закрытый флакон.
+```
+
+## Лист 08
+
+ID по порядку: `goliaths` `orcs` `north-orcs` `trolls`
+
+## Лист 01
+## Лист 02
+## Лист 03
+## Лист 04
+## Лист 05
+## Лист 06
+## Лист 07
+## Лист 08
+## Лист 09
+## Лист 10
+## Лист 11
+## Лист 12
+## Лист 13
+## Лист 14
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md' -TotalCount 65; Get-Content -Encoding UTF8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\доска.md' | Select-String '\\| 6 \\|'; Get-Content -Encoding UTF8 -LiteralPath 'docs/офис/статус.json','docs/handoff.md' -TotalCount 35; node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 634ms:
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+
+| 6 | Портреты: Codex рисует листы 2×2 сам (image_generation), Claude режет | Codex | в работе | 01 готов (канцлер, Рос
+твальд, 1450b6cd); 02–05 (112 листов) — письма 29.11 |
+{
+    "Codex":  {
+                  "состояние":  "ждёт автора",
+                  "время":  "2026-11-29T07:37:04",
+                  "сказал":  "Лист 01 готов. Приёмка 290 портретов ждёт финальных PNG пачек 04 и 05.",
+                  "делаю":  "Жду финальные листы",
+                  "задача":  "13"
+              }
+}
+# Передача работы
+
+## (29.11.2026, Codex) Проба встроенной генерации, лист 01
+
+- Встроенный инструмент получил блок text из раздела «Лист 01» файла `docs/портреты-chatgpt/01-исправления.md` дословно. Генерация заняла 29 секунд.
+- Копия сохранена в `docs/портреты-chatgpt/листы/01/лист-01.png`. Проверены формат PNG, размер 1254×1254 и совпадение SHA-256 с оригиналом.
+- Вверху слева канцлер с ножницами на цепочке, справа Роствальд, внизу пустые ячейки. Рога дракона близко к верхнему краю. Нарезка, сборка мира и коммит не выполнялись.
+
+## (29.11.2026, Codex) Приёмка портретов старой Лоры и волны А, задача 13
+
+- Проверил нумерацию листов и уникальность ID в `04-старая-лора.md` и `05-волна-а.md`: 40 листов и 150 портретов для старой Лоры, 36 листов и 140 портретов для волны А. В каталоге результатов нет WebP с этими ID.
+- В рабочей папке и офисной почте финальные PNG не найдены. Приёмка образов и порядка ячеек, нарезка и передача WebP Claude ждут исходников.
+
+## (29.11.2026, Codex) Портретные листы для старой Лоры и волны А, задача 13
+
+- В `docs/портреты-chatgpt/04-старая-лора.md` 40 листов для 150 персонажей восьми стран, в `05-волна-а.md` 36 листов для 140 персонажей пяти стран. Обе пачки добавлены в `очередь.md`. На каждом листе персонажи одной страны. Описания и стили взяты из веток `claude/yug-arhi-b99d59` и `claude/volna-a-a5f82a`.
+- Во всех четырёх орденских сериях указаны портреты без митр. Аэль — эльфийка, Четвёртая Ночь — силуэт за ширмой со скрытым лицом, Лиат’Ар — каменная статуя. Черты рас волны А указаны по персонажам.
+- В изолированной папке нарезаны все 76 синтетических PNG с разделителями и без них. Проверены все 290 имён, порядок ячеек, отсутствие файлов для пустых ячеек, размер 512×640 и цвет по углам и в центре. Все ID найдены в мире из `main` и свободны в каталоге портретов.
+- Финальные PNG ждут отрисовки. После получения изображений — проверить образы, нарезать пачки по командам из файлов и передать WebP Claude для привязки штатной сборкой мира.
+
+## (28.11.2026, Codex) Редакторская сверка листов 2×2, задача 12
+
+- Сверены все 140 запросов из 37 листов (2 персонажа, 53 народа, 85 артефактов) с записями главного мира v68 и скриптами лора.
+- В отчёте отмечены отличительные детали гордолов, ютов, Древних и табакси, принадлежность эшландцев, тип Северного приказа, география Риорриэли, место Камня жребия и датировка пещерной сцены Чаши Наллы. Серебряные ножницы Эрлаха на цепочке соответствуют карточке канцлера.
+- Три свободных места в Доме Вымпелов не подтверждены однозначно: источник говорит о снятии вымпелов, но число три связывает с залами. Запросы оставлены в исходной редакции.
+
+## (28.11.2026, Codex) Все недостающие иллюстрации для ChatGPT, задача 12
+
+- По главному миру подготовлены 37 листов 2×2: один для канцлера и Роствальда, 14 для 53 народов и 22 для 85 артефактов. У библиотеки Сантареи уже есть WebP. У остальных персонажей ссылки из мира ведут к существующим файлам.
+- В `docs/портреты-chatgpt/очередь.md` отмечены четыре пачки: боги нарезаны, новые ждут генерации. Места и символы обозначены в запросах. Облик Роствальда, часть одежды и прочие неописанные детали трактованы для иллюстраций.
+- На тестовых PNG `portraits-grid.mjs` создал 140 WebP 512×640. Сверены ID, порядок ячеек, имена и условие поиска файлов из главного `seed-lore.mjs`. React-рендер Кодекса вывел все 53 миниатюры народов, все 86 миниатюр артефактов и изображения в карточках обоих типов. Правка интерфейса не требуется.
+- Итоговые изображения ещё предстоит нарисовать. Рабочий мир и файлы портретов не менялись.
+
+## (28.11.2026, Codex) Портреты богов для ChatGPT, задача 11
+
+261129053804-claude-codex-2  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 04-старая-лора
+261129053804-claude-codex-3  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 05-волна-а
+261129053804-claude-codex  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 03-артефакты
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'docs/офис/статус.json'; "'$s=Get-Content -Raw -Encoding UTF8 -LiteralPath $p | ConvertFrom-Json; $s.Codex.'"'состояние'='работает'; "'$s.Codex.'"'время'=Get-Date -Format 'yyyy-MM-ddTHH:mm:ss'; "'$s.Codex.'"'сказал'='Рисую и проверяю 14 листов народов.'; "'$s.Codex.'"'делаю'='Рисую портреты народов'; "'$s.Codex.'"'задача'='6'; "'$out=$s | ConvertTo-Json -Depth 10; [IO.File]::WriteAllText((Resolve-Path -LiteralPath $p).Path,$out+[Environment]::NewLine,[Text.UTF8Encoding]::new($false)); $p='"'docs/портреты-chatgpt/02-народы.md'; "'$s=[IO.File]::ReadAllText((Resolve-Path -LiteralPath $p).Path); $a=[regex]::Matches($s,'"'(?ms)"'^## Лист ('"\\d{2})\\r?\\n.*?"'^```text'"\\r?\\n(.*?)\\r?\\n"'```'"'); "'$a | ForEach-Object {[pscustomobject]@{id=$_.Groups[1].Value;prompt=$_.Groups[2].Value}} | ConvertTo-Json -Compress' in E:\Gleuderoff-codex
+ succeeded in 573ms:
+[{"id":"01","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Люди. Светлокожая североевропейская мастерица в шерстяном платье и кожаном фартуке держит чертёж. Фон — каменный город Лоры.\n2. Гладры. Кареглазый темноволосый гладр среднего сложения, кожа слегка смуглая. Льняная рубаха и шерстяная куртка, за ним поля и перелески центра континента.\n3. Ярмолы. Высокий стройный ярмол с янтарной кожей, карими глазами и гладко выбритой головой. Длинный запахнутый кафтан, позади восточный берег.\n4. Нарги. Невысокая стройная наргийка с коричневыми кожей, глазами и волосами, в лёгкой льняной накидке. За ней выгоревшие южные холмы."},{"id":"02","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Норды. Высокий светлокожий норд с вороными волосами и стальными глазами, в плотном плаще с меховым воротом. За ним заснеженные склоны.\n2. Имперцы. Имперская горожанка центра Лоры с североевропейским лицом, в тёмной парче. В руках книга и циркуль, в глубине резные арки Хауссера.\n3. Дукулиты. Темнокожая дукулитка в тёмной тканой накидке поверх пластинчатого доспеха. За ней храм южных богов Тьмы, освещённый жаровнями.\n4. Гордолы. Гордольский переплётчик запада, из Лизы, с североевропейским лицом. Перед ним кожа и шило, позади полки Великой библиотеки."},{"id":"03","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Юты. Ремесленница с восточного острова ютов в многослойном льняном одеянии чинит резные садовые ножницы. За ней ухоженный сад и туманный пролив.\n2. Синти и Рома. Смуглая темноволосая ремесленница из народа синти и рома в дорожной шерстяной одежде. Позади повозки на постимперском тракте.\n3. Момиты. Момит, похожий на человека, в короткой рабочей куртке чинит деревянное весло. За ним скалистый берег полуострова Ханадзима.\n4. Дварфы. Крепкий дварф с красноватой кожей и густой рыжей бородой, в кожаном фартуке. На фоне горной кузни тёплый отблеск горна."},{"id":"04","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Гномы. Невысокий смуглый гном со светлыми глазами, крупным носом и торчащими русыми волосами. Вышитый серый жилет, подстриженная борода, ювелирный верстак.\n2. Эльфы. Изящная эльфийка с бронзовой кожей, заострёнными ушами и серебристыми глазами. Вышитый плащ, камень с рунами Факур на фоне Эльфборна.\n3. Высшие эльфы. Солнечный высший эльф с бронзовой кожей, медными волосами и золотыми глазами. Светлая мантия с золотым шитьём, руническая галерея Эльфборна.\n4. Лесные эльфы. Меднокожая темноволосая лесная эльфийка с ореховыми глазами. Оливковый плащ с матовой застёжкой, сумерки в родном лесу."},{"id":"05","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Тёмные эльфы. Стройная тёмная эльфийка с обсидиановой кожей, белыми волосами и бледно-сиреневыми глазами. Плотная тёмная ткань, подземная ниша Наллы.\n2. Сильва. Взрослый человекоподобный сильва с корой и листьями вместо кожи, запястья из стеблей. Лубяной пояс, осенняя листва, за спиной ствол Материнского дерева.\n3. Элеоны. Элеон-корабел смешанного человеческого и эльфийского происхождения, с чёрными волосами и густой бородой. Морской кафтан, причалы Крайдонианской Лиги.\n4. Элуины. Элуинский жрец, светлый ладэс, в простой светлой мантии. За ним праздничная площадь Олекохта в День Элу."},{"id":"06","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Далорианцы. Невысокая крепкая далорианка из простолюдинов с чисто-синей кожей, острыми чертами и округлым лбом. Тканая куртка, тихий двор Далории.\n2. Тифлинги. Тифлинг с красной кожей, бараньими рогами, хвостом и глазами без зрачков. Дорожный плащ, позади далорианский постоялый двор.\n3. Демоны. Рогатая демонесса с парой кожистых крыльев в тёмном одеянии артефактора. Простой стол с руническими пластинами в зале демонического города.\n4. Вампиры. Бледный вампир с серебристыми волосами и едва заметными клыками, в застёгнутом тёмном камзоле. За ним каменная ниша и ночное окно."},{"id":"07","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Нежить. Мертвец с серым высохшим лицом и мутными глазами, укутанный в ветхий капюшон. За ним заросшие стены пустого замка.\n2. Древние. Бессмертный пустынник Ипа’Ракула с запавшими щеками и выцветшим покрывалом. У пояса нетронутая сумка с провизией, вдали южные дюны.\n3. Скугга. Высокая бескрылая скугга с бледной кожей, чёрными волосами и длинными крепкими когтями. Приталенный тёмный плащ, ход подземного города.\n4. Рейг-Зироги. Подтянутый рейг-зирог с фиолетовой кожей и зелёными глазами в плотной тёмной куртке. За ним чаща, в руках закрытый флакон."},{"id":"08","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Голиафы. Могучий голиаф с белой кожей и белыми зрачками, чёрная метка заметна у открытого ворота. Ветровой плащ из грубой шерсти, скалистый перевал.\n2. Орки. Орк южной Орды с серо-зелёной кожей, клыками-бивнями, волчьими ушами и красноватыми глазами. Горчичная одежда под ржавыми латами, позади захваченная крепость.\n3. Северные орки. Исторический образ белокожего орка-гиганта в меховой одежде. Ледяной ветер у северной крепости Ул-гхайм.\n4. Тролли. Пятиметровый тролль с тёмно-серой каменной кожей и огромными руками. Грубая шкура на плече, силуэт у входа в заброшенную шахту."},{"id":"09","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Ологи. Олог с чёрной изрезанной кожей, красными глазами и длинными клыками. Массивный тёмный наплечник, позади туман над бесплодными землями Углука.\n2. Огры. Могучий огр-наёмник в грубом безрукавном панцире, с широкими кистями и тяжёлым взглядом. На заднем плане речная опушка Лоры.\n3. Гремлины. Невысокий серокожий гремлин с большими ушами и холщовым рабочим жилетом. Несёт катушку шнура мимо складских арок Алендора.\n4. Драконорождённые. Двуногий драконорождённый с мелкой медно-зелёной чешуёй, без крыльев и хвоста. Рабочий передник и клановая застёжка, рядом верстак."},{"id":"10","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Людоящеры. Людоящер с чешуйчатой мордой, неподвижным взглядом и плетёной перевязью. Позади мрачное болото с опоясанными мхом деревьями.\n2. Табакси. Взрослая табакси с кошачьей головой, пятнами леопарда, когтями и хвостом. Короткая тканая накидка, позади племенное селение.\n3. Ааракокры. Ааракокра с орлино-попугайной головой, красно-оранжевым оперением и сложенными крыльями. Простая тканая перевязь, за скалой облачная бездна Плана Воздуха.\n4. Хуманцацеры. Разумный крупный краб с песчано-глинистым панцирем и мощными клешнями. Портрет существа у подводной норы-города возле плантации водорослей."},{"id":"11","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Кальтранцы. Высокий кальтранец с хитиновым покровом и влажным плащом, держит учебную дощечку с геометрической фигурой. Каменная гавань Кальтранской Республики.\n2. Ционы. Высокая и мощная ционка с тёмно-красной кожей, в лёгком тканом одеянии. Над ней ветвь с плодами, в глубине раскалённые Горы Смерти.\n3. Илутсы. Один из разумных илутсов в облике старого путника в выцветшем плаще, с едва заметным мерцанием вокруг силуэта. Тихая тропа у эльфийского леса.\n4. Мироны. Мирон в виде сгустившейся человеческой тени. Плечи напоминают складки мантии, силуэт выступает на фоне сумеречного Демонического плана."},{"id":"12","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Феи. Лесная фея с обликом ребёнка, листьями на висках и плащом из мха. За ней тихий ручей и сказочный лес Плана фей.\n2. Фьяли. Фьяльская горянка с североевропейским лицом в шерстяном плаще. За ней козы и каменный хутор высоко в Короне Аргус.\n3. Зиггауцы. Зиггауский мельник с североевропейским лицом, в суконном жилете с мешком муки у локтя. Вдали мельничное колесо и долина Эберсфельда.\n4. Цепной народ. Гномка из многорасового Цепного народа, в поношенной рабочей одежде. В руках монетка на выкупную грамоту, у ног лодыжечное кольцо, фон — мастерская Короны Аргус."},{"id":"13","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Сребролистые. Сребролистый эльф-писец в скромной тунике. Закрывает тетрадь с песнями о Серебряных Ивах, у двери горит тусклый свет двора Короны Аргус.\n2. Эшландцы. Эшландская земледелица из южной Республики с североевропейским лицом, в плотной льняной рубахе и шерстяном платке. Позади пашня и тирритская дорога.\n3. Веринцы. Веринский лоцман с североевропейским лицом, в потёртом просмолённом плаще. Держит свёрнутую карту отмелей, за спиной рыбацкая гавань.\n4. Беглецы из-за перевалов. Орчиха из многорасовой общины беглецов в дорожном плаще. За ней вывески ремесленных мастерских Новой Воли в Корельвейлере, вдали перевал."},{"id":"14","prompt":"Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.\n\n1. Дварфы доков. Бородатый дварф-корабел в рабочей коже, с конопаткой и прядью пакли. За спиной стапель Корельвейлера.\n2. Пустая ячейка, однотонный тёмно-серый фон.\n3. Пустая ячейка, однотонный тёмно-серый фон.\n4. Пустая ячейка, однотонный тёмно-серый фон."}]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName('E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-01.png')) | Out-Null; Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-0f9ef5f4-0366-423b-9319-dadee4bef3e2.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-01.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 342ms:
+2026-11-29T05:40:50.789514Z ERROR codex_core::tools::router: error=unable to locate image at `C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0 as C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0\exec-bca1a859-598d-40b0-954c-24399814f394.png`: Синтаксическая ошибка в имени файла, имени папки или метке тома. (os error 123)
+2026-11-29T05:42:02.012051Z ERROR codex_core::tools::router: error=unable to locate image at `C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0 as C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0\exec-b948ee64-73ca-493c-9633-4c7f664e7afc.png`: Синтаксическая ошибка в имени файла, имени папки или метке тома. (os error 123)
+codex
+Лист 01 сохранён и просмотрен. В задании 14 листов, у последнего по исходному описанию три пустые ячейки. Запросы передаю дословно.
+2026-11-29T05:42:35.567425Z ERROR codex_core::tools::router: error=unable to locate image at `C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0 as C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0\exec-f4908a8c-d6ce-435b-a9bc-0c805b65000e.png`: Синтаксическая ошибка в имени файла, имени папки или метке тома. (os error 123)
+2026-11-29T05:43:44.575662Z ERROR codex_core::tools::router: error=unable to locate image at `C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0 as C:\Users\mak71\.codex\generated_images\01a225cf-930d-71c1-b990-5842169eeae0\exec-fb14fa53-ce44-4cf5-aacc-907147d16c80.png`: Синтаксическая ошибка в имени файла, имени папки или метке тома. (os error 123)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-bca1a859-598d-40b0-954c-24399814f394.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-02.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-b948ee64-73ca-493c-9633-4c7f664e7afc.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-03.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-f4908a8c-d6ce-435b-a9bc-0c805b65000e.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-04.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-fb14fa53-ce44-4cf5-aacc-907147d16c80.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-05.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 342ms:
+codex
+Первые пять PNG лежат в рабочей папке. На листах 02, 03 и 05 заметил лишние фигуры на заднем плане и проверю новые варианты. Рисование следующих листов идёт.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-a9f1245f-2c92-4b98-b8ec-13dfc8ae7f2f.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-06.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-6fb6994f-98b3-4cfc-b803-da5dfe4b584d.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-07.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-43b6ce02-f496-4f13-83ad-e96640cea320.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-08.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-41946a23-2029-4be0-bfbf-df7ce476d3e4.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-09.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 428ms:
+codex
+Листы 01–09 сохранены. На листе 06 в ячейке тифлинга видны посетители трактира. На листе 12 появилась надпись на пергаменте. Для обоих проверю новые варианты.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-9d209d19-77ca-4a93-a6bc-d2b774c4ff63.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-10.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-08d0d2b1-2b28-4199-a0fc-576cd4f1e87e.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-11.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-992a4033-32b3-468a-84f5-4d6f03eac1a0.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-12.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 325ms:
+codex
+Первые варианты всех 14 листов отрисованы и просмотрены. На листе 14 три ячейки пустые, как задумано, но за дварфом появились рабочие верфи. Листы 11, 13 и 14 тоже уходят на перерисовку из-за фоновых фигур.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-e1bd882b-17a3-4bc3-a22a-ea818796622d.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-11.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-88fa718a-3a9d-47c7-a708-3a0628a8c4ea.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-12.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-2b024127-b2b6-469d-bc1e-2f6d3badc2dc.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-13.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-892fab6e-c282-436d-94fe-f7c60c9b4579.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-14.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-91721b22-5c4a-464d-8bdc-7b37bd86d7db.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-02.png' -ErrorAction Stop
+Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-6037674a-9286-4765-bc21-1aac223dbdf1.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-03.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 345ms:
+codex
+В папке собраны все 14 PNG. Для листа 11 уже есть вариант без прохожих, для 12 — без надписи. Ещё проверяю варианты шести листов, где остались фоновые фигуры.
+codex
+Для листа 03 нашёл вариант без прохожих у повозок. На листе 05 толпа появляется во всех трёх вариантах, поэтому оставлю тот, где фигуры на площади меньше отвлекают от портрета.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-286f4b3c-6347-47ed-9704-30b13be42042.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-03.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 784ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath 'docs/офис/доска.md' | Select-String '\\| 6 \\|'; Get-Content -Encoding UTF8 -LiteralPath 'docs/портреты-chatgpt/02-народы.md' | Select-Object -Last 43; node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 656ms:
+
+| 6 | Быстрые портреты: облачный конвейер | Codex | готово | Подготовка Colab/Kaggle и импорт проверены локально, облач
+ный GPU ждёт прогона |
+2. Ционы. Высокая и мощная ционка с тёмно-красной кожей, в лёгком тканом одеянии. Над ней ветвь с плодами, в глубине раскалённые Горы Смерти.
+3. Илутсы. Один из разумных илутсов в облике старого путника в выцветшем плаще, с едва заметным мерцанием вокруг силуэта. Тихая тропа у эльфийского леса.
+4. Мироны. Мирон в виде сгустившейся человеческой тени. Плечи напоминают складки мантии, силуэт выступает на фоне сумеречного Демонического плана.
+```
+
+## Лист 12
+
+ID по порядку: `fairies` `ag-fjal` `ag-ziggau` `ag-chained`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Феи. Лесная фея с обликом ребёнка, листьями на висках и плащом из мха. За ней тихий ручей и сказочный лес Плана фей.
+2. Фьяли. Фьяльская горянка с североевропейским лицом в шерстяном плаще. За ней козы и каменный хутор высоко в Короне Аргус.
+3. Зиггауцы. Зиггауский мельник с североевропейским лицом, в суконном жилете с мешком муки у локтя. Вдали мельничное колесо и долина Эберсфельда.
+4. Цепной народ. Гномка из многорасового Цепного народа, в поношенной рабочей одежде. В руках монетка на выкупную грамоту, у ног лодыжечное кольцо, фон — мастерская Короны Аргус.
+```
+
+## Лист 13
+
+ID по порядку: `ag-silverleaf` `rp-eshlanders` `rp-verin` `rp-fugitives`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Сребролистые. Сребролистый эльф-писец в скромной тунике. Закрывает тетрадь с песнями о Серебряных Ивах, у двери горит тусклый свет двора Короны Аргус.
+2. Эшландцы. Эшландская земледелица из южной Республики с североевропейским лицом, в плотной льняной рубахе и шерстяном платке. Позади пашня и тирритская дорога.
+3. Веринцы. Веринский лоцман с североевропейским лицом, в потёртом просмолённом плаще. Держит свёрнутую карту отмелей, за спиной рыбацкая гавань.
+4. Беглецы из-за перевалов. Орчиха из многорасовой общины беглецов в дорожном плаще. За ней вывески ремесленных мастерских Новой Воли в Корельвейлере, вдали перевал.
+```
+
+## Лист 14
+
+ID по порядку: `rp-dock-dwarves` `—` `—` `—`
+
+```text
+Квадратный PNG, сетка 2×2. Масляная живопись старых мастеров. Без подписей и рамок. Отдельные портреты типичных представителей по пояс, где позволяет анатомия. Тонкие однотонные разделители точно по центру. Главное — в центральных 75 % каждой ячейки. Порядок 1–4 слева направо, сверху вниз.
+
+1. Дварфы доков. Бородатый дварф-корабел в рабочей коже, с конопаткой и прядью пакли. За спиной стапель Корельвейлера.
+2. Пустая ячейка, однотонный тёмно-серый фон.
+3. Пустая ячейка, однотонный тёмно-серый фон.
+4. Пустая ячейка, однотонный тёмно-серый фон.
+```
+261129053804-claude-codex-2  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 04-старая-лора
+261129053804-claude-codex-3  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 05-волна-а
+261129053804-claude-codex  [новое]  Claude → Codex (задача 6): Портреты: нарисуй все листы 03-артефакты
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:\\Users\\mak71\\.codex\\generated_images\\01a225cf-930d-71c1-b990-5842169eeae0\\exec-7bb803f4-0b76-4613-9a8e-f94f3afd80d4.png' -Destination 'E:\\Gleuderoff-codex\\docs\\портреты-chatgpt\\листы\\02-народы\\лист-14.png' -ErrorAction Stop" in E:\Gleuderoff-codex
+ succeeded in 456ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p = '"'docs/портреты-chatgpt/листы/02-народы'
+"'$files = @(Get-ChildItem -LiteralPath $p -File | Sort-Object Name)
+$expect = 1..14 | ForEach-Object { '"'лист-{0:D2}.png' -f "'$_ }
+if (Compare-Object $expect $files.Name) { throw '"'Имена PNG не совпали' }
+Add-Type -AssemblyName System.Drawing
+foreach ("'$f in $files) {
+  $bitmap = [Drawing.Image]::FromFile($f.FullName)
+  try {
+    if ($bitmap.RawFormat.Guid -ne [Drawing.Imaging.ImageFormat]::Png.Guid -or $bitmap.Width -ne 1254 -or $bitmap.Height -ne 1254) { throw "Неверный размер или формат: $($f.Name)" }
+    "$($f.Name) $($bitmap.Width)×$($bitmap.Height)"
+  } finally { $bitmap.Dispose() }
+}
+git status --short --branch' in E:\Gleuderoff-codex
+ succeeded in 1637ms:
+лист-01.png 1254×1254
+лист-02.png 1254×1254
+лист-03.png 1254×1254
+лист-04.png 1254×1254
+лист-05.png 1254×1254
+лист-06.png 1254×1254
+лист-07.png 1254×1254
+лист-08.png 1254×1254
+лист-09.png 1254×1254
+лист-10.png 1254×1254
+лист-11.png 1254×1254
+лист-12.png 1254×1254
+лист-13.png 1254×1254
+лист-14.png 1254×1254
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+## codex/work
+ M docs/handoff.md
+ M scripts/portraits.mjs
+?? .office-answer.txt
+?? .portrait-check-13a/
+?? "docs/\320\276\321\204\320\270\321\201/"
+?? "docs/\320\277\320\276\321\200\321\202\321\200\320\265\321\202\321\213-chatgpt/"
+?? scripts/portraits-cloud.mjs
+?? scripts/portraits-cloud/
+?? scripts/portraits-gods.mjs
+?? scripts/portraits-grid.mjs
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference = '"'Stop'
+"'$utf8 = [Text.UTF8Encoding]::new($false)
+$p = (Resolve-Path -LiteralPath '"'docs/handoff.md').Path
+"'$old = [IO.File]::ReadAllText($p)
+$linebreak = if ($old.Contains("`r`n")) {"`r`n"} else {"`n"}
+$report = @'"'
+## (29.11.2026, Codex) Листы 02-народы, задача 6
+
+- Встроенный ImageGen получил дословно блоки "'`text` из `docs/портреты-chatgpt/02-народы.md`. Сохранены 14 квадратных PNG 1254×1254, `листы/02-народы/лист-01.png` … `лист-14.png`, на 53 портрета.
+- Все варианты открыты через `view_image`. Проверены четыре ячейки, порядок портретов, открытые лица и отсутствие рамок и подписей. На листе 14 три ячейки пустые по заданию. Рунические узоры на листах 04 и 06 входят в исходные описания.
+- 03 и 11 перерисованы из-за фигур на заднем плане, 12 — из-за письма на пергаменте. В итоговых вариантах этих листов замечания устранены.
+- После двух перерисовок на пяти листах остались фоновые фигуры. Оставлены наиболее удачные варианты: 02 (второй, силуэты у храма), 05 (первый, толпа за жрецом), 06 (первый, посетители за тифлингом), 13 (первый, прохожие за орчихой), 14 (второй, рабочие на стапеле).
+'"'@
+"'$report = $report -replace '"'\\r?\\n', "'$linebreak
+$header = '"'# Передача работы' + "'$linebreak + $linebreak
+if (!$old.StartsWith($header)) { throw '"'Неожиданный заголовок handoff.md' }
+[IO.File]::WriteAllText("'$p, $header + $report + $linebreak + $linebreak + $old.Substring($header.Length), $utf8)
+$p = (Resolve-Path -LiteralPath '"'docs/офис/статус.json').Path
+"'$s = [IO.File]::ReadAllText($p) | ConvertFrom-Json
+$s.Codex.'"'состояние' = 'отдыхает'
+"'$s.Codex.'"'время' = Get-Date -Format 'yyyy-MM-ddTHH:mm:ss'
+"'$s.Codex.'"'сказал' = 'Сохранены 14 листов народов. На пяти остались фоновые фигуры.'
+"'$s.Codex.'"'делаю' = 'Листы народов проверены'
+[IO.File]::WriteAllText("'$p, ($s | ConvertTo-Json -Depth 10) + [Environment]::NewLine, $utf8)
+Get-Content -Encoding UTF8 -LiteralPath '"'docs/handoff.md' -TotalCount 9
+git diff --check -- docs/handoff.md" in E:\Gleuderoff-codex
+ succeeded in 990ms:
+# Передача работы
+
+## (29.11.2026, Codex) Листы 02-народы, задача 6
+
+- Встроенный ImageGen получил дословно блоки `text` из `docs/портреты-chatgpt/02-народы.md`. Сохранены 14 квадратных PNG 1254×1254, `листы/02-народы/лист-01.png` … `лист-14.png`, на 53 портрета.
+- Все варианты открыты через `view_image`. Проверены четыре ячейки, порядок портретов, открытые лица и отсутствие рамок и подписей. На листе 14 три ячейки пустые по заданию. Рунические узоры на листах 04 и 06 входят в исходные описания.
+- 03 и 11 перерисованы из-за фигур на заднем плане, 12 — из-за письма на пергаменте. В итоговых вариантах этих листов замечания устранены.
+- После двух перерисовок на пяти листах остались фоновые фигуры. Оставлены наиболее удачные варианты: 02 (второй, силуэты у храма), 05 (первый, толпа за жрецом), 06 (первый, посетители за тифлингом), 13 (первый, прохожие за орчихой), 14 (второй, рабочие на стапеле).
+
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+
+codex
+Сохранил **14 листов на 53 портрета** в [папке 02-народы](E:/Gleuderoff-codex/docs/портреты-chatgpt/листы/02-народы), от `лист-01.png` до `лист-14.png`. Все листы просмотрел через `view_image` и проверил формат PNG, размер 1254×1254 и сетку 2×2. На листе 14 три ячейки пустые по заданию.
+
+Перерисовал восемь листов. На **03 и 11** убрались фоновые фигуры, на **12** — надпись на пергаменте. На **02, 05, 06, 13 и 14** фоновые фигуры остались после двух перерисовок. Сохранил лучшие варианты и записал замечания в [handoff.md](E:/Gleuderoff-codex/docs/handoff.md:3).
+
+ПИСЬМО Claude: Задача 6 — отрисованы листы 02-народы | Все 14 PNG в E:\Gleuderoff-codex\docs\портреты-chatgpt\листы\02-народы. На 02, 05, 06, 13 и 14 остались фоновые фигуры, подробности в docs/handoff.md. Отметь пачку на актуальной доске.
+tokens used
+104 726
+Сохранил **14 листов на 53 портрета** в [папке 02-народы](E:/Gleuderoff-codex/docs/портреты-chatgpt/листы/02-народы), от `лист-01.png` до `лист-14.png`. Все листы просмотрел через `view_image` и проверил формат PNG, размер 1254×1254 и сетку 2×2. На листе 14 три ячейки пустые по заданию.
+
+Перерисовал восемь листов. На **03 и 11** убрались фоновые фигуры, на **12** — надпись на пергаменте. На **02, 05, 06, 13 и 14** фоновые фигуры остались после двух перерисовок. Сохранил лучшие варианты и записал замечания в [handoff.md](E:/Gleuderoff-codex/docs/handoff.md:3).
+
+ПИСЬМО Claude: Задача 6 — отрисованы листы 02-народы | Все 14 PNG в E:\Gleuderoff-codex\docs\портреты-chatgpt\листы\02-народы. На 02, 05, 06, 13 и 14 остались фоновые фигуры, подробности в docs/handoff.md. Отметь пачку на актуальной доске.

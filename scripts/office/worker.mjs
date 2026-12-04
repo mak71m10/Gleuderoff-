@@ -6,7 +6,7 @@
 //                                             через личный аккаунт Google в Gemini CLI больше не работает
 //   --once — обработать письма один раз и выйти
 //
-// Работник не трогает главную папку: копия ../Gleuderoff-<имя>, ветка <имя>/work. Слияние делает Claude.
+// Работник не трогает главную папку: копия ../Gleuderoff-<имя>, ветка <имя>/work. Слияние ведёт директор офиса.
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync, execSync } from 'node:child_process'
@@ -58,9 +58,9 @@ function run(m) {
     const out = path.join(WT, '.office-answer.txt')
     const prompt = [
       `Ты — ${NAME} в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): ${path.join(ROOT, who === 'codex' ? 'AGENTS.md' : 'GEMINI.md')}, ${path.join(ROOT, 'CLAUDE.md')} и ${path.join(ROOT, 'docs', 'офис', 'README.md')}.`,
-      `Почта офиса: node "${path.join(ROOT, 'scripts', 'office', 'mail.mjs')}" (send/list/read). Нужна помощь Claude или Gemini — пиши письмо.`,
-      'Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или Claude (страны, мир). Просьбы о помощи от других выполняй, если это твой участок.',
-      'Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Claude, Codex или Автор).',
+      `Почта офиса: node "${path.join(ROOT, 'scripts', 'office', 'mail.mjs')}" (send/list/read). Для сдачи работы или вопроса пиши адресату Директор. По городам пиши Gemini.`,
+      'Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или директору, если нужны изменения в мире или лоре. Просьбы о помощи от других выполняй, если это твой участок.',
+      'Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Директор, Codex или Автор).',
       `Работай только в этой папке (${WT}). Коммить только в свою ветку ${who}/work, в main не сливай и не пушь.`,
       `Поручение от ${m.от}${m.задача ? ` (задача ${m.задача} на доске)` : ''}: ${m.тема}`,
       m.body.trim(),
@@ -123,7 +123,7 @@ async function work() {
     }
     reply(m.id, NAME, code === 0 ? answer : `Не получилось (код ${code}).\n\n${answer}`, true)
     // письма, которые нейросеть попросила отправить: «ПИСЬМО <кому>: <тема> | <текст>»
-    for (const [, to, subj, text] of answer.matchAll(/^ПИСЬМО\s+(Claude|Gemini|Codex|Автор):\s*(.+?)\s*\|\s*(.+)$/gm)) {
+    for (const [, to, subj, text] of answer.matchAll(/^ПИСЬМО\s+(Директор|Claude|Gemini|Codex|Автор):\s*(.+?)\s*\|\s*(.+)$/gm)) {
       const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/office/mail.mjs'), 'send', NAME, to, subj, text, ...(m.задача ? ['--task', m.задача] : [])], { encoding: 'utf8' })
       console.log((r.stdout || r.stderr).trim())
     }
