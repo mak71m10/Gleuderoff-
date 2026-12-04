@@ -2,6 +2,8 @@ import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'elect
 import { join, basename, extname, normalize, sep } from 'path'
 import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
+import { migrateOzukawa } from './ozukawaMigration'
+import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
 protocol.registerSchemesAsPrivileged([
@@ -1199,6 +1201,8 @@ async function migrateWorld(dir: string): Promise<void> {
     const have = new Set(kept.map(pair))
     user.relations = [...kept, ...structuredClone((def.relations ?? []).filter((r: Json) => mine(r) && !have.has(pair(r))))]
   }
+  // v82: Одзукава, власть по независимым таблицам приливов.
+  if ((user.version ?? 1) < 82) migrateOzukawa(user as WorldData, def as WorldData)
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

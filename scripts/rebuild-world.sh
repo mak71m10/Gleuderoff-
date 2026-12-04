@@ -11,7 +11,7 @@ run() { # шаг падает на записи, если world.json кто-то
   done; return 1
 }
 set -e
-for s in seed-lore history-provinces empire-detail argus-detail legislatures republic-detail south-detail church-detail old-lora-detail styria-detail mangenium-detail exiles-detail north-detail kreit-detail farvol-detail highland-detail cheafaral-detail crydon-detail gareford-detail temeria-detail lyria-detail kogalym-detail kulagon-detail elfborn-detail silvland-detail harnmark-detail kagia-detail redania-detail pavilion-detail tavarvait-detail feinoko-detail olekoht-detail uunaash-detail greninsword-detail ntower-detail bezdna-detail boletaria-detail magnolia-detail kreccaka-detail reich-detail south-church-detail darkchurch-detail wasteland-detail ondar-detail easttower-detail pirates-detail books city-maps army-routes strip-draft; do
+for s in seed-lore history-provinces empire-detail argus-detail legislatures republic-detail south-detail church-detail old-lora-detail styria-detail mangenium-detail exiles-detail north-detail kreit-detail farvol-detail highland-detail cheafaral-detail crydon-detail gareford-detail temeria-detail lyria-detail kogalym-detail kulagon-detail elfborn-detail silvland-detail harnmark-detail kagia-detail redania-detail pavilion-detail tavarvait-detail feinoko-detail olekoht-detail uunaash-detail greninsword-detail ntower-detail bezdna-detail boletaria-detail magnolia-detail kreccaka-detail reich-detail south-church-detail darkchurch-detail wasteland-detail ondar-detail easttower-detail pirates-detail ozukawa-detail books city-maps army-routes strip-draft; do
   [ -n "$FROM" ] && [ "$s" != "$FROM" ] && continue; FROM=
   echo "== $s"; run "$s"
 done
