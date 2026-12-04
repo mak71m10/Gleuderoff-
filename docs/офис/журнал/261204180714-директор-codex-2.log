@@ -4663,3 +4663,312 @@ index add1fc7b4c4ffe4cc69c69ad564174456e036931..daffe9b024014f6ecb4eab5e5c257490
 
 codex
 Исправил три подтверждённых расхождения: родство и место установки часов в Джаке, а также вступление Кадзумы после смерти Масато. В Одзукаве уточнил, что Судзу дежурит у буя возле Сококихары, где источник описывает руины. Git не дал создать `index.lock` в главной папке. Подготовлю переносимый коммит в рабочей папке.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import noksvord, { NOKSVORD_BASES } from './lore/noksvord.mjs'
+import orda, { ORDA_CLANS } from './lore/orda.mjs'
+import jaka, { JAKA_HOUSES, JAKA_MINBARS } from './lore/jaka.mjs'
+import yatagan, { YATAGAN_HOUSES } from './lore/yatagan.mjs'
+import { applyJakaDetail, JAKA_SETTLEMENTS, JAKA_BASES } from './jaka-detail.mjs'
+import { applyYataganDetail, YATAGAN_SETTLEMENTS, YATAGAN_BASES } from './yatagan-detail.mjs'
+import { applyOzukawaDetail } from './ozukawa-detail.mjs'
+import { applyVekaDetail } from './veka-detail.mjs'
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+const snapshot = JSON.parse(read('resources/default-world/world.json'))
+const yearDays = snapshot.calendar.months.reduce((sum, month) => sum + month.days, 0)
+const Y = (year) => (year > 0 ? year - 1 : year) * yearDays
+const yearOf = (date) => Math.floor(date / yearDays) + (date < 0 ? 0 : 1)
+const countries = [
+  ['Ноксворд', 'nx', noksvord, null, 'nx-manifest', 'Канцелярия встречной марки'],
+  ['Орда', 'or', orda, null, 'or-pole', 'Мера сухого года'],
+  ['Джака', 'jk', jaka, applyJakaDetail, 'jk-divan', 'Диван Девяти минбаров'],
+  ['Ятаган', 'yt', yatagan, applyYataganDetail, 'yt-bakufu', 'Ставка Трёх Ширм (Бакуфу Целенталя)'],
+  ['Одзукава', 'oz', null, applyOzukawaDetail, 'oz-tide-office', 'Служба двух башен'],
+  ['Горы Века', 'gv', null, applyVekaDetail, 'gv-road-vow', 'Обет дороги'],
+]
+const world = structuredClone(snapshot)
+const prefixes = countries.map(([, prefix]) => 'lore-' + prefix + '-')
+world.entries = world.entries.filter(({ id }) => "'!prefixes.some((prefix) => id.startsWith(prefix)))
+const E = (key, kind, name, { from = null, to = null, links = {}, ...fields } = {}) => {
+  world.entries.push({
+    id: '"'lore-' + key, kind, from, to,
+    base: {
+      ...fields, name,
+      links: Object.fromEntries(Object.entries(links).map(([relation, target]) => [
+        relation, target && "'!target.startsWith('"'lore-') ? 'lore-' + target : target,
+      ])),
+    },
+  })
+}
+for (const [, , seed, detail] of countries) {
+  seed?.({ E, Y, world })
+  detail?.(world, Y)
+}
+
+const entries = new Map(world.entries.map((entry) => [entry.id, entry]))
+const published = new Map(snapshot.entries.map((entry) => [entry.id, entry]))
+const provinces = new Map(snapshot.provinces.map((province) => [province.id, province]))
+const entry = (key) => entries.get('lore-' + key)
+const places = new Map(world.places.map((place) => [place.id, place]))
+const spouses = ['spouse', 'spouse2', 'spouse3']
+const tracked = ({ kind }) => ['character', 'dynasty', 'organization', 'event'].includes(kind)
+const comparableFields = ({ kind, from, to, base }) => ({
+  kind, from: from ?? null, to: to ?? null, name: base.name,
+  relations: base.links ?? {}, seat: base.props?.seat, residence: base.props?.residence,
+  headquarters: base.props?.headquarters,
+  // Сводка события может содержать год или название даже при совпадающем ID.
+  event: kind === 'event' ? base.summary : undefined,
+})
+
+function checkPerson(person, settlementNames) {
+  const { id, from, to, base: { links, props } } = person
+  assert.ok(Number.isInteger(from) && from <= snapshot.calendar.present, id + ' — год рождения')
+  assert.ok(to == null || (Number.isInteger(to) && to > from && to <= snapshot.calendar.present),
+    id + ' — год смерти')
+  if (props?.residence) assert.ok(settlementNames.has(props.residence), id + ' — место жительства')
+  if (links.dynasty) assert.equal(entries.get(links.dynasty)?.kind, 'dynasty', id + ' — дом')
+  for (const [relation, gender] of [['father', 'Мужской'], ['mother', 'Женский']]) {
+    if ("'!links[relation]) continue
+    const parent = entries.get(links[relation])
+    assert.equal(parent?.kind, '"'character', id + ' — ' + relation)
+    assert.equal(parent.base.props.gender, gender, id + ' — пол родителя')
+    assert.ok(parent.from < from, id + ' — родитель должен быть старше')
+    const lastBirthYear = parent.to == null ? Infinity : yearOf(parent.to) + (relation === 'father' ? 1 : 0)
+    assert.ok(yearOf(from) <= lastBirthYear, id + ' — дата рождения после смерти родителя')
+  }
+  for (const relation of spouses) {
+    if ("'!links[relation]) continue
+    const partner = entries.get(links[relation])
+    assert.equal(partner?.kind, '"'character', id + ' — супруг')
+    assert.notEqual(partner.id, id, id + ' — брак с собой')
+    assert.ok(spouses.some((key) => partner.base.links[key] === id), id + ' — обратная ссылка супруга')
+  }
+}
+
+const drift = []
+for (const [name, prefix, , , organKey, organName] of countries) {
+  const state = world.states.find((item) => item.base.name === name)
+  assert.ok(state, name)
+  const settlementNames = new Set(snapshot.provinces.filter((province) =>
+    province.settlement && province.owners.at(-1)?.[1] === state.id).map((province) => province.name))
+  const capital = places.get(state.base.capitalId)
+  assert.ok(settlementNames.has(capital?.base.name), name + ' — столица')
+  const oldCapitalId = snapshot.states.find(({ id }) => id === state.id).base.capitalId
+  assert.equal(snapshot.places.find(({ id }) => id === oldCapitalId)?.base.name, capital.base.name)
+  const expectedPrefix = 'lore-' + prefix + '-'
+  const records = world.entries.filter((record) => record.id.startsWith(expectedPrefix) && tracked(record))
+  assert.equal(new Set(records.map(({ id }) => id)).size, records.length, name + ' — повторные ID')
+  for (const record of records) {
+    const { id, kind, base } = record
+    if (kind === 'character') checkPerson(record, settlementNames)
+    if (kind === 'dynasty') assert.ok(settlementNames.has(base.props.seat), id + ' — гнездо дома')
+    if (kind === 'organization') {
+      const seats = base.props?.headquarters ?? base.props?.seat ?? ''
+      for (const seat of seats.split(/ и |, /).filter(Boolean)) {
+        assert.ok(settlementNames.has(seat), id + ' — штаб в ' + seat)
+      }
+    }
+    const old = published.get(id)
+    if ("'!old || JSON.stringify(comparableFields(record)) !== JSON.stringify(comparableFields(old))) drift.push(id)
+  }
+  for (const record of snapshot.entries.filter((item) => item.id.startsWith(expectedPrefix) && tracked(item))) {
+    if (!entries.has(record.id)) drift.push(record.id)
+  }
+  for (const { id, date, patch } of state.history) {
+    if (!id.startsWith(expectedPrefix) || !patch.rulerId) continue
+    const ruler = entries.get(patch.rulerId)
+    assert.equal(ruler?.kind, '"'character', id + ' — действующий правитель')
+    assert.ok(ruler.from <= date && (ruler.to == null || yearOf(date) <= yearOf(ruler.to)), id + ' — годы жизни правителя')
+  }
+  assert.equal(entry(organKey)?.kind, 'organization')
+  assert.equal(entry(organKey).base.name, organName)
+  console.log(name + ' — ' + records.length + ' карточек')
+}
+
+// Имена в скриптах с числовыми ссылками проверяем по провинциям карты.
+const namedProvinces = [
+  ...Object.entries(NOKSVORD_BASES).map(([name, id]) => [id, name]),
+  ...ORDA_CLANS.map(({ seat }) => [Object.values(ORDA_CLAN_PROVINCES).find((id) => provinces.get(id).name === seat), seat]),
+  ...JAKA_MINBARS.map(({ provId, city }) => [provId, city]),
+  ...JAKA_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+  ...YATAGAN_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+  ...[JAKA_BASES, YATAGAN_BASES].flatMap(({ capital, army, navy }) =>
+    [capital, ...army, ...navy].map(({ id, name }) => [id, name])),
+]
+for (const [id, name] of namedProvinces) assert.equal(provinces.get(id)?.name, name, 'Провинция ' + id)
+for (const descriptions of [JAKA_SETTLEMENTS, YATAGAN_SETTLEMENTS]) {
+  for (const [id, description] of Object.entries(descriptions)) {
+    assert.ok(description.startsWith(provinces.get(Number(id)).name + ' '), 'Описание провинции ' + id)
+  }
+}
+
+// Именованные строки source-lore с привязкой к провинции.
+for (const [name, prefix] of countries) {
+  const source = read('source-lore/' + name + '.md')
+  const stateId = world.states.find((state) => state.base.name === name).id
+  for (const line of source.split(/\\r?\\n/)) {
+    const row = /"'^(?:'"\\|\\s*(["'^|]+?)'"\\s*\\|\\s*(\\d{4})\\s*\\||\\|\\s*(\\d{4})\\s+(["'^|]+?)'"\\s*\\||- \\*\\*(.+?)\\*\\*\\s*\\(\\x60(\\d{4})\\x60)/.exec(line)
+    if ("'!row) continue
+    const [, nameFirst, firstId, secondId, idFirst, boldName, thirdId] = row
+    const id = Number(firstId ?? secondId ?? thirdId)
+    assert.equal(provinces.get(id)?.name, nameFirst ?? idFirst ?? boldName, prefix + '"' — source-lore, провинция ' + id)
+    assert.equal(provinces.get(id).owners.at(-1)?.[1], stateId, prefix + ' — владелец провинции ' + id)
+  }
+}
+
+const yusuf = entry('jk-yusuf-heir')
+assert.equal(yusuf.base.name, 'Юсуф')
+assert.match(yusuf.base.title, /Племянник и преемник Касима/)
+assert.ok("'!yusuf.base.links.father && !yusuf.base.links.mother)
+assert.match(entry('"'jk-ev-995-3').base.summary, /Каслифана и Дахабида/)
+assert.equal(yearOf(entry('yt-masato').to), yearOf(entry('yt-ev-1004-8').from))
+const kazumaStart = entry('yt-ev-1005').from
+assert.equal(kazumaStart, world.states.find(({ base }) => base.name === 'Ятаган').history
+  .find(({ patch }) => patch.rulerId === 'lore-yt-kazuma').date)
+assert.equal(yearOf(kazumaStart) - yearOf(entry('yt-kazuma').from), 19)
+assert.equal(entry('yt-legion-border').base.name, 'I легион «Пограничный»')
+assert.equal(entry('yt-legion-river').base.name, 'II легион «Речной»')
+assert.equal(places.get('lore-oz-sokokihara').base.type, 'ruins')
+assert.equal(entry('oz-suzu').base.props.residence, undefined)
+assert.match(entry('oz-suzu').base.body, /буя близ руин Сококихары/)
+
+if (drift.length) {
+  const message = 'Снимок world.json отличается от скриптов: ' + drift.join(', ')
+  if (process.argv.includes('--strict-world')) assert.fail(message)
+  console.log(message)
+}
+console.log('Лор шести стран проверен в памяти.')
+'@ | Set-Content -Encoding utf8 -LiteralPath 'scripts/test-lore-new.mjs'
+" in E:\Gleuderoff-codex
+ succeeded in 456ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npx tsc --noEmit' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff --stat; git ls-files --stage -- scripts/lore/jaka.mjs; Get-ChildItem -Name -Force | Where-Object { $_ -like '"'*bundle*' }" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding utf8 scripts/lore/orda.mjs -TotalCount 17; node scripts/test-lore-new.mjs' in E:\Gleuderoff-codex
+ succeeded in 1434ms:
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/офис/статус.json    | 20 ++++++++++----------
+ scripts/lore/jaka.mjs    |  8 ++++----
+ scripts/lore/ozukawa.mjs |  2 +-
+ scripts/lore/yatagan.mjs |  5 +++--
+ 4 files changed, 18 insertions(+), 17 deletions(-)
+100644 52022792ff678b2a0a6c871710f7f0dc1446aee5 0	scripts/lore/jaka.mjs
+
+ exited 1 in 2989ms:
+node:internal/modules/cjs/loader:1520
+  throw err;
+  ^
+
+Error: Cannot find module 'C:\Users\mak71\AppData\Roaming\npm\node_modules\npm\bin\npx-cli.js'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)
+    at Module._load (node:internal/modules/cjs/loader:1294:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.19.0
+
+ exited 1 in 2771ms:
+import { H, events, organizer, setState } from './volna-common.mjs'
+
+const TAG = 'Орда'
+const title = 'Первый клык'
+const crest = H('plain', ['#522e23', '#301a18', '#e1be8f'], 'wolf', '#e1be8f')
+
+// Запасы всех кланов даны в одинаковых долях для одной сотни дворов.
+const clans = [
+  { id: 'tooth', name: 'Красный Клык', seat: 'Ругхул-Зок', province: 3086, leader: 'sark', color: '#cf7954', emblem: 'wolf', supplies: [11, 12, 9], force: 'Караул Красного Клыка', men: 1400, craft: 'Центральные запасы, суд и большие загоны.' },
+  { id: 'stone', name: 'Сухой Камень', seat: 'Ногул-Гор', province: 3184, leader: 'grash', color: '#b8a48c', emblem: 'mountain', supplies: [8, 10, 11], force: 'Караул Сухого Камня', men: 1050, craft: 'Каменщики, цистерны и стойбища на плато.' },
+  { id: 'salt', name: 'Белая Соль', seat: 'Закок-Дум', province: 3247, leader: 'kora', color: '#e8d9ad', emblem: 'scales', supplies: [10, 7, 9], force: 'Караул Белой Соли', men: 900, craft: 'Выварка соли, западные караваны и собиратели редких трав.' },
+  { id: 'track', name: 'Длинный След', seat: 'Таргукмар', province: 3334, leader: 'tur', color: '#c4a06a', emblem: 'star', supplies: [7, 11, 10], force: 'Волчий караул Длинного Следа', men: 950, craft: 'Перегоны, пастбища и звери, которых держат у дальних стоянок.' },
+  { id: 'tide', name: 'Солёное Весло', seat: 'Дрогул-Ухт', province: 2964, leader: 'bask', color: '#91b5aa', emblem: 'wave', supplies: [9, 8, 8], force: 'Береговой караул Солёного Весла', men: 700, craft: 'Пристань, лоцманы и рыбные склады северного берега.' },
+]
+
+const folk = [
+  ['gor', 'Гор Красный Клык', 'tooth', 'Мужской', 928, 988, '', '', 'izha', 'Первый клык', 'Собрал кланы после раскола старых пастбищ. Сам наполнял мерную чашу три утра подряд, прежде чем доверить её другому.'],
+Ноксворд — 46 карточек
+Орда — 40 карточек
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: lore-jk-divan — штаб в Большая мечеть
+    at file:///E:/Gleuderoff-codex/scripts/test-lore-new.mjs:104:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node node_modules/typescript/bin/tsc --noEmit' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+console.log(world.entries.filter(e=>e.kind==='organization'&&names.some(n=>e.base.tags?.includes(n))).map(e=>[e.id,e.base.props?.headquarters??e.base.props?.seat]).filter(([,v])=>v))
+'@ | Add-Content -Encoding utf8 -LiteralPath .audit24.mjs
+node .audit24.mjs | Select-Object -Last 38" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$base=(git rev-parse HEAD); $common=(git rev-parse --git-common-dir); git init --bare --initial-branch=codex/work .task24-git; if ($LASTEXITCODE) { exit $LASTEXITCODE }; [IO.File]::WriteAllText((Join-Path $PWD '"'.task24-git/objects/info/alternates'), \""'$common/objects`n"); git --git-dir=.task24-git update-ref refs/heads/codex/work $base; git --git-dir=.task24-git --work-tree=. read-tree HEAD; git --git-dir=.task24-git --work-tree=. rev-parse --abbrev-ref HEAD' in E:\Gleuderoff-codex
+ succeeded in 12717ms:
+] ships: undefined capital: lore-oz-capital
+Горы Века army: [
+  [ 'Когорта первого двора', 3975, 'lore-gv-aksel' ],
+  [ 'I легион «Красная Кровля»', 3975, 'lore-gv-aksel' ],
+  [ 'Когорта восточных ворот', 4094, 'lore-gv-ralf' ],
+  [ 'II легион «Коренбургский»', 4094, 'lore-gv-ralf' ],
+  [ 'Когорта соляной дороги', 3983, 'lore-gv-sigrid' ]
+] ships: undefined capital: lore-gv-capital
+[
+  [ 'lore-nx-manifest', 'Верендорф' ],
+  [ 'lore-nx-first-cohort', 'Верендорф' ],
+  [ 'lore-nx-east-cohort', 'Лауенрит' ],
+  [ 'lore-nx-west-cohort', 'Тирерталь' ],
+  [ 'lore-nx-grain-guard', 'Моренлаге' ],
+  [ 'lore-nx-harbor-watch', 'Ливельштейн' ],
+  [ 'lore-nx-couriers', 'Тирерталь' ],
+  [ 'lore-nx-lamps', 'Верендорф' ],
+  [ 'lore-or-guard-tooth', 'Ругхул-Зок' ],
+  [ 'lore-or-guard-stone', 'Ногул-Гор' ],
+  [ 'lore-or-guard-salt', 'Закок-Дум' ],
+  [ 'lore-or-guard-track', 'Таргукмар' ],
+  [ 'lore-or-guard-tide', 'Дрогул-Ухт' ],
+  [ 'lore-or-pole', 'Ругхул-Зок' ],
+  [ 'lore-or-cup', 'Ругхук-Гор' ],
+  [ 'lore-or-shore', 'Дрогул-Ухт' ],
+  [ 'lore-jk-divan', 'Каслифан, Большая мечеть и палата дивана' ],
+  [ 'lore-jk-guard', 'Каслифан' ],
+  [ 'lore-jk-feud-hosts', 'Дахабид и Захджаран' ],
+  [ 'lore-jk-fleet', 'Мазджараш и Харсарум' ],
+  [ 'lore-jk-observatory', 'Каслифан и Захан' ],
+  [ 'lore-yt-bakufu', 'Целенталь, Палата Трёх Ширм' ],
+  [ 'lore-yt-legion-border', 'Целенталь' ],
+  [ 'lore-yt-legion-river', 'Ведельведель' ],
+  [ 'lore-yt-coast-fleet', 'Эльминвальд' ],
+  [ 'lore-yt-shonen-guild', 'Шёненхольм' ],
+  [ 'lore-oz-tide-office', 'Варутамура' ],
+  [ 'lore-gv-road-vow', 'Дальенберг' ]
+]
+
+ succeeded in 2593ms:
+Initialized empty Git repository in E:/Gleuderoff-codex/.task24-git/
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+codex/work
+
