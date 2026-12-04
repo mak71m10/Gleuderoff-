@@ -5,6 +5,8 @@ import { applyVekaDetail } from './veka-detail.mjs'
 import { ORGAN_ID, STATE_ID } from './lore/veka.mjs'
 
 const original = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
+// мир уже собран вместе со страной: убираем её записи, чтобы проверять установку на «старый» мир
+for (const [k, pre] of [['entries', 'lore-gv-'], ['places', 'lore-gv-'], ['armies', 'lore-army-gv-']]) original[k] = (original[k] ?? []).filter((x) => !x.id.startsWith(pre))
 const world = structuredClone(original)
 const result = applyVekaDetail(world)
 const getCountry = (data) => data.states.find((state) => state.id === STATE_ID)

@@ -1,14 +1,25 @@
-// Почтовый работник DeepSeek или локальной Qwen. Модели получают текст выбранного поручения.
+// Почтовый работник для внешних моделей: локальная Qwen (Ollama) или бесплатные облачные (Groq, Cerebras, Gemini API, OpenRouter).
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync, appendFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { allMail, BOX, DIRECTOR, reply, requeue, send, take } from './mail.mjs'
 
+// Облачные бесплатные модели (OpenAI-совместимый API). Ключ автор кладёт в переменную окружения сам; модель можно
+// сменить переменной <ИМЯ>_MODEL, если провайдер переименовал. DeepSeek уволен 04.12.2026 (платный, баланс пуст).
+const CLOUD = {
+  groq: { name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: 'GROQ_API_KEY', model: 'llama-3.3-70b-versatile' },
+  cerebras: { name: 'Cerebras', url: 'https://api.cerebras.ai/v1/chat/completions', key: 'CEREBRAS_API_KEY', model: 'gpt-oss-120b' },
+  gemini: { name: 'GeminiAPI', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: 'GEMINI_API_KEY', model: 'gemini-2.5-flash' },
+  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'openrouter/free' },
+}
 const args = process.argv.slice(2)
 const local = args[0] === 'qwen'
-if (local) args.shift()
-const NAME = local ? 'Qwen' : 'DeepSeek'
-const MODEL = 'qwen3.8:27b'
+const cloud = CLOUD[args[0]]
+if (local || cloud) args.shift()
+if (!local && !cloud) { console.error('Укажи работника: qwen | ' + Object.keys(CLOUD).join(' | ')); process.exit(1) }
+const NAME = local ? 'Qwen' : cloud.name
+// 27B (17 ГБ) не помещалась в 16 ГБ памяти этого ПК и не отвечала — с 04.12.2026 работает 8B (~5 ГБ, модели на E:\Ollama\models)
+const MODEL = process.env.QWEN_MODEL || 'qwen3:8b'
 const INVITATION = 'Приглашение на собеседование'
 const INTERVIEW = `Собеседование: ${NAME}`
 const statusPath = path.join(BOX, '..', 'статус.json')
@@ -23,10 +34,11 @@ async function ask(text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: MODEL, stream: false, think: false, keep_alive: '30s',
-        options: { num_ctx: 4096, num_predict: 1000 },
+        // num_gpu: 0 — на R9 380 (Vulkan) Ollama выдаёт мусор из иероглифов; на процессоре ~2,5 ток/с, но верно
+        options: { num_ctx: 4096, num_predict: 1000, num_gpu: 0 },
         messages: [{ role: 'system', content: 'Ты редактор офиса Gleuderoff. Пиши по-русски. Приводи основания из поручения, помечай нехватку данных и не заявляй о выполненных командах.' }, { role: 'user', content: text }],
       }),
-      signal: AbortSignal.timeout(600_000),
+      signal: AbortSignal.timeout(900_000),
     })
     const result = await response.json()
     if (!response.ok) throw new Error(`Ollama (HTTP ${response.status}): ${result.error || 'запрос отклонён'}`)
@@ -34,14 +46,14 @@ async function ask(text) {
     if (!answer || result.done_reason !== 'stop') throw new Error('Qwen не вернула полный текст ответа.')
     return answer
   }
-  const key = process.env.DEEPSEEK_API_KEY?.trim()
-  if (!key) throw new Error('В окружении не задана переменная DEEPSEEK_API_KEY.')
-  const response = await fetch('https://api.deepseek.com/chat/completions', {
+  const key = process.env[cloud.key]?.trim()
+  if (!key) throw new Error(`В окружении не задана переменная ${cloud.key}.`)
+  const response = await fetch(cloud.url, {
     method: 'POST',
     redirect: 'error',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'deepseek-flash', max_tokens: 3072,
+      model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 3072,
       messages: [
         { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. Помечай допущения и приводи основания из материалов поручения.' },
         { role: 'user', content: text },
@@ -49,11 +61,11 @@ async function ask(text) {
     }),
     signal: AbortSignal.timeout(90_000),
   })
-  if (!response.ok) throw new Error(`${knownErrors[response.status] || 'Ошибка DeepSeek'} (HTTP ${response.status}).`)
+  if (!response.ok) throw new Error(`${knownErrors[response.status] || `Ошибка ${NAME}`} (HTTP ${response.status}).`)
   const result = await response.json()
   const choice = result.choices?.[0]
   const answer = choice?.message?.content?.trim()
-  if (!answer || choice.finish_reason !== 'stop') throw new Error('DeepSeek не вернул полный текст ответа.')
+  if (!answer || choice.finish_reason !== 'stop') throw new Error(`${NAME}: ответ неполный.`)
   return answer
 }
 
@@ -124,7 +136,7 @@ async function dispatch() {
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const [mode, file, ...extra] = args
-  const usage = 'Запуск: deepseek.mjs [qwen] queue|dispatch или preview|run <поручение.md>'
+  const usage = 'Запуск: deepseek.mjs qwen|groq|cerebras|gemini|openrouter queue|dispatch или preview|run <поручение.md>'
   try {
     if (extra.length) throw new Error(usage)
     if (mode === 'queue' && !file) {
