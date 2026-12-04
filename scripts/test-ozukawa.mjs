@@ -6,6 +6,8 @@ import { applyOzukawaDetail } from './ozukawa-detail.mjs'
 import { ORGAN_ID, STATE_ID } from './lore/ozukawa.mjs'
 
 const original = JSON.parse(readFileSync(process.argv[2] ?? 'resources/default-world/world.json', 'utf8'))
+// мир уже собран вместе со страной: убираем её записи, чтобы проверять установку на «старый» мир
+for (const [k, pre] of [['entries', 'lore-oz-'], ['places', 'lore-oz-'], ['armies', 'lore-army-oz-']]) original[k] = (original[k] ?? []).filter((x) => !x.id.startsWith(pre))
 const world = structuredClone(original)
 const result = applyOzukawaDetail(world)
 const country = world.states.find((s) => s.id === STATE_ID)

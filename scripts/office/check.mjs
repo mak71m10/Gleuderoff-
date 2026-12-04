@@ -37,7 +37,7 @@ function convAge(id) {
 export function staff() {
   const out = []
   const mail = allMail()
-  for (const who of ['Gemini', 'Codex', 'DeepSeek']) {
+  for (const who of ['Gemini', 'Codex', 'Qwen']) { // DeepSeek уволен 04.12.2026
     const done = mail.filter((m) => m.кому === who && m.статус === 'готово' && !/^Учёба/.test(m.тема))
     const failed = done.filter((m) => { const a = m.body.split('### Ответ').at(-1) || ''; return /Не получилось/.test(a) && !/usage limit|лимит подписки/i.test(a) })
     out.push(`${who}: сделано ${done.length - failed.length}, провалено ${failed.length}`)
@@ -80,7 +80,7 @@ export function check() {
   const waitingGemini = mail.filter((m) => m.кому === 'Gemini' && m.статус !== 'готово')
   if (!ag && waitingGemini.length) out.push(`Antigravity закрыт, а Gemini ждут письма: ${waitingGemini.length}. Открой Antigravity, потом: node scripts/office/antigravity.mjs pending`)
   const codexMail = mail.filter((m) => m.кому === 'Codex' && m.статус !== 'готово')
-  for (const [worker, command] of [['DeepSeek', 'queue'], ['Qwen', 'qwen queue']]) {
+  for (const [worker, command] of [['Qwen', 'qwen queue'], ['Groq', 'groq queue'], ['Cerebras', 'cerebras queue'], ['GeminiAPI', 'gemini queue'], ['OpenRouter', 'openrouter queue']]) {
     const pending = mail.filter((m) => m.кому === worker && m.статус !== 'готово')
     if (!pending.length) continue
     let status = ''
