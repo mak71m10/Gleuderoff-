@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 
@@ -14,6 +14,20 @@ export interface OrganInfo {
   onOpenCard?: () => void
 }
 export const OrganContext = createContext<OrganInfo | null>(null)
+
+export function TrialToggle({ label, pressed, onClick, className = 'vl2-btn', context }: {
+  label: string
+  pressed: boolean
+  onClick: () => void
+  className?: string
+  context?: string
+}) {
+  return (
+    <button type="button" className={className} aria-label={context ? `${label} · ${context}` : label} aria-pressed={pressed} onClick={onClick}>
+      {label}{' '}<span className="vl-trial-state" aria-hidden="true">{pressed ? 'Вкл.' : 'Выкл.'}</span>
+    </button>
+  )
+}
 
 export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
@@ -126,7 +140,7 @@ export function PowerHead({
   const man = ruler?.id ? world.entries.find((e) => e.id === ruler.id) : undefined
   const clickable = !!(man && onOpen)
   const face = ruler ? (
-    <button type="button" className="vl-face" disabled={!clickable} onClick={() => man && onOpen?.(man.id)} title={clickable ? `Открыть: ${ruler.name}` : ruler.name}>
+    <button type="button" className="vl-face" disabled={!clickable} onClick={() => man && onOpen?.(man.id)} aria-label={clickable ? `Открыть: ${ruler.name}` : ruler.name}>
       {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || '♛'}</span>}
     </button>
   ) : null
@@ -190,12 +204,12 @@ export function YearSlider({
   return (
     <div className="vl-year">
       <div className="vl-now"><small>{label}</small><b>{now ?? value}</b></div>
-      <button type="button" aria-label="Назад" disabled={value <= min} onClick={() => set(value - step)}>‹</button>
+      <button type="button" aria-label={`${label}: назад`} aria-disabled={value <= min} onClick={() => value > min && set(value - step)}>‹</button>
       <div className="vl-range">
-        <input type="range" min={min} max={max} step={step} value={value} aria-label={label} onChange={(e) => onChange(Number(e.target.value))} />
+        <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={typeof now === 'string' ? now : undefined} onChange={(e) => onChange(Number(e.target.value))} />
         <div className="vl-ends"><span>{from ?? min}</span><span>{to ?? max}</span></div>
       </div>
-      <button type="button" aria-label="Вперёд" disabled={value >= max} onClick={() => set(value + step)}>›</button>
+      <button type="button" aria-label={`${label}: вперёд`} aria-disabled={value >= max} onClick={() => value < max && set(value + step)}>›</button>
     </div>
   )
 }
@@ -222,10 +236,23 @@ export function PowerRules({ rules, children }: { rules?: string[]; children?: R
 
 /** Широкий рисунок: на узком экране не сжимается в мелочь, а листается вбок (min — его наименьшая читаемая ширина) */
 export function Pic({ min, children }: { min: number; children: ReactNode }) {
+  const scroll = useRef<HTMLDivElement>(null)
+  const [overflow, setOverflow] = useState(false)
+
+  useEffect(() => {
+    const element = scroll.current
+    if (!element) return
+    const measure = () => setOverflow(element.scrollWidth > element.clientWidth)
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [min])
+
   return (
     <div className="vl-pic" style={{ ['--minw' as string]: `${min}px` }}>
-      <div className="vl-scroll">{children}</div>
-      <span className="vl-hint">⇆ рисунок листается вбок</span>
+      <div ref={scroll} className="vl-scroll" tabIndex={overflow ? 0 : undefined} role={overflow ? 'region' : undefined} aria-label={overflow ? 'Схема власти с прокруткой' : undefined}>{children}</div>
+      {overflow && <span className="vl-hint">⇆ Прокрутка схемы</span>}
     </div>
   )
 }

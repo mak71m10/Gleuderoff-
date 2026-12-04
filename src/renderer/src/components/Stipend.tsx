@@ -4,6 +4,7 @@ import { toParts } from '../calendar'
 import { assetUrl } from './ui'
 import { EMBLEMS } from './Heraldry'
 import { PowerScreen, Hot, type Tone } from './PowerScreen'
+import { TrialToggle } from './PowerFrame'
 
 export interface StipendData {
   yearFrom: number
@@ -130,7 +131,7 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
   const needY = 230 - Math.round((data.needKoku / data.maxKoku) * barMaxH)
   const toggleScenario = (next: NonNullable<typeof scenario>) => {
     if (year < 1010) setYear(1010)
-    setScenario((current) => current === next ? null : next)
+    setScenario(activeScenario === next ? null : next)
   }
 
   return (
@@ -162,7 +163,7 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
         ]}
         min={450}
         wide
-        tap="Нажмите на любой из 7 замков-пагод внизу — паёк коку, руда и стоящие на сменной вахте когорты"
+        tap="Выберите замок, чтобы увидеть его запасы и гарнизон."
         picture={
           <svg viewBox={`0 0 ${W} ${H}`} className="st-svg" role="group" aria-label="Тройная ширма власти, хлебный мерник коку и семь замковых домов Ятагана">
             <defs>
@@ -315,7 +316,7 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
               const isSel = pickedHouseKey === h.key
               const barW = Math.max(16, Math.round((h.kokuShare / 25) * 62))
               return (
-                <Hot key={h.key} tip={`${h.name} (${h.seat} #${h.provId}): доля ${h.kokuShare} коку · ${h.troops}`} onClick={() => setPickedHouseKey(isSel ? null : h.key)}>
+                <Hot key={h.key} tip={`${h.name} · ${h.seat}`} expanded={isSel} onClick={() => setPickedHouseKey(isSel ? null : h.key)}>
                   {/* Замковая башня-дзёкамати: изогнутая крыша сверху без креста + каменный низ */}
                   <path d={`M${x + 8} ${y + 12} Q${x + 41} ${y + 3} ${x + 74} ${y + 12} L${x + 70} ${y + 19} H${x + 12} Z`} fill={h.color} opacity=".88" />
                   <rect
@@ -369,7 +370,7 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
               </div>
               <div className="st-card-head">
                 {pickedHouse.headId && (
-                  <button type="button" className="st-face" onClick={() => onOpen?.(pickedHouse.headId)} title={`Открыть: ${pickedHouse.headName}`}>
+                  <button type="button" className="st-face" onClick={() => onOpen?.(pickedHouse.headId)} aria-label={`Открыть: ${pickedHouse.headName}`}>
                     {img.get(pickedHouse.headId) ? <img src={assetUrl(img.get(pickedHouse.headId)!)} alt="" /> : pickedHouse.headName[0]}
                   </button>
                 )}
@@ -403,15 +404,8 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
           children: (
             <>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className={`vl2-btn${activeScenario === 'blockade' ? ' on' : ''}`}
-                  aria-pressed={activeScenario === 'blockade'}
-                  onClick={() => toggleScenario('blockade')}
-                >
-                  Блокада пролива
-                </button>
-                <button type="button" className={`vl2-btn${activeScenario === 'convoy' ? ' on' : ''}`} aria-pressed={activeScenario === 'convoy'} onClick={() => toggleScenario('convoy')}>Зерновой конвой дошёл</button>
+                <TrialToggle label="Блокада пролива" pressed={activeScenario === 'blockade'} onClick={() => toggleScenario('blockade')} />
+                <TrialToggle label="Прибытие конвоя" pressed={activeScenario === 'convoy'} onClick={() => toggleScenario('convoy')} />
               </div>
               <p><b>Трещина 1010 года:</b> В амбарах осталось ровно 62 коку. Молодой сёгун Кадзума подвёл I Пограничный легион к Шёненхольму, Акира Хольм держит решётку на замке, а Архонт Аманэ грозит впервые за двести лет выйти из-за Первой ширмы.</p>
             </>
@@ -455,6 +449,7 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
                     key={s.y + s.title}
                     type="button"
                     className={`st-item${s.y === year ? ' on' : ''}`}
+                    aria-current={s.y === year ? 'date' : undefined}
                     onClick={() => setYear(s.y)}
                   >
                     <b>{s.y} г. · {s.title}</b>

@@ -30,8 +30,9 @@
 .mandate-power__axis span:nth-child(2) { color: #e2bd82; }
 .mandate-power__route--late .mandate-power__progress, .mandate-power__route--late .mandate-power__arrival { background: #d78c59; }
 .mandate-power__action { border: 1px solid var(--mandate-edge); border-radius: 6px; background: #38372c; color: var(--mandate-ink); padding: 7px 10px; min-height: 36px; }
-.mandate-power__action:hover:not(:disabled), .mandate-power__action[aria-pressed='true'] { background: #544436; }
-.mandate-power__action:disabled { opacity: .65; }
+.mandate-power__action:hover:not([aria-disabled='true']), .mandate-power__action[aria-pressed='true'] { background: #544436; }
+.mandate-power__action[aria-disabled='true'] { opacity: .65; }
+.mandate-power__action[aria-disabled='true']:focus-visible { opacity: 1; }
 .mandate-power__person { padding: 4px 0; min-height: 34px; border: 0; background: transparent; color: #edcc91; text-decoration: underline; text-underline-offset: 3px; }
 .mandate-power__action:focus-visible, .mandate-power__person:focus-visible { outline: 2px solid #edcc91; outline-offset: 3px; }
 .mandate-power__tally { display: grid; gap: 2px; width: 23px; flex: 0 0 23px; }

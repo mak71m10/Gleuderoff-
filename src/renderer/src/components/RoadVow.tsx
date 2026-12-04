@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { Hot, PowerScreen } from './PowerScreen'
+import { TrialToggle } from './PowerFrame'
 
 interface RoadPost {
   province: number
@@ -122,12 +123,12 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
       stats={[
         { v: routes.filter((route) => route.operating).length, l: 'открытых путей' },
         { v: `${data.days} дней`, l: 'длится обет' },
-        { v: `${data.minGuides} / ${data.minBeds}`, l: 'проводника и мест на пост' },
+        { v: `${data.minGuides} / ${data.minBeds}`, l: 'проводники / места' },
       ]}
       wide
-      min={0}
+      min={450}
       picture={
-        <svg className="gv-routes" viewBox="0 0 600 325" aria-label="Соляной тракт, запасной и восточный ходы">
+        <svg className="gv-routes" viewBox="0 0 600 325" role="group" aria-label="Соляной тракт, запасной и восточный ходы">
           <rect width="600" height="325" rx="12" fill="#222c35" />
           <path d="M0 125 71 33 104 54 148 9 189 65 235 43 261 70 308 16 365 123 413 78 459 17 495 47 537 24 600 118V291H0Z" fill="#3c4650" />
           <path d="m71 33 33 21 44-45 41 56-23-11-18 17-17-27-12 25-16-5-32 19-16-13zM308 16l57 107-38-44-11 13-16-23-34 20zM459 17l36 30 42-23 63 94-47-51-19 13-17-25-24 13-36-14-35 22z" fill="#ddd9cd" opacity=".72" />
@@ -144,7 +145,7 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
             const [x, y] = POINTS[post.province]
             const tint = !post.available ? ROAD_COLORS.waiting : post.ready ? ROAD_COLORS.open : ROAD_COLORS.closed
             return (
-              <Hot key={post.province} tip={`${post.name} — ${post.ready ? 'пост готов' : 'пост закрыт'}`} onClick={() => select(post.province)}>
+              <Hot key={post.province} tip={`${post.name} — ${post.ready ? 'пост готов' : 'пост закрыт'}`} expanded={selectedId === post.province} onClick={() => select(selectedId === post.province ? null : post.province)}>
                 <g transform={`translate(${x} ${y})`}>
                   <rect x="-28" y="-28" width="56" height="56" fill="transparent" />
                   <circle r="20" fill="#1e272d" stroke={tint} strokeWidth={selectedId === post.province ? 3 : 1.5} />
@@ -156,7 +157,7 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
           })}
         </svg>
       }
-      tap="Выберите пост, чтобы увидеть его дежурство. Сплошная линия — проходимый участок, красный штрих — разрыв, жёлтый — резерв."
+      tap="Выберите пост для сведений о дежурстве. Сплошная — проход, красный штрих — разрыв, жёлтый — резерв."
       picked={selected && (
         <>
           <b>{selected.name}</b>
@@ -175,9 +176,7 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
         text: 'Ближайший открытый пост организует спасение. Обход принимает караваны после проверки всей запасной цепи.',
         tone: main?.open ? 'mute' : 'warn',
         children: report.trial && (
-          <button type="button" className="vl2-btn" aria-pressed={trial} onClick={() => setTrial((value) => !value)}>
-            {trial ? 'Вернуть архивное дежурство' : 'Испытать смену в Хольцштейне'}
-          </button>
+          <TrialToggle label="Смена в Хольцштейне" pressed={trial} onClick={() => setTrial((value) => !value)} />
         ),
       }}
       sections={[{ title: 'Кто распоряжается проходом', body: <ul>

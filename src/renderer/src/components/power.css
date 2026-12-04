@@ -38,10 +38,14 @@
 .vl .vl2-btn { min-height: 38px; padding: 7px 15px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--acc, #c9a45c) 65%, #2a2832); border-bottom-width: 3px; background: color-mix(in srgb, var(--acc, #c9a45c) 14%, #1a1820); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; }
 .vl .vl2-btn:hover:not(:disabled) { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 30%, #1a1820); }
 .vl .vl2-btn:active:not(:disabled) { transform: translateY(1px); }
-.vl .vl2-btn.on { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 42%, #1a1820); }
+.vl .vl2-btn.on, .vl .vl2-btn[aria-pressed='true'] { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 42%, #1a1820); }
 .vl .vl2-btn:disabled { opacity: .4; cursor: default; }
 .vl2-btn i { font-style: normal; color: var(--acc, #c9a45c); }
 .vl .vl2-howbtn { margin-left: auto; align-self: center; }
+.vl-trial-state { display: inline-block; margin-inline-start: .55em; padding-inline: .4em; border: 1px solid currentColor; border-radius: 4px; font-size: .85em; white-space: nowrap; }
+.vl :focus-visible { outline: 2px solid #fff2c9; outline-offset: 2px; }
+.vl .vl-year button[aria-disabled='true'] { opacity: .5; cursor: default; }
+.vl .vl-year button[aria-disabled='true']:focus-visible { opacity: 1; }
 
 /* объяснение — на месте картинки */
 .vl2-how { margin-top: 12px; padding: 4px 18px 14px; border: 1px solid color-mix(in srgb, var(--acc, #c9a45c) 40%, #2a2832); border-radius: 10px; background: rgba(0, 0, 0, .3); }
@@ -66,7 +70,8 @@
 .vl2-picked > div > b, .vl2-picked > b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.25; }
 
 .vl-hot { cursor: pointer; outline: none; }
-.vl-hot:hover, .vl-hot:focus-visible { filter: brightness(1.3) drop-shadow(0 0 5px var(--acc, #c9a45c)); }
+.vl-hot:hover { filter: brightness(1.3) drop-shadow(0 0 5px var(--acc, #c9a45c)); }
+.vl .vl-hot:focus-visible { filter: brightness(1.3); outline-offset: -2px; }
 
 /* когда власть ломается */
 .vl2-trouble { margin-top: 12px; padding: 10px 14px 12px; border: 1px dashed #6a5a58; border-radius: 10px; background: rgba(0, 0, 0, .25); }
@@ -102,6 +107,7 @@
   .vl .vl2-howbtn { flex: 1 0 100%; margin-left: 0; }
   .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { max-height: none; margin: 0; }
   .vl2-morebar .vl2-btn { flex: 1 1 40%; }
+  .vl .vl2-try button[aria-pressed], .vl .vl2-x { min-height: 44px; }
 }
 
 /* лежащий телефон: слева кто правит, цифры и год, справа картинка — всё на одном экране */

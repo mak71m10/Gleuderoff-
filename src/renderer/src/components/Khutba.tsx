@@ -4,6 +4,7 @@ import { toParts } from '../calendar'
 import { assetUrl } from './ui'
 import { EMBLEMS } from './Heraldry'
 import { PowerScreen, Hot, type Tone } from './PowerScreen'
+import { TrialToggle } from './PowerFrame'
 
 export interface KhutbaData {
   yearFrom: number
@@ -186,13 +187,13 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
         status={simActive ? 'Если Харсарум замолчит: Смута 5/9' : meta.status}
         tone={meta.tone}
         stats={[
-          { v: `${count} / ${data.total}`, l: `минбаров читают имя (нужно ≥ ${data.need})`, tone: count < data.need ? 'bad' : count === data.need ? 'warn' : 'ok' },
+          { v: `${count} / ${data.total}`, l: `читают имя, нужно ${data.need}`, tone: count < data.need ? 'bad' : count === data.need ? 'warn' : 'ok' },
           { v: `${baseState.iqtaRatio}% / ${baseState.ghulams}%`, l: 'икты беков / гвардия гулямов', tone: baseState.ghulams >= 50 ? 'warn' : 'ok' },
           { v: `${Math.round(data.graftRate * 100)} %`, l: 'утечка кормовых в диване', tone: 'warn' },
         ]}
         min={440}
         wide
-        tap="Нажмите на арку минбара — город, бек и удержанные знамёна; ползунок двигает годы и смену икт"
+        tap="Выберите минбар, чтобы узнать, кто держит знамёна."
         picture={
           <svg viewBox={`0 0 ${W} ${H}`} className="kh-svg" role="group" aria-label="Схема девяти минбаров, баланса икт и часов обсерватории">
             <defs>
@@ -237,7 +238,7 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
               const houseObj = data.houses.find((h) => h.key === m.house)
               const lampColor = isSpoken ? '#ffd84d' : '#6c5a52'
               return (
-                <Hot key={m.key} tip={`${m.city}: ${isSpoken ? 'хутба читается' : 'НЕМАЯ ХУТБА — имя опущено'} (${m.troopTag})`} onClick={() => setPickedKey(isSel ? null : m.key)}>
+                <Hot key={m.key} tip={`${m.city}: ${isSpoken ? 'имя шейха звучит' : 'имя шейха опущено'}`} expanded={isSel} onClick={() => setPickedKey(isSel ? null : m.key)}>
                   {/* Заострённая восточная арка без креста */}
                   <path
                     d={`M${x} ${y + 98} V${y + 34} Q${x} ${y + 8} ${x + W_BAR / 2} ${y} Q${x + W_BAR} ${y + 8} ${x + W_BAR} ${y + 34} V${y + 98} Z`}
@@ -375,7 +376,7 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
                 <>
                   <div className="kh-card-head">
                     {pickedHouse.headId && (
-                      <button type="button" className="kh-face" onClick={() => onOpen?.(pickedHouse.headId)} title={`Открыть: ${pickedHouse.headName}`}>
+                      <button type="button" className="kh-face" onClick={() => onOpen?.(pickedHouse.headId)} aria-label={`Открыть: ${pickedHouse.headName}`}>
                         {img.get(pickedHouse.headId) ? <img src={assetUrl(img.get(pickedHouse.headId)!)} alt="" /> : pickedHouse.headName[0]}
                       </button>
                     )}
@@ -411,17 +412,14 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
           children: (
             <>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className={`vl2-btn${whatIfHarsarum ? ' on' : ''}`}
-                  aria-pressed={whatIfHarsarum}
+                <TrialToggle
+                  label="Молчание Харсарума"
+                  pressed={simActive}
                   onClick={() => {
                     if (year < 1010) setYear(1010)
-                    setWhatIfHarsarum((v) => !v)
+                    setWhatIfHarsarum(!simActive)
                   }}
-                >
-                  {whatIfHarsarum ? 'Вернуть Харсаруму голос' : 'Что, если Харсарум замолчит?'}
-                </button>
+                />
               </div>
               <p><b>Трещина 1010 года:</b> Фархад аль-Джаки держится ровно на шести горящих лампах из девяти. В Дахабиде, Хазманане и Захджаране его имя уже не читают; портовый Харсарум держит порох Дзань Цинь и ждёт верного часа затмения на башне Аль-Марсад.</p>
             </>
@@ -459,6 +457,7 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
                     key={c.y + c.title}
                     type="button"
                     className={`kh-crisis${c.y === year ? ' on' : ''}`}
+                    aria-current={c.y === year ? 'date' : undefined}
                     onClick={() => {
                       setYear(c.y)
                       setPickedKey(c.minbar)
