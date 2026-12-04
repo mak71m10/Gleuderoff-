@@ -8,6 +8,7 @@ export const VOLNA_STYLE = {
   "О'Ндар Хаэль": `${BASE}, black volcanic glass hall in a jungle, thin red threads hanging behind, moonlight, black, crimson and silver tones`,
   'Пираты': `${BASE}, pirate island tavern with a torn sea chart pinned to a plank wall, warm lantern light, tarred wood, sea green and rust tones`,
   'Пустошь Наллы': `${BASE}, scorched desert with ruins of a black marble temple behind, harsh evening sun, dust, ochre and black tones`,
+  'Одзукава': `${BASE}, overcast island harbour, dark lacquered cedar and indigo hemp robes, muted brass and sea green, no crosses`,
 }
 
 export function volnaRace(race, female, age) {
@@ -29,6 +30,23 @@ export function volnaRace(race, female, age) {
 }
 
 export const VOLNA_CUSTOM = {
+  // Одзукава — признаки для повторной генерации готовых портретов.
+  'oz-gen': 'elderly tide engineer, grey beard and plait, tide gate and wet wooden beams',
+  'oz-chiyo': 'weathered auburn pilot, faded burn scar on one palm, lighthouse behind her',
+  'oz-shigeru': 'lean dark blond port warden with trimmed beard, worn lacquer armour',
+  'oz-rena': 'silver blond clock keeper with brass dividers and charcoal collar',
+  'oz-ryo': 'pale black-haired instrument maker with trimmed moustache, brass water clock',
+  'oz-hina': 'red blond tower recorder with ink-stained pale cuff',
+  'oz-nobutada': 'square-jawed blond customs factor in waxed ochre coat',
+  'oz-aya': 'ash blond pilot in a faded sea-green cap',
+  'oz-suzu': 'grey-haired wreck diver with a rope loop and indigo jacket',
+  'oz-isao': 'older shipwright with russet beard wrapped in a wool cape',
+  'oz-mei': 'young ash blond interpreter with a red scarf',
+  'oz-toru': 'silver-haired judge in an iron-grey cloak',
+  'oz-emi': 'fair-haired infantry captain with muted lacquer plates',
+  'oz-nami': 'brown-haired coast guard captain with green scarf',
+  'oz-ren': 'fair-haired island watchman with russet jacket and a lantern',
+  'oz-yuki': 'white-haired religious attendant with plain bronze disk pendant',
   // ---------- Пустошь Наллы ----------
   'pn-harun': 'old sheikh with a wedge white beard, a leather genealogy scroll on the belt, desert robes',
   'pn-tarif': 'young rider with indigo dyed palms, a falcon hood on the finger',
