@@ -4,6 +4,7 @@ import type { StateMilitary } from './military'
 import type { KhutbaData } from './components/Khutba'
 import type { StipendData } from './components/Stipend'
 import type { TideWindowsData } from './components/TideWindows'
+import type { RoadVowData } from './components/RoadVow'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -234,6 +235,7 @@ export type EntryKind =
 export interface EntryFields {
   stipend?: StipendData
   tideWindows?: TideWindowsData
+  roadVow?: RoadVowData
   khutba?: KhutbaData
   dryMeasure?: {
     incumbent: string

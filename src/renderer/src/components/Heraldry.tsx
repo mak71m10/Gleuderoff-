@@ -77,6 +77,14 @@ export const EMBLEMS: Record<string, { label: string; draw: (fg: string, bg: str
   },
   star: { label: 'Звезда', draw: (fg) => <path fill={fg} d="M50 8l11 30h32L67 57l10 31-27-19-27 19 10-31L7 38h32z" /> },
   moon: { label: 'Полумесяц', draw: (fg) => <path fill={fg} d="M62 10a40 40 0 100 80 32 32 0 010-80z" /> },
+  openDoor: {
+    label: 'Две створки и светильник',
+    draw: (fg) => <g fill={fg}>
+      <path d="M12 30 33 20v56L12 87ZM88 30 67 20v56l21 11Z" />
+      <circle cx="50" cy="50" r="9" />
+      <path d="M45 62h10v12H45Z" />
+    </g>,
+  },
   sun: {
     label: 'Солнце',
     draw: (fg) => (
