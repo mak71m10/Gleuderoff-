@@ -87,6 +87,7 @@ export default {
     [1007.5, 'Мастер Горна Аньоло Феррари', 'ch-okrupij-agnolo', 'Мастер Горна']
   ],
   base: {
+    culture: 'Имперцы Святого архипелага',
     fullName: 'Архиепископия Окрупия Ордена Наковальни', motto: '«Что цело — то говорит»', heraldry: H('chevron', ['#2a2a30', '#c9a45c'], 'hammer', '#e8e3d6'),
     ruler: 'Мастер Горна Аньоло Феррари', rulerTitle: 'Мастер Горна', rulerId: 'lore-ch-okrupij-agnolo', dynastyId: '', capitalId: 'lore-ch-okrupij-capital',
     government: 'Орденская архиепископия: правит капитул мастеров Наковальни, архиепископ освящает', ideology: 'Вера в вещь: клеймо — это обещание, а сломанное обещание лишает голоса',

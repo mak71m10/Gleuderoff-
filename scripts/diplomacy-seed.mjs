@@ -6,21 +6,25 @@ import { readFileSync, writeFileSync, renameSync } from 'fs'
 const WF = 'resources/default-world/world.json'
 const W = JSON.parse(readFileSync(WF, 'utf8'))
 const live = W.states.filter((s) => s.base.military) // живые страны (у исторических нет войска)
-const GENERIC = /^(королевство|княжество|княжества|графство|герцогство|маркграфство|республика|империя|архиепархия|архиепископия|союз|содружество|династия|семья|орден|клан|ханство|шейхство|земли|протекторат|братство|объединённые|вуфинская|кальтранская|великая|северная|южная|высокогорное|имперские|святая|церковь)$/i
+const GENERIC = /^(королевств[оа]|княжеств[оа]|графство|герцогство|маркграфство|республика|империя|архиепархия|архиепископия|союз|содружество|династия|семья|орден|клан|ханство|шейхство|земли|протекторат|братство|объединенные|вуфинская|кальтранская|великая|западная|восточная|северная|южная|высокогорное|имперские|святая|церковь)$/u
+const normalize = (text) => text.toLowerCase().replaceAll('ё', 'е').replace(/[’‘ʼ`]/gu, "'")
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const word = (pattern) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, 'u')
 // как страну называют в тексте: полное имя, последнее слово, отличительные слова (по основе)
 const variants = (name) => {
-  const words = name.split(/\s+/)
-  const out = new Set([name.toLowerCase()])
-  for (const w of words) if (w.length >= 5 && !GENERIC.test(w)) out.add(w.toLowerCase().slice(0, Math.max(5, w.length - 2)))
-  return [...out]
+  const words = name.split(/\s+/u)
+  const full = word(escape(name).replaceAll(' ', '\\s+'))
+  const stems = words.filter((w) => w.length >= 5 && !GENERIC.test(w))
+    .map((w) => word(escape(w.slice(0, Math.max(5, w.length - 2))) + '\\p{L}*'))
+  return { full, stems }
 }
-const V = live.map((s) => ({ s, v: variants(s.base.name) }))
+const V = live.map((s) => { const name = normalize(s.base.name); return { s, name, ...variants(name) } })
 const mentions = (text) => {
-  const t = text.toLowerCase()
-  const hit = []
-  for (const { s, v } of V) if (v.some((x) => t.includes(x))) hit.push(s)
+  const t = normalize(text)
+  const hit = V.filter(({ full, stems }) => full.test(t) || stems.some((stem) => stem.test(t)))
   // «Империя Кагия» не должна засчитываться как «Империя»: длинное имя главнее
-  return hit.filter((s) => !hit.some((o) => o !== s && o.base.name.length > s.base.name.length && o.base.name.includes(s.base.name) && t.includes(o.base.name.toLowerCase())))
+  return hit.filter((candidate) => !hit.some((other) => other !== candidate && other.name.length > candidate.name.length && candidate.full.test(other.name) && other.full.test(t)))
+    .map(({ s }) => s)
 }
 const RULES = [
   ['war', -80, /войн[аеуы]|воюе?т|в войне|осажда/i],
