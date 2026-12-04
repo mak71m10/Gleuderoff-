@@ -19,10 +19,12 @@ export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
   | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road' | 'parishes'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 export const HOW: Record<PowerKind, string> = {
+  roadVow: 'Право открыть путь принадлежит дежурным на непрерывной цепи монастырских постов.',
+  tideWindows: 'Держатель часов открывает внешний рейд, когда две башни согласовали окна на все три прилива.',
   stipend: 'Сёгун командует легионами, пока хватает 65 коку зерна. Ниже этой границы амбарами и пайками распоряжается сиккэн.',
   khutba: 'Диван сохраняет власть, пока имя шейха читают на шести кафедрах из девяти. Военные беки получают долю налогов только за службу.',
   dryMeasure: 'Силу клана определяет его самый малый запас: вода, корм или обоз. Правит клан с наибольшей подтверждённой мерой.',

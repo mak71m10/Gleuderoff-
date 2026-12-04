@@ -211,3 +211,11 @@
 .shd-card, .mth-card, .pil-card { display: flex; gap: 12px; align-items: flex-start; }
 .shd-card > img, .mth-card > img, .pil-card > img { flex: none; width: 64px; height: 80px; object-fit: cover; object-position: top; border-radius: 6px; }
 .vl2-try > :not(button) { flex-basis: 100%; min-width: 0; }
+
+.vl.vl2.gv .gv-routes {
+  display: block;
+  width: 100%;
+  max-width: 700px;
+  height: auto;
+  margin: 0 auto;
+}
