@@ -10,6 +10,8 @@ const CLOUD = {
   groq: { name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: 'GROQ_API_KEY', model: 'llama-3.3-70b-versatile' },
   cerebras: { name: 'Cerebras', url: 'https://api.cerebras.ai/v1/chat/completions', key: 'CEREBRAS_API_KEY', model: 'gpt-oss-120b' },
   gemini: { name: 'GeminiAPI', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: 'GEMINI_API_KEY', model: 'gemini-2.5-flash' },
+  // FreeLLMAPI — программа автора (порт 31415): сама раздаёт бесплатные модели разных сервисов по одному ключу
+  freellm: { name: 'FreeLLM', url: 'http://127.0.0.1:31415/v1/chat/completions', key: 'FREELLMAPI_KEY', model: 'auto' },
   openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'openrouter/free' },
 }
 const args = process.argv.slice(2)
