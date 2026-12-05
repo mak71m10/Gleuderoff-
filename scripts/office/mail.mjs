@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const BOX = path.join(ROOT, 'docs/офис/почта')
 export const DIRECTOR = 'Директор'
-const WHO = [DIRECTOR, 'Gemini', 'Codex', 'DeepSeek', 'Qwen', 'Автор', 'Claude']
+const WHO = [DIRECTOR, 'Gemini', 'Codex', 'DeepSeek', 'Qwen', 'FreeLLM', 'Groq', 'GeminiAPI', 'Cerebras', 'OpenRouter', 'Автор', 'Claude']
 
 const now = () => new Date().toISOString().slice(0, 19)
 function norm(w) {

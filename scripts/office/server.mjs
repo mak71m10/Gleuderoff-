@@ -119,7 +119,7 @@ function otherAgents() {
     Qwen: []
   }
   const now = Date.now()
-  const agents = ['Gemini', 'Codex', 'DeepSeek', 'Qwen'].map((who) => {
+  const agents = ['Gemini', 'Codex', 'Qwen', 'FreeLLM', 'Groq', 'GeminiAPI'].map((who) => {
     const s = st[who] || {}
     let touched = 0
     for (const p of watch[who]) {
@@ -186,7 +186,7 @@ function geminiChats() {
 // текущее письмо помощника: самое свежее «в работе»
 function currentLetter(who, mail) {
   const active = [...mail].reverse().find((m) => m.кому === who && m.статус === 'в работе')
-  if (active || !['DeepSeek', 'Qwen'].includes(who)) return active || null
+  if (active || !['Qwen', 'FreeLLM', 'Groq', 'GeminiAPI', 'Cerebras', 'OpenRouter'].includes(who)) return active || null
   const pending = mail.filter((m) => m.от === DIRECTOR && m.кому === who && m.статус === 'новое')
   return pending.find((m) => m.тема === 'Приглашение на собеседование') || pending[0] || null
 }
