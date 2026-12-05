@@ -23,7 +23,7 @@ const ERA_BY_STYLE: Record<string, ArchEra> = {
   south: 'renaissance', kaya: 'renaissance', lrsv: 'renaissance', lyria: 'renaissance', she: 'renaissance', tos: 'renaissance',
   styria: 'gothic', bezd: 'gothic', bolet: 'gothic', ntow: 'gothic', okr: 'gothic', buv: 'gothic', lup: 'gothic', osh: 'gothic',
   kagia: 'eastern', kogal: 'eastern', tavar: 'eastern', etow: 'eastern', dctm: 'eastern', nall: 'eastern',
-  jaka: 'eastern', yatagan: 'eastern', noks: 'renaissance', orda: 'eastern'
+  jaka: 'eastern', yatagan: 'eastern', noks: 'renaissance', orda: 'eastern', odzukava: 'eastern', veka: 'alpine'
 }
 
 /**

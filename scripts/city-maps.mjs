@@ -41,11 +41,13 @@ const seedOf = (s) => ([...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(
 
 /** Где город на карте мира: поселение провинции или место-столица */
 const anchor = (c) => {
-  const ps = world.provinces.filter((x) => x.name === c.province)
+  const ps = c.provId != null ? world.provinces.filter((x) => x.id === c.provId) : world.provinces.filter((x) => x.name === c.province)
   if (c.place) {
     const pl = world.places.find((x) => x.id === c.place)
-    const p = ps.length > 1 ? ps.reduce((a, b) => (Math.hypot(b.x - pl.x, b.y - pl.y) < Math.hypot(a.x - pl.x, a.y - pl.y) ? b : a)) : ps[0]
-    return { p, x: pl.x, y: pl.y, place: pl }
+    if (pl) {
+      const p = ps.length > 1 ? ps.reduce((a, b) => (Math.hypot(b.x - pl.x, b.y - pl.y) < Math.hypot(a.x - pl.x, a.y - pl.y) ? b : a)) : ps[0]
+      return { p, x: pl.x, y: pl.y, place: pl }
+    }
   }
   const p = ps[0]
   if (p?.settlement) return { p, x: p.settlement.x, y: p.settlement.y }
@@ -154,6 +156,8 @@ const styleOf = (state) =>
     : state === 'Ятаган' ? 'yatagan'
     : state === 'Ноксворд' ? 'noks'
     : state === 'Орда' ? 'orda'
+    : state === 'Одзукава' || state === 'Берега Одзукавы' ? 'odzukava'
+    : state === 'Горы Века' || state === 'Монастырские долины Гор Века' ? 'veka'
     : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
     : state === 'Корона Аргус' ? 'argus' : 'empire'
 
@@ -393,6 +397,7 @@ function renderCity(c, J, terrain = null) {
   const dOf = (b) => { const ce = centroid(b.r); return districts.findIndex((q) => inside(ce, q.r)) }
   B.forEach((b) => (b.d = dOf(b)))
   const bAttr = (b, i) => {
+    if (c.ruins) return 'fill="#5c6266" stroke="#2c3135" stroke-width="1.4" stroke-dasharray="4 3"'
     if (b.special) return 'fill="#7b3b33" stroke="#e8cd8e" stroke-width="1.6"'
     const pal = districts[b.d]?.roof ?? roof
     return `fill="${pal[(i * 7) % pal.length]}" stroke="#3a2a20" stroke-width="0.8"`
@@ -446,7 +451,7 @@ ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"'
       const fl = (r) => r.flat().map(rd)
       const line = (q) => ({ r: fl(q.r), w: +q.w.toFixed(1) })
       return {
-        s: +s.toFixed(4), style: c.style ?? styleOf(c.state), forest: c.forest ?? 0.1, ...(c.hills ? { hills: 1 } : {}), ...(c.rocky ? { rocky: 1 } : {}),
+        s: +s.toFixed(4), style: c.style ?? styleOf(c.state), forest: c.forest ?? 0.1, ...(c.hills ? { hills: 1 } : {}), ...(c.rocky ? { rocky: 1 } : {}), ...(c.ruins ? { ruins: 1 } : {}),
         tower: +(vals.towerRadius ?? 7.6).toFixed(1), ...(c.roof ? { roof: c.roof } : {}), droof: districts.map((q) => q.roof ?? null), citadel: citadel ? walls.indexOf(citadel) : -1,
         dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
         walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),

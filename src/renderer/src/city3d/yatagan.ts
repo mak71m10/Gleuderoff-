@@ -1,5 +1,7 @@
 import type { BucketLike, CityCustomCtx, CustomMonInfo, P2, V3 } from './customCtx'
 
+const slugOfSeed = (seedName: string): string => seedName.replace(/^map-city-/, '').toLowerCase()
+
 /** Палитра Ятагана: дварфийский базальт, белёная штукатурка, тёмное дерево сёдзи, сливово-синие крыши и золото солнечного диска */
 const PAL = {
   basalt: '#3a3c42',
@@ -12,6 +14,7 @@ const PAL = {
   timber: '#3c251d',
   timberMid: '#553528',
   timberLight: '#785038',
+  bark: '#6a4b32',
   plum: '#4d1b36',
   plumDeep: '#342230',
   plumBright: '#5b1e3f',
@@ -20,10 +23,15 @@ const PAL = {
   indigoDeep: '#1c1d24',
   gold: '#d8b468',
   goldDark: '#a68238',
+  copper: '#c98848',
+  copperDark: '#945d28',
   shojiPaper: '#f4ede0',
   iron: '#26272c',
   steel: '#8c949e',
   grain: '#d6be7a',
+  charcoal: '#1a191e',
+  tarpaulin: '#3b434f',
+  fishDry: '#c4a676',
 } as const
 
 const isForbiddenCourt = (n: string): boolean =>
@@ -32,15 +40,50 @@ const isThreeScreens = (n: string): boolean =>
   /тр[её]х ширм|бакуфу|ставка с[её]гуна/i.test(n)
 const isLegionBarracks = (n: string): boolean =>
   /казарм.*легион|пограничн.*легион/i.test(n)
+const isCrossbowArsenal = (n: string): boolean =>
+  /самострельщ|арбалет/i.test(n)
 const isArmoryForge = (n: string): boolean =>
-  /оружейн.*литейн|литей.*цех|оружейн.*цех|сменной вахт/i.test(n)
+  !isCrossbowArsenal(n) && /оружейн.*литейн|литей.*цех|оружейн.*цех|сменной вахт|кузн.*горн/i.test(n)
+const isKokuGranary = (n: string): boolean =>
+  /амбар/i.test(n)
+const isCastleKeep = (n: string): boolean =>
+  /дз[её]камати|замок.*эльмин|замок.*остау|твердын.*ведел|фон штайн|замок.*морау/i.test(n)
+const isSunShrine = (n: string): boolean =>
+  !isForbiddenCourt(n) && /святилищ.*ораме|святилищ.*свет|храм рассвет|ораме.*аматерас/i.test(n)
+const isBakufuHall = (n: string): boolean =>
+  !isThreeScreens(n) &&
+  (/сч[её]тн.*палат|приходных книг|штаб.*легиона|двор каменоломен|медн.*кузн.*плац/i.test(n))
+const isCharcoalYard = (n: string): boolean =>
+  /углежог|дровян|поленниц/i.test(n)
+const isMineAdit = (n: string): boolean =>
+  !isCharcoalYard(n) && /штольн|выработк|рудник|копи/i.test(n)
+const isFishSmokehouse = (n: string): boolean =>
+  /коптильн|вешал.*рыб|рыбн.*лабаз/i.test(n)
+const isHarborDock = (n: string): boolean =>
+  !isKokuGranary(n) && /причал|гаван.*страж|лодочн/i.test(n)
+const isToriiOutpost = (n: string): boolean =>
+  !isSunShrine(n) && /тории|сч[её]тн.*столб|караульн|огненн.*торо|маячн.*торо/i.test(n)
 
 export function customMonSize(name: string, _N: number, style: string): [number, number] | null {
   if (style !== 'yatagan') return null
   if (isForbiddenCourt(name)) return [50, 28]
   if (isThreeScreens(name)) return [38, 24]
   if (isLegionBarracks(name)) return [48, 38]
-  if (isArmoryForge(name)) return [32, 15]
+  if (isCrossbowArsenal(name)) return [30, 14]
+  if (isArmoryForge(name)) return /кузн.*горн/i.test(name) ? [17, 12] : [32, 15]
+  if (isKokuGranary(name)) return [28, 12]
+  if (isSunShrine(name)) return [28, 15]
+  if (isBakufuHall(name)) return /палат/i.test(name) ? [36, 22] : [17, 12]
+  if (isToriiOutpost(name)) return /маячн/i.test(name) ? [11, 11] : [17, 12]
+  if (
+    isCastleKeep(name) ||
+    isCharcoalYard(name) ||
+    isMineAdit(name) ||
+    isFishSmokehouse(name) ||
+    isHarborDock(name)
+  ) {
+    return [17, 12]
+  }
   return null
 }
 
@@ -805,13 +848,15 @@ function buildLegionBarracks(ctx: CityCustomCtx, m: CustomMonInfo): number {
   return deckY + towerTop + 2.4
 }
 
-/** 4. Оружейный и литейный цех сменной вахты: каменный горн с дымом, свечение печи, навес кузницы и ящики с рудой */
+/** 4. Оружейный и литейный цех сменной вахты (и кузницы Остау/деревень): каменный горн с дымом, свечение печи, навес и стойка ятаганов */
 function buildArmoryForge(ctx: CityCustomCtx, m: CustomMonInfo): number {
-  const L = Math.max(24, m.L)
-  const W = Math.max(12, m.W)
+  const full = m.L >= 26 && m.W >= 14
+  const L = full ? Math.max(24, m.L) : m.L
+  const W = full ? Math.max(12, m.W) : m.W
+  const sc = full ? 1 : Math.min(1, L / 32, W / 15)
   const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
   const { minG, maxG } = groundRange(ctx, F, L * 0.48, W * 0.48)
-  const deckY = maxG + 0.85
+  const deckY = maxG + 0.85 * sc
   const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
 
   const baseH = deckY - (minG - 2.0)
@@ -820,57 +865,647 @@ function buildArmoryForge(ctx: CityCustomCtx, m: CustomMonInfo): number {
   // Тяжёлый каменный плавильный горн и дымовая труба (-u)
   const fu = -L * 0.3
   const fv = -W * 0.1
-  B.box(fu, fv, 0, 4.6, 3.2, 4.4, PAL.basalt)
-  B.cyl(fu, fv, 3.2, 1.75, 5.8, 8, PAL.basaltMid, 1.05)
-  B.cyl(fu, fv, 9.0, 1.25, 0.35, 8, PAL.iron, 1.25)
+  const fSize = 4.6 * sc
+  const fW = 4.4 * sc
+  const fBaseH = 3.2 * sc
+  const stackH = 5.8 * sc
+  B.box(fu, fv, 0, fSize, fBaseH, fW, PAL.basalt)
+  B.cyl(fu, fv, fBaseH, 1.75 * sc, stackH, 8, PAL.basaltMid, 1.05 * sc)
+  B.cyl(fu, fv, fBaseH + stackH, 1.25 * sc, 0.35 * sc, 8, PAL.iron, 1.25 * sc)
   // Раскалённый зев печи и жар наверху трубы
-  B.glow(fu + 2.32, fv, 0.45, 0.16, 1.35, 1.45, 0, true)
-  B.glow(fu, fv + 2.22, 0.45, 1.35, 1.25, 0.16, 0, true)
-  B.glow(fu, fv, 9.25, 0.85, 0.15, 0.85, 0, false)
-  ctx.smokeSrc.push([B.X(fu, fv), deckY + 9.6, B.Z(fu, fv)])
+  B.glow(fu + fSize * 0.505, fv, 0.45 * sc, 0.16 * sc, 1.35 * sc, 1.45 * sc, 0, true)
+  B.glow(fu, fv + fW * 0.505, 0.45 * sc, 1.35 * sc, 1.25 * sc, 0.16 * sc, 0, true)
+  B.glow(fu, fv, fBaseH + stackH + 0.25 * sc, 0.85 * sc, 0.15 * sc, 0.85 * sc, 0, false)
+  const chimneyTop = fBaseH + stackH + 0.6 * sc
+  ctx.smokeSrc.push([B.X(fu, fv), deckY + chimneyTop, B.Z(fu, fv)])
 
   // Длинный кузнечный навес (+u)
   const su = L * 0.12
   const sv = -W * 0.08
-  const sL = L * 0.56
-  const sW = W * 0.58
+  const sL = L * 0.54
+  const sW = W * 0.56
+  const eaveH = 3.4 * sc
   for (let i = -2; i <= 2; i++) {
     for (const sd of [-1, 1]) {
-      B.cyl(su + i * (sL * 0.22), sv + sd * (sW * 0.42), 0, 0.18, 3.4, 6, PAL.timber)
+      B.cyl(su + i * (sL * 0.22), sv + sd * (sW * 0.42), 0, 0.18 * sc, eaveH, 6, PAL.timber)
     }
   }
-  drawPagodaRoof(ctx, B, su, sv, 3.4, sL + 1.8, sW + 1.6, 1.8, PAL.indigoDark, { flare: 0.34 })
+  drawPagodaRoof(ctx, B, su, sv, eaveH, sL + 1.4 * sc, sW + 1.2 * sc, 1.8 * sc, PAL.indigoDark, {
+    flare: 0.32 * sc,
+    rafters: full,
+  })
 
-  // Под навесом: два кузнечных горна, наковальни и стойка готовых клинков
+  // Под навесом: горны, наковальни и стойка готовых клинков
   for (const hu of [su - sL * 0.24, su + sL * 0.16]) {
-    B.box(hu, sv - sW * 0.24, 0, 1.8, 1.1, 1.4, PAL.basaltMid)
-    B.glow(hu, sv - sW * 0.24, 1.05, 0.85, 0.24, 0.65, 0, true)
-    B.cyl(hu, sv + 0.6, 0, 0.32, 0.55, 7, PAL.timber)
-    B.box(hu, sv + 0.6, 0.55, 0.72, 0.28, 0.34, PAL.iron)
+    B.box(hu, sv - sW * 0.24, 0, 1.8 * sc, 1.1 * sc, 1.4 * sc, PAL.basaltMid)
+    B.glow(hu, sv - sW * 0.24, 1.05 * sc, 0.85 * sc, 0.24 * sc, 0.65 * sc, 0, true)
+    B.cyl(hu, sv + 0.6 * sc, 0, 0.32 * sc, 0.55 * sc, 7, PAL.timber)
+    B.box(hu, sv + 0.6 * sc, 0.55 * sc, 0.72 * sc, 0.28 * sc, 0.34 * sc, PAL.iron)
   }
-  drawCurvedYataganRack(ctx, B, su + sL * 0.34, sv + 0.5, 0)
+  if (full) {
+    drawCurvedYataganRack(ctx, B, su + sL * 0.34, sv + 0.5, 0)
+  } else {
+    B.box(su + sL * 0.34, sv + 0.4 * sc, 0, 1.6 * sc, 0.9 * sc, 0.45 * sc, PAL.timber)
+    B.box(su + sL * 0.34, sv + 0.4 * sc, 0.9 * sc, 1.4 * sc, 0.28 * sc, 0.12 * sc, PAL.steel)
+  }
 
-  // Ящики с железной и серебряной рудой, уголь и слитки на передней площадке (+v)
+  // Ящики с рудой, углём и слитками на передней площадке (+v)
   for (let k = -2; k <= 2; k++) {
     const cu = k * (L * 0.16)
     const cv = W * 0.3
-    B.box(cu, cv, 0, 1.65, 0.85, 1.2, PAL.timberLight)
-    B.box(cu, cv, 0.82, 1.3, 0.28, 0.9, k % 2 === 0 ? PAL.basaltMid : PAL.steel)
-    if (k % 2 === 0) B.box(cu + 1.25, cv, 0, 0.85, 0.52, 0.7, PAL.indigoDeep)
+    B.box(cu, cv, 0, 1.65 * sc, 0.85 * sc, 1.2 * sc, PAL.timberLight)
+    B.box(cu, cv, 0.82 * sc, 1.3 * sc, 0.28 * sc, 0.9 * sc, k % 2 === 0 ? PAL.basaltMid : PAL.steel)
+    if (k % 2 === 0 && full) B.box(cu + 1.25, cv, 0, 0.85, 0.52, 0.7, PAL.indigoDeep)
   }
-  drawToroLantern(ctx, B.X(L * 0.42, W * 0.34), deckY, B.Z(L * 0.42, W * 0.34), m.rot, 0.92)
+  drawToroLantern(ctx, B.X(L * 0.42, W * 0.34), deckY, B.Z(L * 0.42, W * 0.34), m.rot, 0.92 * sc)
 
   ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 1.2, m.i + 1)
-  return deckY + 9.6
+  return deckY + chimneyTop
+}
+
+/** Традиционные врата тории Орамея и Аматерасу (две опоры + изогнутая двойная перекладина — СТРОГО БЕЗ КРЕСТОВ!) */
+function drawToriiGate(
+  ctx: CityCustomCtx,
+  x: number,
+  y: number,
+  z: number,
+  rot: number,
+  span: number,
+  height: number,
+  col: string = PAL.plumRoyal,
+  withLantern = false
+): void {
+  const F = makeFrame(ctx, x, y, z, rot)
+  const postU = span * 0.42
+  const rBase = Math.max(0.16, span * 0.055)
+  const rPost = Math.max(0.11, span * 0.036)
+  for (const sd of [-1, 1]) {
+    F.cyl(sd * postU, 0, -0.2, rBase, 0.55, 6, PAL.basaltDark)
+    F.cyl(sd * postU, 0, 0.35, rPost, height - 0.35, 8, col, rPost * 0.9)
+  }
+  // Нижняя связующая балка нуки и верхняя изогнутая касаги
+  F.box(0, 0, height * 0.74, span * 0.98, Math.max(0.18, height * 0.06), rPost * 1.9, PAL.timber)
+  F.box(0, 0, height - 0.08, span * 1.12, Math.max(0.24, height * 0.075), rPost * 2.5, PAL.indigoDeep)
+  F.box(0, 0, height + 0.14, span * 1.16, Math.max(0.16, height * 0.05), rPost * 2.7, col)
+  // Загнутые кверху окончания верхней перекладины
+  for (const sd of [-1, 1]) {
+    const wx = F.X(sd * span * 0.54, 0)
+    const wz = F.Z(sd * span * 0.54, 0)
+    ctx.chunkAt(wx, wz).solid.box(wx, y + height + 0.22, wz, span * 0.16, Math.max(0.18, height * 0.055), rPost * 2.6, PAL.indigoDeep, rot)
+  }
+  // Круглый солнечный медальон по центру перемычки (вместо вертикальной рейки — никакой формы креста!)
+  F.cyl(0, 0, height * 0.78, Math.max(0.22, height * 0.075), Math.max(0.18, rPost * 2.1), 10, PAL.gold)
+  if (withLantern) {
+    const lx = F.X(postU * 0.65, 0.18)
+    const lz = F.Z(postU * 0.65, 0.18)
+    ctx.chunkAt(lx, lz).solid.box(lx, y + height * 0.74 - 0.25, lz, 0.05, 0.28, 0.05, PAL.timber)
+    ctx.chunkAt(lx, lz).glow.box(lx, y + height * 0.74 - 0.62, lz, 0.22, 0.34, 0.22, '#ffffff', rot)
+    ctx.glows.push(lx, y + height * 0.74 - 0.45, lz)
+  }
+}
+
+/** Мишень для испытания тяжёлых арбалетов гномов (концентрические круги, БЕЗ креста) */
+function drawCrossbowTarget(F: Frame, u: number, v: number, dy: number, sc = 1): void {
+  F.box(u - 0.42 * sc, v - 0.28 * sc, dy, 0.12 * sc, 1.7 * sc, 0.12 * sc, PAL.timber)
+  F.box(u + 0.42 * sc, v - 0.28 * sc, dy, 0.12 * sc, 1.7 * sc, 0.12 * sc, PAL.timber)
+  F.box(u, v + 0.16 * sc, dy + 0.85 * sc, 1.15 * sc, 1.15 * sc, 0.14 * sc, PAL.plasterWarm)
+  F.box(u, v + 0.24 * sc, dy + 1.0 * sc, 0.78 * sc, 0.78 * sc, 0.08 * sc, PAL.plumRoyal)
+  F.box(u, v + 0.28 * sc, dy + 1.18 * sc, 0.36 * sc, 0.36 * sc, 0.08 * sc, PAL.gold)
+}
+
+/** Поленница дров для углежогов */
+function drawCordwoodPile(ctx: CityCustomCtx, F: Frame, u: number, v: number, dy: number, len: number, rows: number, extraRot = 0): void {
+  const px = F.X(u, v)
+  const pz = F.Z(u, v)
+  const LF = makeFrame(ctx, px, F.y + dy, pz, F.rot + extraRot)
+  for (let r = 0; r < rows; r++) {
+    const cols = Math.max(2, rows + 1 - r)
+    for (let c = 0; c < cols; c++) {
+      const sv = (c - (cols - 1) / 2) * 0.34
+      LF.box(0, sv, r * 0.28, len, 0.26, 0.28, (r + c) % 2 ? PAL.bark : PAL.timberMid)
+    }
+  }
+  LF.box(-len * 0.45, 0, 0, 0.14, rows * 0.3 + 0.2, (rows + 1) * 0.36, PAL.timber)
+  LF.box(len * 0.45, 0, 0, 0.14, rows * 0.3 + 0.2, (rows + 1) * 0.36, PAL.timber)
+}
+
+/** 5. Свайные зерновые амбары меры коку (Шёненхольм и сёла, строго в пределах m.L × m.W) */
+function buildKokuGranary(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 26, W / 11)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + Math.max(0.95, 1.7 * sc)
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  // Свайный фундамент с противокрысиными щитками
+  const nCols = L >= 18 ? 4 : 3
+  for (let i = 0; i < nCols; i++) {
+    const su = -L * 0.41 + (L * 0.82 * i) / (nCols - 1)
+    for (const sv of [-W * 0.38, 0, W * 0.38]) {
+      const px = F.X(su, sv)
+      const pz = F.Z(su, sv)
+      const gy = ctx.heightAt(px, pz)
+      const bot = gy - 1.2
+      const ph = Math.max(1.2, deckY - bot)
+      const ch = ctx.chunkAt(px, pz)
+      ch.solid.cyl(px, bot, pz, 0.2 * sc + 0.08, ph, 6, PAL.timber)
+      ch.solid.cyl(px, deckY - 0.35 * sc, pz, 0.4 * sc + 0.1, 0.1, 8, PAL.basaltMid)
+    }
+  }
+
+  // Настил и лесенка
+  B.box(0, 0, 0, L * 0.94, 0.24, W * 0.92, PAL.timberMid)
+  if (L >= 14) {
+    drawStoneStair(ctx, B, 0, W * 0.49, W * 0.4, minG - deckY - 0.1, 0, Math.min(3.6, L * 0.22), true)
+  }
+
+  // Срубные камеры амбара (сдвинуты на -v, чтобы на передней веранде +v стояли лари коку)
+  const bL = L * 0.82
+  const bW = W * 0.56
+  const bV = -W * 0.12
+  const wallH = Math.max(2.3, 3.3 * sc)
+  B.box(0, bV, 0.24, bL, wallH, bW, PAL.plasterWarm)
+  const bays = L >= 18 ? 3 : 2
+  for (let i = 0; i <= bays; i++) {
+    const bu = -bL * 0.5 + (bL * i) / bays
+    B.box(bu, bV + bW * 0.5 + 0.04, 0.24, 0.24, wallH, 0.24, PAL.timber)
+    B.box(bu, bV - bW * 0.5 - 0.04, 0.24, 0.24, wallH, 0.24, PAL.timber)
+  }
+  // Вентиляционные решётки амбара и световые фонарики
+  for (let i = 0; i < bays; i++) {
+    const bu = -bL * 0.5 + (bL * (i + 0.5)) / bays
+    B.box(bu, bV + bW * 0.5 + 0.05, 0.65, bL / bays * 0.56, wallH * 0.55, 0.08, PAL.timberLight)
+    B.box(bu, bV + bW * 0.5 + 0.09, 0.85, bL / bays * 0.44, 0.12, 0.08, PAL.iron)
+  }
+  drawPagodaRoof(ctx, B, 0, bV, 0.24 + wallH, Math.min(L * 0.96, bL + 2.2 * sc), Math.min(W * 0.72, bW + 1.8 * sc), 1.65 * sc + 0.4, PAL.indigoDark, {
+    flare: 0.34 * sc + 0.1,
+    rafters: L >= 16,
+  })
+
+  // Навес веранды, мерные лари коку и кули зерна на +v
+  const nBins = L >= 18 ? 3 : 2
+  for (let i = 0; i < nBins; i++) {
+    const ku = (i - (nBins - 1) / 2) * (L * 0.26)
+    drawKokuBin(B, ku, W * 0.28, 0.24, 1.5 * sc + 0.35, 0.95 * sc + 0.25, 0.72 * sc + 0.15)
+  }
+  B.glow(0, bV + bW * 0.5 + 0.25, wallH * 0.75, 0.28, 0.4, 0.28, 0, true)
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.8, m.i + 1)
+  return deckY + 0.24 + wallH + 1.65 * sc + 0.6
+}
+
+/** 6. Арсенал гномов-самострельщиков (Шёненхольм) */
+function buildCrossbowArsenal(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 28, W / 13)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.48, W * 0.48)
+  const deckY = maxG + 0.75
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.8)
+  B.box(0, 0, -baseH, L * 0.96, baseH, W * 0.94, PAL.basaltDark)
+
+  // Цех клепальщиков (-u) под медным коньком и сливовой кровлей
+  const hU = -L * 0.18
+  const hL = L * 0.54
+  const hW = W * 0.66
+  const wallH = 3.8 * sc + 0.4
+  B.box(hU, -W * 0.06, 0, hL, wallH, hW, PAL.plasterWarm)
+  B.box(hU, -W * 0.06, wallH - 0.3, hL + 0.3, 0.28, hW + 0.3, PAL.copperDark)
+  drawShojiScreen(ctx, B, hU, -W * 0.06 + hW * 0.5 + 0.04, 0.6, hL * 0.54, 2.0 * sc, 0, { addGlowPt: true })
+  drawPagodaRoof(ctx, B, hU, -W * 0.06, wallH, hL + 1.6 * sc, hW + 1.6 * sc, 1.8 * sc, PAL.indigoDark, { flare: 0.32 * sc })
+
+  // Горн и труба закалки арбалетных дуг (-u край)
+  const cu = -L * 0.41
+  const cv = -W * 0.24
+  B.box(cu, cv, 0, 2.2 * sc, 2.0 * sc, 2.0 * sc, PAL.basalt)
+  B.cyl(cu, cv, 2.0 * sc, 0.75 * sc, 3.6 * sc, 8, PAL.basaltMid, 0.52 * sc)
+  B.glow(cu + 1.12 * sc, cv, 0.4, 0.14, 0.75 * sc, 0.75 * sc, 0, true)
+  ctx.smokeSrc.push([B.X(cu, cv), deckY + 5.8 * sc, B.Z(cu, cv)])
+
+  // Стрельбище и тяжёлые станочные арбалеты на козлах (+u)
+  const yardU = L * 0.26
+  for (const tv of [-W * 0.18, W * 0.18]) {
+    // Станок арбалета: деревянное ложе + изогнутая стальная дуга (без формы креста)
+    B.box(yardU - 1.4 * sc, tv, 0, 0.16, 0.95, 0.65, PAL.timber)
+    B.box(yardU - 1.4 * sc, tv, 0.95, 2.0 * sc, 0.18, 0.24, PAL.timberLight)
+    B.box(yardU - 0.5 * sc, tv, 1.05, 0.22, 0.16, 1.75 * sc, PAL.steel)
+    drawCrossbowTarget(B, yardU + L * 0.16, tv, 0, sc * 0.95)
+  }
+  // Ящики с арбалетными болтами
+  B.box(0, W * 0.32, 0, 2.0 * sc, 0.75, 1.0 * sc, PAL.timberLight)
+  B.box(0, W * 0.32, 0.75, 1.6 * sc, 0.22, 0.75 * sc, PAL.copper)
+  drawToroLantern(ctx, B.X(L * 0.42, W * 0.34), deckY, B.Z(L * 0.42, W * 0.34), m.rot, 0.85 * sc)
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.8, m.i + 1)
+  return deckY + wallH + 2.2 * sc
+}
+
+/** 7. Храм/святилище Света Орамея и Аматерасу (тории, сёдзи, солнечный диск — БЕЗ КРЕСТОВ!) */
+function buildSunShrine(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 28, W / 15)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.8 * sc + 0.25
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.8)
+  B.box(0, 0, -baseH, L * 0.94, baseH, W * 0.9, PAL.basalt)
+  if (L >= 14) {
+    drawStoneStair(ctx, B, 0, W * 0.48, W * 0.38, minG - deckY - 0.1, 0, Math.min(4.2, L * 0.24), true)
+  }
+
+  // Священная арка тории у входа (+v)
+  drawToriiGate(ctx, B.X(0, W * 0.28), deckY, B.Z(0, W * 0.28), m.rot, Math.min(L * 0.44, 5.4 * sc + 1.4), 2.8 * sc + 1.0, PAL.plumRoyal, true)
+
+  // Главный павильон хаиден (-v)
+  const pL = L * 0.64
+  const pW = W * 0.46
+  const pV = -W * 0.16
+  const pH = 2.6 * sc + 1.1
+  B.box(0, pV, 0, pL + 0.8 * sc, 0.24, pW + 0.8 * sc, PAL.timber)
+  B.box(0, pV, 0.24, pL, pH, pW, PAL.plaster)
+  drawShojiScreen(ctx, B, 0, pV + pW * 0.5 + 0.04, 0.45, pL * 0.56, pH * 0.72, 0, { addGlowPt: true })
+  const roofTop = 0.24 + pH + 1.6 * sc + 0.4
+  drawPagodaRoof(ctx, B, 0, pV, 0.24 + pH, Math.min(L * 0.86, pL + 2.2 * sc), Math.min(W * 0.64, pW + 1.8 * sc), 1.6 * sc + 0.4, PAL.plum, {
+    flare: 0.35 * sc + 0.12,
+    gableFront: L >= 15,
+  })
+  drawSunDisc(ctx, B.X(0, pV), deckY + roofTop + 0.15, B.Z(0, pV), Math.max(0.55, 1.05 * sc), 0.18, m.rot, true)
+
+  for (const sd of [-1, 1]) {
+    drawToroLantern(ctx, B.X(sd * L * 0.34, W * 0.26), deckY, B.Z(sd * L * 0.34, W * 0.26), m.rot, 0.68 * sc + 0.22)
+  }
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.8, m.i + 1)
+  return deckY + roofTop + 2.2
+}
+
+/** 8. Именные 3-ярусные замки-дзёкамати (Эльминвальд, Остау, Ведельведель, Линберг, Морау — БЕЗ КРЕСТОВ!) */
+function buildCastleKeep(ctx: CityCustomCtx, m: CustomMonInfo, slug: string): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 17, W / 12)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 1.15 * sc
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  // Базальтовый цоколь исигаки с контрфорсами
+  const baseH = deckY - (minG - 2.2)
+  B.box(0, 0, -baseH, L * 0.94, baseH, W * 0.92, PAL.basaltDark)
+  B.box(0, 0, -0.22, L * 0.97, 0.28, W * 0.95, PAL.basaltLight)
+  for (const su of [-L * 0.45, L * 0.45]) {
+    for (const sv of [-W * 0.44, W * 0.44]) {
+      B.box(su, sv, -baseH, 0.95 * sc, baseH + 0.3, 0.95 * sc, PAL.basalt)
+    }
+  }
+  drawStoneStair(ctx, B, 0, W * 0.48, W * 0.36, minG - deckY - 0.1, 0, Math.min(3.8, L * 0.25), true)
+
+  const ku = 0
+  const kv = -W * 0.08
+  const trimCol = slug === 'elminvald' ? PAL.copper : slug === 'linberg' ? PAL.steel : PAL.goldDark
+  const roof1 = slug === 'linberg' ? PAL.indigoDark : PAL.plum
+  const roof2 = slug === 'ostau' || slug === 'linberg' ? PAL.plumDeep : PAL.indigoDark
+  const roof3 = slug === 'morau' ? PAL.plumRoyal : PAL.plum
+
+  // Ярус 1: каменное основание и белёный первый этаж
+  const k1L = L * 0.72
+  const k1W = W * 0.66
+  const ishiH = 1.8 * sc
+  B.box(ku, kv, 0, k1L + 0.6 * sc, ishiH, k1W + 0.6 * sc, PAL.basalt)
+  const y1 = ishiH
+  const h1 = 2.8 * sc
+  B.box(ku, kv, y1, k1L, h1, k1W, PAL.plaster)
+  B.box(ku, kv, y1 + h1 - 0.22, k1L + 0.3, 0.22, k1W + 0.3, trimCol)
+  drawShojiScreen(ctx, B, ku, kv + k1W * 0.5 + 0.03, y1 + 0.35 * sc, k1L * 0.54, h1 * 0.7, 0, { addGlowPt: true })
+  drawPagodaRoof(ctx, B, ku, kv, y1 + h1, Math.min(L * 0.94, k1L + 2.4 * sc), Math.min(W * 0.84, k1W + 2.2 * sc), 1.4 * sc, roof1, {
+    flare: 0.32 * sc,
+    gableFront: true,
+    rafters: false,
+  })
+
+  // Ярус 2
+  const y2 = y1 + h1 + 0.9 * sc
+  const h2 = 2.4 * sc
+  const k2L = k1L * 0.72
+  const k2W = k1W * 0.72
+  B.box(ku, kv, y2, k2L + 0.7 * sc, 0.2, k2W + 0.7 * sc, PAL.timber)
+  B.box(ku, kv, y2 + 0.2, k2L, h2, k2W, PAL.plasterWarm)
+  drawShojiScreen(ctx, B, ku, kv + k2W * 0.5 + 0.03, y2 + 0.45 * sc, k2L * 0.56, h2 * 0.66, 0)
+  drawPagodaRoof(ctx, B, ku, kv, y2 + 0.2 + h2, k2L + 2.1 * sc, k2W + 1.9 * sc, 1.3 * sc, roof2, {
+    flare: 0.28 * sc,
+    rafters: false,
+  })
+
+  // Ярус 3 (верхний донжон-наблюдатель)
+  const y3 = y2 + 0.2 + h2 + 0.85 * sc
+  const h3 = 2.1 * sc
+  const k3L = k2L * 0.66
+  const k3W = k2W * 0.68
+  B.box(ku, kv, y3, k3L + 0.5 * sc, 0.18, k3W + 0.5 * sc, PAL.timber)
+  B.box(ku, kv, y3 + 0.18, k3L, h3, k3W, PAL.plaster)
+  drawShojiScreen(ctx, B, ku, kv + k3W * 0.5 + 0.03, y3 + 0.4 * sc, k3L * 0.6, h3 * 0.64, 0, { addGlowPt: true })
+  const topRoofRise = 1.65 * sc
+  drawPagodaRoof(ctx, B, ku, kv, y3 + 0.18 + h3, k3L + 2.0 * sc, k3W + 1.8 * sc, topRoofRise, roof3, {
+    flare: 0.34 * sc,
+    rafters: false,
+  })
+  const apexY = y3 + 0.18 + h3 + topRoofRise
+
+  // Венец крыши (солнечный диск в Морау или веерный герб сёгуната, НИКАКИХ крестов)
+  if (slug === 'morau') {
+    drawSunDisc(ctx, B.X(ku, kv), deckY + apexY + 0.2, B.Z(ku, kv), 0.9 * sc, 0.18, m.rot, true)
+  } else {
+    drawFanCrest(ctx, B.X(ku, kv), deckY + apexY + 0.12, B.Z(ku, kv), 0.82 * sc, 0.16, m.rot)
+  }
+
+  // Характерные приметы каждого замка
+  if (slug === 'elminvald') {
+    B.glow(ku, kv + k3W * 0.5 + 0.35, y3 + 0.5, 0.4, 0.5, 0.4, 0, true)
+    B.box(L * 0.32, W * 0.3, 0, 1.3 * sc, 0.7 * sc, 0.9 * sc, PAL.copper)
+  } else if (slug === 'ostau') {
+    B.box(-L * 0.32, W * 0.28, 0, 1.4 * sc, 0.8 * sc, 0.8 * sc, PAL.timber)
+    B.box(-L * 0.32, W * 0.28, 0.8 * sc, 1.2 * sc, 0.24, 0.12, PAL.steel)
+  } else if (slug === 'vedelvedel') {
+    drawNoboriBanner(ctx, B.X(-L * 0.36, W * 0.34), deckY, B.Z(-L * 0.36, W * 0.34), m.rot, 3.6 * sc, PAL.indigoDark)
+    drawNoboriBanner(ctx, B.X(L * 0.36, W * 0.34), deckY, B.Z(L * 0.36, W * 0.34), m.rot, 3.6 * sc, PAL.plumRoyal)
+  } else {
+    drawToroLantern(ctx, B.X(-L * 0.35, W * 0.32), deckY, B.Z(-L * 0.35, W * 0.32), m.rot, 0.72 * sc)
+    drawToroLantern(ctx, B.X(L * 0.35, W * 0.32), deckY, B.Z(L * 0.35, W * 0.32), m.rot, 0.72 * sc)
+  }
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.8, m.i + 1)
+  return deckY + apexY + 1.8
+}
+
+/** 9. Палата счёта коку / штаб когорты / плац стражи (строго внутри m.L × m.W) */
+function buildBakufuHall(ctx: CityCustomCtx, m: CustomMonInfo, slug: string): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 34, W / 20)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.9 * sc + 0.2
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.8)
+  B.box(0, 0, -baseH, L * 0.94, baseH, W * 0.92, PAL.basalt)
+  if (L >= 14) {
+    drawStoneStair(ctx, B, 0, W * 0.48, W * 0.38, minG - deckY - 0.1, 0, Math.min(5.2, L * 0.24), true)
+  }
+
+  // Основной корпус с деревянной верандой
+  const hL = L * 0.76
+  const hW = W * 0.48
+  const hV = -W * 0.16
+  const h1 = 2.6 * sc + 1.1
+  B.box(0, hV, 0, hL + 0.9 * sc, 0.24, hW + 0.9 * sc, PAL.timber)
+  B.box(0, hV, 0.24, hL, h1, hW, PAL.plaster)
+  drawShojiScreen(ctx, B, 0, hV + hW * 0.5 + 0.04, 0.5, hL * 0.58, h1 * 0.68, 0, { addGlowPt: true })
+  const rise = 1.6 * sc + 0.4
+  drawPagodaRoof(ctx, B, 0, hV, 0.24 + h1, Math.min(L * 0.92, hL + 2.2 * sc), Math.min(W * 0.68, hW + 1.8 * sc), rise, PAL.indigoDark, {
+    flare: 0.34 * sc + 0.1,
+    gableFront: L >= 18,
+    rafters: L >= 18,
+  })
+  drawFanCrest(ctx, B.X(0, hV + hW * 0.5 + 0.7 * sc), deckY + 0.24 + h1, B.Z(0, hV + hW * 0.5 + 0.7 * sc), 0.72 * sc + 0.3, 0.16, m.rot)
+
+  // Лари коку / медные слитки / штандарты на передней террасе (+v)
+  drawKokuBin(B, -L * 0.26, W * 0.22, 0, 1.4 * sc + 0.4, 0.9 * sc + 0.3, 0.65 * sc + 0.2)
+  if (slug === 'elminvald') {
+    B.box(L * 0.26, W * 0.22, 0, 1.8 * sc, 0.65, 1.1 * sc, PAL.copper)
+  } else if (slug === 'vedelvedel' || slug === 'morau') {
+    drawNoboriBanner(ctx, B.X(L * 0.32, W * 0.26), deckY, B.Z(L * 0.32, W * 0.26), m.rot, 3.6 * sc + 0.8, PAL.plumRoyal)
+  } else {
+    drawKokuBin(B, L * 0.26, W * 0.22, 0, 1.4 * sc + 0.4, 0.9 * sc + 0.3, 0.65 * sc + 0.2)
+  }
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.8, m.i + 1)
+  return deckY + 0.24 + h1 + rise + 1.2
+}
+
+/** 10. Двор углежогов и дровяных поленниц (Ордорф, Хольцхаузен) */
+function buildCharcoalYard(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 17, W / 12)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.45
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.5)
+  B.box(0, 0, -baseH, L * 0.92, baseH, W * 0.9, PAL.basaltDark)
+
+  // Две купольные печи-углежоги (сумигама) с дымом и жаром
+  for (const ku of [-L * 0.24, -L * 0.02]) {
+    const kv = -W * 0.14
+    B.cyl(ku, kv, 0, 1.5 * sc, 1.15 * sc, 8, PAL.basaltMid, 1.2 * sc)
+    B.cyl(ku, kv, 1.15 * sc, 1.2 * sc, 0.95 * sc, 8, PAL.basalt, 0.35 * sc)
+    B.cyl(ku, kv, 2.0 * sc, 0.32 * sc, 1.4 * sc, 6, PAL.iron, 0.25 * sc)
+    B.glow(ku, kv + 1.35 * sc, 0.3 * sc, 0.55 * sc, 0.42 * sc, 0.16, 0, ku < -L * 0.1)
+    ctx.smokeSrc.push([B.X(ku, kv), deckY + 3.5 * sc, B.Z(ku, kv)])
+  }
+
+  // Поленницы горного леса и мешки древесного угля (+u)
+  drawCordwoodPile(ctx, B, L * 0.25, -W * 0.14, 0, 3.4 * sc, 3)
+  drawCordwoodPile(ctx, B, L * 0.25, W * 0.22, 0, 3.0 * sc, 2, 0.18)
+  for (let k = -2; k <= 0; k++) {
+    B.cyl(-L * 0.28 + (k + 2) * 0.9 * sc, W * 0.26, 0, 0.32 * sc, 0.72 * sc, 7, PAL.charcoal, 0.26 * sc)
+  }
+  drawToroLantern(ctx, B.X(-L * 0.38, W * 0.3), deckY, B.Z(-L * 0.38, W * 0.3), m.rot, 0.72 * sc)
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.6, m.i + 1)
+  return deckY + 3.8 * sc
+}
+
+/** 11. Серебряные и железные штольни (с заколоченным обвалившимся входом для Линдорфа/Митхаузена — БЕЗ крестов!) */
+function buildMineAdit(ctx: CityCustomCtx, m: CustomMonInfo, opts: { collapsed: boolean; hasSmelter: boolean }): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 17, W / 12)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.45
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.5)
+  B.box(0, 0, -baseH, L * 0.94, baseH, W * 0.9, PAL.basaltDark)
+
+  // Скальный горный уступ с проёмом штольни (-u, -v)
+  const mu = -L * 0.14
+  const mv = -W * 0.14
+  const mL = L * 0.46
+  const mW = W * 0.48
+  const mH = 3.2 * sc
+  B.box(mu, mv, 0, mL, mH, mW, PAL.basalt)
+  B.box(mu, mv - mW * 0.1, mH, mL * 0.76, 1.3 * sc, mW * 0.76, PAL.basaltMid)
+  // Деревянная крепь портала штольни (+v)
+  const doorV = mv + mW * 0.5
+  const pSpan = 2.4 * sc
+  const pH = 2.35 * sc
+  B.box(mu, doorV + 0.04, 0, pSpan * 0.86, pH, 0.25, '#0b0b0e')
+  B.box(mu - pSpan * 0.45, doorV + 0.12, 0, 0.26 * sc, pH + 0.2, 0.36 * sc, PAL.timber)
+  B.box(mu + pSpan * 0.45, doorV + 0.12, 0, 0.26 * sc, pH + 0.2, 0.36 * sc, PAL.timber)
+  B.box(mu, doorV + 0.12, pH, pSpan + 0.4 * sc, 0.28 * sc, 0.42 * sc, PAL.timberMid)
+
+  if (opts.collapsed) {
+    // Заколоченный параллельными досками завал (БЕЗ перекрестья в X или +!)
+    for (let k = 0; k < 3; k++) {
+      B.box(mu, doorV + 0.22, 0.45 * sc + k * 0.65 * sc, pSpan + 0.35 * sc, 0.22 * sc, 0.14, k % 2 ? PAL.timberLight : PAL.timberMid, (k - 1) * 0.05)
+    }
+    // Обвалившиеся глыбы породы перед входом
+    B.cyl(mu - 0.55 * sc, doorV + 0.55 * sc, 0, 0.65 * sc, 0.7 * sc, 6, PAL.basaltLight, 0.4 * sc)
+    B.cyl(mu + 0.45 * sc, doorV + 0.48 * sc, 0, 0.52 * sc, 0.55 * sc, 6, PAL.basaltMid, 0.35 * sc)
+  } else {
+    B.glow(mu, doorV + 0.15, pH - 0.35 * sc, 0.22, 0.28, 0.22, 0, true)
+  }
+
+  // Рудные отвалы с серебряным/железным блеском и вагонетка (+u)
+  const su = L * 0.26
+  if (opts.hasSmelter) {
+    B.box(su, -W * 0.12, 0, 2.2 * sc, 1.8 * sc, 2.0 * sc, PAL.basaltMid)
+    B.cyl(su, -W * 0.12, 1.8 * sc, 0.68 * sc, 2.6 * sc, 7, PAL.basalt, 0.46 * sc)
+    B.glow(su, -W * 0.12 + 1.02 * sc, 0.38 * sc, 0.65 * sc, 0.55 * sc, 0.14, 0, true)
+    ctx.smokeSrc.push([B.X(su, -W * 0.12), deckY + 4.5 * sc, B.Z(su, -W * 0.12)])
+  } else {
+    B.cyl(su, -W * 0.1, 0, 1.9 * sc, 1.4 * sc, 7, PAL.basaltLight, 0.45 * sc)
+    B.cyl(su + 0.7 * sc, W * 0.1, 0, 1.25 * sc, 0.9 * sc, 6, PAL.basaltMid, 0.35 * sc)
+    B.box(su - 0.4 * sc, W * 0.24, 0, 1.3 * sc, 0.6 * sc, 0.9 * sc, PAL.timberLight)
+    B.box(su - 0.4 * sc, W * 0.24, 0.6 * sc, 1.0 * sc, 0.24 * sc, 0.65 * sc, PAL.steel)
+  }
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.6, m.i + 1)
+  return deckY + 4.6 * sc
+}
+
+/** 12. Коптильни и вешала сушёной рыбы (Зигмюнде и рыбацкие сёла) */
+function buildFishSmokehouse(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 17, W / 12)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.45
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.5)
+  B.box(0, 0, -baseH, L * 0.92, baseH, W * 0.9, PAL.basaltDark)
+
+  // Коптильня (-u)
+  const hu = -L * 0.22
+  const hv = -W * 0.08
+  B.box(hu, hv, 0, L * 0.38, 2.5 * sc, W * 0.56, PAL.timberMid)
+  drawPagodaRoof(ctx, B, hu, hv, 2.5 * sc, L * 0.46, W * 0.66, 1.35 * sc, PAL.indigoDark, { flare: 0.22 * sc, rafters: false })
+  B.box(hu - L * 0.1, hv - W * 0.14, 3.2 * sc, 0.65 * sc, 1.3 * sc, 0.65 * sc, PAL.basalt)
+  ctx.smokeSrc.push([B.X(hu - L * 0.1, hv - W * 0.14), deckY + 4.6 * sc, B.Z(hu - L * 0.1, hv - W * 0.14)])
+  B.glow(hu + L * 0.19 + 0.03, hv, 0.65 * sc, 0.08, 0.7 * sc, 0.65 * sc, 0, true)
+
+  // Деревянные вешала с рядами сушёной рыбы (+u)
+  for (const rv of [-W * 0.18, W * 0.18]) {
+    const ru = L * 0.2
+    const fLen = L * 0.36
+    B.box(ru - fLen * 0.45, rv, 0, 0.14, 2.1 * sc, 0.14, PAL.timber)
+    B.box(ru + fLen * 0.45, rv, 0, 0.14, 2.1 * sc, 0.14, PAL.timber)
+    B.box(ru, rv, 2.0 * sc, fLen + 0.2, 0.12, 0.12, PAL.timberLight)
+    for (let k = -2; k <= 2; k++) {
+      B.box(ru + k * (fLen * 0.18), rv, 1.15 * sc, 0.18 * sc, 0.72 * sc, 0.08, PAL.fishDry)
+    }
+  }
+  B.cyl(0, W * 0.3, 0, 0.35 * sc, 0.75 * sc, 8, PAL.timberLight)
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.6, m.i + 1)
+  return deckY + 4.8 * sc
+}
+
+/** 13. Береговой причал коку / гавань Береговой стражи / тайная бухта Зонендорфа */
+function buildHarborDock(ctx: CityCustomCtx, m: CustomMonInfo, isSecretBarge: boolean): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 17, W / 12)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.55
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.5)
+  B.box(0, 0, -baseH, L * 0.94, baseH, W * 0.92, PAL.basaltDark)
+  B.box(0, 0, 0, L * 0.9, 0.18, W * 0.88, PAL.timberMid)
+
+  // Лабаз причала под сливово-индиговой кровлей (-u)
+  const su = -L * 0.2
+  const sv = -W * 0.08
+  B.box(su, sv, 0.18, L * 0.42, 2.5 * sc, W * 0.58, PAL.plasterWarm)
+  drawShojiScreen(ctx, B, su, sv + W * 0.29 + 0.03, 0.45, L * 0.28, 1.55 * sc, 0, { addGlowPt: true })
+  drawPagodaRoof(ctx, B, su, sv, 0.18 + 2.5 * sc, L * 0.5, W * 0.68, 1.35 * sc, PAL.plumDeep, { flare: 0.24 * sc, rafters: false })
+
+  // Укрытые мешки/ящики зерна коку (+u) и причальные палы
+  const cu = L * 0.22
+  drawKokuBin(B, cu, -W * 0.12, 0.18, 1.65 * sc, 1.1 * sc, 0.78 * sc)
+  if (isSecretBarge) {
+    B.box(cu, W * 0.2, 0.18, 2.2 * sc, 0.95 * sc, 1.45 * sc, PAL.tarpaulin)
+    B.box(cu, W * 0.2, 1.12 * sc, 1.8 * sc, 0.2, 1.1 * sc, PAL.grain)
+  } else {
+    B.box(cu, W * 0.2, 0.18, 1.5 * sc, 0.75 * sc, 1.0 * sc, PAL.copper)
+  }
+  drawToroLantern(ctx, B.X(L * 0.4, W * 0.32), deckY + 0.18, B.Z(L * 0.4, W * 0.32), m.rot, 0.78 * sc)
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.6, m.i + 1)
+  return deckY + 4.4 * sc
+}
+
+/** 14. Святилище тории и маячный торо / караульня сёдзи (Бадерталь и деревни) */
+function buildToriiOutpost(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const sc = Math.min(1, L / 17, W / 12)
+  const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
+  const { minG, maxG } = groundRange(ctx, F, L * 0.46, W * 0.46)
+  const deckY = maxG + 0.6
+  const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
+
+  const baseH = deckY - (minG - 1.6)
+  B.box(0, 0, -baseH, L * 0.9, baseH, W * 0.86, PAL.basalt)
+  drawToriiGate(ctx, B.X(-L * 0.12, W * 0.14), deckY, B.Z(-L * 0.12, W * 0.14), m.rot, 4.4 * sc, 3.2 * sc, PAL.plumRoyal, true)
+  drawToroLantern(ctx, B.X(L * 0.28, -W * 0.08), deckY, B.Z(L * 0.28, -W * 0.08), m.rot, 1.15 * sc)
+  // Небольшой павильон счёта коку (-v)
+  B.box(-L * 0.14, -W * 0.22, 0, L * 0.34, 2.2 * sc, W * 0.32, PAL.plasterWarm)
+  drawPagodaRoof(ctx, B, -L * 0.14, -W * 0.22, 2.2 * sc, L * 0.42, W * 0.42, 1.1 * sc, PAL.plum, { flare: 0.2 * sc, rafters: false })
+
+  ctx.fillLine([[B.X(-L / 2, 0), B.Z(-L / 2, 0)], [B.X(L / 2, 0), B.Z(L / 2, 0)]], W + 0.6, m.i + 1)
+  return deckY + 3.8 * sc
 }
 
 export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): number | null {
   if (ctx.style !== 'yatagan') return null
+  const slug = slugOfSeed(ctx.seedName)
   const name = m.name || ''
   if (isForbiddenCourt(name)) return buildForbiddenCourt(ctx, m)
   if (isThreeScreens(name)) return buildThreeScreensHall(ctx, m)
   if (isLegionBarracks(name)) return buildLegionBarracks(ctx, m)
+  if (isCrossbowArsenal(name)) return buildCrossbowArsenal(ctx, m)
   if (isArmoryForge(name)) return buildArmoryForge(ctx, m)
+  if (isKokuGranary(name)) return buildKokuGranary(ctx, m)
+  if (isSunShrine(name)) return buildSunShrine(ctx, m)
+  if (isCastleKeep(name)) return buildCastleKeep(ctx, m, slug)
+  if (isBakufuHall(name)) return buildBakufuHall(ctx, m, slug)
+  if (isCharcoalYard(name)) return buildCharcoalYard(ctx, m)
+  if (isMineAdit(name)) {
+    return buildMineAdit(ctx, m, {
+      collapsed: slug === 'lindorf' || slug === 'mithauzen',
+      hasSmelter: slug === 'mithauzen' || slug === 'linberg',
+    })
+  }
+  if (isFishSmokehouse(name)) return buildFishSmokehouse(ctx, m)
+  if (isHarborDock(name)) return buildHarborDock(ctx, m, slug === 'zonendorf')
+  if (isToriiOutpost(name)) return buildToriiOutpost(ctx, m)
   return null
 }
 
@@ -1003,8 +1638,25 @@ function buildDwarvenRetainingWalls(ctx: CityCustomCtx): void {
   }
 }
 
+/** Расстояние от точки до ближайшего отрезка городской стены */
+function nearWall(ctx: CityCustomCtx, x: number, z: number, pad: number): boolean {
+  for (const w of ctx.walls) {
+    const r = w.r
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i]
+      const b = r[(i + 1) % r.length]
+      const dx = b[0] - a[0]
+      const dz = b[1] - a[1]
+      const l2 = dx * dx + dz * dz
+      const t = l2 > 0.01 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)) : 0
+      if (Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz) < pad) return true
+    }
+  }
+  return false
+}
+
 /** Ярусные воротца-пагоды и веерные стенды указов о пайках коку у площади и главных путей */
-function buildGatesAndFanStands(ctx: CityCustomCtx, R: () => number): void {
+function buildGatesAndFanStands(ctx: CityCustomCtx, R: () => number): P2[] {
   const placed: P2[] = []
   const sq = ctx.squares[0]
   if (sq) {
@@ -1047,6 +1699,7 @@ function buildGatesAndFanStands(ctx: CityCustomCtx, R: () => number): void {
       const gz = a[1] + (b[1] - a[1]) * t
       const dist = Math.hypot(gx - ctx.center[0], gz - ctx.center[1])
       if (dist < 18 || dist > ctx.radius * 0.88) continue
+      if (nearWall(ctx, gx, gz, 10)) continue
       if (placed.some((p) => Math.hypot(p[0] - gx, p[1] - gz) < 32)) continue
       const rot = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2
       const postSpan = Math.max(4.6, rd.w + 1.4)
@@ -1064,12 +1717,239 @@ function buildGatesAndFanStands(ctx: CityCustomCtx, R: () => number): void {
       gateCount++
     }
   }
+  return placed
+}
+
+/** Придорожные арки тории Орамея и Аматерасу на въездах и подходах к храмам (БЕЗ крестов) */
+function buildToriiWaypoints(ctx: CityCustomCtx, occupied: P2[], R: () => number): void {
+  const maxTorii = ctx.N < 70 ? 1 : ctx.mobile ? 1 : 2
+  let count = 0
+  for (const rd of ctx.roads) {
+    if (count >= maxTorii || rd.r.length < 2) continue
+    for (let i = 1; i < rd.r.length && count < maxTorii; i++) {
+      const a = rd.r[i - 1]
+      const b = rd.r[i]
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+      if (len < 7) continue
+      const t = 0.25 + R() * 0.5
+      const gx = a[0] + (b[0] - a[0]) * t
+      const gz = a[1] + (b[1] - a[1]) * t
+      const dist = Math.hypot(gx - ctx.center[0], gz - ctx.center[1])
+      if (dist < 10 || dist > ctx.radius * 0.96) continue
+      if (nearWall(ctx, gx, gz, 9)) continue
+      if (occupied.some((p) => Math.hypot(p[0] - gx, p[1] - gz) < 24)) continue
+      const rot = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2
+      const span = Math.max(4.4, rd.w + 1.2)
+      const c = Math.cos(rot)
+      const s = Math.sin(rot)
+      const pL: P2 = [gx - c * span * 0.42, gz - s * span * 0.42]
+      const pR: P2 = [gx + c * span * 0.42, gz + s * span * 0.42]
+      if (!isPointFree(ctx, pL[0], pL[1], 0.3) || !isPointFree(ctx, pR[0], pR[1], 0.3)) continue
+      occupied.push([gx, gz])
+      const gy = Math.max(ctx.heightAt(pL[0], pL[1]), ctx.heightAt(pR[0], pR[1]))
+      drawToriiGate(ctx, gx, gy, gz, rot, span, 3.8, PAL.plumRoyal, true)
+      ctx.blockProp(pL[0], pL[1], 0.55)
+      ctx.blockProp(pR[0], pR[1], 0.55)
+      count++
+    }
+  }
+}
+
+/** Именные региональные детали на свободных участках (поленницы углежогов, отвалы рудников, лабазы коку, арбалетные мишени) */
+function buildRegionalProps(ctx: CityCustomCtx, slug: string, R: () => number): void {
+  const findClearSpots = (want: number, halfL: number, halfW: number, minRad: number, maxRad: number, sep: number): { x: number; z: number; rot: number }[] => {
+    const out: { x: number; z: number; rot: number }[] = []
+    for (let t = 0; t < 160 && out.length < want; t++) {
+      const a = R() * Math.PI * 2
+      const r = minRad + R() * (maxRad - minRad)
+      const x = ctx.center[0] + Math.cos(a) * r
+      const z = ctx.center[1] + Math.sin(a) * r
+      const rot = a + Math.PI / 2
+      if (!isRectClear(ctx, x, z, rot, halfL, halfW, 0.35)) continue
+      if (nearWall(ctx, x, z, 6)) continue
+      if (out.some((q) => Math.hypot(q.x - x, q.z - z) < sep)) continue
+      out.push({ x, z, rot })
+    }
+    return out
+  }
+
+  // Шёненхольм: дополнительные свайные лари коку и арбалетные стенды
+  if (slug === 'shenenholm') {
+    const spots = findClearSpots(ctx.mobile ? 2 : 3, 2.8, 2.0, 22, ctx.radius * 0.9, 24)
+    for (let i = 0; i < spots.length; i++) {
+      const sp = spots[i]
+      const y = ctx.heightAt(sp.x, sp.z)
+      const F = makeFrame(ctx, sp.x, y, sp.z, sp.rot)
+      if (i % 2 === 0) {
+        drawKokuBin(F, 0, 0, 0, 2.0, 1.3, 0.95)
+        drawKokuBin(F, 2.1, 0.2, 0, 1.5, 1.0, 0.8)
+      } else {
+        drawCrossbowTarget(F, 1.2, 0, 0, 1.0)
+        F.box(-1.2, 0, 0, 1.5, 0.7, 0.9, PAL.timberLight)
+      }
+      ctx.blockProp(sp.x, sp.z, 2.2)
+    }
+    return
+  }
+
+  // Ордорф и Хольцхаузен: поленницы дров и малые углежогные кучи с дымом
+  if (slug === 'ordorf' || slug === 'holtshauzen') {
+    const spots = findClearSpots(ctx.mobile ? 2 : 3, 2.4, 1.8, 12, Math.max(42, ctx.radius * 0.92), 18)
+    for (let i = 0; i < spots.length; i++) {
+      const sp = spots[i]
+      const y = ctx.heightAt(sp.x, sp.z)
+      const F = makeFrame(ctx, sp.x, y, sp.z, sp.rot)
+      drawCordwoodPile(ctx, F, -0.8, 0, 0, 2.4, 3)
+      if (i === 0) {
+        F.cyl(1.4, 0, 0, 1.0, 0.9, 7, PAL.basaltMid, 0.35)
+        ctx.smokeSrc.push([F.X(1.4, 0), y + 1.1, F.Z(1.4, 0)])
+      }
+      ctx.blockProp(sp.x, sp.z, 2.0)
+    }
+    return
+  }
+
+  // Линдорф, Митхаузен, Линберг: рудничные отвалы серебра/железа и брошенные крепи
+  if (slug === 'lindorf' || slug === 'mithauzen' || slug === 'linberg') {
+    const spots = findClearSpots(2, 2.4, 1.8, 14, Math.max(46, ctx.radius * 0.95), 20)
+    for (const sp of spots) {
+      const y = ctx.heightAt(sp.x, sp.z)
+      const F = makeFrame(ctx, sp.x, y, sp.z, sp.rot)
+      F.cyl(0, 0, -0.2, 1.8, 1.35, 6, PAL.basaltLight, 0.45)
+      F.box(1.3, 0.4, 0, 1.0, 0.55, 0.8, PAL.timberLight)
+      F.box(1.3, 0.4, 0.55, 0.75, 0.2, 0.55, PAL.steel)
+      ctx.blockProp(sp.x, sp.z, 2.0)
+    }
+    return
+  }
+
+  // Замковые города: стойки ятаганов / блоки каменоломни на плацу
+  if (slug === 'ostau' || slug === 'vedelvedel' || slug === 'elminvald' || slug === 'morau') {
+    const spots = findClearSpots(2, 2.2, 1.6, 16, ctx.radius * 0.85, 22)
+    for (const sp of spots) {
+      const y = ctx.heightAt(sp.x, sp.z)
+      const F = makeFrame(ctx, sp.x, y, sp.z, sp.rot)
+      if (slug === 'vedelvedel' || slug === 'morau') {
+        F.box(-0.7, 0, 0, 1.4, 0.9, 1.2, PAL.basaltMid)
+        F.box(0.9, 0.2, 0, 1.1, 0.75, 1.0, PAL.basaltLight)
+      } else {
+        drawCurvedYataganRack(ctx, F, 0, 0, 0)
+      }
+      ctx.blockProp(sp.x, sp.z, 1.8)
+    }
+  }
+}
+
+/** Прибрежные суда Ятагана: 4 галеры стражи Эльминвальда, тайные зерновые барки Зонендорфа, купеческие джонки Шёненхольма (БЕЗ крестообразных мачт) */
+function buildYataganFleet(ctx: CityCustomCtx, slug: string, R: () => number): void {
+  if (!ctx.hasWater || ctx.waters.length === 0) return
+
+  const isGuardPort = slug === 'elminvald'
+  const isTradePort = slug === 'shenenholm'
+  const isSecretCove = slug === 'zonendorf'
+  const isLarge = isGuardPort || isTradePort
+  const wantCount = isGuardPort ? 4 : isTradePort ? (ctx.mobile ? 4 : 6) : isSecretCove ? 4 : ctx.mobile ? 2 : 3
+  const minLandDist = isTradePort ? 14 : isGuardPort ? 12 : 8
+  const maxLandDist = isTradePort ? 56 : isGuardPort ? 44 : 28
+  const step = ctx.mobile ? 10 : 7
+
+  const candidates: { x: number; z: number; d: number; a: number }[] = []
+  scan: for (let x = -16; x < ctx.W + 16; x += step) {
+    for (let z = -16; z < ctx.H + 16; z += step) {
+      if (ctx.heightAt(x, z) > -0.95 || ctx.gridAt(x, z) === -3) continue
+      let best: { d: number; a: number } | null = null
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2
+        for (let d = 4; d <= maxLandDist; d += 4) {
+          if (ctx.heightAt(x + Math.cos(a) * d, z + Math.sin(a) * d) > 0.3) {
+            if (!best || d < best.d) best = { d, a }
+            break
+          }
+        }
+      }
+      if (best && best.d >= minLandDist && best.d <= maxLandDist) {
+        candidates.push({ x, z, ...best })
+      }
+      if (candidates.length > 2000) break scan
+    }
+  }
+
+  candidates.sort(() => R() - 0.5)
+  const placed: P2[] = []
+  const minSep = isLarge ? 22 : 14
+
+  for (const sp of candidates) {
+    if (placed.length >= wantCount) break
+    if (placed.some((p) => Math.hypot(p[0] - sp.x, p[1] - sp.z) < minSep)) continue
+
+    const rot = sp.a + Math.PI / 2 + (R() - 0.5) * 0.35
+    const fx = Math.cos(rot)
+    const fz = Math.sin(rot)
+    const len = isGuardPort ? 16.5 : isTradePort ? 15 + R() * 8 : isSecretCove ? 11.5 + R() * 2.5 : 7.5 + R() * 2.5
+    const wd = len * (isGuardPort ? 0.24 : 0.28)
+    // Не ставим корабль поверх деревянных пирсов (-3), бортами к причалу и на мелководье
+    let clear = true
+    checkLoop: for (const u of [-len * 0.54, -len * 0.25, 0, len * 0.25, len * 0.54]) {
+      for (const v of [-wd * 0.9 - 3.5, 0, wd * 0.9 + 3.5]) {
+        const px = sp.x + fx * u - fz * v
+        const pz = sp.z + fz * u + fx * v
+        if (ctx.heightAt(px, pz) > -1.2 || ctx.gridAt(px, pz) === -3) {
+          clear = false
+          break checkLoop
+        }
+      }
+    }
+    if (!clear) continue
+    placed.push([sp.x, sp.z])
+
+    const ch = ctx.chunkAt(sp.x, sp.z)
+    const hullCol = isGuardPort ? PAL.timber : PAL.bark
+    ch.solid.box(sp.x, -0.45, sp.z, len * 0.78, 1.35, wd, hullCol, rot)
+    ch.solid.box(sp.x, 0.85, sp.z, len * 0.7, 0.14, wd * 0.9, PAL.timberLight, rot)
+    // Заострённый нос
+    ch.solid.cyl(sp.x + fx * (len * 0.43), -0.35, sp.z + fz * (len * 0.43), wd * 0.42, 1.5, 4, hullCol, 0.08, true, rot)
+
+    if (isGuardPort) {
+      // Боевая галера Береговой стражи Эльминвальда: медный таран, навес, ряды вёсел и кормовой нобори
+      ch.solid.box(sp.x + fx * (len * 0.49), -0.15, sp.z + fz * (len * 0.49), 1.4, 0.55, 0.48, PAL.copper, rot)
+      ch.solid.box(sp.x - fx * (len * 0.28), 0.98, sp.z - fz * (len * 0.28), len * 0.28, 1.25, wd * 0.86, PAL.plumDeep, rot)
+      for (let k = -2; k <= 2; k++) {
+        for (const sd of [-1, 1]) {
+          const ox = sp.x + fx * (k * 1.9) - fz * sd * (wd * 0.55)
+          const oz = sp.z + fz * (k * 1.9) + fx * sd * (wd * 0.55)
+          ctx.chunkAt(ox, oz).solid.box(ox, 0.15, oz, 0.12, 0.12, 2.2, PAL.timberLight, rot + sd * 0.2)
+        }
+      }
+      drawNoboriBanner(ctx, sp.x - fx * (len * 0.34), 1.0, sp.z - fz * (len * 0.34), rot, 4.0, PAL.plumRoyal)
+    } else if (isSecretCove) {
+      // Потайные зерновые барки купцов Шёненхольма в бухте Зонендорфа: зерновые лари под брезентом
+      ch.solid.box(sp.x + fx * 0.6, 0.98, sp.z + fz * 0.6, len * 0.44, 0.95, wd * 0.72, PAL.tarpaulin, rot)
+      ch.solid.box(sp.x - fx * 1.8, 0.98, sp.z - fz * 1.8, len * 0.22, 0.75, wd * 0.66, PAL.grain, rot)
+      ch.glow.box(sp.x - fx * (len * 0.34), 1.35, sp.z - fz * (len * 0.34), 0.24, 0.32, 0.24, '#ffffff', rot)
+    } else if (isTradePort) {
+      // Хлебные джонки Шёненхольма с косым рейковым парусом-веером (асимметричный парус БЕЗ креста!) и палубным зерном
+      ch.solid.box(sp.x - fx * (len * 0.24), 0.98, sp.z - fz * (len * 0.24), len * 0.24, 1.3, wd * 0.84, PAL.grain, rot)
+      const mastH = len * 0.56
+      ch.solid.cyl(sp.x + fx * 1.2, 0.9, sp.z + fz * 1.2, 0.16, mastH, 6, PAL.timber)
+      // Парус сдвинут на одну сторону мачты (никакого перекрестья)
+      ch.solid.box(sp.x + fx * (1.2 - len * 0.14), 2.1, sp.z + fz * (1.2 - len * 0.14), len * 0.32, mastH * 0.68, 0.12, PAL.plumDeep, rot)
+      drawNoboriBanner(ctx, sp.x - fx * (len * 0.35), 1.0, sp.z - fz * (len * 0.35), rot, 3.6, PAL.indigoDark)
+    } else {
+      // Рыбацкие лодки бухт с кормовым фонарём
+      ch.solid.box(sp.x - fx * (len * 0.18), 0.95, sp.z - fz * (len * 0.18), len * 0.24, 0.75, wd * 0.7, PAL.timberMid, rot)
+      ch.glow.box(sp.x - fx * (len * 0.32), 1.65, sp.z - fz * (len * 0.32), 0.22, 0.3, 0.22, '#ffffff', rot)
+    }
+  }
 }
 
 export function buildCountryFeatures(ctx: CityCustomCtx): void {
   if (ctx.style !== 'yatagan') return
+  const slug = slugOfSeed(ctx.seedName)
   const R = ctx.rng(ctx.hashOf(ctx.seedName) + 9311)
   buildToroNetwork(ctx)
   buildDwarvenRetainingWalls(ctx)
-  buildGatesAndFanStands(ctx, R)
+  const occupied = buildGatesAndFanStands(ctx, R)
+  buildToriiWaypoints(ctx, occupied, R)
+  buildRegionalProps(ctx, slug, R)
+  buildYataganFleet(ctx, slug, R)
 }

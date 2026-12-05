@@ -1,5 +1,5 @@
 // Конфиги городов 5 стран волны А и 8 старых стран Лоры (участок Gemini, без правки scripts/lore/*).
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { slugOf } from '../lore/cities-auto.mjs'
 import { growFor, loadGrowMaps } from '../lore/city-grow.mjs'
 import * as dc from './city-darkchurch.mjs'
@@ -11,9 +11,11 @@ import * as jk from './city-jaka.mjs'
 import * as yt from './city-yatagan.mjs'
 import * as nk from './city-noksvord.mjs'
 import * as ord from './city-orda.mjs'
+import * as oz from './city-odzukava.mjs'
+import * as vk from './city-veka.mjs'
 import { LORA8_STYLES, patchLora8 } from './city-lora8.mjs'
 
-const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord]
+const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk]
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 
 let cachedMaps = null
@@ -44,8 +46,18 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
     patchLora8(c, p, world)
   }
 
-  // 2. Поселения 5 стран волны А (173 провинции)
+  // 2. Поселения волны А + 4 страны текущей волны
   const usedSlugs = new Set(CITIES.map((c) => c.slug))
+  const ownerIdOf = (slug) => {
+    const src = `source-maps/cities/${slug}.json`
+    if (!existsSync(src)) return null
+    try {
+      const m = readFileSync(src, 'utf8').slice(0, 400).match(/"provId":(\d+)/)
+      return m ? Number(m[1]) : null
+    } catch {
+      return null
+    }
+  }
   const nextSlug = (p) => {
     if (p.cityMapId) {
       const s = p.cityMapId.replace(/^map-city-/, '')
@@ -55,7 +67,10 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
     const base = slugOf(p.name)
     let slug = base
     let n = 2
-    while (usedSlugs.has(slug) || existsSync(`resources/default-world/maps/cities/${slug}.plan.json`)) {
+    while (
+      usedSlugs.has(slug) ||
+      (existsSync(`resources/default-world/maps/cities/${slug}.plan.json`) && ownerIdOf(slug) !== p.id)
+    ) {
       slug = `${base}${n++}`
     }
     usedSlugs.add(slug)
@@ -119,13 +134,15 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
       }
       const entry = {
         slug,
+        provId: p.id,
         name: spec.name ?? p.name,
         province: p.name,
         state: mod.STATE,
         auto: true,
-        custom: 'city-organic.mjs',
+        custom: spec.custom ?? 'city-organic.mjs',
         style: spec.style ?? mod.STYLE,
         forest: spec.forest ?? 0.08,
+        ...(spec.ruins ? { ruins: true } : {}),
         ...(spec.hills ? { hills: true } : {}),
         ...(spec.rocky ? { rocky: true } : {}),
         ...(spec.citadelName ? { citadelName: spec.citadelName } : {}),

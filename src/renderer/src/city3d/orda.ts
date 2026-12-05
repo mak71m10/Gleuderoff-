@@ -34,18 +34,61 @@ const PAL = {
   scarlet: '#9e2d24',
   hideDark: '#5a3a26',
   hideLight: '#a67e54',
+  stoneBeige: '#b8a48c',
+  stoneBeigeLight: '#d0bfa8',
+  stoneBeigeDark: '#8c7862',
+  saltWhite: '#f0ece0',
+  saltCrust: '#e2d9c2',
+  brine: '#5a8f8c',
+  boardPale: '#d8c9a8',
+  fishSilver: '#9aaab0',
+  fishDried: '#b8864c',
+  wolfFur: '#686058',
+  sheepWool: '#d6ccb8',
 } as const
 
 /** Цвета пяти больших кланов Орды (Красный Клык, Сухой Камень, Белая Соль, Длинный След, Солёное Весло) */
 const CLAN_COLORS = ['#cf7954', '#b8a48c', '#e8d9ad', '#c4a06a', '#91b5aa'] as const
 
-type OrdaMonKey = 'assembly' | 'temple' | 'barracks' | 'citadel'
+type OrdaMonKey =
+  | 'assembly'
+  | 'temple'
+  | 'barracks'
+  | 'citadel'
+  | 'stone_cisterns'
+  | 'quarry'
+  | 'clan_barracks'
+  | 'salt_pans'
+  | 'salt_weigh'
+  | 'targukmar_pens'
+  | 'drogul_harbor'
+  | 'salt_quay'
+  | 'cape_fort'
+  | 'river_crossing'
+  | 'road_post'
+  | 'supply_depot'
+  | 'trade_court'
+  | 'stone_bowl_shrine'
 
 const MON_SPECS: readonly { key: OrdaMonKey; match: RegExp; size: [number, number] }[] = [
   { key: 'assembly', match: /общего сч[её]та|палата.*клык/i, size: [40, 24] },
-  { key: 'temple', match: /уктулалан|великий храм/i, size: [52, 28] },
+  { key: 'temple', match: /великий храм/i, size: [52, 28] },
   { key: 'barracks', match: /казарм.*загон|казарм.*клык/i, size: [50, 40] },
   { key: 'citadel', match: /три цистерн|ставка.*цистерн|ставка.*клык/i, size: [50, 40] },
+  { key: 'stone_cisterns', match: /палата каменщиков|цистерны плато/i, size: [38, 22] },
+  { key: 'quarry', match: /каменот[её]сный двор/i, size: [24, 15] },
+  { key: 'salt_pans', match: /солеварн.*белой соли/i, size: [32, 15] },
+  { key: 'salt_weigh', match: /весовая палата|весовой двор/i, size: [36, 22] },
+  { key: 'targukmar_pens', match: /загоны и палата длинного следа/i, size: [40, 24] },
+  { key: 'drogul_harbor', match: /пристань пяти лодок|верфь.*пяти лодок/i, size: [34, 16] },
+  { key: 'salt_quay', match: /соляные склады и причалы/i, size: [30, 13] },
+  { key: 'cape_fort', match: /мысового форта|закар-ухт/i, size: [44, 34] },
+  { key: 'river_crossing', match: /застава переправы|речные садки/i, size: [22, 14] },
+  { key: 'road_post', match: /постовой разъезд/i, size: [22, 14] },
+  { key: 'supply_depot', match: /соляно-мясные склады|склады сухого тракта/i, size: [28, 13] },
+  { key: 'trade_court', match: /палата гаванного сч[её]та|палата берегового торга|палата брода и торга|палата перекр[её]стка/i, size: [34, 20] },
+  { key: 'clan_barracks', match: /казармы сухого камня|казармы белой соли|казармы и застава волчьего|казармы берегового караула/i, size: [44, 32] },
+  { key: 'stone_bowl_shrine', match: /святилище.*уктулалан|святилище древней мерной чаши|обитель омовений/i, size: [28, 18] },
 ]
 
 function matchMonKey(name: string): { key: OrdaMonKey; size: [number, number] } | null {
@@ -128,19 +171,26 @@ function groundRange(ctx: CityCustomCtx, F: Frame, halfL: number, halfW: number)
 }
 
 /** Глинобитно-песчаниковый стилобат-платформа от minG-2.2 до maxG+rise */
-function buildClayPlinth(ctx: CityCustomCtx, m: CustomMonInfo, halfL: number, halfW: number, rise = 0.4): { B: Frame; minG: number; maxG: number; deckY: number } {
+function buildClayPlinth(
+  ctx: CityCustomCtx,
+  m: CustomMonInfo,
+  halfL: number,
+  halfW: number,
+  rise = 0.4,
+  cols: { base?: string; top?: string; buttress?: string } = {}
+): { B: Frame; minG: number; maxG: number; deckY: number } {
   const F = makeFrame(ctx, m.x, 0, m.z, m.rot)
   const { minG, maxG } = groundRange(ctx, F, halfL, halfW)
   const deckY = Math.max(m.y + 0.35, maxG + rise)
   const botY = minG - 2.2
   const B = makeFrame(ctx, m.x, deckY, m.z, m.rot)
   const h = Math.max(2.4, deckY - botY)
-  B.box(0, 0, -h, halfL * 2, h, halfW * 2, PAL.sandstoneDark)
-  B.box(0, 0, -0.28, halfL * 2 + 0.3, 0.3, halfW * 2 + 0.3, PAL.earthPacked)
+  B.box(0, 0, -h, halfL * 2, h, halfW * 2, cols.base ?? PAL.sandstoneDark)
+  B.box(0, 0, -0.28, halfL * 2 + 0.3, 0.3, halfW * 2 + 0.3, cols.top ?? PAL.earthPacked)
   // Подпорные контрфорсы по краям склона
   for (const su of [-halfL * 0.65, 0, halfL * 0.65]) {
     for (const sv of [-halfW * 0.98, halfW * 0.98]) {
-      B.box(su, sv, -h, 1.1, h - 0.15, 0.65, PAL.clayDark)
+      B.box(su, sv, -h, 1.1, h - 0.15, 0.65, cols.buttress ?? PAL.clayDark)
     }
   }
   return { B, minG, maxG, deckY }
@@ -360,7 +410,7 @@ function drawSteppeBonfire(
   if (withSmoke) ctx.smokeSrc.push([x, y + 1.85, z])
 }
 
-/** Водосборный круглый/восьмигранный бассейн-цистерна с кирпично-глиняным парапетом и тёмно-бирюзовой водой */
+/** Водосборный круглый/восьмигранный бассейн-цистерна с кирпично-глиняным или каменным парапетом и тёмно-бирюзовой водой */
 function drawCisternBasin(
   ctx: CityCustomCtx,
   F: Frame,
@@ -369,18 +419,19 @@ function drawCisternBasin(
   dy: number,
   radius: number,
   wallH: number,
-  sides = 8
+  sides = 8,
+  cols: { wallA?: string; wallB?: string; inner?: string; cap?: string; corner?: string; base?: string } = {}
 ): void {
-  const wallT = Math.max(0.45, radius * 0.15)
-  const innerR = Math.max(0.4, radius - wallT)
+  const wallT = Math.max(0.38, radius * 0.15)
+  const innerR = Math.max(0.36, radius - wallT)
   const wx = F.X(u, v)
   const wz = F.Z(u, v)
   const ch = ctx.chunkAt(wx, wz)
 
   // Каменная отмостка под цистерной
-  F.cyl(u, v, dy - 0.15, radius + 0.55, 0.3, sides, PAL.sandstoneDark)
+  F.cyl(u, v, dy - 0.15, radius + 0.45, 0.3, sides, cols.base ?? PAL.sandstoneDark)
 
-  // Внешние и внутренние грани восьмигранного/круглого глинобитного парапета
+  // Внешние и внутренние грани восьмигранного/круглого парапета
   for (let i = 0; i < sides; i++) {
     const a0 = F.rot + (i / sides) * Math.PI * 2
     const a1 = F.rot + ((i + 1) / sides) * Math.PI * 2
@@ -399,13 +450,13 @@ function drawCisternBasin(
     const it0: V3 = [wx + c0 * innerR, F.y + dy + wallH, wz + s0 * innerR]
     const it1: V3 = [wx + c1 * innerR, F.y + dy + wallH, wz + s1 * innerR]
 
-    const wallCol = i % 2 === 0 ? PAL.clayRed : PAL.clay
+    const wallCol = i % 2 === 0 ? (cols.wallA ?? PAL.clayRed) : (cols.wallB ?? PAL.clay)
     ch.solid.quad(o0, o1, ot1, ot0, wallCol, 1.0)
-    ch.solid.quad(in1, in0, it0, it1, PAL.clayDark, 0.78)
-    ch.solid.quad(ot0, ot1, it1, it0, PAL.clayWarm, 1.06)
+    ch.solid.quad(in1, in0, it0, it1, cols.inner ?? PAL.clayDark, 0.78)
+    ch.solid.quad(ot0, ot1, it1, it0, cols.cap ?? PAL.clayWarm, 1.06)
 
-    // Кирпичные контрфорсы на углах парапета
-    ch.solid.box(wx + c0 * (radius + 0.1), F.y + dy, wz + s0 * (radius + 0.1), 0.36, wallH + 0.12, 0.36, PAL.sandstone, a0)
+    // Контрфорсы на углах парапета
+    ch.solid.box(wx + c0 * (radius + 0.08), F.y + dy, wz + s0 * (radius + 0.08), 0.32, wallH + 0.1, 0.32, cols.corner ?? PAL.sandstone, a0)
   }
 
   // Глубокая тёмно-бирюзовая вода внутри цистерны (ниже кромки парапета)
@@ -476,7 +527,7 @@ function drawWeaponRack(ctx: CityCustomCtx, F: Frame, u: number, v: number, dy: 
 }
 
 /** Силуэт степного коня / вьючного зверя в загоне */
-function drawPackBeast(F: Frame, u: number, v: number, dy: number, col: string, extraRot = 0): void {
+function drawPackBeast(F: Frame, u: number, v: number, dy: number, col: string, extraRot = 0, packed = true): void {
   const c = Math.cos(extraRot)
   const s = Math.sin(extraRot)
   const P = (lu: number, lv: number): [number, number] => [u + lu * c - lv * s, v + lu * s + lv * c]
@@ -492,8 +543,155 @@ function drawPackBeast(F: Frame, u: number, v: number, dy: number, col: string, 
   F.box(nx, nz, dy + 1.05, 0.38, 0.56, 0.3, col, extraRot)
   const [hx, hz] = P(0.96, 0)
   F.box(hx, hz, dy + 1.38, 0.44, 0.26, 0.26, col, extraRot)
-  // Вьючный тюк на спине
-  F.box(bx, bz, dy + 1.34, 0.76, 0.34, 0.78, PAL.thatch, extraRot)
+  if (packed) {
+    // Вьючный тюк на спине
+    F.box(bx, bz, dy + 1.34, 0.76, 0.34, 0.78, PAL.thatch, extraRot)
+  }
+}
+
+/** Силуэт сторожевого степного волка */
+function drawSteppeWolf(F: Frame, u: number, v: number, dy: number, col: string = PAL.wolfFur, extraRot = 0): void {
+  const c = Math.cos(extraRot)
+  const s = Math.sin(extraRot)
+  const P = (lu: number, lv: number): [number, number] => [u + lu * c - lv * s, v + lu * s + lv * c]
+  const [bx, bz] = P(0, 0)
+  F.box(bx, bz, dy + 0.44, 1.05, 0.42, 0.36, col, extraRot)
+  for (const sx of [-0.36, 0.36]) {
+    for (const sz of [-0.12, 0.12]) {
+      const [lx, lz] = P(sx, sz)
+      F.box(lx, lz, dy, 0.1, 0.48, 0.1, PAL.charcoal, extraRot)
+    }
+  }
+  const [hx, hz] = P(0.62, 0)
+  F.box(hx, hz, dy + 0.7, 0.38, 0.24, 0.26, col, extraRot)
+  const [tx, tz] = P(-0.62, 0)
+  F.box(tx, tz, dy + 0.46, 0.36, 0.12, 0.12, PAL.charcoal, extraRot - 0.35)
+}
+
+/** Силуэт степной овцы в малом загоне */
+function drawSteppeSheep(F: Frame, u: number, v: number, dy: number, woolCol: string = PAL.sheepWool, extraRot = 0): void {
+  const c = Math.cos(extraRot)
+  const s = Math.sin(extraRot)
+  const P = (lu: number, lv: number): [number, number] => [u + lu * c - lv * s, v + lu * s + lv * c]
+  const [bx, bz] = P(0, 0)
+  F.box(bx, bz, dy + 0.36, 0.84, 0.48, 0.52, woolCol, extraRot)
+  for (const sx of [-0.26, 0.26]) {
+    for (const sz of [-0.15, 0.15]) {
+      const [lx, lz] = P(sx, sz)
+      F.box(lx, lz, dy, 0.09, 0.38, 0.09, PAL.timber, extraRot)
+    }
+  }
+  const [hx, hz] = P(0.5, 0)
+  F.box(hx, hz, dy + 0.54, 0.28, 0.24, 0.24, PAL.charcoal, extraRot)
+}
+
+/** Двусторонний раскрашенный дорожный столб клана (БЕЗ крестов — щит с обеих сторон стойки) */
+function drawTwoSidedSignpost(
+  F: Frame,
+  u: number,
+  v: number,
+  dy: number,
+  h: number,
+  clanCol: string,
+  extraRot = 0,
+  boardW = 1.45
+): void {
+  F.cyl(u, v, dy - 0.1, 0.26, 0.35, 6, PAL.sandstoneDark)
+  F.cyl(u, v, dy + 0.25, 0.11, h, 6, PAL.timber)
+  // Верхний плоский двусторонний щит с клановой полосой и надписью с обеих сторон
+  const boardY = dy + 0.25 + h - 0.85
+  F.box(u, v, boardY, boardW, 0.72, 0.14, PAL.boardPale, extraRot)
+  F.box(u, v, boardY + 0.72, boardW + 0.14, 0.12, 0.2, PAL.copperDark, extraRot)
+  // Клановые полосы и строки надписей на обеих сторонах щита
+  const nx = -Math.sin(extraRot) * 0.08
+  const nz = Math.cos(extraRot) * 0.08
+  F.box(u + nx, v + nz, boardY + 0.48, boardW * 0.86, 0.12, 0.03, clanCol, extraRot)
+  F.box(u - nx, v - nz, boardY + 0.48, boardW * 0.86, 0.12, 0.03, clanCol, extraRot)
+  F.box(u + nx, v + nz, boardY + 0.22, boardW * 0.72, 0.08, 0.03, PAL.charcoal, extraRot)
+  F.box(u - nx, v - nz, boardY + 0.22, boardW * 0.72, 0.08, 0.03, PAL.charcoal, extraRot)
+  F.cyl(u, v, dy + 0.25 + h + 0.02, 0.15, 0.22, 8, PAL.copperBright)
+}
+
+/** Сторожевая или рыбацкая лодка Орды (корпус, штевень, банки, вёсла, опционально фонарь и вымпел Солёного Весла) */
+function drawOrdaBoat(
+  ctx: CityCustomCtx,
+  x: number,
+  y: number,
+  z: number,
+  rot: number,
+  len: number,
+  wid: number,
+  opts: { clanCol?: string; lantern?: boolean; oars?: boolean } = {}
+): void {
+  const F = makeFrame(ctx, x, y, z, rot)
+  const hullCol = PAL.timber
+  const deckCol = PAL.timberMid
+  // Центральный корпус + заострённый нос (+u) и корма (-u)
+  F.box(0, 0, 0, len * 0.64, 0.62, wid, hullCol)
+  F.box(0, 0, 0.56, len * 0.58, 0.1, wid * 0.82, deckCol)
+  F.cyl(len * 0.36, 0, 0.04, wid * 0.48, 0.72, 3, hullCol, wid * 0.08, true, 0)
+  F.cyl(-len * 0.34, 0, 0.04, wid * 0.45, 0.68, 3, hullCol, wid * 0.14, true, Math.PI)
+
+  // Поперечные банки для гребцов
+  const benches = Math.max(2, Math.round(len / 1.45))
+  for (let i = 0; i < benches; i++) {
+    const bu = -len * 0.22 + (i / Math.max(1, benches - 1)) * len * 0.44
+    F.box(bu, 0, 0.64, 0.28, 0.09, wid * 0.86, PAL.timberLight)
+    if (opts.oars) {
+      const ch = ctx.chunkAt(F.X(bu, 0), F.Z(bu, 0))
+      for (const sd of [-1, 1]) {
+        drawTiltedCyl(ch.solid, F.P(bu, sd * wid * 0.36, 0.68), F.P(bu - 0.35, sd * (wid * 0.55 + 0.9), 0.1), 0.04, 0.035, 5, PAL.timberLight)
+      }
+    }
+  }
+  if (opts.clanCol) {
+    drawOrdaPennant(F, -len * 0.24, 0, 0.64, Math.max(1.5, len * 0.36), opts.clanCol, PAL.scarlet)
+  }
+  if (opts.lantern) {
+    F.cyl(len * 0.38, 0, 0.76, 0.07, 0.55, 6, PAL.iron)
+    F.glow(len * 0.38, 0, 1.31, 0.2, 0.24, 0.2, 0, true)
+  }
+}
+
+/** Сушильные козлы рыбы у бухт (наклонные опоры А-рамой БЕЗ крестов + связки рыбы + бочка соли) */
+function drawFishDryingRack(ctx: CityCustomCtx, x: number, y: number, z: number, rot: number, scale = 1.0): void {
+  const F = makeFrame(ctx, x, y, z, rot)
+  const ch = ctx.chunkAt(x, z)
+  const span = 2.6 * scale
+  const h = 1.75 * scale
+
+  // Две наклонные пары опор (А-образные козлы — без ортогонального креста!)
+  for (const su of [-span * 0.45, span * 0.45]) {
+    drawTiltedCyl(ch.solid, F.P(su, -0.58 * scale, -0.1), F.P(su, 0, h), 0.07 * scale, 0.055 * scale, 5, PAL.timber)
+    drawTiltedCyl(ch.solid, F.P(su, 0.58 * scale, -0.1), F.P(su, 0, h), 0.07 * scale, 0.055 * scale, 5, PAL.timber)
+  }
+  // Верхняя и средняя сушильные перекладины
+  F.box(0, 0, h - 0.04, span + 0.35 * scale, 0.09 * scale, 0.09 * scale, PAL.timberMid)
+  F.box(0, 0, h * 0.64, span + 0.1 * scale, 0.08 * scale, 0.08 * scale, PAL.timberLight)
+
+  // Связки сушёной рыбы
+  const nFish = 6
+  for (let i = 0; i < nFish; i++) {
+    const fu = -span * 0.36 + (i / (nFish - 1)) * span * 0.72
+    F.box(fu, 0.04, h * 0.68, 0.16 * scale, 0.52 * scale, 0.08 * scale, i % 2 === 0 ? PAL.fishSilver : PAL.fishDried)
+  }
+  // Бочка с солью / уловом у края козел
+  F.cyl(span * 0.56, 0.36 * scale, 0, 0.34 * scale, 0.72 * scale, 8, PAL.timberLight)
+  F.cyl(span * 0.56, 0.36 * scale, 0.72 * scale, 0.28 * scale, 0.14 * scale, 8, PAL.saltWhite, 0.08 * scale)
+}
+
+/** Малая глиняно-каменная дождевая чаша / степной колодец с черпаком */
+function drawRainBowlWell(ctx: CityCustomCtx, x: number, y: number, z: number, scale = 1.0, clanCol: string = PAL.clayRed): void {
+  const F = makeFrame(ctx, x, y, z, 0)
+  const r = 1.02 * scale
+  drawCisternBasin(ctx, F, 0, 0, 0, r, 0.72 * scale, 8, {
+    wallA: clanCol,
+    wallB: PAL.clayWarm,
+    cap: PAL.sandstoneLight,
+  })
+  // Низкий односторонний столбик с медным черпаком (без перекладины-креста)
+  F.cyl(r + 0.22 * scale, 0, 0, 0.1 * scale, 1.15 * scale, 6, PAL.timber)
+  F.cyl(r + 0.22 * scale, 0, 1.15 * scale, 0.16 * scale, 0.12 * scale, 6, PAL.copper)
 }
 
 /** 1. Палата общего счёта Красного Клыка: 3 ступенчатые террасы, решётчатые перголы, камень счёта, 5 чаш кланов, вымпелы */
@@ -731,17 +929,36 @@ function buildUktulalanSanctuary(ctx: CityCustomCtx, m: CustomMonInfo): number {
   return deckY + Math.max(maxSteleTop, archTop) + 0.8
 }
 
-/** 3. Казармы и загоны Красного Клыка: сырцовая стена с бойницами, башня караула, внешние загоны скота и вьючных зверей */
-function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo): number {
+interface ClanBarracksOpts {
+  clanCol?: string
+  wallA?: string
+  wallB?: string
+  towerBase?: string
+  addWolves?: boolean
+  addSalt?: boolean
+  addFish?: boolean
+  addSignposts?: boolean
+}
+
+/** 3. Казармы и загоны Орды (для Красного Клыка и клановых гарнизонов): сырцовая/каменная стена, башня караула, внешние загоны */
+function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo, opts: ClanBarracksOpts = {}): number {
   const ts = townScaleOf(ctx.N)
   const L = m.L
   const W = m.W
-  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.35)
+  const k = Math.min(1, L / 50, W / 40)
+  const clanCol = opts.clanCol ?? PAL.scarlet
+  const wallA = opts.wallA ?? PAL.clayRed
+  const wallB = opts.wallB ?? PAL.clay
+  const towerBase = opts.towerBase ?? PAL.sandstoneDark
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.35, {
+    base: towerBase,
+    buttress: opts.wallA ? PAL.stoneBeigeDark : PAL.clayDark,
+  })
 
   // Вытоптанный двор
   B.box(0, 0, 0, L * 0.94, 0.1, W * 0.92, PAL.earthPacked)
   const frontGndDy = Math.min(-0.45, B.gnd(-L * 0.22, W * 0.5) - deckY - 0.1)
-  drawStoneSteps(ctx, B, -L * 0.22, W * 0.5, W * 0.44, frontGndDy, 0.1, 5.2, true)
+  drawStoneSteps(ctx, B, -L * 0.22, W * 0.5, W * 0.44, frontGndDy, 0.1, Math.min(5.2, L * 0.14), true)
 
   // ----- ЛЕВАЯ ПОЛОВИНА (-u): УКРЕПЛЁННЫЙ СТАН КАРАУЛА -----
   const fMinU = -L * 0.46
@@ -751,40 +968,40 @@ function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo): number {
   const wallH = 3.2 * ts
   const gateU = fMidU
 
-  // Приземистая сырцовая стена с бойницами вокруг стана караула
-  B.box(fMidU, -W * 0.44, 0.1, fLen, wallH, 1.15, PAL.clayRed)
-  B.box(fMinU, 0, 0.1, 1.15, wallH, W * 0.88, PAL.clayRed)
-  B.box(fMaxU, 0, 0.1, 1.15, wallH, W * 0.88, PAL.clay)
+  // Приземистая сырцовая/каменная стена с бойницами вокруг стана караула
+  B.box(fMidU, -W * 0.44, 0.1, fLen, wallH, 1.15 * k, wallA)
+  B.box(fMinU, 0, 0.1, 1.15 * k, wallH, W * 0.88, wallA)
+  B.box(fMaxU, 0, 0.1, 1.15 * k, wallH, W * 0.88, wallB)
   // Ворота со стороны +v
-  const gateW = 4.2
-  const segW = (fLen - gateW) * 0.5
+  const gateW = Math.min(4.2, fLen * 0.24)
+  const segW = Math.max(0.5, (fLen - gateW) * 0.5)
   for (const sd of [-1, 1]) {
-    B.box(gateU + sd * (gateW * 0.5 + segW * 0.5), W * 0.44, 0.1, segW, wallH, 1.15, PAL.clayRed)
-    B.box(gateU + sd * (gateW * 0.5 + 0.65), W * 0.44, 0.1, 1.5, wallH + 1.1, 1.55, PAL.sandstoneDark)
+    B.box(gateU + sd * (gateW * 0.5 + segW * 0.5), W * 0.44, 0.1, segW, wallH, 1.15 * k, wallA)
+    B.box(gateU + sd * (gateW * 0.5 + 0.65 * k), W * 0.44, 0.1, 1.5 * k, wallH + 1.1, 1.55 * k, towerBase)
   }
-  // Зубцы и бойницы по гребню сырцовой стены
+  // Зубцы и бойницы по гребню стены
   const nMerlU = Math.max(4, Math.floor(fLen / 2.6))
   for (let i = 0; i < nMerlU; i++) {
     const mu = fMinU + ((i + 0.5) / nMerlU) * fLen
-    B.box(mu, -W * 0.44, 0.1 + wallH, 1.25, 0.85, 0.72, PAL.clayDark)
+    B.box(mu, -W * 0.44, 0.1 + wallH, 1.25 * k, 0.85, 0.72 * k, PAL.clayDark)
     if (Math.abs(mu - gateU) > gateW * 0.5 + 0.8) {
-      B.box(mu, W * 0.44, 0.1 + wallH, 1.25, 0.85, 0.72, PAL.clayDark)
+      B.box(mu, W * 0.44, 0.1 + wallH, 1.25 * k, 0.85, 0.72 * k, PAL.clayDark)
     }
   }
   const nMerlV = Math.max(4, Math.floor((W * 0.86) / 2.6))
   for (let i = 0; i < nMerlV; i++) {
     const mv = -W * 0.41 + (i / Math.max(1, nMerlV - 1)) * W * 0.82
-    B.box(fMinU, mv, 0.1 + wallH, 0.72, 0.85, 1.25, PAL.clayDark)
-    B.box(fMaxU, mv, 0.1 + wallH, 0.72, 0.85, 1.25, PAL.clayDark)
+    B.box(fMinU, mv, 0.1 + wallH, 0.72 * k, 0.85, 1.25 * k, PAL.clayDark)
+    B.box(fMaxU, mv, 0.1 + wallH, 0.72 * k, 0.85, 1.25 * k, PAL.clayDark)
   }
 
-  // Длинный сырцовый корпус казармы (-v внутри укреплённого двора)
+  // Длинный корпус казармы (-v внутри укреплённого двора)
   const barU = fMidU - L * 0.05
   const barV = -W * 0.24
   const barL = fLen * 0.72
   const barW = W * 0.28
   const barH = 3.8 * ts
-  B.box(barU, barV, 0.1, barL, barH, barW, PAL.clay)
+  B.box(barU, barV, 0.1, barL, barH, barW, wallB)
   B.box(barU, barV, 0.1 + barH, barL + 0.35, 0.4, barW + 0.35, PAL.clayDark)
   // Выступающие деревянные балки перекрытия (vigas) и узкие окна казармы
   const nVigas = Math.max(4, Math.floor(barL / 2.4))
@@ -795,38 +1012,47 @@ function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo): number {
   }
 
   // Башня караула с сигнальной жаровней на стыке двора и загонов
-  const twU = fMaxU - 1.6
+  const twU = fMaxU - 1.6 * k
   const twV = -W * 0.26
-  const twS = 5.4 * ts
+  const twS = 5.4 * ts * k
   const twH = 8.4 * ts
-  B.box(twU, twV, 0.1, twS, twH * 0.55, twS, PAL.sandstoneDark)
-  B.box(twU, twV, 0.1 + twH * 0.55, twS * 0.88, twH * 0.45, twS * 0.88, PAL.clayRed)
+  B.box(twU, twV, 0.1, twS, twH * 0.55, twS, towerBase)
+  B.box(twU, twV, 0.1 + twH * 0.55, twS * 0.88, twH * 0.45, twS * 0.88, wallA)
   B.box(twU, twV, 0.1 + twH, twS * 0.96, 0.35, twS * 0.96, PAL.clayDark)
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      B.box(twU + sx * twS * 0.4, twV + sz * twS * 0.4, 0.45 + twH, 0.85, 0.9, 0.85, PAL.clayDark)
+      B.box(twU + sx * twS * 0.4, twV + sz * twS * 0.4, 0.45 + twH, 0.85 * k, 0.9, 0.85 * k, PAL.clayDark)
     }
   }
   B.glow(twU, twV + twS * 0.44 + 0.04, 0.1 + twH * 0.72, 0.6, 1.2, 0.1, 0, true)
-  // Сигнальная жаровня на башне + знамя-вымпел
+  // Сигнальная жаровня на башне + знамя-вымпел клана
   drawBrazier(ctx, B.X(twU, twV), deckY + 0.45 + twH, B.Z(twU, twV), 1.15 * ts, {
     copper: true,
     smoke: true,
     addPt: true,
     baseSink: 0.05,
   })
-  drawOrdaPennant(B, twU - twS * 0.36, twV + twS * 0.36, 0.45 + twH, 4.2 * ts, PAL.scarlet, PAL.clayWarm)
+  drawOrdaPennant(B, twU - twS * 0.36, twV + twS * 0.36, 0.45 + twH, 4.2 * ts, clanCol, PAL.clayWarm)
 
-  // Стойки с копьями и боевыми секирами + бочки и ящики на плацу караула
+  // Стойки с копьями и боевыми секирами + бочки и клановый груз на плацу караула
   drawWeaponRack(ctx, B, fMidU - L * 0.08, W * 0.14, 0.1)
   drawWeaponRack(ctx, B, fMidU + L * 0.08, W * 0.14, 0.1)
   for (let b = 0; b < 4; b++) {
-    B.cyl(fMinU + 2.2 + b * 0.95, W * 0.28, 0.1, 0.36, 0.85, 8, b % 2 ? PAL.timberLight : PAL.timberMid)
+    B.cyl(fMinU + 2.0 * k + b * 0.9 * k, W * 0.28, 0.1, 0.34 * k, 0.85, 8, b % 2 ? PAL.timberLight : PAL.timberMid)
+  }
+  if (opts.addSalt) {
+    B.box(fMinU + 3.2 * k, W * 0.14, 0.1, 1.9 * k, 0.8, 1.2 * k, PAL.saltWhite)
+  }
+  if (opts.addFish) {
+    drawFishDryingRack(ctx, B.X(fMinU + 3.4 * k, W * 0.16), deckY + 0.1, B.Z(fMinU + 3.4 * k, W * 0.16), m.rot, 0.75 * k)
+  }
+  if (opts.addSignposts) {
+    drawTwoSidedSignpost(B, gateU - gateW * 0.72, W * 0.46, 0.1, 3.1 * ts, clanCol, 0, 1.3 * k)
   }
 
   // Факельные жаровни у ворот стана караула
   for (const sd of [-1, 1]) {
-    drawBrazier(ctx, B.X(gateU + sd * 2.6, W * 0.48), deckY + 0.1, B.Z(gateU + sd * 2.6, W * 0.48), 0.9 * ts, {
+    drawBrazier(ctx, B.X(gateU + sd * 2.4 * k, W * 0.47), deckY + 0.1, B.Z(gateU + sd * 2.4 * k, W * 0.47), 0.9 * ts, {
       copper: false,
       smoke: false,
       addPt: true,
@@ -834,7 +1060,7 @@ function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo): number {
   }
 
   // ----- ПРАВАЯ ПОЛОВИНА (+u): ВНЕШНИЙ ДВОР — ЗАГОНЫ ДЛЯ СКОТА И ВЬЮЧНЫХ ЗВЕРЕЙ -----
-  const pMinU = fMaxU + 1.4
+  const pMinU = fMaxU + 1.4 * k
   const pMaxU = L * 0.47
   const pMidU = (pMinU + pMaxU) * 0.5
   const pLen = pMaxU - pMinU
@@ -849,8 +1075,8 @@ function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo): number {
     [pMinU, pTopV, pMinU, pBotV],
     [pMinU, pMidV, pMaxU, pMidV],
     // Передняя ограда с двумя проходами-воротами в загон
-    [pMinU, pBotV, pMidU - 2.2, pBotV],
-    [pMidU + 2.2, pBotV, pMaxU, pBotV],
+    [pMinU, pBotV, pMidU - 2.0 * k, pBotV],
+    [pMidU + 2.0 * k, pBotV, pMaxU, pBotV],
   ]
   for (const [u0, v0, u1, v1] of fencePts) {
     drawWattleFenceRun(ctx, B.X(u0, v0), B.Z(u0, v0), B.X(u1, v1), B.Z(u1, v1), 1.35)
@@ -871,18 +1097,23 @@ function buildBarracksAndPens(ctx: CityCustomCtx, m: CustomMonInfo): number {
   })
 
   // Поильные корыта, бочки и стоги корма в загонах
-  drawWaterTrough(B, pMinU + pLen * 0.34, pMidV - 2.1, 0.1, 3.0, 0.95)
-  drawWaterTrough(B, pMinU + pLen * 0.32, pBotV - 2.6, 0.1, 2.8, 0.95)
-  for (let k = 0; k < 4; k++) {
-    B.cyl(pMinU + 1.4 + k * 0.88, pMidV + 1.4, 0.1, 0.36, 0.84, 8, k % 2 ? PAL.timber : PAL.timberLight)
+  drawWaterTrough(B, pMinU + pLen * 0.34, pMidV - 2.1 * k, 0.1, 3.0 * k, 0.95 * k)
+  drawWaterTrough(B, pMinU + pLen * 0.32, pBotV - 2.6 * k, 0.1, 2.8 * k, 0.95 * k)
+  for (let kIdx = 0; kIdx < 4; kIdx++) {
+    B.cyl(pMinU + 1.4 * k + kIdx * 0.85 * k, pMidV + 1.4 * k, 0.1, 0.34 * k, 0.84, 8, kIdx % 2 ? PAL.timber : PAL.timberLight)
   }
-  B.box(pMaxU - 2.2, pTopV + 2.0, 0.1, 2.2, 1.1, 1.5, PAL.thatch)
-  B.box(pMaxU - 2.0, pBotV - 2.0, 0.1, 2.0, 1.0, 1.4, PAL.thatch)
+  B.box(pMaxU - 2.2 * k, pTopV + 2.0 * k, 0.1, 2.0 * k, 1.1, 1.4 * k, PAL.thatch)
+  B.box(pMaxU - 2.0 * k, pBotV - 2.0 * k, 0.1, 1.9 * k, 1.0, 1.3 * k, PAL.thatch)
 
-  // Вьючные звери и степной скот в загонах
-  drawPackBeast(B, pMidU - 1.8, pTopV + W * 0.24, 0.1, PAL.hideDark, 0.35)
-  drawPackBeast(B, pMidU + 2.5, pTopV + W * 0.22, 0.1, PAL.hideLight, -0.4)
-  drawPackBeast(B, pMidU - 1.4, pMidV + W * 0.22, 0.1, PAL.clayDark, 1.1)
+  // Вьючные звери, степной скот (и волки для Длинного Следа) в загонах
+  drawPackBeast(B, pMidU - 1.6 * k, pTopV + W * 0.24, 0.1, PAL.hideDark, 0.35)
+  drawPackBeast(B, pMidU + 2.2 * k, pTopV + W * 0.22, 0.1, PAL.hideLight, -0.4)
+  if (opts.addWolves) {
+    drawSteppeWolf(B, pMidU - 1.5 * k, pMidV + W * 0.2, 0.1, PAL.wolfFur, 0.6)
+    drawSteppeWolf(B, pMidU + 1.4 * k, pMidV + W * 0.26, 0.1, PAL.clayDark, -0.7)
+  } else {
+    drawPackBeast(B, pMidU - 1.4 * k, pMidV + W * 0.22, 0.1, PAL.clayDark, 1.1)
+  }
 
   return deckY + 0.45 + twH + 4.4 * ts
 }
@@ -996,10 +1227,711 @@ function buildCitadelCisterns(ctx: CityCustomCtx, m: CustomMonInfo): number {
   return deckY + keepH + upH + 5.2 * ts
 }
 
+/** 5. Ногул-Гор (Сухой Камень): палата каменщиков и ступенчатые каменные водосборные цистерны на плато */
+function buildNogulCisternsPlaza(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 38, W / 22)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.42, {
+    base: PAL.stoneBeigeDark,
+    top: PAL.stoneBeigeLight,
+    buttress: PAL.stoneBeigeDark,
+  })
+
+  const frontGndDy = Math.min(-0.45, B.gnd(0, W * 0.49) - deckY - 0.1)
+  drawStoneSteps(ctx, B, 0, W * 0.49, W * 0.41, frontGndDy, 0.12, Math.min(6.4, L * 0.2), true)
+
+  // Каменная палата каменщиков на задней стороне плато (-v)
+  const hallL = L * 0.78
+  const hallW = W * 0.34
+  const hallV = -W * 0.27
+  const hallH = 4.6 * ts * k
+  B.box(0, hallV, 0.1, hallL, hallH, hallW, PAL.stoneBeige)
+  B.box(0, hallV, 0.1 + hallH, hallL + 0.3, 0.35, hallW + 0.3, PAL.stoneBeigeDark)
+  // Водосборный бортик на кровле и бежево-глиняные контрфорсы
+  B.box(0, hallV - hallW * 0.44, 0.45 + hallH, hallL * 0.96, 0.36, 0.35, PAL.clayRed)
+  for (let i = -2; i <= 2; i++) {
+    const bu = (i / 2) * (hallL * 0.44)
+    B.box(bu, hallV + hallW * 0.5 + 0.12, 0.1, 0.72 * k, hallH + 0.35, 0.52 * k, PAL.stoneBeigeDark)
+    if (i % 2 === 0) B.glow(bu, hallV + hallW * 0.5 + 0.04, 1.8 * ts * k, 0.75 * k, 1.25 * k, 0.1, 0, i === 0)
+  }
+
+  // Решётчатый навес перед палатой
+  drawLatticePergola(ctx, B, 0, hallV + hallW * 0.5 + W * 0.08, 0.1, hallL * 0.65, W * 0.14, 3.2 * ts * k, {
+    postRows: 2,
+    postCols: 4,
+    slatSpacing: 0.75,
+    reedAccent: false,
+  })
+
+  // Две каменные водосборные цистерны плато (бежевый камень + тёмно-бирюзовая вода)
+  const cR = Math.min(L * 0.115, W * 0.165)
+  const stoneCols = {
+    base: PAL.stoneBeigeDark,
+    wallA: PAL.stoneBeige,
+    wallB: PAL.stoneBeigeLight,
+    inner: PAL.stoneBeigeDark,
+    cap: PAL.clayWarm,
+    corner: PAL.clayRed,
+  }
+  const cV = W * 0.16
+  for (const su of [-L * 0.24, L * 0.24]) {
+    drawCisternBasin(ctx, B, su, cV, 0.08, cR, 1.35 * ts * k, 8, stoneCols)
+    // Каменный водовод-лоток от палаты к цистерне
+    const pA = B.P(su * 0.85, hallV + hallW * 0.5, hallH * 0.72)
+    const pB = B.P(su, cV - cR * 0.72, 1.42 * ts * k)
+    const ch = ctx.chunkAt(B.X(su, 0), B.Z(su, 0))
+    drawTiltedCyl(ch.solid, pA, pB, 0.22 * k, 0.18 * k, 6, PAL.stoneBeigeDark)
+    drawTiltedCyl(ch.solid, [pA[0], pA[1] + 0.12, pA[2]], [pB[0], pB[1] + 0.12, pB[2]], 0.1 * k, 0.09 * k, 5, PAL.waterEdge)
+  }
+
+  // Центральный чертёжный стол каменщиков с планом старой цистерны + жаровни и вымпелы Сухого Камня
+  B.box(0, W * 0.16, 0.1, 2.2 * k, 0.85 * k, 1.4 * k, PAL.stoneBeigeDark)
+  B.box(0, W * 0.16, 0.95 * k, 1.7 * k, 0.08, 1.0 * k, PAL.boardPale)
+  for (const sd of [-1, 1]) {
+    drawBrazier(ctx, B.X(sd * L * 0.4, W * 0.38), deckY + 0.1, B.Z(sd * L * 0.4, W * 0.38), 0.9 * ts * k, {
+      clanCol: CLAN_COLORS[1],
+      copper: true,
+      smoke: sd < 0,
+      addPt: true,
+    })
+    drawOrdaPennant(B, sd * L * 0.4, hallV + 0.5, 0.1 + hallH, 4.0 * ts * k, CLAN_COLORS[1], PAL.clayRed)
+  }
+
+  return deckY + hallH + 4.4 * ts * k
+}
+
+/** 6. Ногул-Гор: Каменотёсный двор и каменоломня бежево-охристого песчаника */
+function buildNogulQuarry(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 24, W / 15)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.3, {
+    base: PAL.stoneBeigeDark,
+    top: PAL.earthPacked,
+    buttress: PAL.stoneBeigeDark,
+  })
+
+  // Ступенчатый каменный уступ забоя (-v)
+  const stepCols = [PAL.stoneBeigeDark, PAL.stoneBeige, PAL.stoneBeigeLight]
+  for (let i = 0; i < 3; i++) {
+    const hT = (1.35 + i * 1.15) * ts * k
+    const sv = -W * 0.16 - i * (W * 0.1)
+    B.box(0, sv, 0.1, L * (0.86 - i * 0.1), hT, W * 0.18, stepCols[i])
+  }
+
+  // Деревянный подъёмный кран-ворот на уступе
+  const crU = -L * 0.22
+  const crV = W * 0.04
+  B.cyl(crU, crV, 0.1, 0.22 * k, 4.2 * ts * k, 6, PAL.timber)
+  const ch = ctx.chunkAt(B.X(crU, crV), B.Z(crU, crV))
+  drawTiltedCyl(ch.solid, B.P(crU, crV, 3.1 * ts * k), B.P(crU + 2.4 * k, crV + 0.6 * k, 4.4 * ts * k), 0.14 * k, 0.1 * k, 6, PAL.timberMid)
+  B.cyl(crU + 2.3 * k, crV + 0.55 * k, 1.5 * ts * k, 0.05, 2.8 * ts * k, 5, PAL.wattle)
+  B.box(crU + 2.3 * k, crV + 0.55 * k, 0.9 * ts * k, 1.1 * k, 0.85 * k, 1.0 * k, PAL.stoneBeigeLight)
+
+  // Штабеля вырубленных плит и блоков в переднем дворе (+v)
+  for (let st = 0; st < 3; st++) {
+    const su = -L * 0.26 + st * (L * 0.25)
+    for (let r = 0; r < (st === 1 ? 3 : 2); r++) {
+      B.box(su, W * 0.24, 0.1 + r * 0.68 * k, 2.2 * k, 0.62 * k, 1.45 * k, r % 2 === 0 ? PAL.stoneBeige : PAL.stoneBeigeLight)
+    }
+  }
+
+  // Навес камнетёсов и чан с водой для охлаждения резцов
+  drawLatticePergola(ctx, B, L * 0.26, -W * 0.02, 0.1, L * 0.34, W * 0.28, 2.6 * ts * k, {
+    postRows: 2,
+    postCols: 2,
+    slatSpacing: 0.7,
+  })
+  drawCisternBasin(ctx, B, -L * 0.36, W * 0.24, 0.06, 0.85 * k, 0.72 * k, 8, {
+    wallA: PAL.stoneBeigeDark,
+    wallB: PAL.stoneBeige,
+  })
+
+  return deckY + 4.8 * ts * k
+}
+
+/** 7. Закок-Дум (Белая Соль): тёплые соляные варницы и испарительные глиняные чаны с белой солью */
+function buildSaltWorks(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 32, W / 15)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.3)
+
+  // Тёплая печь-топка выварки рассола слева (-u) с медным выпарным чаном, огнём и дымом
+  const furU = -L * 0.34
+  const furV = -W * 0.08
+  B.box(furU, furV, 0.1, L * 0.2, 2.1 * ts * k, W * 0.56, PAL.clayRed)
+  B.box(furU, furV, 0.1 + 2.1 * ts * k, L * 0.22, 0.25, W * 0.6, PAL.clayDark)
+  // Топка и дымоход
+  B.glow(furU + L * 0.1 + 0.04, furV, 0.55 * k, 0.12, 0.9 * k, 1.35 * k, 0, true)
+  B.cyl(furU - L * 0.04, furV - W * 0.14, 0.1 + 2.2 * ts * k, 0.65 * k, 2.1 * ts * k, 8, PAL.clayDark, 0.45 * k)
+  ctx.smokeSrc.push([B.X(furU - L * 0.04, furV - W * 0.14), deckY + 2.5 + 4.3 * ts * k, B.Z(furU - L * 0.04, furV - W * 0.14)])
+  // Выпарной чрен (широкий медный чан на печи с белой пенной солью)
+  B.cyl(furU + L * 0.02, furV + W * 0.1, 0.1 + 2.25 * ts * k, 1.25 * k, 0.55 * k, 10, PAL.copperDark)
+  B.cyl(furU + L * 0.02, furV + W * 0.1, 0.62 * k + 2.25 * ts * k, 1.1 * k, 0.1, 10, PAL.saltWhite)
+
+  // Ряды тёплых глиняных испарительных чанов / варниц-корыт (3×2 в правой/средней зоне)
+  const cols = 3
+  const rows = 2
+  const areaU0 = -L * 0.16
+  const areaU1 = L * 0.28
+  const stepU = (areaU1 - areaU0) / cols
+  const stepV = (W * 0.76) / rows
+  const panL = stepU * 0.84
+  const panW = stepV * 0.82
+  for (let ic = 0; ic < cols; ic++) {
+    for (let ir = 0; ir < rows; ir++) {
+      const pu = areaU0 + (ic + 0.5) * stepU
+      const pv = -W * 0.38 + (ir + 0.5) * stepV
+      // Глиняные борта варницы-корыта
+      B.box(pu, pv, 0.1, panL, 0.52 * k, panW, (ic + ir) % 2 === 0 ? PAL.clay : PAL.clayRed)
+      // Заполнение: рассол в ближних к печи, искристая белая соль в остальных
+      const fillCol = ic === 0 && ir === 0 ? PAL.brine : (ic + ir) % 2 === 0 ? PAL.saltWhite : PAL.saltCrust
+      B.box(pu, pv, 0.58 * k, panL - 0.55 * k, 0.12, panW - 0.55 * k, fillCol)
+      if (ic > 0) {
+        // Небольшая гребёнка/горка сгребённой белой соли в углу корыта
+        B.cyl(pu + panL * 0.18, pv, 0.68 * k, 0.48 * k, 0.42 * k, 7, PAL.saltWhite, 0.06)
+      }
+    }
+  }
+
+  // Склад сгребённой соли: пирамидки соли, штабеля белых слитков-чеков и знамя Белой Соли справа (+u)
+  const stU = L * 0.38
+  B.cyl(stU, -W * 0.2, 0.1, 1.1 * k, 1.45 * k, 8, PAL.saltWhite, 0.08)
+  B.cyl(stU - 0.7 * k, W * 0.22, 0.1, 0.85 * k, 1.15 * k, 8, PAL.saltCrust, 0.08)
+  for (let r = 0; r < 2; r++) {
+    B.box(stU, W * 0.02, 0.1 + r * 0.48 * k, 1.5 * k, 0.42 * k, 1.1 * k, PAL.saltWhite)
+  }
+  drawOrdaPennant(B, L * 0.42, -W * 0.36, 0.1, 3.6 * ts * k, CLAN_COLORS[2], PAL.clayRed)
+
+  return deckY + 4.8 * ts * k
+}
+
+/** 8. Закок-Дум (Белая Соль): большой караванный весовой двор соляных слитков/чеков */
+function buildSaltWeighYard(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 36, W / 22)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.38)
+
+  const frontGndDy = Math.min(-0.45, B.gnd(0, W * 0.49) - deckY - 0.1)
+  drawStoneSteps(ctx, B, 0, W * 0.49, W * 0.41, frontGndDy, 0.12, Math.min(6.0, L * 0.2), true)
+
+  // Глиняная весовая палата с решётчатым навесом и доской западных договоров (-v)
+  const hallL = L * 0.8
+  const hallW = W * 0.32
+  const hallV = -W * 0.28
+  const hallH = 4.2 * ts * k
+  B.box(0, hallV, 0.1, hallL, hallH, hallW, PAL.clay)
+  B.box(0, hallV, 0.1 + hallH, hallL + 0.3, 0.32, hallW + 0.3, PAL.clayDark)
+  for (let i = -2; i <= 2; i++) {
+    const bu = (i / 2) * (hallL * 0.4)
+    B.box(bu, hallV + hallW * 0.5 + 0.08, 0.1 + hallH * 0.55, L * 0.09, 1.4 * ts * k, 0.1, CLAN_COLORS[2])
+    if (i % 2 === 0) B.glow(bu, hallV + hallW * 0.5 + 0.04, 1.5 * ts * k, 0.7 * k, 1.15 * k, 0.1, 0, i === 0)
+  }
+  drawLatticePergola(ctx, B, 0, hallV + hallW * 0.5 + W * 0.09, 0.1, hallL * 0.75, W * 0.16, 3.1 * ts * k, {
+    postRows: 2,
+    postCols: 4,
+    slatSpacing: 0.72,
+    reedAccent: true,
+  })
+
+  // Большие караванные весы на П-образных козлах (без крестообразной перекладины!) в центре двора
+  const scU = 0
+  const scV = W * 0.16
+  B.cyl(scU, scV, 0.1, 2.4 * k, 0.38 * k, 8, PAL.sandstoneDark)
+  // Две боковые стойки П-рамы и верхняя балка
+  for (const sd of [-1, 1]) {
+    B.box(scU + sd * 2.1 * k, scV, 0.48 * k, 0.26 * k, 3.3 * k, 0.26 * k, PAL.timber)
+  }
+  B.box(scU, scV, 3.7 * k, 4.6 * k, 0.26 * k, 0.3 * k, PAL.timberMid)
+  // Наклонённое коромысло весов (под углом 0.09 рад) на медной цепи + две чаши со слитками соли
+  const ch = ctx.chunkAt(B.X(scU, scV), B.Z(scU, scV))
+  const beamL = B.P(scU - 1.55 * k, scV, 2.68 * k)
+  const beamR = B.P(scU + 1.55 * k, scV, 2.96 * k)
+  drawTiltedCyl(ch.solid, B.P(scU, scV, 3.65 * k), B.P(scU, scV, 2.82 * k), 0.06 * k, 0.06 * k, 5, PAL.copperDark)
+  drawTiltedCyl(ch.solid, beamL, beamR, 0.09 * k, 0.09 * k, 6, PAL.copper)
+  // Левая чаша: белые соляные слитки; правая чаша: медные гири
+  drawTiltedCyl(ch.solid, beamL, B.P(scU - 1.55 * k, scV, 1.45 * k), 0.04 * k, 0.04 * k, 4, PAL.iron)
+  drawTiltedCyl(ch.solid, beamR, B.P(scU + 1.55 * k, scV, 1.72 * k), 0.04 * k, 0.04 * k, 4, PAL.iron)
+  B.cyl(scU - 1.55 * k, scV, 1.35 * k, 0.72 * k, 0.14 * k, 8, PAL.copperBright)
+  B.box(scU - 1.55 * k, scV, 1.49 * k, 0.8 * k, 0.42 * k, 0.65 * k, PAL.saltWhite)
+  B.cyl(scU + 1.55 * k, scV, 1.62 * k, 0.72 * k, 0.14 * k, 8, PAL.copperBright)
+  B.cyl(scU + 1.55 * k, scV, 1.76 * k, 0.32 * k, 0.45 * k, 6, PAL.copperDark)
+
+  // Штабеля соляных слитков-чеков, мешки трав и вьючный зверь по бокам
+  for (const sd of [-1, 1]) {
+    const su = sd * L * 0.3
+    for (let r = 0; r < 2; r++) {
+      B.box(su, W * 0.18, 0.1 + r * 0.45 * k, 2.0 * k, 0.4 * k, 1.2 * k, r % 2 === 0 ? PAL.saltWhite : PAL.saltCrust)
+    }
+    B.box(su, W * 0.32, 0.1, 1.3 * k, 0.55 * k, 0.9 * k, PAL.thatch, sd * 0.25)
+    drawBrazier(ctx, B.X(sd * L * 0.38, W * 0.38), deckY + 0.1, B.Z(sd * L * 0.38, W * 0.38), 0.88 * ts * k, {
+      clanCol: CLAN_COLORS[2],
+      copper: true,
+      smoke: false,
+      addPt: true,
+    })
+    drawOrdaPennant(B, sd * L * 0.38, hallV + 0.4, 0.1 + hallH, 3.8 * ts * k, CLAN_COLORS[2], PAL.scarlet)
+  }
+  drawPackBeast(B, -L * 0.18, W * 0.28, 0.1, PAL.hideLight, 0.3)
+
+  return deckY + hallH + 4.2 * ts * k
+}
+
+/** 9. Таргукмар (Длинный След): гигантские загоны вьючного скота, коней и волков + двусторонние дорожные столбы */
+function buildTargukmarCorrals(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 40, W / 24)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.32)
+
+  B.box(0, 0, 0, L * 0.94, 0.1, W * 0.92, PAL.earthPacked)
+  const frontGndDy = Math.min(-0.4, B.gnd(0, W * 0.49) - deckY - 0.1)
+  drawStoneSteps(ctx, B, 0, W * 0.49, W * 0.42, frontGndDy, 0.1, Math.min(6.0, L * 0.18), true)
+
+  // Пост Длинного Следа и палата счёта овса слева-сзади (-u, -v)
+  const lodgeU = -L * 0.29
+  const lodgeV = -W * 0.25
+  const lodgeL = L * 0.34
+  const lodgeW = W * 0.36
+  const lodgeH = 3.8 * ts * k
+  B.box(lodgeU, lodgeV, 0.1, lodgeL, lodgeH, lodgeW, PAL.clay)
+  B.box(lodgeU, lodgeV, 0.1 + lodgeH, lodgeL + 0.3, 0.32, lodgeW + 0.3, PAL.clayDark)
+  B.glow(lodgeU, lodgeV + lodgeW * 0.5 + 0.04, 1.3 * ts * k, 0.75 * k, 1.15 * k, 0.1, 0, true)
+  drawLatticePergola(ctx, B, lodgeU, lodgeV + lodgeW * 0.5 + W * 0.08, 0.1, lodgeL * 0.9, W * 0.14, 2.8 * ts * k, {
+    postRows: 2,
+    postCols: 3,
+    slatSpacing: 0.7,
+    reedAccent: true,
+  })
+  // Мешки овса у входа
+  for (let i = 0; i < 3; i++) {
+    B.box(lodgeU - lodgeL * 0.25 + i * 1.1 * k, W * 0.16, 0.1, 0.9 * k, 0.55 * k, 0.72 * k, PAL.thatch, i * 0.2)
+  }
+
+  // Большой загон вьючного скота и коней (+u и передняя часть)
+  const cMinU = -L * 0.06
+  const cMaxU = L * 0.45
+  const cTopV = -W * 0.43
+  const cMidV = -W * 0.02
+  const cBotV = W * 0.4
+  const cMidU = (cMinU + cMaxU) * 0.5
+
+  const fences: [number, number, number, number][] = [
+    [cMinU, cTopV, cMaxU, cTopV],
+    [cMaxU, cTopV, cMaxU, cBotV],
+    [cMinU, cTopV, cMinU, cBotV],
+    [cMinU, cMidV, cMaxU, cMidV],
+    [cMinU, cBotV, cMidU - 1.8 * k, cBotV],
+    [cMidU + 1.8 * k, cBotV, cMaxU, cBotV],
+    // Загон для овец/вьючных спереди-слева
+    [-L * 0.45, W * 0.05, -L * 0.08, W * 0.05],
+    [-L * 0.45, W * 0.05, -L * 0.45, cBotV],
+    [-L * 0.45, cBotV, -L * 0.22, cBotV],
+  ]
+  for (const [u0, v0, u1, v1] of fences) {
+    drawWattleFenceRun(ctx, B.X(u0, v0), B.Z(u0, v0), B.X(u1, v1), B.Z(u1, v1), 1.32)
+  }
+
+  // Навес в конском загоне и поилки
+  drawLatticePergola(ctx, B, cMidU, cMidV + W * 0.14, 0.1, (cMaxU - cMinU) * 0.72, W * 0.22, 2.55 * ts * k, {
+    postRows: 2,
+    postCols: 3,
+    slatSpacing: 0.75,
+    reedAccent: true,
+  })
+  drawWaterTrough(B, cMidU - 2.6 * k, cBotV - 1.8 * k, 0.1, 2.8 * k, 0.9 * k)
+  drawWaterTrough(B, -L * 0.26, cBotV - 1.8 * k, 0.1, 2.4 * k, 0.85 * k)
+  B.box(cMaxU - 1.8 * k, cBotV - 1.6 * k, 0.1, 1.8 * k, 1.0 * k, 1.2 * k, PAL.thatch)
+
+  // Вьючные звери, степные кони (без тюков) и стая волков в верхнем частокольном загоне (-v)
+  drawPackBeast(B, cMidU - 2.2 * k, cMidV + W * 0.22, 0.1, PAL.hideLight, 0.2, false)
+  drawPackBeast(B, cMidU + 2.4 * k, cMidV + W * 0.24, 0.1, PAL.hideDark, -0.5, false)
+  drawPackBeast(B, -L * 0.28, W * 0.22, 0.1, PAL.clayDark, 0.8, true)
+  drawSteppeWolf(B, cMidU - 3.0 * k, cTopV + W * 0.2, 0.1, PAL.wolfFur, 0.3)
+  drawSteppeWolf(B, cMidU + 0.5 * k, cTopV + W * 0.24, 0.1, PAL.clayDark, -0.9)
+  drawSteppeWolf(B, cMidU + 3.4 * k, cTopV + W * 0.18, 0.1, PAL.wolfFur, 2.1)
+
+  // Двусторонние дорожные столбы Длинного Следа по обе стороны входа (+v) и вымпел клана
+  for (const sd of [-1, 1]) {
+    drawTwoSidedSignpost(B, sd * L * 0.12, W * 0.43, 0.1, 3.4 * ts * k, CLAN_COLORS[3], sd * 0.14, 1.55 * k)
+    drawBrazier(ctx, B.X(sd * L * 0.19, W * 0.44), deckY + 0.1, B.Z(sd * L * 0.19, W * 0.44), 0.85 * ts * k, {
+      clanCol: CLAN_COLORS[3],
+      copper: true,
+      smoke: false,
+      addPt: true,
+    })
+  }
+  drawOrdaPennant(B, lodgeU + lodgeL * 0.36, lodgeV - lodgeW * 0.32, 0.1 + lodgeH, 3.8 * ts * k, CLAN_COLORS[3], PAL.scarlet)
+
+  return deckY + lodgeH + 4.2 * ts * k
+}
+
+/** 10. Дрогул-Ухт (Солёное Весло): скалистая пристань-слип с 5 сторожевыми лодками и причальной доской учёта улова/пошлин */
+function buildDrogulHarbor(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 34, W / 16)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.28, {
+    base: PAL.sandstoneDark,
+    top: PAL.timberMid,
+    buttress: PAL.stoneBeigeDark,
+  })
+
+  // Каменная набережная со стороны суши (-v) и наклонный деревянный слип-настил к гавани (+v)
+  B.box(0, -W * 0.32, 0.08, L * 0.94, 0.52 * k, W * 0.3, PAL.sandstone)
+  B.box(0, W * 0.12, 0.05, L * 0.92, 0.22 * k, W * 0.64, PAL.timberMid)
+  // Швартовые тумбы вдоль набережной
+  for (let i = -2; i <= 2; i++) {
+    B.cyl(i * (L * 0.19), -W * 0.17, 0.56 * k, 0.22 * k, 0.55 * k, 6, PAL.timber)
+  }
+
+  // ПЯТЬ СТОРОЖЕВЫХ ЛОДОК СОЛЁНОГО ВЕСЛА на 5 стапелях-слипах внутри пятна (u = -0.36..+0.36 * L)
+  const boatLen = Math.min(W * 0.56, 6.4 * k)
+  const boatWid = Math.min(L * 0.105, 1.38 * k)
+  for (let i = 0; i < 5; i++) {
+    const bu = -L * 0.34 + i * (L * 0.17)
+    const bv = W * 0.15
+    // Поперечные деревянные слипы-катки под килем каждой лодки
+    for (const rOff of [-0.22, 0.0, 0.22]) {
+      B.box(bu, bv + rOff * boatLen, 0.22 * k, boatWid * 1.25, 0.14 * k, 0.24 * k, PAL.timberLight)
+    }
+    drawOrdaBoat(ctx, B.X(bu, bv), deckY + 0.34 * k, B.Z(bu, bv), m.rot + Math.PI / 2, boatLen, boatWid, {
+      clanCol: CLAN_COLORS[4],
+      lantern: i === 0 || i === 2 || i === 4,
+      oars: true,
+    })
+  }
+
+  // Высокая ПРИЧАЛЬНАЯ ДОСКА УЧЁТА УЛОВА, ПОШЛИН И ПРОПАВШИХ (на набережной, -u/-v)
+  const brdU = -L * 0.3
+  const brdV = -W * 0.31
+  const brdW = Math.min(3.2 * k, L * 0.13)
+  for (const sd of [-1, 1]) {
+    B.cyl(brdU + sd * brdW * 0.44, brdV, 0.58 * k, 0.14 * k, 3.2 * ts * k, 6, PAL.timber)
+  }
+  B.box(brdU, brdV, 1.45 * ts * k, brdW, 1.45 * ts * k, 0.18 * k, PAL.boardPale)
+  // Козырёк от морского дождя и 4 строчки записей улова/пошлин + клановая полоса
+  B.box(brdU, brdV, 1.45 * ts * k + 1.45 * ts * k, brdW + 0.35 * k, 0.16 * k, 0.58 * k, PAL.clayRed)
+  B.box(brdU, brdV + 0.1, 2.55 * ts * k, brdW * 0.86, 0.16 * k, 0.04, CLAN_COLORS[4])
+  for (let row = 0; row < 4; row++) {
+    B.box(brdU, brdV + 0.1, (1.65 + row * 0.22) * ts * k, brdW * 0.78, 0.08 * k, 0.04, PAL.charcoal)
+  }
+
+  // Сушильные козлы рыбы, бочки и портовая жаровня на набережной
+  drawFishDryingRack(ctx, B.X(L * 0.28, -W * 0.31), deckY + 0.58 * k, B.Z(L * 0.28, -W * 0.31), m.rot, 0.85 * k)
+  for (let b = 0; b < 3; b++) {
+    B.cyl(-L * 0.08 + b * 0.82 * k, -W * 0.32, 0.58 * k, 0.3 * k, 0.75 * k, 8, PAL.timberLight)
+  }
+  drawBrazier(ctx, B.X(L * 0.08, -W * 0.3), deckY + 0.58 * k, B.Z(L * 0.08, -W * 0.3), 0.9 * ts * k, {
+    clanCol: CLAN_COLORS[4],
+    copper: true,
+    smoke: true,
+    addPt: true,
+  })
+
+  return deckY + 3.8 * ts * k
+}
+
+/** 11. Ногаг-Гор: соляные склады, лодочные сараи и солончаковые причалы */
+function buildSaltQuay(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 30, W / 13)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.25)
+
+  // Деревянный причальный настил (+v) и соляной склад-лодочный сарай (-u)
+  B.box(0, W * 0.16, 0.05, L * 0.92, 0.24 * k, W * 0.56, PAL.timberMid)
+  const shL = L * 0.42
+  const shW = W * 0.48
+  const shH = 3.1 * ts * k
+  B.box(-L * 0.23, -W * 0.14, 0.1, shL, shH, shW, PAL.clay)
+  B.box(-L * 0.23, -W * 0.14, 0.1 + shH, shL + 0.28, 0.28, shW + 0.28, PAL.clayDark)
+  // Неглубокое испарительное корыто соли, соляные конусы и грузовая лодка на слипе справа (+u)
+  B.box(L * 0.22, -W * 0.18, 0.1, L * 0.34, 0.38 * k, W * 0.38, PAL.clayRed)
+  B.box(L * 0.22, -W * 0.18, 0.44 * k, L * 0.29, 0.1, W * 0.31, PAL.saltWhite)
+  B.cyl(L * 0.04, W * 0.22, 0.24 * k, 0.72 * k, 0.95 * k, 8, PAL.saltWhite, 0.08)
+  drawOrdaBoat(ctx, B.X(L * 0.24, W * 0.22), deckY + 0.3 * k, B.Z(L * 0.24, W * 0.22), m.rot, Math.min(L * 0.36, 5.8 * k), Math.min(W * 0.3, 1.55 * k), {
+    clanCol: CLAN_COLORS[2],
+    lantern: true,
+  })
+  drawOrdaPennant(B, -L * 0.4, -W * 0.32, 0.1 + shH, 3.2 * ts * k, CLAN_COLORS[2], PAL.clayRed)
+
+  return deckY + shH + 3.4 * ts * k
+}
+
+/** 12. Закар-Ухт: береговой дозорный мысовой форт каменщиков Ногул-Гора с наклонными контрфорсами и сигнальной башней */
+function buildCapeFort(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 44, W / 34)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.44, {
+    base: PAL.stoneBeigeDark,
+    top: PAL.stoneBeige,
+    buttress: PAL.stoneBeigeDark,
+  })
+
+  const wallH = 3.6 * ts
+  const gateW = Math.min(4.2, L * 0.16)
+  const segL = Math.max(1.0, L * 0.44 - gateW * 0.5)
+
+  // Внешние стены форта из бежевого камня Ногул-Гора и красной глины
+  B.box(0, -W * 0.41, 0.1, L * 0.88, wallH, 1.25 * k, PAL.stoneBeige)
+  for (const sd of [-1, 1]) {
+    B.box(sd * L * 0.44, 0, 0.1, 1.25 * k, wallH, W * 0.82, PAL.stoneBeige)
+    B.box(sd * (gateW * 0.5 + segL * 0.5), W * 0.41, 0.1, segL, wallH, 1.25 * k, PAL.stoneBeige)
+    B.box(sd * (gateW * 0.5 + 0.65 * k), W * 0.41, 0.1, 1.6 * k, wallH + 0.9, 1.7 * k, PAL.stoneBeigeDark)
+    // Мощные ступенчатые наклонные контрфорсы по углам и флангам форта (внутри пятна L*0.48 × W*0.48!)
+    for (const sv of [-W * 0.25, 0, W * 0.25]) {
+      B.box(sd * (L * 0.44 + 0.8 * k), sv, 0.1, 1.15 * k, wallH * 0.72, 0.85 * k, PAL.stoneBeigeDark)
+      B.box(sd * (L * 0.44 + 1.25 * k), sv, 0.1, 0.65 * k, wallH * 0.42, 0.85 * k, PAL.clayDark)
+    }
+  }
+  for (const su of [-L * 0.28, 0, L * 0.28]) {
+    B.box(su, -W * 0.41 - 0.8 * k, 0.1, 0.85 * k, wallH * 0.72, 1.15 * k, PAL.stoneBeigeDark)
+    B.box(su, -W * 0.41 - 1.25 * k, 0.1, 0.85 * k, wallH * 0.42, 0.65 * k, PAL.clayDark)
+  }
+
+  const frontGndDy = Math.min(-0.45, B.gnd(0, W * 0.49) - deckY - 0.1)
+  drawStoneSteps(ctx, B, 0, W * 0.49, W * 0.41, frontGndDy, 0.1, Math.min(4.8, gateW + 0.8), true)
+
+  // Высокая дозорная сигнальная башня в тылу (-v) и караульный корпус
+  const twU = -L * 0.18
+  const twV = -W * 0.16
+  const twS = 5.4 * ts * k
+  const twH = 9.2 * ts
+  B.box(twU, twV, 0.1, twS, twH * 0.55, twS, PAL.stoneBeigeDark)
+  B.box(twU, twV, 0.1 + twH * 0.55, twS * 0.86, twH * 0.45, twS * 0.86, PAL.clayRed)
+  B.box(twU, twV, 0.1 + twH, twS * 0.96, 0.35, twS * 0.96, PAL.stoneBeigeDark)
+  B.glow(twU, twV + twS * 0.42 + 0.04, 0.1 + twH * 0.74, 0.6, 1.2, 0.1, 0, true)
+  drawBrazier(ctx, B.X(twU, twV), deckY + 0.45 + twH, B.Z(twU, twV), 1.2 * ts, {
+    copper: true,
+    smoke: true,
+    addPt: true,
+    baseSink: 0.05,
+  })
+  drawOrdaPennant(B, twU + twS * 0.36, twV + twS * 0.36, 0.45 + twH, 4.2 * ts, CLAN_COLORS[1], PAL.scarlet)
+
+  // Казарменный корпус вахты Ногул-Гора и каменная дождевая цистерна во дворе
+  B.box(L * 0.18, -W * 0.18, 0.1, L * 0.36, 3.6 * ts, W * 0.28, PAL.stoneBeige)
+  B.box(L * 0.18, -W * 0.18, 0.1 + 3.6 * ts, L * 0.38, 0.32, W * 0.3, PAL.clayDark)
+  drawCisternBasin(ctx, B, L * 0.14, W * 0.16, 0.08, Math.min(L * 0.11, W * 0.14), 1.2 * ts, 8, {
+    wallA: PAL.stoneBeige,
+    wallB: PAL.stoneBeigeLight,
+    base: PAL.stoneBeigeDark,
+  })
+  drawWeaponRack(ctx, B, -L * 0.2, W * 0.16, 0.1)
+
+  return deckY + 0.45 + twH + 4.4 * ts
+}
+
+/** 13. Каргаг-Дум: застава переправы через горную реку и деревянные речные садки */
+function buildRiverCrossing(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 22, W / 14)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.28)
+
+  // Сторожевой домик брода (-u) с перголой и двусторонним указателем
+  const hH = 3.2 * ts * k
+  B.box(-L * 0.22, -W * 0.1, 0.1, L * 0.38, hH, W * 0.56, PAL.clay)
+  B.box(-L * 0.22, -W * 0.1, 0.1 + hH, L * 0.41, 0.28, W * 0.6, PAL.clayDark)
+  B.glow(-L * 0.22, -W * 0.1 + W * 0.28 + 0.04, 1.1 * ts * k, 0.65 * k, 1.0 * k, 0.1, 0, true)
+  drawTwoSidedSignpost(B, -L * 0.38, W * 0.3, 0.1, 2.8 * ts * k, PAL.scarlet, 0, 1.25 * k)
+
+  // Речной садок (окружённый водой деревянный короб-садок + мосток) справа (+u)
+  B.box(L * 0.22, 0.1, 0.1, L * 0.36, 0.52 * k, W * 0.62, PAL.timber)
+  B.box(L * 0.22, 0.1, 0.56 * k, L * 0.3, 0.1, W * 0.5, PAL.water)
+  for (const pv of [-W * 0.14, W * 0.16]) {
+    B.box(L * 0.22, pv, 0.68 * k, L * 0.34, 0.14 * k, 0.48 * k, PAL.timberLight)
+  }
+  drawFishDryingRack(ctx, B.X(L * 0.22, -W * 0.32), deckY + 0.1, B.Z(L * 0.22, -W * 0.32), m.rot, 0.72 * k)
+
+  return deckY + hH + 2.8 * ts * k
+}
+
+/** 13б. Таргург-Зок: постовой разъезд и дозорная коновязь у тракта */
+function buildRoadPost(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 22, W / 14)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.28)
+
+  const hH = 3.3 * ts * k
+  B.box(-L * 0.2, -W * 0.14, 0.1, L * 0.42, hH, W * 0.48, PAL.clayRed)
+  B.box(-L * 0.2, -W * 0.14, 0.1 + hH, L * 0.45, 0.28, W * 0.52, PAL.clayDark)
+  B.glow(-L * 0.2, -W * 0.14 + W * 0.24 + 0.04, 1.1 * ts * k, 0.65 * k, 1.0 * k, 0.1, 0, true)
+  drawLatticePergola(ctx, B, L * 0.22, -W * 0.08, 0.1, L * 0.36, W * 0.46, 2.5 * ts * k, {
+    postRows: 2,
+    postCols: 2,
+    slatSpacing: 0.7,
+    reedAccent: true,
+  })
+  drawWaterTrough(B, L * 0.22, W * 0.24, 0.1, 2.2 * k, 0.78 * k)
+  drawPackBeast(B, L * 0.18, -W * 0.04, 0.1, PAL.hideLight, 0.25, false)
+  drawTwoSidedSignpost(B, -L * 0.34, W * 0.32, 0.1, 2.9 * ts * k, CLAN_COLORS[3], 0, 1.3 * k)
+  drawBrazier(ctx, B.X(0, W * 0.32), deckY + 0.1, B.Z(0, W * 0.32), 0.8 * ts * k, {
+    copper: true,
+    smoke: false,
+    addPt: true,
+  })
+
+  return deckY + hH + 2.8 * ts * k
+}
+
+/** 14. Таргург-Зок и Вугук: крытые соляно-мясные и трактовые склады с перголой и указателем */
+function buildSupplyDepot(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 28, W / 13)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.3)
+
+  const hH = 3.4 * ts * k
+  for (const sd of [-1, 1]) {
+    B.box(sd * L * 0.28, -W * 0.08, 0.1, L * 0.3, hH, W * 0.56, sd < 0 ? PAL.clay : PAL.clayWarm)
+    B.box(sd * L * 0.28, -W * 0.08, 0.1 + hH, L * 0.33, 0.28, W * 0.6, PAL.clayDark)
+  }
+  drawLatticePergola(ctx, B, 0, -W * 0.04, 0.1, L * 0.24, W * 0.52, hH * 0.9, {
+    postRows: 2,
+    postCols: 2,
+    slatSpacing: 0.7,
+    reedAccent: true,
+  })
+  B.box(0, W * 0.1, 0.1, 1.5 * k, 0.55 * k, 1.0 * k, PAL.saltWhite)
+  B.box(-L * 0.06, -W * 0.2, 0.1, 1.3 * k, 0.65 * k, 0.9 * k, PAL.thatch)
+  drawTwoSidedSignpost(B, L * 0.08, W * 0.34, 0.1, 2.9 * ts * k, CLAN_COLORS[0], 0, 1.3 * k)
+
+  return deckY + hH + 2.6 * ts * k
+}
+
+/** 15. Торговая / гаванная палата счёта малых городов и портов */
+function buildTradeCourt(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const ts = townScaleOf(ctx.N)
+  const L = m.L
+  const W = m.W
+  const k = Math.min(1, L / 34, W / 20)
+  const n = m.name.toLowerCase()
+  const clanCol = /гаван/.test(n) ? CLAN_COLORS[4] : /соля|берегов/.test(n) ? CLAN_COLORS[2] : CLAN_COLORS[0]
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.34)
+
+  const frontGndDy = Math.min(-0.4, B.gnd(0, W * 0.49) - deckY - 0.1)
+  drawStoneSteps(ctx, B, 0, W * 0.49, W * 0.41, frontGndDy, 0.1, Math.min(5.2, L * 0.2), true)
+
+  const hH = 4.0 * ts * k
+  B.box(0, -W * 0.24, 0.1, L * 0.78, hH, W * 0.36, PAL.clay)
+  B.box(0, -W * 0.24, 0.1 + hH, L * 0.81, 0.3, W * 0.39, PAL.clayDark)
+  drawLatticePergola(ctx, B, 0, W * 0.08, 0.1, L * 0.74, W * 0.24, 3.1 * ts * k, {
+    postRows: 2,
+    postCols: 4,
+    slatSpacing: 0.75,
+    reedAccent: true,
+  })
+  // Камень счёта с медной чашей и двусторонний клановый столб
+  B.cyl(0, W * 0.18, 0.1, 1.2 * k, 0.8 * k, 8, PAL.sandstone)
+  B.cyl(0, W * 0.18, 0.9 * k, 0.38 * k, 0.32 * k, 8, PAL.copper, 0.56 * k)
+  drawTwoSidedSignpost(B, -L * 0.32, W * 0.36, 0.1, 2.9 * ts * k, clanCol, 0, 1.3 * k)
+  drawOrdaPennant(B, L * 0.34, -W * 0.24, 0.1 + hH, 3.4 * ts * k, clanCol, PAL.scarlet)
+
+  return deckY + hH + 3.6 * ts * k
+}
+
+/** 16. Святилище Уктулалана с древней каменной мерильной чашей в центре круга стел (Ругхук-Гор, Угрул-Зок, Таргош — БЕЗ крестов!) */
+function buildAncientBowlShrine(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const L = m.L
+  const W = m.W
+  const s = Math.min(L / 26, W / 17)
+  const { B, deckY } = buildClayPlinth(ctx, m, L * 0.48, W * 0.48, 0.36, {
+    base: PAL.sandstoneDark,
+    top: PAL.earthPacked,
+    buttress: PAL.clayDark,
+  })
+
+  const ringR = Math.min(L * 0.39, W * 0.4)
+  const ringV = -W * 0.02
+  B.cyl(0, ringV, 0.05, ringR + 0.5 * s, 0.22 * s, 14, PAL.sandstoneDark)
+  B.cyl(0, ringV, 0.27 * s, ringR - 0.1 * s, 0.14 * s, 14, PAL.stoneBeige)
+
+  const frontGndDy = Math.min(-0.4, B.gnd(0, W * 0.49) - deckY - 0.1)
+  drawStoneSteps(ctx, B, 0, W * 0.49, ringV + ringR - 0.3 * s, frontGndDy, 0.4 * s, Math.min(4.6, L * 0.22), true)
+
+  // Кольцо резных каменных стел красного и бежевого песчаника (7–9 шт., вход со стороны +v открыт, БЕЗ крестов!)
+  const nStelae = s < 0.7 ? 7 : 9
+  let maxSteleTop = 3.8 * s
+  for (let i = 0; i < nStelae; i++) {
+    const a = Math.PI * 0.72 + (i / (nStelae - 1)) * Math.PI * 1.56
+    const su = Math.cos(a) * (ringR - 0.3 * s)
+    const sv = ringV + Math.sin(a) * (ringR - 0.3 * s)
+    const rearFactor = Math.max(0, -Math.sin(a))
+    const stH = (2.8 + rearFactor * 1.6 + (i % 2) * 0.45) * s
+    const stW = 0.95 * s
+    const stD = 0.6 * s
+    const col = i % 2 === 0 ? PAL.sandstone : PAL.stoneBeige
+    B.box(su, sv, 0.4 * s, stW + 0.24 * s, 0.38 * s, stD + 0.24 * s, PAL.sandstoneDark, a)
+    B.box(su, sv, 0.78 * s, stW, stH, stD, col, a)
+    B.box(su, sv, 0.78 * s + stH * 0.52, stW + 0.1 * s, 0.14 * s, stD + 0.1 * s, PAL.copperDark, a)
+    B.cyl(su, sv, 0.78 * s + stH, stW * 0.32, 0.48 * s, 6, PAL.sandstoneLight, 0.06 * s)
+    if (0.78 * s + stH + 0.5 * s > maxSteleTop) maxSteleTop = 0.78 * s + stH + 0.5 * s
+
+    if (i % 2 === 0) {
+      const fu = su - Math.cos(a) * (stD * 0.6 + 0.18 * s)
+      const fv = sv - Math.sin(a) * (stD * 0.6 + 0.18 * s)
+      B.box(fu, fv, 1.8 * s, 0.14 * s, 0.35 * s, 0.14 * s, PAL.iron, a)
+      B.glow(fu, fv, 2.15 * s, 0.28 * s, 0.38 * s, 0.28 * s, a, true)
+    }
+  }
+
+  // ДРЕВНЯЯ КАМЕННАЯ МЕРИЛЬНАЯ ЧАША В ЦЕНТРЕ СВЯЩЕННОГО КРУГА
+  const altV = ringV - 0.25 * s
+  const pedR = Math.min(2.6 * s, ringR * 0.42)
+  B.cyl(0, altV, 0.41 * s, pedR, 0.36 * s, 10, PAL.stoneBeigeDark)
+  B.cyl(0, altV, 0.77 * s, pedR * 0.72, 0.36 * s, 10, PAL.stoneBeige)
+  // Выточенная из камня широкая мерильная чаша воды с медным мерным ободом
+  const bowlR = Math.max(0.75 * s, pedR * 0.68)
+  const bowlH = 1.05 * s
+  drawCisternBasin(ctx, B, 0, altV, 1.13 * s, bowlR, bowlH, 10, {
+    base: PAL.stoneBeigeDark,
+    wallA: PAL.stoneBeige,
+    wallB: PAL.stoneBeigeLight,
+    inner: PAL.stoneBeigeDark,
+    cap: PAL.copper,
+    corner: PAL.sandstoneDark,
+  })
+
+  // Малые солнечные жаровни по краям алтаря и масштабированная арка-рога сзади (при s >= 0.52)
+  for (const sd of [-1, 1]) {
+    drawBrazier(ctx, B.X(sd * (pedR + 0.9 * s), altV + 0.6 * s), deckY + 0.41 * s, B.Z(sd * (pedR + 0.9 * s), altV + 0.6 * s), 0.78 * s, {
+      copper: true,
+      smoke: true,
+      addPt: true,
+    })
+  }
+  let archTop = maxSteleTop
+  if (s >= 0.52) {
+    const archSpan = Math.min(6.4 * s, ringR * 0.96)
+    archTop = drawHornAndSolarArch(ctx, B, 0, altV - pedR * 0.78, 0.77 * s, archSpan, 4.6 * s)
+  }
+
+  return deckY + Math.max(maxSteleTop, archTop) + 0.6 * s
+}
+
 export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): number | null {
   if (ctx.style !== 'orda' && slugOfSeed(ctx.seedName) !== 'rughulzok') return null
   const hit = matchMonKey(m.name || '')
   if (!hit) return null
+  const n = (m.name || '').toLowerCase()
   switch (hit.key) {
     case 'assembly':
       return buildAssemblyCourt(ctx, m)
@@ -1009,6 +1941,48 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
       return buildBarracksAndPens(ctx, m)
     case 'citadel':
       return buildCitadelCisterns(ctx, m)
+    case 'stone_cisterns':
+      return buildNogulCisternsPlaza(ctx, m)
+    case 'quarry':
+      return buildNogulQuarry(ctx, m)
+    case 'salt_pans':
+      return buildSaltWorks(ctx, m)
+    case 'salt_weigh':
+      return buildSaltWeighYard(ctx, m)
+    case 'targukmar_pens':
+      return buildTargukmarCorrals(ctx, m)
+    case 'drogul_harbor':
+      return ctx.hasWater || slugOfSeed(ctx.seedName) === 'droguluht' ? buildDrogulHarbor(ctx, m) : null
+    case 'salt_quay':
+      return buildSaltQuay(ctx, m)
+    case 'cape_fort':
+      return buildCapeFort(ctx, m)
+    case 'river_crossing':
+      return buildRiverCrossing(ctx, m)
+    case 'road_post':
+      return buildRoadPost(ctx, m)
+    case 'supply_depot':
+      return buildSupplyDepot(ctx, m)
+    case 'trade_court':
+      return buildTradeCourt(ctx, m)
+    case 'stone_bowl_shrine':
+      return buildAncientBowlShrine(ctx, m)
+    case 'clan_barracks':
+      if (/сухого камня/.test(n)) {
+        return buildBarracksAndPens(ctx, m, {
+          clanCol: CLAN_COLORS[1],
+          wallA: PAL.stoneBeige,
+          wallB: PAL.stoneBeigeLight,
+          towerBase: PAL.stoneBeigeDark,
+        })
+      }
+      if (/белой соли/.test(n)) {
+        return buildBarracksAndPens(ctx, m, { clanCol: CLAN_COLORS[2], addSalt: true })
+      }
+      if (/волчьего/.test(n)) {
+        return buildBarracksAndPens(ctx, m, { clanCol: CLAN_COLORS[3], addWolves: true, addSignposts: true })
+      }
+      return buildBarracksAndPens(ctx, m, { clanCol: CLAN_COLORS[4], addFish: true })
   }
 }
 
@@ -1057,17 +2031,18 @@ function isRectClear(
 
 /** 1. Степные жаровни и костровища на каменных подставках на площадях, подходах и склонах */
 function buildSteppeFires(ctx: CityCustomCtx, placed: P2[], glowCap: number, R: () => number): void {
+  const minDist = ctx.N < 80 ? 7.0 : 9.5
   const tryFire = (x: number, z: number, kind: 'brazier' | 'bonfire', clanIdx: number, smoke: boolean): boolean => {
     if (ctx.glows.length >= glowCap) return false
     if (!isRectClear(ctx, x, z, 0, kind === 'bonfire' ? 1.4 : 0.7, kind === 'bonfire' ? 1.4 : 0.7, 0.35)) return false
-    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 9.5)) return false
+    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < minDist)) return false
     placed.push([x, z])
     const y = ctx.heightAt(x, z)
     if (kind === 'bonfire') {
-      drawSteppeBonfire(ctx, x, y, z, 1.05, smoke)
+      drawSteppeBonfire(ctx, x, y, z, ctx.N < 80 ? 0.92 : 1.05, smoke)
       ctx.blockProp(x, z, 1.45)
     } else {
-      drawBrazier(ctx, x, y, z, 0.92, {
+      drawBrazier(ctx, x, y, z, ctx.N < 80 ? 0.82 : 0.92, {
         clanCol: CLAN_COLORS[clanIdx % CLAN_COLORS.length],
         copper: clanIdx % 2 === 0,
         smoke,
@@ -1082,7 +2057,7 @@ function buildSteppeFires(ctx: CityCustomCtx, placed: P2[], glowCap: number, R: 
   ctx.squares.forEach((sq, si) => {
     const [cx, cz] = ctx.centerOf(sq)
     const rad = Math.sqrt(Math.abs(ctx.areaOf(sq))) * 0.4
-    if (rad < 4) return
+    if (rad < 3.5) return
     for (let i = 0; i < sq.length && ctx.glows.length < glowCap; i += 2) {
       const p = sq[i]
       const px = p[0] + (cx - p[0]) * 0.14
@@ -1111,11 +2086,11 @@ function buildSteppeFires(ctx: CityCustomCtx, placed: P2[], glowCap: number, R: 
     }
   }
 
-  // Вдоль дорог и по террасам склонов для ночного мерцания огней Красного Клыка
-  const roadStep = ctx.mobile ? 38 : 26
+  // Вдоль дорог и по террасам склонов для ночного мерцания огней Орды
+  const roadStep = ctx.mobile ? 38 : ctx.N < 80 ? 22 : 26
   let count = 0
   for (const rd of ctx.roads) {
-    let acc = 12
+    let acc = 10
     for (let i = 1; i < rd.r.length && ctx.glows.length < glowCap; i++) {
       const a = rd.r[i - 1]
       const b = rd.r[i]
@@ -1135,12 +2110,12 @@ function buildSteppeFires(ctx: CityCustomCtx, placed: P2[], glowCap: number, R: 
     }
   }
 
-  // Дополнительные дозорные костровища на открытых уступах склонов вокруг города
-  const maxSlopeFires = ctx.mobile ? 6 : 12
+  // Дополнительные костровища на открытых уступах и в деревнях
+  const maxSlopeFires = ctx.mobile ? (ctx.N < 80 ? 3 : 6) : ctx.N < 80 ? 5 : 12
   let slopeCount = 0
   for (let attempt = 0; attempt < 260 && slopeCount < maxSlopeFires && ctx.glows.length < glowCap; attempt++) {
     const a = R() * Math.PI * 2
-    const rad = ctx.radius * (0.35 + R() * 0.85)
+    const rad = ctx.radius * (0.25 + R() * 0.85)
     const fx = ctx.center[0] + Math.cos(a) * rad
     const fz = ctx.center[1] + Math.sin(a) * rad
     if (tryFire(fx, fz, slopeCount % 3 === 0 ? 'bonfire' : 'brazier', slopeCount, slopeCount % 3 === 0)) {
@@ -1149,18 +2124,20 @@ function buildSteppeFires(ctx: CityCustomCtx, placed: P2[], glowCap: number, R: 
   }
 }
 
-/** 2. Малые глиняные водосборные чаны и решётчатые навесы на свободных дворах и уступах (gridAt === 0) */
+/** 2. Глиняные дождевые чаши/колодцы, водосборные чаны и решётчатые навесы на дворах (gridAt === 0) */
 function buildYardVatsAndPergolas(ctx: CityCustomCtx, placed: P2[], glowCap: number, R: () => number): void {
-  const maxPergolas = ctx.mobile ? 6 : 12
+  const small = ctx.N < 80
+  const maxPergolas = ctx.mobile ? (small ? 3 : 6) : small ? 5 : 12
+  const minSepPerg = small ? 11 : 16
   let pergCount = 0
   for (let attempt = 0; attempt < 360 && pergCount < maxPergolas; attempt++) {
     const a = R() * Math.PI * 2
-    const rad = ctx.radius * (0.18 + R() * 0.92)
+    const rad = ctx.radius * (0.16 + R() * 0.9)
     const x = ctx.center[0] + Math.cos(a) * rad
     const z = ctx.center[1] + Math.sin(a) * rad
     const rot = R() * Math.PI
-    if (!isRectClear(ctx, x, z, rot, 2.5, 2.0, 1.2)) continue
-    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 16)) continue
+    if (!isRectClear(ctx, x, z, rot, 2.5, 2.0, 1.1)) continue
+    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < minSepPerg)) continue
     placed.push([x, z])
     pergCount++
 
@@ -1173,7 +2150,6 @@ function buildYardVatsAndPergolas(ctx: CityCustomCtx, placed: P2[], glowCap: num
       reedAccent: pergCount % 2 === 0,
       sinkToGround: true,
     })
-    // Глиняный водосборный чан с тёмно-бирюзовой водой под навесом + глиняный кувшин
     drawCisternBasin(ctx, F, -0.75, 0, 0, 0.95, 0.95, 8)
     F.cyl(0.95, 0.3, 0, 0.32, 0.72, 8, PAL.clayWarm, 0.2)
     F.cyl(0.95, -0.4, 0, 0.26, 0.56, 8, PAL.clayRed, 0.16)
@@ -1187,63 +2163,83 @@ function buildYardVatsAndPergolas(ctx: CityCustomCtx, placed: P2[], glowCap: num
     ctx.blockProp(x, z, 2.2)
   }
 
-  // Малые одиночные глиняные водосборные чаны в нишах улиц и на склонах
-  const maxSoloVats = ctx.mobile ? 7 : 15
+  // Глиняные дождевые чаши/колодцы на площадях и свободных дворах
+  const maxSoloVats = ctx.mobile ? (small ? 4 : 7) : small ? 7 : 15
   let vatCount = 0
+  for (const sq of ctx.squares) {
+    if (vatCount >= maxSoloVats) break
+    const [cx, cz] = ctx.centerOf(sq)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + 0.3
+      const wx = cx + Math.cos(a) * 3.8
+      const wz = cz + Math.sin(a) * 3.8
+      if (!isRectClear(ctx, wx, wz, 0, 1.25, 1.25, 0.5)) continue
+      if (placed.some((p) => Math.hypot(p[0] - wx, p[1] - wz) < 8)) continue
+      placed.push([wx, wz])
+      vatCount++
+      drawRainBowlWell(ctx, wx, ctx.heightAt(wx, wz), wz, 0.95, CLAN_COLORS[vatCount % CLAN_COLORS.length])
+      ctx.blockProp(wx, wz, 1.15)
+      break
+    }
+  }
   for (let attempt = 0; attempt < 320 && vatCount < maxSoloVats; attempt++) {
     const a = R() * Math.PI * 2
     const rad = ctx.radius * (0.15 + R() * 1.0)
     const x = ctx.center[0] + Math.cos(a) * rad
     const z = ctx.center[1] + Math.sin(a) * rad
-    if (!isRectClear(ctx, x, z, 0, 1.2, 1.2, 0.6)) continue
-    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 11)) continue
+    if (!isRectClear(ctx, x, z, 0, 1.25, 1.25, 0.6)) continue
+    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < (small ? 8.5 : 11))) continue
     placed.push([x, z])
     vatCount++
 
     const y = ctx.heightAt(x, z)
-    const F = makeFrame(ctx, x, y, z, R() * Math.PI)
-    drawCisternBasin(ctx, F, 0, 0, 0, 0.85, 0.88, 8)
-    ctx.blockProp(x, z, 1.05)
+    if (vatCount % 2 === 0) {
+      drawRainBowlWell(ctx, x, y, z, 0.92, CLAN_COLORS[vatCount % CLAN_COLORS.length])
+    } else {
+      const F = makeFrame(ctx, x, y, z, R() * Math.PI)
+      drawCisternBasin(ctx, F, 0, 0, 0, 0.85, 0.88, 8)
+    }
+    ctx.blockProp(x, z, 1.1)
   }
 }
 
-/** 3. Небольшие загоны-плетни и вьючные стойла в посадной части и на внешних склонах (gridAt === 0) */
+/** 3. Малые загоны овец и вьючных животных на окраинах и в деревнях (gridAt === 0) */
 function buildSuburbPens(ctx: CityCustomCtx, placed: P2[], R: () => number): void {
-  const maxPens = ctx.mobile ? 5 : 10
+  const small = ctx.N < 120
+  const maxPens = ctx.mobile ? (small ? 3 : 5) : small ? 5 : 10
+  const halfL = small ? 2.2 : 2.8
+  const halfW = small ? 1.65 : 2.1
+  const minSep = small ? 13 : 22
   let penCount = 0
 
   for (let attempt = 0; attempt < 420 && penCount < maxPens; attempt++) {
     const a = R() * Math.PI * 2
-    const rad = ctx.radius * (0.58 + R() * 0.72)
+    const rad = ctx.radius * (small ? 0.32 + R() * 0.72 : 0.58 + R() * 0.72)
     const x = ctx.center[0] + Math.cos(a) * rad
     const z = ctx.center[1] + Math.sin(a) * rad
     const rot = R() * Math.PI
-    const halfL = 2.8
-    const halfW = 2.1
-    if (!isRectClear(ctx, x, z, rot, halfL, halfW, 1.3)) continue
-    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 22)) continue
+    if (!isRectClear(ctx, x, z, rot, halfL, halfW, 1.2)) continue
+    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < minSep)) continue
     placed.push([x, z])
     penCount++
 
     const y = ctx.heightAt(x, z)
     const F = makeFrame(ctx, x, y, z, rot)
-    const uL = halfL - 0.3
-    const vW = halfW - 0.3
+    const uL = halfL - 0.25
+    const vW = halfW - 0.25
 
-    // Плетеная ограда с открытым входом со стороны +v
     const segs: [number, number, number, number][] = [
       [-uL, -vW, uL, -vW],
       [-uL, -vW, -uL, vW],
       [uL, -vW, uL, vW],
-      [-uL, vW, -0.75, vW],
-      [0.75, vW, uL, vW],
+      [-uL, vW, -0.65, vW],
+      [0.65, vW, uL, vW],
     ]
     for (const [u0, v0, u1, v1] of segs) {
-      drawWattleFenceRun(ctx, F.X(u0, v0), F.Z(u0, v0), F.X(u1, v1), F.Z(u1, v1), 1.15)
+      drawWattleFenceRun(ctx, F.X(u0, v0), F.Z(u0, v0), F.X(u1, v1), F.Z(u1, v1), 1.1)
     }
 
-    // Небольшое решётчатое вьючное стойло-навес у задней стены загона
-    drawLatticePergola(ctx, F, -uL * 0.32, -vW * 0.35, 0, 2.7, 1.8, 2.25, {
+    drawLatticePergola(ctx, F, -uL * 0.32, -vW * 0.35, 0, halfL * 0.9, halfW * 0.85, 2.15, {
       postRows: 2,
       postCols: 2,
       slatSpacing: 0.65,
@@ -1251,13 +2247,108 @@ function buildSuburbPens(ctx: CityCustomCtx, placed: P2[], R: () => number): voi
       sinkToGround: true,
     })
 
-    // Поильное корыто, мешок корма и вьючный зверь (или тюки)
-    drawWaterTrough(F, uL * 0.42, 0.2, 0, 1.7, 0.72, Math.PI / 2)
-    F.box(-uL * 0.42, vW * 0.3, 0, 0.95, 0.55, 0.75, PAL.thatch, 0.2)
+    drawWaterTrough(F, uL * 0.42, 0.2, 0, 1.5, 0.68, Math.PI / 2)
+    F.box(-uL * 0.42, vW * 0.3, 0, 0.85, 0.5, 0.7, PAL.thatch, 0.2)
     if (penCount % 2 === 0) {
       drawPackBeast(F, -0.1, -0.15, 0, penCount % 4 === 0 ? PAL.hideDark : PAL.hideLight, 0.3)
+    } else {
+      drawSteppeSheep(F, -0.35, 0.15, 0, PAL.sheepWool, 0.4)
+      drawSteppeSheep(F, 0.45, -0.35, 0, PAL.sheepWool, -0.8)
     }
-    ctx.blockProp(x, z, 2.5)
+    ctx.blockProp(x, z, small ? 2.0 : 2.5)
+  }
+}
+
+/** 4. Сушильные козлы рыбы и прибрежные лодки у рыбацких бухт и портов (ТОЛЬКО при ctx.hasWater) */
+function buildCoastalFishingProps(ctx: CityCustomCtx, placed: P2[], R: () => number): void {
+  if (!ctx.hasWater) return
+  const slug = slugOfSeed(ctx.seedName)
+  const small = ctx.N < 80
+  const maxRacks = ctx.mobile ? (small ? 3 : 6) : small ? 6 : 11
+  let rackCount = 0
+
+  for (let attempt = 0; attempt < 520 && rackCount < maxRacks; attempt++) {
+    const a = R() * Math.PI * 2
+    const rad = ctx.radius * (0.2 + R() * 0.95)
+    const x = ctx.center[0] + Math.cos(a) * rad
+    const z = ctx.center[1] + Math.sin(a) * rad
+    if (x < 12 || z < 12 || x > ctx.W - 12 || z > ctx.H - 12) continue
+    const y = ctx.heightAt(x, z)
+    if (y < 0.25 || y > 2.8) continue
+    // Ищем берег: рядом в 5..14 м должна быть вода (heightAt < -0.35)
+    let waterAng: number | null = null
+    for (let k = 0; k < 8 && waterAng === null; k++) {
+      const ka = (k / 8) * Math.PI * 2
+      if (ctx.heightAt(x + Math.cos(ka) * 8, z + Math.sin(ka) * 8) < -0.35) waterAng = ka
+    }
+    if (waterAng === null) continue
+    const rot = waterAng + Math.PI / 2
+    if (!isRectClear(ctx, x, z, rot, 1.5, 0.85, 0.6)) continue
+    if (placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 7.5)) continue
+    placed.push([x, z])
+    rackCount++
+    drawFishDryingRack(ctx, x, y, z, rot, small ? 0.9 : 1.0)
+    ctx.blockProp(x, z, 1.45)
+  }
+
+  // Небольшие рыбацкие/дозорные лодки на мелководье у берега
+  const maxBoats = ctx.mobile ? 3 : small ? 4 : 7
+  const boats: P2[] = []
+  for (let attempt = 0; attempt < 420 && boats.length < maxBoats; attempt++) {
+    const a = R() * Math.PI * 2
+    const rad = ctx.radius * (0.3 + R() * 0.95)
+    const x = ctx.center[0] + Math.cos(a) * rad
+    const z = ctx.center[1] + Math.sin(a) * rad
+    if (x < 14 || z < 14 || x > ctx.W - 14 || z > ctx.H - 14) continue
+    if (ctx.heightAt(x, z) >= -0.55 || ctx.gridAt(x, z) !== -2) continue
+    let nearShore = false
+    for (let k = 0; k < 8; k++) {
+      const ka = (k / 8) * Math.PI * 2
+      if (ctx.heightAt(x + Math.cos(ka) * 14, z + Math.sin(ka) * 14) > 0.25) {
+        nearShore = true
+        break
+      }
+    }
+    if (!nearShore || boats.some((b) => Math.hypot(b[0] - x, b[1] - z) < 9.5)) continue
+    boats.push([x, z])
+    drawOrdaBoat(ctx, x, -0.04, z, R() * Math.PI * 2, 4.4, 1.25, {
+      clanCol: slug === 'droguluht' ? CLAN_COLORS[4] : undefined,
+      lantern: slug === 'droguluht',
+      oars: boats.length % 2 === 0,
+    })
+  }
+}
+
+/** 5. Указательные раскрашенные столбы кланов вдоль трактов и въездов (через isRectClear + blockProp, БЕЗ крестов) */
+function buildClanSignposts(ctx: CityCustomCtx, placed: P2[], R: () => number): void {
+  const maxSigns = ctx.mobile ? (ctx.N < 80 ? 2 : 4) : ctx.N < 80 ? 4 : 8
+  let signCount = 0
+  for (let ri = 0; ri < ctx.roads.length && signCount < maxSigns; ri++) {
+    const rd = ctx.roads[ri].r
+    if (rd.length < 2) continue
+    for (const idx of [0, Math.floor(rd.length * 0.5), rd.length - 2]) {
+      if (signCount >= maxSigns) break
+      const a = rd[Math.min(idx, rd.length - 2)]
+      const b = rd[Math.min(idx + 1, rd.length - 1)]
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+      if (len < 2) continue
+      const ux = (b[0] - a[0]) / len
+      const uz = (b[1] - a[1]) / len
+      const mx = (a[0] + b[0]) * 0.5
+      const mz = (a[1] + b[1]) * 0.5
+      if (Math.hypot(mx - ctx.center[0], mz - ctx.center[1]) > ctx.radius * 1.35) continue
+      const sd = signCount % 2 === 0 ? 1 : -1
+      const off = ctx.roads[ri].w * 0.5 + 1.5
+      const sx = mx - uz * off * sd
+      const sz = mz + ux * off * sd
+      if (!isRectClear(ctx, sx, sz, 0, 0.85, 0.85, 0.35)) continue
+      if (placed.some((p) => Math.hypot(p[0] - sx, p[1] - sz) < 16)) continue
+      placed.push([sx, sz])
+      signCount++
+      const F = makeFrame(ctx, sx, ctx.heightAt(sx, sz), sz, Math.atan2(uz, ux))
+      drawTwoSidedSignpost(F, 0, 0, 0, 2.8, CLAN_COLORS[Math.floor(R() * CLAN_COLORS.length)], 0, 1.35)
+      ctx.blockProp(sx, sz, 0.85)
+    }
   }
 }
 
@@ -1269,7 +2360,9 @@ export function buildCountryFeatures(ctx: CityCustomCtx): void {
 
   buildSteppeFires(ctx, placed, glowCap, R)
   buildYardVatsAndPergolas(ctx, placed, glowCap, R)
+  buildCoastalFishingProps(ctx, placed, R)
   buildSuburbPens(ctx, placed, R)
+  buildClanSignposts(ctx, placed, R)
 }
 
 const _moduleCheck: Country3dModule = {

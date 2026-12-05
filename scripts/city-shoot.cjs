@@ -50,6 +50,18 @@ app.whenReady().then(async () => {
   for (const slug of args) {
     const t0 = Date.now()
     errors.length = 0
+    let previewPlan = null
+    const planPath = path.join(__dirname, '..', 'resources', 'default-world', 'maps', 'cities', `${slug}.plan.json`)
+    if (fs.existsSync(planPath)) {
+      const pJson = JSON.parse(fs.readFileSync(planPath, 'utf8'))
+      let provId = null
+      const srcPath = path.join(__dirname, '..', 'source-maps', 'cities', `${slug}.json`)
+      if (fs.existsSync(srcPath)) {
+        const m = fs.readFileSync(srcPath, 'utf8').slice(0, 400).match(/"provId":(\d+)/)
+        if (m) provId = Number(m[1])
+      }
+      previewPlan = { w: pJson.w, h: pJson.h, provId }
+    }
     const ok = await win.webContents.executeJavaScript(`(async () => {
       const b3d = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '3D');
       if (b3d && b3d.classList.contains('on')) {
@@ -59,9 +71,18 @@ app.whenReady().then(async () => {
       }
       const st = window.__store.getState();
       const id = 'map-city-${slug}';
-      if (!st.world.maps.some(m => m.id === id)) return false;
+      if (!st.world.maps.some(m => m.id === id)) {
+        const pv = ${JSON.stringify(previewPlan)};
+        if (!pv) return false;
+        const w = st.world;
+        const nextProv = pv.provId != null
+          ? w.provinces.map(p => p.id === pv.provId ? { ...p, cityMapId: id } : p)
+          : w.provinces;
+        const def = { id, name: '${slug} — план города', kind: 'city', image: 'maps/cities/${slug}.webp', width: pv.w, height: pv.h, plan: 'maps/cities/${slug}.plan.json' };
+        window.__store.setState({ world: { ...w, maps: [...w.maps, def], provinces: nextProv } });
+      }
       window.__city3d = null;
-      st.openMap(id);
+      window.__store.getState().openMap(id);
       return true;
     })()`)
     if (!ok) {
@@ -90,7 +111,7 @@ app.whenReady().then(async () => {
       const t = setInterval(() => {
         const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '3D');
         if (btn) { clearInterval(t); window.__city3d = null; btn.click(); res(true); }
-        else if (Date.now() - t0 > 4000) { clearInterval(t); res(false); }
+        else if (Date.now() - t0 > 9000) { clearInterval(t); res(false); }
       }, 80);
     })`)
     if (!clicked) {
@@ -118,11 +139,32 @@ app.whenReady().then(async () => {
       const img3d = await win.webContents.capturePage()
       fs.writeFileSync(path.join(OUT, `${slug}-3d.png`), img3d.toPNG())
       if (TIMES) {
+        const expectClock = { День: '13:', Вечер: '19:', Ночь: '23:' }
         const setDayBtn = async (label) => {
+          const want = expectClock[label] || ''
           await win.webContents.executeJavaScript(`new Promise((res) => {
-            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${label}');
-            if (btn) btn.click();
-            setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(res)), 750);
+            const findBtn = () => [...document.querySelectorAll('.city3d-bar button')].find(b => b.textContent.trim() === '${label}')
+              || [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${label}');
+            findBtn()?.click();
+            const t0 = Date.now();
+            let lastClick = t0;
+            const poll = () => {
+              const btn = findBtn();
+              const isOn = !!btn?.classList.contains('on');
+              const clk = document.querySelector('.city3d-clock span')?.textContent || '';
+              if (isOn && (!('${want}') || clk.startsWith('${want}'))) {
+                setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 150))), 700);
+              } else if (Date.now() - t0 > 10000) {
+                requestAnimationFrame(() => requestAnimationFrame(res));
+              } else {
+                if ((!isOn || !clk.startsWith('${want}')) && Date.now() - lastClick > 500) {
+                  lastClick = Date.now();
+                  btn?.click();
+                }
+                setTimeout(poll, 100);
+              }
+            };
+            setTimeout(poll, 140);
           })`)
         }
         await setDayBtn('Вечер')

@@ -15,6 +15,8 @@ import * as modJaka from './city3d/jaka'
 import * as modYatagan from './city3d/yatagan'
 import * as modNoksvord from './city3d/noksvord'
 import * as modOrda from './city3d/orda'
+import * as modOdzukawa from './city3d/odzukava'
+import * as modVeka from './city3d/veka'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
   dctm: modDarkChurch,
@@ -26,6 +28,8 @@ const CUSTOM_MODULES: Record<string, Country3dModule> = {
   yatagan: modYatagan,
   noks: modNoksvord,
   orda: modOrda,
+  odzukava: modOdzukawa,
+  veka: modVeka,
   she: modLora8,
   vuf: modLora8,
   tos: modLora8,
@@ -197,7 +201,11 @@ export const STYLES: Record<string, Style> = {
   // Ноксворд: известняковые низы, светлая штукатурка, патинированная зелёная медь крыш и навесов
   noks: { plaster: ['#e8e2d2', '#ded6c2', '#f0ebdc', '#d2c9b4', '#e4dcc8'], roof: ['#3c6e5c', '#4a7e68', '#2e584a', '#568872', '#46505a'], timber: '#4a3624', stone: '#aca492', wall: '#c2baa6', shutter: ['#3c6e5c', '#2a4a5e', '#b89642'], pitch: 0.92, framed: true, floors: 1, grass: '#6d964e', grass2: '#7ba458', dirt: '#a89b7c', pave: '#b4ad9a', lit: 0.62, conifer: 0.45, tower: '#3c6e5c' },
   // Орда Красного Клыка: красная глина и саман, плоские террасы со спусками, ржавый песчаник
-  orda: { plaster: ['#b8684c', '#a4523b', '#c47a58', '#8e4c36', '#cc8c66'], roof: ['#944e38', '#7d402e', '#a85e44', '#6b3626', '#563226'], timber: '#4a3020', stone: '#6e4234', wall: '#9a503a', shutter: ['#3a241a', '#b8684c', '#cf7954'], pitch: 0.16, framed: false, floors: 0, grass: '#9c7848', grass2: '#ab8450', dirt: '#a46b4c', pave: '#9e7054', lit: 0.36, conifer: 0.04, tower: '#a4523b' }
+  orda: { plaster: ['#b8684c', '#a4523b', '#c47a58', '#8e4c36', '#cc8c66'], roof: ['#944e38', '#7d402e', '#a85e44', '#6b3626', '#563226'], timber: '#4a3020', stone: '#6e4234', wall: '#9a503a', shutter: ['#3a241a', '#b8684c', '#cf7954'], pitch: 0.16, framed: false, floors: 0, grass: '#9c7848', grass2: '#ab8450', dirt: '#a46b4c', pave: '#9e7054', lit: 0.36, conifer: 0.04, tower: '#a4523b' },
+  // Одзукава (Дэдзима / Служба двух башен): белёная глина, мокрый кедр, серая черепица, тусклая латунь
+  odzukava: { plaster: ['#d5c6aa', '#dfd2b8', '#c8b89a', '#e4dac2', '#bfb090'], roof: ['#434e52', '#3a4448', '#4e595e', '#353e42', '#565048'], timber: '#493a2e', stone: '#545a5e', wall: '#5e6468', shutter: ['#493a2e', '#a77541', '#434e52'], pitch: 0.72, framed: true, floors: 1, grass: '#6b8856', grass2: '#789460', dirt: '#9e9278', pave: '#8f9290', lit: 0.56, conifer: 0.55, tower: '#a77541' },
+  // Горы Века (Лхаса / Обет дороги): белёные откосы, красные кровли монастырей и шифер долин, тёмные карнизы
+  veka: { plaster: ['#eee1c5', '#e5d6b6', '#f3ead4', '#d8c7a4', '#ebe0c6'], roof: ['#752f33', '#465b6a', '#624039', '#374d49', '#5a4a42'], timber: '#614426', stone: '#7a7e82', wall: '#dfd2b6', shutter: ['#752f33', '#374d49', '#614426'], pitch: 0.42, framed: true, floors: 1, grass: '#768c52', grass2: '#82965c', dirt: '#9e927a', pave: '#9e9a90', lit: 0.46, conifer: 0.82, tower: '#752f33' }
 }
 
 // ---------- сборка геометрии: плоские грани, цвет в вершинах ----------
@@ -3511,7 +3519,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     blockProp(x, z, 0.4)
   }
   const LAMP_STEP = S.style === 'styria' ? 68 : 34
-  if (detail >= 1) {
+  const noStreetLamps = S.style === 'veka' && /^(?:map-city-)?(?:holtsshtein|vedenberg)$/.test(seedName)
+  if (detail >= 1 && !noStreetLamps) {
     for (const q of roads) {
       let run = 0
       for (let s = 1; s < q.r.length; s++) {
