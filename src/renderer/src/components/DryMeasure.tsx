@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
 import type { EntryFields } from '../types'
-import { PowerHead, PowerRules } from './PowerFrame'
+import { PowerHead, PowerRules, TrialToggle } from './PowerFrame'
 import './dry-measure.css'
 
 const resources = [ 'Вода', 'Корм', 'Обоз' ]
@@ -39,9 +39,9 @@ export function DryMeasureView({ data, onOpen }: { data: DryMeasure; onOpen: (id
       />
       {!historical && (
         <>
-          <div className="dry-measure__controls" aria-label="Условия пробного счёта">
-            <button type="button" aria-pressed={lostConvoy} onClick={() => setLostConvoy(!lostConvoy)}>Сорвать обоз Клыка</button>
-            <button type="button" aria-pressed={openCistern} onClick={() => setOpenCistern(!openCistern)}>Открыть цистерну Камня</button>
+          <div className="dry-measure__controls" role="group" aria-label="Условия пробного счёта">
+            <TrialToggle className="dry-measure__toggle" label="Срыв обоза Клыка" pressed={lostConvoy} onClick={() => setLostConvoy((value) => !value)} />
+            <TrialToggle className="dry-measure__toggle" label="Открыть цистерну Камня" pressed={openCistern} onClick={() => setOpenCistern((value) => !value)} />
           </div>
           <div className="dry-measure__standings" aria-label="Запасы по кланам">
             {standings.map((clan) => (

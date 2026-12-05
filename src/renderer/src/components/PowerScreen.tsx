@@ -1,4 +1,4 @@
-import { useCallback, useContext, useState, type ComponentProps, type ReactNode } from 'react'
+import { useCallback, useContext, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import { HOW, OrganContext, Pic, YearSlider, type PowerKind, type PowerRuler } from './PowerFrame'
@@ -26,18 +26,19 @@ export interface PowerSection {
 const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 
 /** Нажимаемая часть SVG-картинки: курсор, подсветка, подсказка и клавиатура — одинаково у всех стран */
-export function Hot({ onClick, tip, className, children }: { onClick: () => void; tip: string; className?: string; children: ReactNode }) {
+export function Hot({ onClick, tip, className, expanded, children }: { onClick: () => void; tip: string; className?: string; expanded?: boolean; children: ReactNode }) {
   return (
     <g
       className={`vl-hot${className ? ` ${className}` : ''}`}
       role="button"
       tabIndex={0}
       aria-label={tip}
+      aria-expanded={expanded}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
-          onClick()
+          if (!e.repeat) onClick()
         }
       }}
     >
@@ -110,13 +111,16 @@ export function PowerScreen({
   const go = man && onOpen ? () => onOpen(man.id) : undefined
   const list = (sections ?? []).filter(Boolean) as PowerSection[]
   const shown = list.find((s) => s.title === open)
+  const stage = useRef<HTMLDivElement>(null)
   // на узком экране карточка выбранного встаёт под картинкой — подвести её на глаза
-  const reveal = useCallback((el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), [])
+  const reveal = useCallback((el: HTMLElement | null) => {
+    if (!document.activeElement?.matches('.vl-hot:focus-visible')) el?.scrollIntoView({ block: 'nearest' })
+  }, [])
   return (
     <div className={`${cls} vl vl2${wide ? ' vl2-wide' : ''}`}>
       <header className="vl2-head">
         {ruler && (
-          <button type="button" className="vl2-face" disabled={!go} onClick={go} title={go ? `Открыть: ${ruler.name}` : ruler.name}>
+          <button type="button" className="vl2-face" disabled={!go} onClick={go} aria-label={go ? `Открыть: ${ruler.name}` : ruler.name}>
             {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || '♛'}</span>}
           </button>
         )}
@@ -133,7 +137,7 @@ export function PowerScreen({
           )}
           <p className="vl2-why">{why}</p>
         </div>
-        {status && <div className={`vl2-status ${tone ?? ''}`}>{status}</div>}
+        {status && <div className={`vl2-status ${tone ?? ''}`} role="status">{status}</div>}
       </header>
 
       <div className="vl2-nums">
@@ -156,14 +160,17 @@ export function PowerScreen({
           {about}
         </div>
       ) : (
-        <div className={`vl2-stage${picked ? ' has-picked' : ''}`}>
+        <div className={`vl2-stage${picked ? ' has-picked' : ''}`} ref={stage}>
           <div className="vl2-pic">
             {min === 0 ? picture : <Pic min={min ?? 340}>{picture}</Pic>}
             {tap && <p className="vl2-tap"><span aria-hidden="true">☝</span> {tap}</p>}
           </div>
           {picked && (
             <aside className="vl2-picked" ref={reveal}>
-              {onUnpick && <button type="button" className="vl2-btn vl2-x" onClick={onUnpick}>✕ закрыть</button>}
+              {onUnpick && <button type="button" className="vl2-btn vl2-x" onClick={() => {
+                stage.current?.querySelector<SVGElement>('.vl-hot[aria-expanded="true"]')?.focus()
+                onUnpick()
+              }}>Закрыть сведения</button>}
               {picked}
             </aside>
           )}

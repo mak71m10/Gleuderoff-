@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
 import type { EntryFields } from '../types'
-import { PowerHead, PowerRules } from './PowerFrame'
+import { PowerHead, PowerRules, TrialToggle } from './PowerFrame'
 import './mandate.css'
 
 type Mandate = NonNullable<EntryFields['mandate']>
@@ -43,7 +43,7 @@ export function MandateView({ data, onOpen }: { data: Mandate; onOpen: (id: stri
         <>
           <div className="mandate-power__intro">
             <p>Проверьте, как задержка гонца меняет право на общий сбор.</p>
-            <button type="button" className="mandate-power__action" onClick={() => setDelayedRoutes([])} disabled={!delayedRoutes.length}>Сбросить задержки</button>
+            <button type="button" className="mandate-power__action" onClick={() => delayedRoutes.length > 0 && setDelayedRoutes([])} aria-disabled={!delayedRoutes.length}>Сбросить задержки</button>
           </div>
           <ul className="mandate-power__routes">
             {routes.map((route) => (
@@ -55,15 +55,15 @@ export function MandateView({ data, onOpen }: { data: Mandate; onOpen: (id: stri
                   <button type="button" className="mandate-power__person" onClick={() => onOpen(route.steward)}>{route.official}</button>
                 </div>
                 <div className="mandate-power__result">
-                  <p><strong>{route.matches ? route.onTime ? 'Сверено' : 'Просрочено' : 'Корешки расходятся'}</strong><span>День {route.arrival} · провалы подряд {route.strikes}</span></p>
+                  <p role="status"><strong>{route.matches ? route.onTime ? 'Сверено' : 'Просрочено' : 'Корешки расходятся'}</strong><span>День {route.arrival} · провалы подряд {route.strikes}</span></p>
                   <div className="mandate-power__timeline" aria-hidden="true" style={{ '--arrival': position(route.arrival), '--deadline': position(data.deadline) } as CSSProperties}>
                     <span className="mandate-power__progress" />
                     <span className="mandate-power__deadline" />
                     <span className="mandate-power__arrival" />
                   </div>
-                  <div className="mandate-power__axis"><span>Отправление</span><span>Срок · {data.deadline}</span><span>{endDay}-й день</span></div>
+                  <div className="mandate-power__axis"><span>Старт</span><span>Срок · {data.deadline}</span><span>{endDay}-й день</span></div>
                 </div>
-                <button type="button" className="mandate-power__action" aria-pressed={delayedRoutes.includes(route.id)} onClick={() => toggleDelay(route.id)} aria-label={`Задержка на 7 дней · ${route.name}`}>Задержать на 7 дней</button>
+                <TrialToggle className="mandate-power__action" label="Задержка на 7 дней" context={route.name} pressed={delayedRoutes.includes(route.id)} onClick={() => toggleDelay(route.id)} />
               </li>
             ))}
           </ul>

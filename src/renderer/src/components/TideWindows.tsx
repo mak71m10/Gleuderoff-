@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { Hot, PowerScreen } from './PowerScreen'
+import { TrialToggle } from './PowerFrame'
 
 interface TideReport {
   year: number
@@ -105,13 +106,13 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
       tone={open ? 'ok' : 'bad'}
       stats={[
         { v: `${matching} из ${tides.length}`, l: 'приливов согласовано', tone: open ? 'ok' : 'bad' },
-        { v: `${maxGap} мин`, l: `наибольший разнобой при допуске ${data.maxGap} мин`, tone: open ? 'ok' : 'bad' },
+        { v: `${maxGap} мин`, l: `разница, допуск ${data.maxGap} мин`, tone: open ? 'ok' : 'bad' },
         { v: open ? Math.max(0, report.ships.length - tides.length) : report.ships.length, l: 'судов ждут у буя' },
       ]}
       wide
       min={420}
       picture={(
-        <svg viewBox="0 0 560 390" aria-label="Две башни, окна трёх приливов и очередь судов">
+        <svg viewBox="0 0 560 390" role="group" aria-label="Две башни, окна трёх приливов и очередь судов">
           <rect width="560" height="390" rx="12" fill="#142832" />
           <path d="M0 90Q70 64 159 84L189 132H0ZM560 85Q477 62 399 87L372 132H560Z" fill="#32413d" />
           <path d="M171 114q55-12 109 0t109 0m-200 9q44-9 91 0t92 0" fill="none" stroke="#719299" />
@@ -133,7 +134,7 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
             const y = 164 + i * 49
             const resultColor = tide.approved ? readyInk : heldInk
             return (
-              <Hot key={i} tip={`Прилив №${i + 1}, расхождение ${tide.gap} мин`} onClick={() => selectTide(i)}>
+              <Hot key={i} tip={`Прилив №${i + 1}, расхождение ${tide.gap} мин`} expanded={selectedTide === i} onClick={() => selectTide(selectedTide === i ? null : i)}>
                 <rect x="14" y={y} width="530" height="43" rx="6" fill={selectedTide === i ? '#2d4450' : '#1a303a'} stroke={selectedTide === i ? '#d5ecea' : 'transparent'} />
                 <text x="30" y={y + 26} fill="#e1eff0" fontSize="14">Прилив {i + 1}</text>
                 <rect x={xAt(tide.east)} y={y + 8} width={data.width * scale} height="10" rx="3" fill={eastInk} />
@@ -159,7 +160,7 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
           </g>
         </svg>
       )}
-      tap="Выберите башню или прилив, чтобы открыть карточку смотрителя или протокол замера."
+      tap="Башня открывает карточку смотрителя, прилив — протокол замера."
       picked={selected && selectedTide != null ? (
         <>
           <b>Прилив №{selectedTide + 1}</b>
@@ -173,9 +174,7 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
         text: 'Один спорный замер закрывает весь внешний рейд. Местные лодки продолжают ходить внутри гаваней по своим часам.',
         tone: open ? 'mute' : 'bad',
         children: report.repeat && (
-          <button type="button" className="vl2-btn" aria-pressed={repeat} onClick={() => setRepeat((value) => !value)}>
-            {repeat ? 'Вернуть архивный замер' : 'Проверить повторный замер'}
-          </button>
+          <TrialToggle label="Повторный замер" pressed={repeat} onClick={() => setRepeat((value) => !value)} />
         ),
       }}
       sections={[{ title: 'Очередь у внешнего буя', body: queue }]}
