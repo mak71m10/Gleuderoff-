@@ -48,8 +48,10 @@ async function ask(text) {
     if (!answer || result.done_reason !== 'stop') throw new Error('Qwen не вернула полный текст ответа.')
     return answer
   }
-  const key = process.env[cloud.key]?.trim()
-  if (!key) throw new Error(`В окружении не задана переменная ${cloud.key}.`)
+  // ключ: переменная окружения или строка ИМЯ=ключ в E:\AI-data\office-keys.env (файл вне проекта, его пишет только автор)
+  const fromFile = () => { try { return readFileSync('E:/AI-data/office-keys.env', 'utf8').split(/\r?\n/).find((l) => l.startsWith(cloud.key + '='))?.slice(cloud.key.length + 1) } catch { return '' } }
+  const key = (process.env[cloud.key] || fromFile() || '').trim()
+  if (!key) throw new Error(`Нет ключа ${cloud.key} (переменная окружения или E:\\AI-data\\office-keys.env).`)
   const response = await fetch(cloud.url, {
     method: 'POST',
     redirect: 'error',
