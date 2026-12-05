@@ -26,7 +26,9 @@ function alive(pid) { try { process.kill(pid, 0); return true } catch { return f
 function hub() {
   const dir = path.join(AG_DIR, 'daemon')
   if (!fs.existsSync(dir)) return null
+  // после перезапуска Antigravity старый файл хаба остаётся «живым», а порт мёртв — берём самый свежий
   const hubs = fs.readdirSync(dir).filter((f) => /^hub_\d+\.json$/.test(f))
+    .sort((a, b) => fs.statSync(path.join(dir, b)).mtimeMs - fs.statSync(path.join(dir, a)).mtimeMs)
     .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) } catch { return null } })
     .filter((h) => h && h.httpPort && alive(h.pid))
   return hubs[0] || null
