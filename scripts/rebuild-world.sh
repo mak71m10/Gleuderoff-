@@ -1,6 +1,7 @@
 #!/bin/sh
 # Полный конвейер сборки мира (порядок — по пометкам «после …» в скриптах).
 # Запуск: sh scripts/rebuild-world.sh; с шага: FROM=history-provinces sh scripts/rebuild-world.sh
+# city-maps здесь нет: без аргументов он перерисовывает все планы городов. Планы новых поселений: node scripts/city-maps.mjs gen <slug…>
 # Перед запуском останови превью: оно держит world.json открытым.
 run() { # шаг падает на записи, если world.json кто-то читает, — тогда повторяем
   for try in 1 2 3 4; do

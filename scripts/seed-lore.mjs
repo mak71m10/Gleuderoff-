@@ -56,6 +56,8 @@ import reichLore from './lore/reich.mjs'
 import obliviumLore from './lore/oblivium.mjs'
 import kayaLore from './lore/kaya.mjs'
 import larocheLore from './lore/laroche.mjs'
+import lagosaLore from './lore/lagosa.mjs'
+import { applyLagosaDetail } from './lagosa-detail.mjs'
 import familiesLore from './lore/families.mjs'
 import geo from './lore/geo.mjs'
 
@@ -125,7 +127,8 @@ const E = (id, kind, name, f = {}) => {
       ...(f.mandate ? { mandate: f.mandate } : {}),
       ...(f.dryMeasure ? { dryMeasure: f.dryMeasure } : {}),
       ...(f.khutba ? { khutba: f.khutba } : {}),
-      ...(f.stipend ? { stipend: f.stipend } : {})
+      ...(f.stipend ? { stipend: f.stipend } : {}),
+      ...(f.consignment ? { consignment: f.consignment } : {})
     },
     history: [],
     from: f.from ?? null,
@@ -278,11 +281,13 @@ noksvordLore({ E, Y, world })
 ordaLore({ E, Y, world })
 jakaLore({ E, Y, world })
 yataganLore({ E, Y, world })
+lagosaLore({ E, Y, world })
 familiesLore({ E, Y, entries })
 world.entries = [...world.entries.filter((e) => !e.id.startsWith('lore-')), ...entries]
 geo({ world })
 applyJakaDetail(world, Y)
 applyYataganDetail(world, Y)
+applyLagosaDetail(world, Y)
 
 // Календарь: настоящее время лора и эпохи
 Object.assign(world.calendar, {

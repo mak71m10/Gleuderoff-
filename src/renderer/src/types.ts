@@ -2,6 +2,7 @@ import type { StateTech } from './tech'
 import type { AreaEcon, ProvinceRes, StateEcon } from './economy'
 import type { StateMilitary } from './military'
 import type { KhutbaData } from './components/Khutba'
+import type { ConsignmentData } from './components/Consignment'
 import type { StipendData } from './components/Stipend'
 import type { TideWindowsData } from './components/TideWindows'
 import type { RoadVowData } from './components/RoadVow'
@@ -237,6 +238,7 @@ export interface EntryFields {
   tideWindows?: TideWindowsData
   roadVow?: RoadVowData
   khutba?: KhutbaData
+  consignment?: ConsignmentData
   dryMeasure?: {
     incumbent: string
     clans: { id: string; name: string; seat: string; entryId: string; color: string; supplies: [number, number, number] }[]
