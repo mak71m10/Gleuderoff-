@@ -67,6 +67,7 @@ savedCountry.base.military.orders = [{ id: 'my-order' }]
 savedProvince.description = 'Моя запись'
 const portrait = structuredClone(people.find(({ id }) => id === 'lore-gv-irma'))
 portrait.base.image = 'custom.webp'
+saved.entries = saved.entries.filter(({ id }) => id !== portrait.id)
 saved.entries.push(portrait)
 migrateVeka(saved, world)
 assert.equal(savedProvince.description, 'Моя запись')

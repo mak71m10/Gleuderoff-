@@ -78,6 +78,7 @@ live.base.military.measures = [{ id: 'master-measure' }]
 baseline.description = 'Пользовательская запись'
 const customPortrait = structuredClone(records.find((e) => e.id === 'lore-oz-rena'))
 customPortrait.base.image = 'custom.webp'
+migrated.entries = migrated.entries.filter(({ id }) => id !== customPortrait.id)
 migrated.entries.push(customPortrait)
 migrateOzukawa(migrated, world)
 assert.equal(live.base.capitalId, country.base.capitalId)
