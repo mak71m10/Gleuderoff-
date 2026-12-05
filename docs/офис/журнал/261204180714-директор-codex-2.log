@@ -4972,3 +4972,1266 @@ Initialized empty Git repository in E:/Gleuderoff-codex/.task24-git/
 warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
 codex/work
 
+2026-12-04T18:16:03.318435Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in E:\Gleuderoff-codex\scripts\test-lore-new.mjs:
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+ succeeded in 22183ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=(Resolve-Path scripts/test-lore-new.mjs).Path; [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p))' in E:\Gleuderoff-codex
+ succeeded in 752ms:
+apply patch
+patch: completed
+E:\Gleuderoff-codex\scripts\test-lore-new.mjs
+diff --git a/scripts/lore/jaka.mjs b/scripts/lore/jaka.mjs
+index ed0d97e039e62d79c4975fc62dd4e8ec47cb0647..f2531737ca801286badc471effbfd251c959e572
+--- a/scripts/lore/jaka.mjs
++++ b/scripts/lore/jaka.mjs
+@@ -57,7 +57,7 @@
+   { from: 977, to: 984, id: 'khalil', name: 'Халиль ан-Наср', title: 'Верховный шейх', how: 'учреждение сикки и девяти икт', note: 'Освободил пустыню в 977 г., перенёс трон в Каслифан и закрепил мир между Аль-Касрой, Кара-Тепе и Джалаиром.', secret: 'Отдал кростфордским лордам два пограничных колодца за невмешательство, когда брал Каслифан.' },
+   { from: 985, to: 993, id: 'tariq', name: 'Тарик Железный Бек', title: 'Верховный шейх', how: 'утверждён диваном', note: 'Отобрал две икты в Кара-Тепе под гвардию невольников-гулямов; пережил мор 990 г. и первую тройную Немую хутбу 992 г.', secret: 'Сам снарядил больной корабль из Эль-Биры к Восточной Башне, чтобы сбыть заражённые тюки шёлка.' },
+   { from: 994, to: 1003, id: 'qasim', name: 'Касим ибн Рушд', title: 'Шейх-Звездочёт', how: 'компромисс улемов и беков', note: 'Поставил механические часы обсерваторий и послал Нассира ибн Ваэля с золотом к Церкви Тьмы. Умер внезапно перед затмением.', secret: 'Отравлен гулямским агой Фархадом и главой обсерватории, когда потребовал пересчёта 15 % караванной недоимки.' },
+-  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф ибн Касим (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
++  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
+   { from: 1006, to: 1015, id: 'farhad', name: 'Фархад аль-Джаки', title: 'Верховный шейх', how: 'сила гулямов и циньского пороха', note: 'Бывший гулям без знатного рода; сдерживает беков порохом и золотом в Пустошь Наллы. В 1010 г. держится ровно на пороге 6/9.', secret: 'Взял тайную ссуду у караванных откупщиков под налоговую долю Захджарана и приказал подкрутить часы обсерватории в день затмения.' },
+ ]
+ 
+@@ -224,10 +224,10 @@
+     null,
+     'Каслифан', 'marsad', { spouse: 'jk-qasim' },
+     'oil portrait, dignified older woman scholar in blue-grey linen robes holding astronomical brass pointer'],
+-  ['yusuf-heir', 'Юсуф ибн Касим', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
++  ['yusuf-heir', 'Юсуф', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
+     'Молодой звездочёт в золотых наручах дяди, пытавшийся править диваном без единого знамени икты за спиной. Погиб в уличной стычке у ворот Захджарана, когда четыре минбара замолчали разом.',
+     null,
+-    'Каслифан', 'marsad', { father: 'jk-qasim', mother: 'jk-noor' },
++    'Каслифан', 'marsad', null,
+     'oil portrait, young clean-shaven scholar-prince in gilded vambraces looking anxious in dim lantern light'],
+   ['yasha', 'Яша Аль-Марсад', GF, 970, null, YAR, 'Глава обсерватории и главный лекарь Джаки',
+     'Сорок лет, гладкая бритая голова по ярмольскому обычаю, узкие очки из полированного хрусталя в медной оправе. Настраивает механические башенные часы, по которым город слышит время молитв.',
+@@ -329,7 +329,7 @@
+   [986.2, 'Сбор гулямов', 'Шейх Тарик Железный Бек урезает две западные икты и покупает первый полк безродных рабов-воинов.', 'Политика'],
+   [990.6, 'Лихорадка Эль-Биры', 'Мор бьёт гавани Джаки; заражённый купеческий корабль доходит до берегов у Великой Восточной Башни.', 'Бедствие'],
+   [992.4, 'Три немых минарета', 'Дахабид, Хазманан и Захджаран впервые разом опускают имя шейха в пятничной хутбе; Тарик откупается серебром.', 'Политика'],
+-  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на мечетях Каслифана и Захана.', 'Открытие'],
++  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на башнях Каслифана и Дахабида.', 'Открытие'],
+   [999.0, 'Спор о фундаменте', 'Через посла Нассира ибн Ваэля Джака посылает золото на Новый храм Церкви Тьмы, но спорит с Молчальником после запрета строительных жертв.', 'Политика'],
+   [1003.8, 'Смерть перед затмением', 'Касим умирает накануне затмения, начав проверку казны; обсерватория запирает часы, а беки не признают его племянника.', 'Политика'],
+   [1004.5, 'Смута бейликов', 'Четыре минбара объявляют Немую хутбу — два года полки Аль-Касры и Кара-Тепе воюют с гулямами и Захджараном.', 'Война'],
+diff --git a/scripts/lore/ozukawa.mjs b/scripts/lore/ozukawa.mjs
+index 10bc426388c1bbba8432da56535e4f738cd6009a..3521e1c86c3015664b638b9243ed6da350b8b259
+--- a/scripts/lore/ozukawa.mjs
++++ b/scripts/lore/ozukawa.mjs
+@@ -15,7 +15,7 @@
+   ['hina', 'Хина Мори', F, 987, null, 'Смотрительница Фурунасато', 'На светлом манжете Хины постоянно остаётся пятно чернил. Она вешает дневные полосы замеров в дверях башни, чтобы их читали с улицы.', 'Сохранила пробный лист 1010 года с отметкой, поставленной до наполнения бака. Ищет того, кто распорядился поднять уровень воды.', 'Фурунасато', 'mori'],
+   ['nobutada', 'Нобутада Такэути', M, 975, null, 'Фактор Складского периметра', 'Широкоплечий светловолосый фактор носит вощёный плащ цвета охры. Он обещает грузовладельцам оплатить хранение за первый закрытый прилив.', 'Подряд на общий бак закреплён за его домом. Деньги на пробный монтаж прошли через плату за ремонт казённых причалов.', 'Варутамура', 'takeuchi'],
+   ['aya', 'Ая Сэки', F, 985, null, 'Старшая лоцманка', 'Ая носит выцветшую зелёную шапку и проверяет течение по ходу привязанной дощечки. Она собирает двух независимых наблюдателей для повторного замера.', 'Её младшая сестра везёт лекарства на «Серой чайке». Ая заявила о родстве, но ещё не сказала, кто оплатил рейс.', 'Фурунасато', 'seki'],
+-  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у буя, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', 'Сококихара', 'kawai'],
++  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у внешнего буя близ руин Сококихары, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', null, 'kawai'],
+   ['isao', 'Исао Каваи', M, 969, null, 'Старший корабельщик', 'Исао скрывает рыжую бороду за шерстяным воротом. Он держит зимой свободный стапель для рыбацких судов, потерявших руль.', null, 'Комигава', 'kawai'],
+   ['mei', 'Мэй Такэути', F, 992, null, 'Переводчица внешнего рейда', 'Мэй узнают по красному платку и коротким паузам перед каждым числом. В журнале она оставляет рядом ютскую и имперскую запись осадки.', null, 'Варутамура', 'takeuchi'],
+   ['toru', 'Тору Сэки', M, 964, null, 'Судья причала', 'Тору носит плащ цвета мокрого железа. При споре за очередь он спрашивает, кто первым пришвартовал лодку у внешнего буя, и требует двух свидетелей.', null, 'Фурунасато', 'seki'],
+diff --git a/scripts/lore/yatagan.mjs b/scripts/lore/yatagan.mjs
+index add1fc7b4c4ffe4cc69c69ad564174456e036931..daffe9b024014f6ecb4eab5e5c25749068db8c79
+--- a/scripts/lore/yatagan.mjs
++++ b/scripts/lore/yatagan.mjs
+@@ -171,7 +171,7 @@
+     'Целенталь', 'waldeck', { spouse: 'yt-masato', father: 'yt-lothar-s', mother: 'yt-helga-s' },
+     'oil portrait, dignified lady in plum silk gown with high collar holding a silver-ribbed folding fan, conflicted gaze'],
+   ['kazuma', 'Кадзума фон Вальдек', GM, 986, null, IMP, 'Сёгун Ятагана (с 1005 г.)',
+-    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. Посажен на трон в девятнадцать сразу после завала Линдорфа; в 1010 г. требует вскрыть амбары Шёненхольма силой.',
++    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. После смерти отца принял власть в 1005 году, в девятнадцать лет. В 1010 г. требует вскрыть амбары Шёненхольма силой.',
+     'Секретно сговаривается с капитанами Эльминвальда конфисковать хлебные барки у пристани без приказа Архонта и сиккэна.',
+     'Целенталь', 'waldeck', { father: 'yt-masato', mother: 'yt-greta-w', spouse: 'yt-yuki' },
+     'oil portrait, young defiant shogun in dark crimson lamellar armor, fierce eyes, holding a curved steel yatagan sword hilt'],
+@@ -292,7 +292,8 @@
+   [991.2, 'Клятва пролива с Одзукавой', 'Новый сёгун Масато крепит родство с ютами Одзукавы, переводит центурии на дварфийско-японский ятаган и держит пролив от пиратов Яны.', 'Политика'],
+   [995.5, 'Новые самострелы Шёненхольма', 'Гномья артель Гериберта ставит лебёдочные самострелы на крепостных стенах Эльминвальда и башнях гавани.', 'Открытие'],
+   [1000.3, 'Передача Пайковой книги', 'Постаревший Масато отдаёт книгу расчётов коку сиккэну Такеде фон Штайну; тот режет подряды на 13 % издержек.', 'Политика'],
+-  [1004.8, 'Смерть Масато и выбор девятнадцатилетнего', 'После смерти Масато сёгуном становится его юный сын Кадзума фон Вальдек, но настоящая печать остаётся за ширмой Такеды.', 'Политика'],
++  [1004.8, 'Смерть Масато', 'Масато фон Вальдек умирает. До смены сёгуна полковые распоряжения скрепляет сиккэн Такеда.', 'Политика'],
++  [1005.0, 'Выбор девятнадцатилетнего', 'Сёгуном становится Кадзума фон Вальдек, сын Масато. Пайковая книга остаётся у сиккэна Такеды.', 'Политика'],
+   [1005.4, 'Завал шахты в Линдорфе', 'Обвал в старых серебряных выработках уносит воеводу Бертольда и режет чеканку талера — хлебный запас падает к порогу 66 коку.', 'Бедствие'],
+   [1007.6, 'Молчание амбаров', 'Пристань Шёненхольма повышает зимнюю цену на четверик зерна; II Речной легион в Ведельведеле впервые получает рыбу вместо каши.', 'Политика'],
+   [1009.2, 'Два костра у Эльминвальда', 'Рейдеры Западной Яны топят два хлебных каравана у северного мыса: в амбарах остаётся 63 коку — порог 65 пробит, Такеда опускает Занавес.', 'Война'],
+diff --git a/scripts/test-lore-new.mjs b/scripts/test-lore-new.mjs
+index c13b71990402f4a798d8b6c3c520cfad8b2b917e..ad529b9f9d91ae9f2bc755b9dee90d9967e38473
+--- a/scripts/test-lore-new.mjs
++++ b/scripts/test-lore-new.mjs
+@@ -1,5 +1,6 @@
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
++import { isDeepStrictEqual } from 'node:util'
+ import noksvord, { NOKSVORD_BASES } from './lore/noksvord.mjs'
+ import orda, { ORDA_CLANS } from './lore/orda.mjs'
+ import jaka, { JAKA_HOUSES, JAKA_MINBARS } from './lore/jaka.mjs'
+@@ -100,12 +101,13 @@
+     if (kind === 'dynasty') assert.ok(settlementNames.has(base.props.seat), id + ' — гнездо дома')
+     if (kind === 'organization') {
+       const seats = base.props?.headquarters ?? base.props?.seat ?? ''
+-      for (const seat of seats.split(/ и |, /).filter(Boolean)) {
++      // После запятой у штаба может стоять название здания.
++      for (const seat of seats.split(', ')[0].split(' и ').filter(Boolean)) {
+         assert.ok(settlementNames.has(seat), id + ' — штаб в ' + seat)
+       }
+     }
+     const old = published.get(id)
+-    if (!old || JSON.stringify(comparableFields(record)) !== JSON.stringify(comparableFields(old))) drift.push(id)
++    if (!old || !isDeepStrictEqual(comparableFields(record), comparableFields(old))) drift.push(id)
+   }
+   for (const record of snapshot.entries.filter((item) => item.id.startsWith(expectedPrefix) && tracked(item))) {
+     if (!entries.has(record.id)) drift.push(record.id)
+@@ -124,7 +126,6 @@
+ // Имена в скриптах с числовыми ссылками проверяем по провинциям карты.
+ const namedProvinces = [
+   ...Object.entries(NOKSVORD_BASES).map(([name, id]) => [id, name]),
+-  ...ORDA_CLANS.map(({ seat }) => [Object.values(ORDA_CLAN_PROVINCES).find((id) => provinces.get(id).name === seat), seat]),
+   ...JAKA_MINBARS.map(({ provId, city }) => [provId, city]),
+   ...JAKA_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+   ...YATAGAN_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+@@ -132,6 +133,7 @@
+     [capital, ...army, ...navy].map(({ id, name }) => [id, name])),
+ ]
+ for (const [id, name] of namedProvinces) assert.equal(provinces.get(id)?.name, name, 'Провинция ' + id)
++for (const { id, seat } of ORDA_CLANS) assert.equal(places.get('lore-or-seat-' + id)?.base.name, seat)
+ for (const descriptions of [JAKA_SETTLEMENTS, YATAGAN_SETTLEMENTS]) {
+   for (const [id, description] of Object.entries(descriptions)) {
+     assert.ok(description.startsWith(provinces.get(Number(id)).name + ' '), 'Описание провинции ' + id)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'docs/офис/доска.md' -TotalCount 36; git diff --check; node scripts/test-ozukawa.mjs; if ("'$LASTEXITCODE) { exit $LASTEXITCODE }; node scripts/test-veka.mjs' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node scripts/test-lore-new.mjs' in E:\Gleuderoff-codex
+ succeeded in 804ms:
+Ноксворд — 46 карточек
+Орда — 40 карточек
+Джака — 55 карточек
+Ятаган — 52 карточек
+Одзукава — 44 карточек
+Горы Века — 45 карточек
+Снимок world.json отличается от скриптов: lore-jk-yusuf-heir, lore-jk-ev-995-3, lore-yt-ev-1004-8, lore-yt-ev-1005, lore-oz-suzu
+Лор шести стран проверен в памяти.
+
+ exited 1 in 1777ms:
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+| 1 | Вопросы автору: старая Лора и волна А (`docs/вопросы-автору.md`) | Claude | готово | автор ответил 28.11 |
+| 2 | Экраны «Власть и законы»: один первый экран у всех 45 стран | Claude (сессия vlast-ekrany) | слито | 9895db30 |
+| 3 | Южные республики и архиепархии (святые ордены): власть, люди, экраны, ВПИ | Claude (сессия yug-arhi) | слито | v69–v76, 7ac1adc5; портреты 150 людей — у Codex |
+| 4 | Волна А: О'Ндар Хаэль, Восточная Башня, Пираты, Церковь Тьмы, Пустошь Наллы | Claude (сессия volna-a) | слито | v77–v81, 007d65ad; портреты 140 людей — у Codex |
+| 5 | Города 13 стран: волна А и облик 8 старых стран Лоры | Gemini | слито | Сверены отчёты Antigravity. Все 2960 планов прошли две проверки |
+| 6 | Портреты старой Лоры и волны А: листы 2×2, приёмка и нарезка | Codex | слито | Все 76 листов приняты. 290 WebP нарезаны и привязаны в world.json |
+| 7 | Города: дожать brenna, решить судьбу старой карты halvvar | Gemini | готово | city-check 2790 из 2790; halvvar удалён, tingvell2 для 680 |
+| 8 | 3D-движок `city3d/`: подключить `buildings.ts`, `roofs.ts`, `lod.ts` или убрать | Gemini | готово | убраны, документ обновлён |
+| 9 | Проверить готовность к передаче управления офисом автору | Codex | готово | страница офиса и /state отвечают, Antigravity открыт; найдены привязки к Claude |
+| 10 | Передать управление пиксельным офисом Codex | Codex (директор) | слито | Дирекция, почта и наблюдение запущены. Отчёты Claude приняты |
+| 11 | Продолжить хроники Лоры: сверка трёх веток Claude и плана | Codex (директор) | слито | 33 полные хроники и 8 частичных материалов сверены и перенесены |
+| 12 | Подготовить интеграцию городских изменений Gemini | Codex (директор) | слито | 281 план 13 стран, 13 повторяемых образцов. Карты и координаты в релизной ветке |
+| 13 | Краткая сводка готовности мира | Codex (директор) | готово | Сверены данные выпуска 0.49.0 и план хроник |
+| 14 | Аудит всех стран, военных данных и привязок к карте | Codex | готово | 94 из 94 стран имеют базы на карте. Отчёт и правки в codex/countries-audit |
+| 15 | Лиза, Эльза и Закатные острова: вопросы к автору по первой волне | Gemini (Antigravity), Директор | готово | Автор передал вводные и поручил разработку; задачи 18–19 |
+| 16 | Проверка армий на карте и мест для гарнизонов | Gemini (Antigravity) | готово | Отчёт принят. Пять проверок в интерфейсе, сверка данных, исправлены семь баз Наллы в генераторе |
+| 17 | Сверить спорные даты походов, размещение флотов и ложные связи дипломатии | Codex | в работе (Codex) | Проверены 111 стоянок и разделены значки эскадр. Для 20 дат нужна сверка по хроникам |
+| 18 | Ноксворд: история, династии, власть и гарнизоны | Codex | готово | Пять домов, 11 событий, пять баз и наглядная пробная сверка трёх служб |
+| 19 | Джака, Орда и Ятаган: полная проработка стран | Gemini (Antigravity), Codex | готово | Лор, родословные, базы и три интерактивных экрана приняты и проверены в предпросмотре |
+| 20 | Новый интерфейс карточек стран | Codex | готово | Единая карточка, навигация и слои карты проверены на широких и узких экранах |
+| 21 | Независимая проверка правил власти четырёх стран | DeepSeek | ждёт | Поручение в почте после собеседования |
+| 22 | Собеседование и проба редактора | DeepSeek | ждёт автора | Приглашение в почте. API вернул 402 |
+| 23 | Граничные и аварийные сценарии для четырёх систем власти | DeepSeek | ждёт | Порог, ничья, смена власти и восстановление |
+| 24 | Редактура дат, родословных и названий четырёх стран | DeepSeek | ждёт | Искать расхождения и помечать нехватку фактов |
+| 25 | Подписи и доступность графических экранов | DeepSeek | ждёт | Короткие подписи, статус переключателя, клавиатура и телефон |
+| 26 | Ревью заданий на четыре столицы | DeepSeek | ждёт | Проверить узнаваемые постройки и виды с карты |
+| 27 | Собеседование Qwen и подключение к почте | Qwen | пауза | qwen3.8:27b на этом ПК не отвечает и за 10 мин (видеокарта 4 ГБ, считает процессор), раздувает подкачку на C:. Нужна модель 4–8B или другое железо |
+| 28 | Проверить границы власти Джаки и Ятагана | Qwen | пауза | Пороги и короткие подписи (см. 27) |
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'portraits/oz-rena.webp'
+- 'custom.webp'
+
+    at file:///E:/Gleuderoff-codex/scripts/test-ozukawa.mjs:86:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'portraits/oz-rena.webp',
+  expected: 'custom.webp',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+apply patch
+patch: completed
+E:\Gleuderoff-codex\scripts\test-lore-new.mjs
+diff --git a/scripts/lore/jaka.mjs b/scripts/lore/jaka.mjs
+index ed0d97e039e62d79c4975fc62dd4e8ec47cb0647..f2531737ca801286badc471effbfd251c959e572
+--- a/scripts/lore/jaka.mjs
++++ b/scripts/lore/jaka.mjs
+@@ -57,7 +57,7 @@
+   { from: 977, to: 984, id: 'khalil', name: 'Халиль ан-Наср', title: 'Верховный шейх', how: 'учреждение сикки и девяти икт', note: 'Освободил пустыню в 977 г., перенёс трон в Каслифан и закрепил мир между Аль-Касрой, Кара-Тепе и Джалаиром.', secret: 'Отдал кростфордским лордам два пограничных колодца за невмешательство, когда брал Каслифан.' },
+   { from: 985, to: 993, id: 'tariq', name: 'Тарик Железный Бек', title: 'Верховный шейх', how: 'утверждён диваном', note: 'Отобрал две икты в Кара-Тепе под гвардию невольников-гулямов; пережил мор 990 г. и первую тройную Немую хутбу 992 г.', secret: 'Сам снарядил больной корабль из Эль-Биры к Восточной Башне, чтобы сбыть заражённые тюки шёлка.' },
+   { from: 994, to: 1003, id: 'qasim', name: 'Касим ибн Рушд', title: 'Шейх-Звездочёт', how: 'компромисс улемов и беков', note: 'Поставил механические часы обсерваторий и послал Нассира ибн Ваэля с золотом к Церкви Тьмы. Умер внезапно перед затмением.', secret: 'Отравлен гулямским агой Фархадом и главой обсерватории, когда потребовал пересчёта 15 % караванной недоимки.' },
+-  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф ибн Касим (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
++  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
+   { from: 1006, to: 1015, id: 'farhad', name: 'Фархад аль-Джаки', title: 'Верховный шейх', how: 'сила гулямов и циньского пороха', note: 'Бывший гулям без знатного рода; сдерживает беков порохом и золотом в Пустошь Наллы. В 1010 г. держится ровно на пороге 6/9.', secret: 'Взял тайную ссуду у караванных откупщиков под налоговую долю Захджарана и приказал подкрутить часы обсерватории в день затмения.' },
+ ]
+ 
+@@ -224,10 +224,10 @@
+     null,
+     'Каслифан', 'marsad', { spouse: 'jk-qasim' },
+     'oil portrait, dignified older woman scholar in blue-grey linen robes holding astronomical brass pointer'],
+-  ['yusuf-heir', 'Юсуф ибн Касим', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
++  ['yusuf-heir', 'Юсуф', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
+     'Молодой звездочёт в золотых наручах дяди, пытавшийся править диваном без единого знамени икты за спиной. Погиб в уличной стычке у ворот Захджарана, когда четыре минбара замолчали разом.',
+     null,
+-    'Каслифан', 'marsad', { father: 'jk-qasim', mother: 'jk-noor' },
++    'Каслифан', 'marsad', null,
+     'oil portrait, young clean-shaven scholar-prince in gilded vambraces looking anxious in dim lantern light'],
+   ['yasha', 'Яша Аль-Марсад', GF, 970, null, YAR, 'Глава обсерватории и главный лекарь Джаки',
+     'Сорок лет, гладкая бритая голова по ярмольскому обычаю, узкие очки из полированного хрусталя в медной оправе. Настраивает механические башенные часы, по которым город слышит время молитв.',
+@@ -329,7 +329,7 @@
+   [986.2, 'Сбор гулямов', 'Шейх Тарик Железный Бек урезает две западные икты и покупает первый полк безродных рабов-воинов.', 'Политика'],
+   [990.6, 'Лихорадка Эль-Биры', 'Мор бьёт гавани Джаки; заражённый купеческий корабль доходит до берегов у Великой Восточной Башни.', 'Бедствие'],
+   [992.4, 'Три немых минарета', 'Дахабид, Хазманан и Захджаран впервые разом опускают имя шейха в пятничной хутбе; Тарик откупается серебром.', 'Политика'],
+-  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на мечетях Каслифана и Захана.', 'Открытие'],
++  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на башнях Каслифана и Дахабида.', 'Открытие'],
+   [999.0, 'Спор о фундаменте', 'Через посла Нассира ибн Ваэля Джака посылает золото на Новый храм Церкви Тьмы, но спорит с Молчальником после запрета строительных жертв.', 'Политика'],
+   [1003.8, 'Смерть перед затмением', 'Касим умирает накануне затмения, начав проверку казны; обсерватория запирает часы, а беки не признают его племянника.', 'Политика'],
+   [1004.5, 'Смута бейликов', 'Четыре минбара объявляют Немую хутбу — два года полки Аль-Касры и Кара-Тепе воюют с гулямами и Захджараном.', 'Война'],
+diff --git a/scripts/lore/ozukawa.mjs b/scripts/lore/ozukawa.mjs
+index 10bc426388c1bbba8432da56535e4f738cd6009a..3521e1c86c3015664b638b9243ed6da350b8b259
+--- a/scripts/lore/ozukawa.mjs
++++ b/scripts/lore/ozukawa.mjs
+@@ -15,7 +15,7 @@
+   ['hina', 'Хина Мори', F, 987, null, 'Смотрительница Фурунасато', 'На светлом манжете Хины постоянно остаётся пятно чернил. Она вешает дневные полосы замеров в дверях башни, чтобы их читали с улицы.', 'Сохранила пробный лист 1010 года с отметкой, поставленной до наполнения бака. Ищет того, кто распорядился поднять уровень воды.', 'Фурунасато', 'mori'],
+   ['nobutada', 'Нобутада Такэути', M, 975, null, 'Фактор Складского периметра', 'Широкоплечий светловолосый фактор носит вощёный плащ цвета охры. Он обещает грузовладельцам оплатить хранение за первый закрытый прилив.', 'Подряд на общий бак закреплён за его домом. Деньги на пробный монтаж прошли через плату за ремонт казённых причалов.', 'Варутамура', 'takeuchi'],
+   ['aya', 'Ая Сэки', F, 985, null, 'Старшая лоцманка', 'Ая носит выцветшую зелёную шапку и проверяет течение по ходу привязанной дощечки. Она собирает двух независимых наблюдателей для повторного замера.', 'Её младшая сестра везёт лекарства на «Серой чайке». Ая заявила о родстве, но ещё не сказала, кто оплатил рейс.', 'Фурунасато', 'seki'],
+-  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у буя, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', 'Сококихара', 'kawai'],
++  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у внешнего буя близ руин Сококихары, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', null, 'kawai'],
+   ['isao', 'Исао Каваи', M, 969, null, 'Старший корабельщик', 'Исао скрывает рыжую бороду за шерстяным воротом. Он держит зимой свободный стапель для рыбацких судов, потерявших руль.', null, 'Комигава', 'kawai'],
+   ['mei', 'Мэй Такэути', F, 992, null, 'Переводчица внешнего рейда', 'Мэй узнают по красному платку и коротким паузам перед каждым числом. В журнале она оставляет рядом ютскую и имперскую запись осадки.', null, 'Варутамура', 'takeuchi'],
+   ['toru', 'Тору Сэки', M, 964, null, 'Судья причала', 'Тору носит плащ цвета мокрого железа. При споре за очередь он спрашивает, кто первым пришвартовал лодку у внешнего буя, и требует двух свидетелей.', null, 'Фурунасато', 'seki'],
+diff --git a/scripts/lore/yatagan.mjs b/scripts/lore/yatagan.mjs
+index add1fc7b4c4ffe4cc69c69ad564174456e036931..daffe9b024014f6ecb4eab5e5c25749068db8c79
+--- a/scripts/lore/yatagan.mjs
++++ b/scripts/lore/yatagan.mjs
+@@ -171,7 +171,7 @@
+     'Целенталь', 'waldeck', { spouse: 'yt-masato', father: 'yt-lothar-s', mother: 'yt-helga-s' },
+     'oil portrait, dignified lady in plum silk gown with high collar holding a silver-ribbed folding fan, conflicted gaze'],
+   ['kazuma', 'Кадзума фон Вальдек', GM, 986, null, IMP, 'Сёгун Ятагана (с 1005 г.)',
+-    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. Посажен на трон в девятнадцать сразу после завала Линдорфа; в 1010 г. требует вскрыть амбары Шёненхольма силой.',
++    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. После смерти отца принял власть в 1005 году, в девятнадцать лет. В 1010 г. требует вскрыть амбары Шёненхольма силой.',
+     'Секретно сговаривается с капитанами Эльминвальда конфисковать хлебные барки у пристани без приказа Архонта и сиккэна.',
+     'Целенталь', 'waldeck', { father: 'yt-masato', mother: 'yt-greta-w', spouse: 'yt-yuki' },
+     'oil portrait, young defiant shogun in dark crimson lamellar armor, fierce eyes, holding a curved steel yatagan sword hilt'],
+@@ -292,7 +292,8 @@
+   [991.2, 'Клятва пролива с Одзукавой', 'Новый сёгун Масато крепит родство с ютами Одзукавы, переводит центурии на дварфийско-японский ятаган и держит пролив от пиратов Яны.', 'Политика'],
+   [995.5, 'Новые самострелы Шёненхольма', 'Гномья артель Гериберта ставит лебёдочные самострелы на крепостных стенах Эльминвальда и башнях гавани.', 'Открытие'],
+   [1000.3, 'Передача Пайковой книги', 'Постаревший Масато отдаёт книгу расчётов коку сиккэну Такеде фон Штайну; тот режет подряды на 13 % издержек.', 'Политика'],
+-  [1004.8, 'Смерть Масато и выбор девятнадцатилетнего', 'После смерти Масато сёгуном становится его юный сын Кадзума фон Вальдек, но настоящая печать остаётся за ширмой Такеды.', 'Политика'],
++  [1004.8, 'Смерть Масато', 'Масато фон Вальдек умирает. До смены сёгуна полковые распоряжения скрепляет сиккэн Такеда.', 'Политика'],
++  [1005.0, 'Выбор девятнадцатилетнего', 'Сёгуном становится Кадзума фон Вальдек, сын Масато. Пайковая книга остаётся у сиккэна Такеды.', 'Политика'],
+   [1005.4, 'Завал шахты в Линдорфе', 'Обвал в старых серебряных выработках уносит воеводу Бертольда и режет чеканку талера — хлебный запас падает к порогу 66 коку.', 'Бедствие'],
+   [1007.6, 'Молчание амбаров', 'Пристань Шёненхольма повышает зимнюю цену на четверик зерна; II Речной легион в Ведельведеле впервые получает рыбу вместо каши.', 'Политика'],
+   [1009.2, 'Два костра у Эльминвальда', 'Рейдеры Западной Яны топят два хлебных каравана у северного мыса: в амбарах остаётся 63 коку — порог 65 пробит, Такеда опускает Занавес.', 'Война'],
+diff --git a/scripts/test-lore-new.mjs b/scripts/test-lore-new.mjs
+index c13b71990402f4a798d8b6c3c520cfad8b2b917e..5113684ee0c96b1734c9ce76fca54a908db8a24b
+--- a/scripts/test-lore-new.mjs
++++ b/scripts/test-lore-new.mjs
+@@ -1,5 +1,6 @@
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
++import { isDeepStrictEqual } from 'node:util'
+ import noksvord, { NOKSVORD_BASES } from './lore/noksvord.mjs'
+ import orda, { ORDA_CLANS } from './lore/orda.mjs'
+ import jaka, { JAKA_HOUSES, JAKA_MINBARS } from './lore/jaka.mjs'
+@@ -10,6 +11,7 @@
+ import { applyVekaDetail } from './veka-detail.mjs'
+ 
+ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
++const sourceLore = (name) => read('source-lore/' + name + '.md')
+ const snapshot = JSON.parse(read('resources/default-world/world.json'))
+ const yearDays = snapshot.calendar.months.reduce((sum, month) => sum + month.days, 0)
+ const Y = (year) => (year > 0 ? year - 1 : year) * yearDays
+@@ -100,12 +102,13 @@
+     if (kind === 'dynasty') assert.ok(settlementNames.has(base.props.seat), id + ' — гнездо дома')
+     if (kind === 'organization') {
+       const seats = base.props?.headquarters ?? base.props?.seat ?? ''
+-      for (const seat of seats.split(/ и |, /).filter(Boolean)) {
++      // После запятой у штаба может стоять название здания.
++      for (const seat of seats.split(', ')[0].split(' и ').filter(Boolean)) {
+         assert.ok(settlementNames.has(seat), id + ' — штаб в ' + seat)
+       }
+     }
+     const old = published.get(id)
+-    if (!old || JSON.stringify(comparableFields(record)) !== JSON.stringify(comparableFields(old))) drift.push(id)
++    if (!old || !isDeepStrictEqual(comparableFields(record), comparableFields(old))) drift.push(id)
+   }
+   for (const record of snapshot.entries.filter((item) => item.id.startsWith(expectedPrefix) && tracked(item))) {
+     if (!entries.has(record.id)) drift.push(record.id)
+@@ -124,7 +127,6 @@
+ // Имена в скриптах с числовыми ссылками проверяем по провинциям карты.
+ const namedProvinces = [
+   ...Object.entries(NOKSVORD_BASES).map(([name, id]) => [id, name]),
+-  ...ORDA_CLANS.map(({ seat }) => [Object.values(ORDA_CLAN_PROVINCES).find((id) => provinces.get(id).name === seat), seat]),
+   ...JAKA_MINBARS.map(({ provId, city }) => [provId, city]),
+   ...JAKA_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+   ...YATAGAN_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+@@ -132,6 +134,7 @@
+     [capital, ...army, ...navy].map(({ id, name }) => [id, name])),
+ ]
+ for (const [id, name] of namedProvinces) assert.equal(provinces.get(id)?.name, name, 'Провинция ' + id)
++for (const { id, seat } of ORDA_CLANS) assert.equal(places.get('lore-or-seat-' + id)?.base.name, seat)
+ for (const descriptions of [JAKA_SETTLEMENTS, YATAGAN_SETTLEMENTS]) {
+   for (const [id, description] of Object.entries(descriptions)) {
+     assert.ok(description.startsWith(provinces.get(Number(id)).name + ' '), 'Описание провинции ' + id)
+@@ -140,7 +143,7 @@
+ 
+ // Именованные строки source-lore с привязкой к провинции.
+ for (const [name, prefix] of countries) {
+-  const source = read('source-lore/' + name + '.md')
++  const source = sourceLore(name)
+   const stateId = world.states.find((state) => state.base.name === name).id
+   for (const line of source.split(/\r?\n/)) {
+     const row = /^(?:\|\s*([^|]+?)\s*\|\s*(\d{4})\s*\||\|\s*(\d{4})\s+([^|]+?)\s*\||- \*\*(.+?)\*\*\s*\(\x60(\d{4})\x60)/.exec(line)
+@@ -152,11 +155,36 @@
+   }
+ }
+ 
++// Родители из таблиц домов и кланов в source-lore.
++for (const [prefix, families] of [
++  ['nx', [
++    ['gert', 'arn', 'ida'], ['elin', 'gert', 'mara'], ['jon', 'gert', 'mara'],
++    ['sila', 'stef', 'elin'], ['konrad', 'hart', 'els'], ['vik', 'konrad', 'beata'],
++    ['reda', 'konrad', 'beata'], ['oswin', null, 'ida'], ['dora', 'oswin', 'hera'],
++    ['nel', 'rich', 'vena'], ['stef', 'karl', 'reya'],
++  ]],
++  ['or', [
++    ['ugra', 'gor', 'izha'], ['sark', 'beg', 'ugra'], ['sela', 'beg', 'ugra'],
++    ['grash', 'khul', 'avga'], ['kora', 'mork', 'chira'], ['tur', 'darg', 'urla'],
++    ['bask', 'ul', 'rukha'],
++  ]],
++]) {
++  for (const [child, father, mother] of families) {
++    const { links } = entry(prefix + '-' + child).base
++    const parentId = (parent) => parent === null ? undefined : 'lore-' + prefix + '-' + parent
++    assert.deepEqual([links.father, links.mother], [parentId(father), parentId(mother)], child + ' — родители по source-lore')
++  }
++}
++assert.equal(yearOf(entry('nx-arn').to), 991)
++assert.equal(yearOf(entry('or-gor').to), 988)
++assert.equal(yearOf(entry('or-ugra').to), 1002)
+ const yusuf = entry('jk-yusuf-heir')
++assert.match(sourceLore('Джака'), /беки не признавали его племянника/)
+ assert.equal(yusuf.base.name, 'Юсуф')
+ assert.match(yusuf.base.title, /Племянник и преемник Касима/)
+ assert.ok(!yusuf.base.links.father && !yusuf.base.links.mother)
+ assert.match(entry('jk-ev-995-3').base.summary, /Каслифана и Дахабида/)
++assert.equal(yearOf(entry('jk-qasim').to), 1003)
+ assert.equal(yearOf(entry('yt-masato').to), yearOf(entry('yt-ev-1004-8').from))
+ const kazumaStart = entry('yt-ev-1005').from
+ assert.equal(kazumaStart, world.states.find(({ base }) => base.name === 'Ятаган').history
+@@ -164,6 +192,10 @@
+ assert.equal(yearOf(kazumaStart) - yearOf(entry('yt-kazuma').from), 19)
+ assert.equal(entry('yt-legion-border').base.name, 'I легион «Пограничный»')
+ assert.equal(entry('yt-legion-river').base.name, 'II легион «Речной»')
++assert.ok(sourceLore('Ятаган').includes(entry('yt-legion-border').base.name))
++assert.ok(sourceLore('Ятаган').includes(entry('yt-legion-river').base.name))
++assert.ok(sourceLore('Одзукава').includes(entry('oz-tide-office').base.name))
++assert.ok(sourceLore('Горы Века').includes(entry('gv-road-vow').base.name))
+ assert.equal(places.get('lore-oz-sokokihara').base.type, 'ruins')
+ assert.equal(entry('oz-suzu').base.props.residence, undefined)
+ assert.match(entry('oz-suzu').base.body, /буя близ руин Сококихары/)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node scripts/test-veka.mjs; Get-Content -Encoding utf8 scripts/test-ozukawa.mjs | Select-Object -Skip 63 -First 38; Get-Content -Encoding utf8 scripts/test-veka.mjs | Select-Object -Skip 67 -First 32; git status --short -- resources/default-world/world.json' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node scripts/test-lore-new.mjs; if ($LASTEXITCODE) { exit $LASTEXITCODE }; node scripts/test-lore-new.mjs --strict-world; if ($LASTEXITCODE -ne 1) { exit 1 }; git diff --exit-code -- resources/default-world/world.json' in E:\Gleuderoff-codex
+ succeeded in 441ms:
+Ноксворд — 46 карточек
+Орда — 40 карточек
+Джака — 55 карточек
+Ятаган — 52 карточек
+Одзукава — 44 карточек
+Горы Века — 45 карточек
+Снимок world.json отличается от скриптов: lore-jk-yusuf-heir, lore-jk-ev-995-3, lore-yt-ev-1004-8, lore-yt-ev-1005, lore-oz-suzu
+Лор шести стран проверен в памяти.
+Ноксворд — 46 карточек
+Орда — 40 карточек
+Джака — 55 карточек
+Ятаган — 52 карточек
+Одзукава — 44 карточек
+Горы Века — 45 карточек
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Снимок world.json отличается от скриптов: lore-jk-yusuf-heir, lore-jk-ev-995-3, lore-yt-ev-1004-8, lore-yt-ev-1005, lore-oz-suzu
+    at file:///E:/Gleuderoff-codex/scripts/test-lore-new.mjs:205:55
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: undefined,
+  operator: 'fail',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git --git-dir=.task24-git var GIT_AUTHOR_IDENT; git --git-dir=.task24-git --work-tree=. diff --stat' in E:\Gleuderoff-codex
+ succeeded in 841ms:
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'portraits/gv-irma.webp'
+- 'custom.webp'
+
+    at file:///E:/Gleuderoff-codex/scripts/test-veka.mjs:73:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'portraits/gv-irma.webp',
+  expected: 'custom.webp',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+const reopened = readTideWindows(present, width, maxGap, true)
+assert.ok(reopened.open)
+assert.deepEqual([reopened.tides[1].start, reopened.tides[1].end], [20, 29])
+assert.ok(readTideWindows({ ...present, west: [18, 21, 19] }, width, maxGap, false).open)
+assert.equal(readTideWindows({ ...present, west: [19, 21, 19] }, width, maxGap, false).open, false)
+
+const migrated = structuredClone(original)
+const live = migrated.states.find((s) => s.id === STATE_ID)
+const baseline = migrated.provinces.find((province) => province.id === 1020)
+live.base.econ.treasury = 4567
+live.base.military.orders = [{ id: 'master-order' }]
+live.base.military.measures = [{ id: 'master-measure' }]
+baseline.description = 'Пользовательская запись'
+const customPortrait = structuredClone(records.find((e) => e.id === 'lore-oz-rena'))
+customPortrait.base.image = 'custom.webp'
+migrated.entries.push(customPortrait)
+migrateOzukawa(migrated, world)
+assert.equal(live.base.capitalId, country.base.capitalId)
+assert.equal(live.base.econ.treasury, 4567)
+assert.deepEqual(live.base.military.orders, [{ id: 'master-order' }])
+assert.deepEqual(live.base.military.measures, [{ id: 'master-measure' }])
+assert.equal(baseline.description, 'Пользовательская запись')
+assert.equal(migrated.entries.find((e) => e.id === customPortrait.id).base.image, 'custom.webp')
+assert.ok(migrated.entries.some((e) => e.id === ORGAN_ID && e.base.tideWindows))
+const migratedOnce = JSON.stringify(migrated)
+migrateOzukawa(migrated, world)
+assert.equal(JSON.stringify(migrated), migratedOnce)
+console.log(`Одзукава: ${result.entries} записей, ${result.places} мест, ${result.routes} маршрута. Сверка и миграция прошли.`)
+saved.entries.push(portrait)
+migrateVeka(saved, world)
+assert.equal(savedProvince.description, 'Моя запись')
+assert.equal(savedCountry.base.econ.treasury, 2295)
+assert.equal(savedCountry.base.military.orders[0].id, 'my-order')
+assert.equal(saved.entries.find(({ id }) => id === portrait.id).base.image, 'custom.webp')
+assert.ok(saved.entries.find(({ id }) => id === ORGAN_ID).base.roadVow)
+assert.equal(savedCountry.base.capitalId, country.base.capitalId)
+const merged = JSON.stringify(saved)
+migrateVeka(saved, world)
+assert.equal(JSON.stringify(saved), merged)
+console.log('Горы Века:', result, '— история, пороги, обход, гарнизоны и миграция проверены')
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+
+apply patch
+patch: completed
+E:\Gleuderoff-codex\scripts\test-ozukawa.mjs
+E:\Gleuderoff-codex\scripts\test-veka.mjs
+diff --git a/scripts/lore/jaka.mjs b/scripts/lore/jaka.mjs
+index ed0d97e039e62d79c4975fc62dd4e8ec47cb0647..f2531737ca801286badc471effbfd251c959e572
+--- a/scripts/lore/jaka.mjs
++++ b/scripts/lore/jaka.mjs
+@@ -57,7 +57,7 @@
+   { from: 977, to: 984, id: 'khalil', name: 'Халиль ан-Наср', title: 'Верховный шейх', how: 'учреждение сикки и девяти икт', note: 'Освободил пустыню в 977 г., перенёс трон в Каслифан и закрепил мир между Аль-Касрой, Кара-Тепе и Джалаиром.', secret: 'Отдал кростфордским лордам два пограничных колодца за невмешательство, когда брал Каслифан.' },
+   { from: 985, to: 993, id: 'tariq', name: 'Тарик Железный Бек', title: 'Верховный шейх', how: 'утверждён диваном', note: 'Отобрал две икты в Кара-Тепе под гвардию невольников-гулямов; пережил мор 990 г. и первую тройную Немую хутбу 992 г.', secret: 'Сам снарядил больной корабль из Эль-Биры к Восточной Башне, чтобы сбыть заражённые тюки шёлка.' },
+   { from: 994, to: 1003, id: 'qasim', name: 'Касим ибн Рушд', title: 'Шейх-Звездочёт', how: 'компромисс улемов и беков', note: 'Поставил механические часы обсерваторий и послал Нассира ибн Ваэля с золотом к Церкви Тьмы. Умер внезапно перед затмением.', secret: 'Отравлен гулямским агой Фархадом и главой обсерватории, когда потребовал пересчёта 15 % караванной недоимки.' },
+-  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф ибн Касим (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
++  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
+   { from: 1006, to: 1015, id: 'farhad', name: 'Фархад аль-Джаки', title: 'Верховный шейх', how: 'сила гулямов и циньского пороха', note: 'Бывший гулям без знатного рода; сдерживает беков порохом и золотом в Пустошь Наллы. В 1010 г. держится ровно на пороге 6/9.', secret: 'Взял тайную ссуду у караванных откупщиков под налоговую долю Захджарана и приказал подкрутить часы обсерватории в день затмения.' },
+ ]
+ 
+@@ -224,10 +224,10 @@
+     null,
+     'Каслифан', 'marsad', { spouse: 'jk-qasim' },
+     'oil portrait, dignified older woman scholar in blue-grey linen robes holding astronomical brass pointer'],
+-  ['yusuf-heir', 'Юсуф ибн Касим', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
++  ['yusuf-heir', 'Юсуф', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
+     'Молодой звездочёт в золотых наручах дяди, пытавшийся править диваном без единого знамени икты за спиной. Погиб в уличной стычке у ворот Захджарана, когда четыре минбара замолчали разом.',
+     null,
+-    'Каслифан', 'marsad', { father: 'jk-qasim', mother: 'jk-noor' },
++    'Каслифан', 'marsad', null,
+     'oil portrait, young clean-shaven scholar-prince in gilded vambraces looking anxious in dim lantern light'],
+   ['yasha', 'Яша Аль-Марсад', GF, 970, null, YAR, 'Глава обсерватории и главный лекарь Джаки',
+     'Сорок лет, гладкая бритая голова по ярмольскому обычаю, узкие очки из полированного хрусталя в медной оправе. Настраивает механические башенные часы, по которым город слышит время молитв.',
+@@ -329,7 +329,7 @@
+   [986.2, 'Сбор гулямов', 'Шейх Тарик Железный Бек урезает две западные икты и покупает первый полк безродных рабов-воинов.', 'Политика'],
+   [990.6, 'Лихорадка Эль-Биры', 'Мор бьёт гавани Джаки; заражённый купеческий корабль доходит до берегов у Великой Восточной Башни.', 'Бедствие'],
+   [992.4, 'Три немых минарета', 'Дахабид, Хазманан и Захджаран впервые разом опускают имя шейха в пятничной хутбе; Тарик откупается серебром.', 'Политика'],
+-  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на мечетях Каслифана и Захана.', 'Открытие'],
++  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на башнях Каслифана и Дахабида.', 'Открытие'],
+   [999.0, 'Спор о фундаменте', 'Через посла Нассира ибн Ваэля Джака посылает золото на Новый храм Церкви Тьмы, но спорит с Молчальником после запрета строительных жертв.', 'Политика'],
+   [1003.8, 'Смерть перед затмением', 'Касим умирает накануне затмения, начав проверку казны; обсерватория запирает часы, а беки не признают его племянника.', 'Политика'],
+   [1004.5, 'Смута бейликов', 'Четыре минбара объявляют Немую хутбу — два года полки Аль-Касры и Кара-Тепе воюют с гулямами и Захджараном.', 'Война'],
+diff --git a/scripts/lore/ozukawa.mjs b/scripts/lore/ozukawa.mjs
+index 10bc426388c1bbba8432da56535e4f738cd6009a..3521e1c86c3015664b638b9243ed6da350b8b259
+--- a/scripts/lore/ozukawa.mjs
++++ b/scripts/lore/ozukawa.mjs
+@@ -15,7 +15,7 @@
+   ['hina', 'Хина Мори', F, 987, null, 'Смотрительница Фурунасато', 'На светлом манжете Хины постоянно остаётся пятно чернил. Она вешает дневные полосы замеров в дверях башни, чтобы их читали с улицы.', 'Сохранила пробный лист 1010 года с отметкой, поставленной до наполнения бака. Ищет того, кто распорядился поднять уровень воды.', 'Фурунасато', 'mori'],
+   ['nobutada', 'Нобутада Такэути', M, 975, null, 'Фактор Складского периметра', 'Широкоплечий светловолосый фактор носит вощёный плащ цвета охры. Он обещает грузовладельцам оплатить хранение за первый закрытый прилив.', 'Подряд на общий бак закреплён за его домом. Деньги на пробный монтаж прошли через плату за ремонт казённых причалов.', 'Варутамура', 'takeuchi'],
+   ['aya', 'Ая Сэки', F, 985, null, 'Старшая лоцманка', 'Ая носит выцветшую зелёную шапку и проверяет течение по ходу привязанной дощечки. Она собирает двух независимых наблюдателей для повторного замера.', 'Её младшая сестра везёт лекарства на «Серой чайке». Ая заявила о родстве, но ещё не сказала, кто оплатил рейс.', 'Фурунасато', 'seki'],
+-  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у буя, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', 'Сококихара', 'kawai'],
++  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у внешнего буя близ руин Сококихары, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', null, 'kawai'],
+   ['isao', 'Исао Каваи', M, 969, null, 'Старший корабельщик', 'Исао скрывает рыжую бороду за шерстяным воротом. Он держит зимой свободный стапель для рыбацких судов, потерявших руль.', null, 'Комигава', 'kawai'],
+   ['mei', 'Мэй Такэути', F, 992, null, 'Переводчица внешнего рейда', 'Мэй узнают по красному платку и коротким паузам перед каждым числом. В журнале она оставляет рядом ютскую и имперскую запись осадки.', null, 'Варутамура', 'takeuchi'],
+   ['toru', 'Тору Сэки', M, 964, null, 'Судья причала', 'Тору носит плащ цвета мокрого железа. При споре за очередь он спрашивает, кто первым пришвартовал лодку у внешнего буя, и требует двух свидетелей.', null, 'Фурунасато', 'seki'],
+diff --git a/scripts/lore/yatagan.mjs b/scripts/lore/yatagan.mjs
+index add1fc7b4c4ffe4cc69c69ad564174456e036931..daffe9b024014f6ecb4eab5e5c25749068db8c79
+--- a/scripts/lore/yatagan.mjs
++++ b/scripts/lore/yatagan.mjs
+@@ -171,7 +171,7 @@
+     'Целенталь', 'waldeck', { spouse: 'yt-masato', father: 'yt-lothar-s', mother: 'yt-helga-s' },
+     'oil portrait, dignified lady in plum silk gown with high collar holding a silver-ribbed folding fan, conflicted gaze'],
+   ['kazuma', 'Кадзума фон Вальдек', GM, 986, null, IMP, 'Сёгун Ятагана (с 1005 г.)',
+-    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. Посажен на трон в девятнадцать сразу после завала Линдорфа; в 1010 г. требует вскрыть амбары Шёненхольма силой.',
++    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. После смерти отца принял власть в 1005 году, в девятнадцать лет. В 1010 г. требует вскрыть амбары Шёненхольма силой.',
+     'Секретно сговаривается с капитанами Эльминвальда конфисковать хлебные барки у пристани без приказа Архонта и сиккэна.',
+     'Целенталь', 'waldeck', { father: 'yt-masato', mother: 'yt-greta-w', spouse: 'yt-yuki' },
+     'oil portrait, young defiant shogun in dark crimson lamellar armor, fierce eyes, holding a curved steel yatagan sword hilt'],
+@@ -292,7 +292,8 @@
+   [991.2, 'Клятва пролива с Одзукавой', 'Новый сёгун Масато крепит родство с ютами Одзукавы, переводит центурии на дварфийско-японский ятаган и держит пролив от пиратов Яны.', 'Политика'],
+   [995.5, 'Новые самострелы Шёненхольма', 'Гномья артель Гериберта ставит лебёдочные самострелы на крепостных стенах Эльминвальда и башнях гавани.', 'Открытие'],
+   [1000.3, 'Передача Пайковой книги', 'Постаревший Масато отдаёт книгу расчётов коку сиккэну Такеде фон Штайну; тот режет подряды на 13 % издержек.', 'Политика'],
+-  [1004.8, 'Смерть Масато и выбор девятнадцатилетнего', 'После смерти Масато сёгуном становится его юный сын Кадзума фон Вальдек, но настоящая печать остаётся за ширмой Такеды.', 'Политика'],
++  [1004.8, 'Смерть Масато', 'Масато фон Вальдек умирает. До смены сёгуна полковые распоряжения скрепляет сиккэн Такеда.', 'Политика'],
++  [1005.0, 'Выбор девятнадцатилетнего', 'Сёгуном становится Кадзума фон Вальдек, сын Масато. Пайковая книга остаётся у сиккэна Такеды.', 'Политика'],
+   [1005.4, 'Завал шахты в Линдорфе', 'Обвал в старых серебряных выработках уносит воеводу Бертольда и режет чеканку талера — хлебный запас падает к порогу 66 коку.', 'Бедствие'],
+   [1007.6, 'Молчание амбаров', 'Пристань Шёненхольма повышает зимнюю цену на четверик зерна; II Речной легион в Ведельведеле впервые получает рыбу вместо каши.', 'Политика'],
+   [1009.2, 'Два костра у Эльминвальда', 'Рейдеры Западной Яны топят два хлебных каравана у северного мыса: в амбарах остаётся 63 коку — порог 65 пробит, Такеда опускает Занавес.', 'Война'],
+diff --git a/scripts/test-lore-new.mjs b/scripts/test-lore-new.mjs
+index c13b71990402f4a798d8b6c3c520cfad8b2b917e..5113684ee0c96b1734c9ce76fca54a908db8a24b
+--- a/scripts/test-lore-new.mjs
++++ b/scripts/test-lore-new.mjs
+@@ -1,5 +1,6 @@
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
++import { isDeepStrictEqual } from 'node:util'
+ import noksvord, { NOKSVORD_BASES } from './lore/noksvord.mjs'
+ import orda, { ORDA_CLANS } from './lore/orda.mjs'
+ import jaka, { JAKA_HOUSES, JAKA_MINBARS } from './lore/jaka.mjs'
+@@ -10,6 +11,7 @@
+ import { applyVekaDetail } from './veka-detail.mjs'
+ 
+ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
++const sourceLore = (name) => read('source-lore/' + name + '.md')
+ const snapshot = JSON.parse(read('resources/default-world/world.json'))
+ const yearDays = snapshot.calendar.months.reduce((sum, month) => sum + month.days, 0)
+ const Y = (year) => (year > 0 ? year - 1 : year) * yearDays
+@@ -100,12 +102,13 @@
+     if (kind === 'dynasty') assert.ok(settlementNames.has(base.props.seat), id + ' — гнездо дома')
+     if (kind === 'organization') {
+       const seats = base.props?.headquarters ?? base.props?.seat ?? ''
+-      for (const seat of seats.split(/ и |, /).filter(Boolean)) {
++      // После запятой у штаба может стоять название здания.
++      for (const seat of seats.split(', ')[0].split(' и ').filter(Boolean)) {
+         assert.ok(settlementNames.has(seat), id + ' — штаб в ' + seat)
+       }
+     }
+     const old = published.get(id)
+-    if (!old || JSON.stringify(comparableFields(record)) !== JSON.stringify(comparableFields(old))) drift.push(id)
++    if (!old || !isDeepStrictEqual(comparableFields(record), comparableFields(old))) drift.push(id)
+   }
+   for (const record of snapshot.entries.filter((item) => item.id.startsWith(expectedPrefix) && tracked(item))) {
+     if (!entries.has(record.id)) drift.push(record.id)
+@@ -124,7 +127,6 @@
+ // Имена в скриптах с числовыми ссылками проверяем по провинциям карты.
+ const namedProvinces = [
+   ...Object.entries(NOKSVORD_BASES).map(([name, id]) => [id, name]),
+-  ...ORDA_CLANS.map(({ seat }) => [Object.values(ORDA_CLAN_PROVINCES).find((id) => provinces.get(id).name === seat), seat]),
+   ...JAKA_MINBARS.map(({ provId, city }) => [provId, city]),
+   ...JAKA_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+   ...YATAGAN_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+@@ -132,6 +134,7 @@
+     [capital, ...army, ...navy].map(({ id, name }) => [id, name])),
+ ]
+ for (const [id, name] of namedProvinces) assert.equal(provinces.get(id)?.name, name, 'Провинция ' + id)
++for (const { id, seat } of ORDA_CLANS) assert.equal(places.get('lore-or-seat-' + id)?.base.name, seat)
+ for (const descriptions of [JAKA_SETTLEMENTS, YATAGAN_SETTLEMENTS]) {
+   for (const [id, description] of Object.entries(descriptions)) {
+     assert.ok(description.startsWith(provinces.get(Number(id)).name + ' '), 'Описание провинции ' + id)
+@@ -140,7 +143,7 @@
+ 
+ // Именованные строки source-lore с привязкой к провинции.
+ for (const [name, prefix] of countries) {
+-  const source = read('source-lore/' + name + '.md')
++  const source = sourceLore(name)
+   const stateId = world.states.find((state) => state.base.name === name).id
+   for (const line of source.split(/\r?\n/)) {
+     const row = /^(?:\|\s*([^|]+?)\s*\|\s*(\d{4})\s*\||\|\s*(\d{4})\s+([^|]+?)\s*\||- \*\*(.+?)\*\*\s*\(\x60(\d{4})\x60)/.exec(line)
+@@ -152,11 +155,36 @@
+   }
+ }
+ 
++// Родители из таблиц домов и кланов в source-lore.
++for (const [prefix, families] of [
++  ['nx', [
++    ['gert', 'arn', 'ida'], ['elin', 'gert', 'mara'], ['jon', 'gert', 'mara'],
++    ['sila', 'stef', 'elin'], ['konrad', 'hart', 'els'], ['vik', 'konrad', 'beata'],
++    ['reda', 'konrad', 'beata'], ['oswin', null, 'ida'], ['dora', 'oswin', 'hera'],
++    ['nel', 'rich', 'vena'], ['stef', 'karl', 'reya'],
++  ]],
++  ['or', [
++    ['ugra', 'gor', 'izha'], ['sark', 'beg', 'ugra'], ['sela', 'beg', 'ugra'],
++    ['grash', 'khul', 'avga'], ['kora', 'mork', 'chira'], ['tur', 'darg', 'urla'],
++    ['bask', 'ul', 'rukha'],
++  ]],
++]) {
++  for (const [child, father, mother] of families) {
++    const { links } = entry(prefix + '-' + child).base
++    const parentId = (parent) => parent === null ? undefined : 'lore-' + prefix + '-' + parent
++    assert.deepEqual([links.father, links.mother], [parentId(father), parentId(mother)], child + ' — родители по source-lore')
++  }
++}
++assert.equal(yearOf(entry('nx-arn').to), 991)
++assert.equal(yearOf(entry('or-gor').to), 988)
++assert.equal(yearOf(entry('or-ugra').to), 1002)
+ const yusuf = entry('jk-yusuf-heir')
++assert.match(sourceLore('Джака'), /беки не признавали его племянника/)
+ assert.equal(yusuf.base.name, 'Юсуф')
+ assert.match(yusuf.base.title, /Племянник и преемник Касима/)
+ assert.ok(!yusuf.base.links.father && !yusuf.base.links.mother)
+ assert.match(entry('jk-ev-995-3').base.summary, /Каслифана и Дахабида/)
++assert.equal(yearOf(entry('jk-qasim').to), 1003)
+ assert.equal(yearOf(entry('yt-masato').to), yearOf(entry('yt-ev-1004-8').from))
+ const kazumaStart = entry('yt-ev-1005').from
+ assert.equal(kazumaStart, world.states.find(({ base }) => base.name === 'Ятаган').history
+@@ -164,6 +192,10 @@
+ assert.equal(yearOf(kazumaStart) - yearOf(entry('yt-kazuma').from), 19)
+ assert.equal(entry('yt-legion-border').base.name, 'I легион «Пограничный»')
+ assert.equal(entry('yt-legion-river').base.name, 'II легион «Речной»')
++assert.ok(sourceLore('Ятаган').includes(entry('yt-legion-border').base.name))
++assert.ok(sourceLore('Ятаган').includes(entry('yt-legion-river').base.name))
++assert.ok(sourceLore('Одзукава').includes(entry('oz-tide-office').base.name))
++assert.ok(sourceLore('Горы Века').includes(entry('gv-road-vow').base.name))
+ assert.equal(places.get('lore-oz-sokokihara').base.type, 'ruins')
+ assert.equal(entry('oz-suzu').base.props.residence, undefined)
+ assert.match(entry('oz-suzu').base.body, /буя близ руин Сококихары/)
+diff --git a/scripts/test-ozukawa.mjs b/scripts/test-ozukawa.mjs
+index 84b479b2f130a796e19d8646a4447c8f98edda0e..bd22ba360c3ba2973d2936f0547eb3714ed4d12e
+--- a/scripts/test-ozukawa.mjs
++++ b/scripts/test-ozukawa.mjs
+@@ -76,6 +76,7 @@
+ baseline.description = 'Пользовательская запись'
+ const customPortrait = structuredClone(records.find((e) => e.id === 'lore-oz-rena'))
+ customPortrait.base.image = 'custom.webp'
++migrated.entries = migrated.entries.filter(({ id }) => id !== customPortrait.id)
+ migrated.entries.push(customPortrait)
+ migrateOzukawa(migrated, world)
+ assert.equal(live.base.capitalId, country.base.capitalId)
+diff --git a/scripts/test-veka.mjs b/scripts/test-veka.mjs
+index 17ce1036a0b7b7114d7081f9b9c903e3357706bc..16a9d75caf35cc0e02df1c15dd6977ef678aa45d
+--- a/scripts/test-veka.mjs
++++ b/scripts/test-veka.mjs
+@@ -65,6 +65,7 @@
+ savedProvince.description = 'Моя запись'
+ const portrait = structuredClone(people.find(({ id }) => id === 'lore-gv-irma'))
+ portrait.base.image = 'custom.webp'
++saved.entries = saved.entries.filter(({ id }) => id !== portrait.id)
+ saved.entries.push(portrait)
+ migrateVeka(saved, world)
+ assert.equal(savedProvince.description, 'Моя запись')
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node scripts/test-ozukawa.mjs; if ($LASTEXITCODE) { exit $LASTEXITCODE }; node scripts/test-veka.mjs' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content -Encoding utf8 -LiteralPath 'docs/handoff.md' -TotalCount 3; git diff --numstat" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node node_modules/typescript/bin/tsc --noEmit' in E:\Gleuderoff-codex
+ succeeded in 1934ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+ M docs/офис/статус.json
+ M scripts/lore/jaka.mjs
+ M scripts/lore/ozukawa.mjs
+ M scripts/lore/yatagan.mjs
+ M scripts/test-ozukawa.mjs
+ M scripts/test-veka.mjs
+?? .audit24.mjs
+?? .office-answer.txt
+?? .task24-git/
+?? scripts/test-lore-new.mjs
+# Передача работы
+
+## (04.12.2026, Codex) Горы Века — задача 34
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+10	10	docs/офис/статус.json
+4	4	scripts/lore/jaka.mjs
+1	1	scripts/lore/ozukawa.mjs
+3	2	scripts/lore/yatagan.mjs
+1	0	scripts/test-ozukawa.mjs
+1	0	scripts/test-veka.mjs
+
+ succeeded in 4533ms:
+Одзукава: 46 записей, 7 мест, 2 маршрута. Сверка и миграция прошли.
+Горы Века: {
+  entries: 48,
+  settlements: 21,
+  places: 6,
+  marches: 2,
+  organ: 'lore-gv-road-vow'
+} — история, пороги, обход, гарнизоны и миграция проверены
+
+ succeeded in 17615ms:
+apply patch
+patch: completed
+E:\Gleuderoff-codex\docs\handoff.md
+E:\Gleuderoff-codex\docs\офис\доска.md
+diff --git a/docs/handoff.md b/docs/handoff.md
+index 51e2124cfe8027be6b12e6903a3b2002c369cbc0..9599a8c06496c7c1942929b0fb4e1d852f4790c8
+--- a/docs/handoff.md
++++ b/docs/handoff.md
+@@ -1,5 +1,12 @@
+ # Передача работы
+ 
++## (04.12.2026, Codex) Редактура лора шести стран — задача 24
++
++- Сверены Ноксворд, Орда, Джака, Ятаган, Одзукава и Горы Века. В Джаке Юсуф остался племянником Касима по `source-lore`. Убраны ошибочные родители и патроним «ибн Касим». Событие 995 года называет башни Каслифана и Дахабида, как в источнике. Захан остаётся сигнальным постом Аль-Марсад.
++- В Ятагане смерть Масато в конце 1004 года и вступление Кадзумы в 1005 году записаны отдельными событиями. В Одзукаве Судзу дежурит у внешнего буя близ Сококихары. В карточке больше нет места жительства в руинах. Линберг и Линдорф, Мокаяма и Мокояма сверены как отдельные поселения.
++- `node scripts/test-lore-new.mjs` проверяет 282 карточки, родство, хронологию, названия и привязки поселений, а также выводит отличия сохранённого снимка от работы скриптов в памяти. Режим `--strict-world` завершает проверку ошибкой при отличиях. Сейчас таких записей пять, все относятся к описанным исправлениям. `world.json` не пересобирался. В тестах миграций Одзукавы и Гор Века исправлена подготовка пользовательского портрета для уже наполненного мира. Оба теста и TypeScript прошли.
++- Директору на решение. В военных данных Ноксворда и Орды остались старые самостоятельные легионы и кланы, а в лоре названы три когорты и две стражи Ноксворда и пять караулов Орды. Для согласования нужен выбор схемы замены или сопоставления формирований. У Юсуфа в источнике нет имён родителей и полной формы имени. В Одзукаве Рэне при рождении Хины 14 лет по разности годов. В Горах Века та же разность между Рутой и Финном. Источники не датируют эти рождения. Ятаганский источник описывает намерение отправить II легион в поход против Яны, а событие в скрипте показывает I легион у амбаров. Нужно подтвердить, считать ли их последовательными эпизодами. Для Смуты бейликов источник и событие Джаки описывают четыре замолчавшие кафедры, а экран показывает четыре действующие и пять замолчавших. Нужно уточнить, был ли пятый отказ позднее.
++
+ ## (04.12.2026, Codex) Горы Века — задача 34
+ 
+ - Подготовлены 48 записей Кодекса: 18 персонажей с северноевропейскими портретами, пять домов с родословными, 15 событий, семь организаций, два предмета и «Книга перевальных зим». Дальенберг (3975) стал столицей. Описаны 21 поселение, шесть мест на карте, два исторических маршрута и пять формирований, расквартированных в трёх городах.
+diff --git a/docs/офис/доска.md b/docs/офис/доска.md
+index 2f9608be08b3fcd55c859164562f708ea1bfeb81..05dfa48a64591c0bbccea403737b989a1a16dcd5
+--- a/docs/офис/доска.md
++++ b/docs/офис/доска.md
+@@ -29,7 +29,7 @@
+ | 21 | Независимая проверка правил власти четырёх стран | DeepSeek | ждёт | Поручение в почте после собеседования |
+ | 22 | Собеседование и проба редактора | DeepSeek | ждёт автора | Приглашение в почте. API вернул 402 |
+ | 23 | Граничные и аварийные сценарии для четырёх систем власти | DeepSeek | ждёт | Порог, ничья, смена власти и восстановление |
+-| 24 | Редактура дат, родословных и названий четырёх стран | DeepSeek | ждёт | Искать расхождения и помечать нехватку фактов |
++| 24 | Редактура дат, родословных и названий шести стран | Codex | готово | Проверены 282 карточки. Исправлены Джака, Ятаган и Одзукава. Спорные случаи переданы директору |
+ | 25 | Подписи и доступность графических экранов | DeepSeek | ждёт | Короткие подписи, статус переключателя, клавиатура и телефон |
+ | 26 | Ревью заданий на четыре столицы | DeepSeek | ждёт | Проверить узнаваемые постройки и виды с карты |
+ | 27 | Собеседование Qwen и подключение к почте | Qwen | пауза | qwen3.8:27b на этом ПК не отвечает и за 10 мин (видеокарта 4 ГБ, считает процессор), раздувает подкачку на C:. Нужна модель 4–8B или другое железо |
+diff --git a/scripts/lore/jaka.mjs b/scripts/lore/jaka.mjs
+index ed0d97e039e62d79c4975fc62dd4e8ec47cb0647..f2531737ca801286badc471effbfd251c959e572
+--- a/scripts/lore/jaka.mjs
++++ b/scripts/lore/jaka.mjs
+@@ -57,7 +57,7 @@
+   { from: 977, to: 984, id: 'khalil', name: 'Халиль ан-Наср', title: 'Верховный шейх', how: 'учреждение сикки и девяти икт', note: 'Освободил пустыню в 977 г., перенёс трон в Каслифан и закрепил мир между Аль-Касрой, Кара-Тепе и Джалаиром.', secret: 'Отдал кростфордским лордам два пограничных колодца за невмешательство, когда брал Каслифан.' },
+   { from: 985, to: 993, id: 'tariq', name: 'Тарик Железный Бек', title: 'Верховный шейх', how: 'утверждён диваном', note: 'Отобрал две икты в Кара-Тепе под гвардию невольников-гулямов; пережил мор 990 г. и первую тройную Немую хутбу 992 г.', secret: 'Сам снарядил больной корабль из Эль-Биры к Восточной Башне, чтобы сбыть заражённые тюки шёлка.' },
+   { from: 994, to: 1003, id: 'qasim', name: 'Касим ибн Рушд', title: 'Шейх-Звездочёт', how: 'компромисс улемов и беков', note: 'Поставил механические часы обсерваторий и послал Нассира ибн Ваэля с золотом к Церкви Тьмы. Умер внезапно перед затмением.', secret: 'Отравлен гулямским агой Фархадом и главой обсерватории, когда потребовал пересчёта 15 % караванной недоимки.' },
+-  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф ибн Касим (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
++  { from: 1004, to: 1005, id: 'yusuf-heir', name: 'Юсуф (Смута бейликов)', title: 'Оспоренный шейх', how: 'раскол 4/9 минбаров', note: 'Четыре минбара разом опустили имя Юсуфа; беки дрались у Захджарана, пока Фархад не взял Каслифан.' },
+   { from: 1006, to: 1015, id: 'farhad', name: 'Фархад аль-Джаки', title: 'Верховный шейх', how: 'сила гулямов и циньского пороха', note: 'Бывший гулям без знатного рода; сдерживает беков порохом и золотом в Пустошь Наллы. В 1010 г. держится ровно на пороге 6/9.', secret: 'Взял тайную ссуду у караванных откупщиков под налоговую долю Захджарана и приказал подкрутить часы обсерватории в день затмения.' },
+ ]
+ 
+@@ -224,10 +224,10 @@
+     null,
+     'Каслифан', 'marsad', { spouse: 'jk-qasim' },
+     'oil portrait, dignified older woman scholar in blue-grey linen robes holding astronomical brass pointer'],
+-  ['yusuf-heir', 'Юсуф ибн Касим', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
++  ['yusuf-heir', 'Юсуф', GM, 976, 1005, YAR, 'Племянник и преемник Касима (1004–1005)',
+     'Молодой звездочёт в золотых наручах дяди, пытавшийся править диваном без единого знамени икты за спиной. Погиб в уличной стычке у ворот Захджарана, когда четыре минбара замолчали разом.',
+     null,
+-    'Каслифан', 'marsad', { father: 'jk-qasim', mother: 'jk-noor' },
++    'Каслифан', 'marsad', null,
+     'oil portrait, young clean-shaven scholar-prince in gilded vambraces looking anxious in dim lantern light'],
+   ['yasha', 'Яша Аль-Марсад', GF, 970, null, YAR, 'Глава обсерватории и главный лекарь Джаки',
+     'Сорок лет, гладкая бритая голова по ярмольскому обычаю, узкие очки из полированного хрусталя в медной оправе. Настраивает механические башенные часы, по которым город слышит время молитв.',
+@@ -329,7 +329,7 @@
+   [986.2, 'Сбор гулямов', 'Шейх Тарик Железный Бек урезает две западные икты и покупает первый полк безродных рабов-воинов.', 'Политика'],
+   [990.6, 'Лихорадка Эль-Биры', 'Мор бьёт гавани Джаки; заражённый купеческий корабль доходит до берегов у Великой Восточной Башни.', 'Бедствие'],
+   [992.4, 'Три немых минарета', 'Дахабид, Хазманан и Захджаран впервые разом опускают имя шейха в пятничной хутбе; Тарик откупается серебром.', 'Политика'],
+-  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на мечетях Каслифана и Захана.', 'Открытие'],
++  [995.3, 'Часы обсерватории', 'Шейх-звездочёт Касим ибн Рушд ставит латунные механические часы Аль-Марсад на башнях Каслифана и Дахабида.', 'Открытие'],
+   [999.0, 'Спор о фундаменте', 'Через посла Нассира ибн Ваэля Джака посылает золото на Новый храм Церкви Тьмы, но спорит с Молчальником после запрета строительных жертв.', 'Политика'],
+   [1003.8, 'Смерть перед затмением', 'Касим умирает накануне затмения, начав проверку казны; обсерватория запирает часы, а беки не признают его племянника.', 'Политика'],
+   [1004.5, 'Смута бейликов', 'Четыре минбара объявляют Немую хутбу — два года полки Аль-Касры и Кара-Тепе воюют с гулямами и Захджараном.', 'Война'],
+diff --git a/scripts/lore/ozukawa.mjs b/scripts/lore/ozukawa.mjs
+index 10bc426388c1bbba8432da56535e4f738cd6009a..3521e1c86c3015664b638b9243ed6da350b8b259
+--- a/scripts/lore/ozukawa.mjs
++++ b/scripts/lore/ozukawa.mjs
+@@ -15,7 +15,7 @@
+   ['hina', 'Хина Мори', F, 987, null, 'Смотрительница Фурунасато', 'На светлом манжете Хины постоянно остаётся пятно чернил. Она вешает дневные полосы замеров в дверях башни, чтобы их читали с улицы.', 'Сохранила пробный лист 1010 года с отметкой, поставленной до наполнения бака. Ищет того, кто распорядился поднять уровень воды.', 'Фурунасато', 'mori'],
+   ['nobutada', 'Нобутада Такэути', M, 975, null, 'Фактор Складского периметра', 'Широкоплечий светловолосый фактор носит вощёный плащ цвета охры. Он обещает грузовладельцам оплатить хранение за первый закрытый прилив.', 'Подряд на общий бак закреплён за его домом. Деньги на пробный монтаж прошли через плату за ремонт казённых причалов.', 'Варутамура', 'takeuchi'],
+   ['aya', 'Ая Сэки', F, 985, null, 'Старшая лоцманка', 'Ая носит выцветшую зелёную шапку и проверяет течение по ходу привязанной дощечки. Она собирает двух независимых наблюдателей для повторного замера.', 'Её младшая сестра везёт лекарства на «Серой чайке». Ая заявила о родстве, но ещё не сказала, кто оплатил рейс.', 'Фурунасато', 'seki'],
+-  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у буя, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', 'Сококихара', 'kawai'],
++  ['suzu', 'Судзу Каваи', F, 972, null, 'Смотрительница внешнего буя', 'Седая Судзу мотает спасательный линь на левую руку. Подняв фонарь у внешнего буя близ руин Сококихары, она остаётся до возвращения последней лодки.', 'В швах дорожной сумки хранит вырезку из имперской книги. Там числится спасённым судно, перевезшее груз под видом раненых.', null, 'kawai'],
+   ['isao', 'Исао Каваи', M, 969, null, 'Старший корабельщик', 'Исао скрывает рыжую бороду за шерстяным воротом. Он держит зимой свободный стапель для рыбацких судов, потерявших руль.', null, 'Комигава', 'kawai'],
+   ['mei', 'Мэй Такэути', F, 992, null, 'Переводчица внешнего рейда', 'Мэй узнают по красному платку и коротким паузам перед каждым числом. В журнале она оставляет рядом ютскую и имперскую запись осадки.', null, 'Варутамура', 'takeuchi'],
+   ['toru', 'Тору Сэки', M, 964, null, 'Судья причала', 'Тору носит плащ цвета мокрого железа. При споре за очередь он спрашивает, кто первым пришвартовал лодку у внешнего буя, и требует двух свидетелей.', null, 'Фурунасато', 'seki'],
+diff --git a/scripts/lore/yatagan.mjs b/scripts/lore/yatagan.mjs
+index add1fc7b4c4ffe4cc69c69ad564174456e036931..daffe9b024014f6ecb4eab5e5c25749068db8c79
+--- a/scripts/lore/yatagan.mjs
++++ b/scripts/lore/yatagan.mjs
+@@ -171,7 +171,7 @@
+     'Целенталь', 'waldeck', { spouse: 'yt-masato', father: 'yt-lothar-s', mother: 'yt-helga-s' },
+     'oil portrait, dignified lady in plum silk gown with high collar holding a silver-ribbed folding fan, conflicted gaze'],
+   ['kazuma', 'Кадзума фон Вальдек', GM, 986, null, IMP, 'Сёгун Ятагана (с 1005 г.)',
+-    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. Посажен на трон в девятнадцать сразу после завала Линдорфа; в 1010 г. требует вскрыть амбары Шёненхольма силой.',
++    'Двадцать четыре года, нетерпеливый, в алом доспехе деда и со стальной перевязью I Пограничного легиона. После смерти отца принял власть в 1005 году, в девятнадцать лет. В 1010 г. требует вскрыть амбары Шёненхольма силой.',
+     'Секретно сговаривается с капитанами Эльминвальда конфисковать хлебные барки у пристани без приказа Архонта и сиккэна.',
+     'Целенталь', 'waldeck', { father: 'yt-masato', mother: 'yt-greta-w', spouse: 'yt-yuki' },
+     'oil portrait, young defiant shogun in dark crimson lamellar armor, fierce eyes, holding a curved steel yatagan sword hilt'],
+@@ -292,7 +292,8 @@
+   [991.2, 'Клятва пролива с Одзукавой', 'Новый сёгун Масато крепит родство с ютами Одзукавы, переводит центурии на дварфийско-японский ятаган и держит пролив от пиратов Яны.', 'Политика'],
+   [995.5, 'Новые самострелы Шёненхольма', 'Гномья артель Гериберта ставит лебёдочные самострелы на крепостных стенах Эльминвальда и башнях гавани.', 'Открытие'],
+   [1000.3, 'Передача Пайковой книги', 'Постаревший Масато отдаёт книгу расчётов коку сиккэну Такеде фон Штайну; тот режет подряды на 13 % издержек.', 'Политика'],
+-  [1004.8, 'Смерть Масато и выбор девятнадцатилетнего', 'После смерти Масато сёгуном становится его юный сын Кадзума фон Вальдек, но настоящая печать остаётся за ширмой Такеды.', 'Политика'],
++  [1004.8, 'Смерть Масато', 'Масато фон Вальдек умирает. До смены сёгуна полковые распоряжения скрепляет сиккэн Такеда.', 'Политика'],
++  [1005.0, 'Выбор девятнадцатилетнего', 'Сёгуном становится Кадзума фон Вальдек, сын Масато. Пайковая книга остаётся у сиккэна Такеды.', 'Политика'],
+   [1005.4, 'Завал шахты в Линдорфе', 'Обвал в старых серебряных выработках уносит воеводу Бертольда и режет чеканку талера — хлебный запас падает к порогу 66 коку.', 'Бедствие'],
+   [1007.6, 'Молчание амбаров', 'Пристань Шёненхольма повышает зимнюю цену на четверик зерна; II Речной легион в Ведельведеле впервые получает рыбу вместо каши.', 'Политика'],
+   [1009.2, 'Два костра у Эльминвальда', 'Рейдеры Западной Яны топят два хлебных каравана у северного мыса: в амбарах остаётся 63 коку — порог 65 пробит, Такеда опускает Занавес.', 'Война'],
+diff --git a/scripts/test-lore-new.mjs b/scripts/test-lore-new.mjs
+index c13b71990402f4a798d8b6c3c520cfad8b2b917e..5113684ee0c96b1734c9ce76fca54a908db8a24b
+--- a/scripts/test-lore-new.mjs
++++ b/scripts/test-lore-new.mjs
+@@ -1,5 +1,6 @@
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
++import { isDeepStrictEqual } from 'node:util'
+ import noksvord, { NOKSVORD_BASES } from './lore/noksvord.mjs'
+ import orda, { ORDA_CLANS } from './lore/orda.mjs'
+ import jaka, { JAKA_HOUSES, JAKA_MINBARS } from './lore/jaka.mjs'
+@@ -10,6 +11,7 @@
+ import { applyVekaDetail } from './veka-detail.mjs'
+ 
+ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
++const sourceLore = (name) => read('source-lore/' + name + '.md')
+ const snapshot = JSON.parse(read('resources/default-world/world.json'))
+ const yearDays = snapshot.calendar.months.reduce((sum, month) => sum + month.days, 0)
+ const Y = (year) => (year > 0 ? year - 1 : year) * yearDays
+@@ -100,12 +102,13 @@
+     if (kind === 'dynasty') assert.ok(settlementNames.has(base.props.seat), id + ' — гнездо дома')
+     if (kind === 'organization') {
+       const seats = base.props?.headquarters ?? base.props?.seat ?? ''
+-      for (const seat of seats.split(/ и |, /).filter(Boolean)) {
++      // После запятой у штаба может стоять название здания.
++      for (const seat of seats.split(', ')[0].split(' и ').filter(Boolean)) {
+         assert.ok(settlementNames.has(seat), id + ' — штаб в ' + seat)
+       }
+     }
+     const old = published.get(id)
+-    if (!old || JSON.stringify(comparableFields(record)) !== JSON.stringify(comparableFields(old))) drift.push(id)
++    if (!old || !isDeepStrictEqual(comparableFields(record), comparableFields(old))) drift.push(id)
+   }
+   for (const record of snapshot.entries.filter((item) => item.id.startsWith(expectedPrefix) && tracked(item))) {
+     if (!entries.has(record.id)) drift.push(record.id)
+@@ -124,7 +127,6 @@
+ // Имена в скриптах с числовыми ссылками проверяем по провинциям карты.
+ const namedProvinces = [
+   ...Object.entries(NOKSVORD_BASES).map(([name, id]) => [id, name]),
+-  ...ORDA_CLANS.map(({ seat }) => [Object.values(ORDA_CLAN_PROVINCES).find((id) => provinces.get(id).name === seat), seat]),
+   ...JAKA_MINBARS.map(({ provId, city }) => [provId, city]),
+   ...JAKA_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+   ...YATAGAN_HOUSES.map(([, , , , , , name, id]) => [id, name]),
+@@ -132,6 +134,7 @@
+     [capital, ...army, ...navy].map(({ id, name }) => [id, name])),
+ ]
+ for (const [id, name] of namedProvinces) assert.equal(provinces.get(id)?.name, name, 'Провинция ' + id)
++for (const { id, seat } of ORDA_CLANS) assert.equal(places.get('lore-or-seat-' + id)?.base.name, seat)
+ for (const descriptions of [JAKA_SETTLEMENTS, YATAGAN_SETTLEMENTS]) {
+   for (const [id, description] of Object.entries(descriptions)) {
+     assert.ok(description.startsWith(provinces.get(Number(id)).name + ' '), 'Описание провинции ' + id)
+@@ -140,7 +143,7 @@
+ 
+ // Именованные строки source-lore с привязкой к провинции.
+ for (const [name, prefix] of countries) {
+-  const source = read('source-lore/' + name + '.md')
++  const source = sourceLore(name)
+   const stateId = world.states.find((state) => state.base.name === name).id
+   for (const line of source.split(/\r?\n/)) {
+     const row = /^(?:\|\s*([^|]+?)\s*\|\s*(\d{4})\s*\||\|\s*(\d{4})\s+([^|]+?)\s*\||- \*\*(.+?)\*\*\s*\(\x60(\d{4})\x60)/.exec(line)
+@@ -152,11 +155,36 @@
+   }
+ }
+ 
++// Родители из таблиц домов и кланов в source-lore.
++for (const [prefix, families] of [
++  ['nx', [
++    ['gert', 'arn', 'ida'], ['elin', 'gert', 'mara'], ['jon', 'gert', 'mara'],
++    ['sila', 'stef', 'elin'], ['konrad', 'hart', 'els'], ['vik', 'konrad', 'beata'],
++    ['reda', 'konrad', 'beata'], ['oswin', null, 'ida'], ['dora', 'oswin', 'hera'],
++    ['nel', 'rich', 'vena'], ['stef', 'karl', 'reya'],
++  ]],
++  ['or', [
++    ['ugra', 'gor', 'izha'], ['sark', 'beg', 'ugra'], ['sela', 'beg', 'ugra'],
++    ['grash', 'khul', 'avga'], ['kora', 'mork', 'chira'], ['tur', 'darg', 'urla'],
++    ['bask', 'ul', 'rukha'],
++  ]],
++]) {
++  for (const [child, father, mother] of families) {
++    const { links } = entry(prefix + '-' + child).base
++    const parentId = (parent) => parent === null ? undefined : 'lore-' + prefix + '-' + parent
++    assert.deepEqual([links.father, links.mother], [parentId(father), parentId(mother)], child + ' — родители по source-lore')
++  }
++}
++assert.equal(yearOf(entry('nx-arn').to), 991)
++assert.equal(yearOf(entry('or-gor').to), 988)
++assert.equal(yearOf(entry('or-ugra').to), 1002)
+ const yusuf = entry('jk-yusuf-heir')
++assert.match(sourceLore('Джака'), /беки не признавали его племянника/)
+ assert.equal(yusuf.base.name, 'Юсуф')
+ assert.match(yusuf.base.title, /Племянник и преемник Касима/)
+ assert.ok(!yusuf.base.links.father && !yusuf.base.links.mother)
+ assert.match(entry('jk-ev-995-3').base.summary, /Каслифана и Дахабида/)
++assert.equal(yearOf(entry('jk-qasim').to), 1003)
+ assert.equal(yearOf(entry('yt-masato').to), yearOf(entry('yt-ev-1004-8').from))
+ const kazumaStart = entry('yt-ev-1005').from
+ assert.equal(kazumaStart, world.states.find(({ base }) => base.name === 'Ятаган').history
+@@ -164,6 +192,10 @@
+ assert.equal(yearOf(kazumaStart) - yearOf(entry('yt-kazuma').from), 19)
+ assert.equal(entry('yt-legion-border').base.name, 'I легион «Пограничный»')
+ assert.equal(entry('yt-legion-river').base.name, 'II легион «Речной»')
++assert.ok(sourceLore('Ятаган').includes(entry('yt-legion-border').base.name))
++assert.ok(sourceLore('Ятаган').includes(entry('yt-legion-river').base.name))
++assert.ok(sourceLore('Одзукава').includes(entry('oz-tide-office').base.name))
++assert.ok(sourceLore('Горы Века').includes(entry('gv-road-vow').base.name))
+ assert.equal(places.get('lore-oz-sokokihara').base.type, 'ruins')
+ assert.equal(entry('oz-suzu').base.props.residence, undefined)
+ assert.match(entry('oz-suzu').base.body, /буя близ руин Сококихары/)
+diff --git a/scripts/test-ozukawa.mjs b/scripts/test-ozukawa.mjs
+index 84b479b2f130a796e19d8646a4447c8f98edda0e..bd22ba360c3ba2973d2936f0547eb3714ed4d12e
+--- a/scripts/test-ozukawa.mjs
++++ b/scripts/test-ozukawa.mjs
+@@ -76,6 +76,7 @@
+ baseline.description = 'Пользовательская запись'
+ const customPortrait = structuredClone(records.find((e) => e.id === 'lore-oz-rena'))
+ customPortrait.base.image = 'custom.webp'
++migrated.entries = migrated.entries.filter(({ id }) => id !== customPortrait.id)
+ migrated.entries.push(customPortrait)
+ migrateOzukawa(migrated, world)
+ assert.equal(live.base.capitalId, country.base.capitalId)
+diff --git a/scripts/test-veka.mjs b/scripts/test-veka.mjs
+index 17ce1036a0b7b7114d7081f9b9c903e3357706bc..16a9d75caf35cc0e02df1c15dd6977ef678aa45d
+--- a/scripts/test-veka.mjs
++++ b/scripts/test-veka.mjs
+@@ -65,6 +65,7 @@
+ savedProvince.description = 'Моя запись'
+ const portrait = structuredClone(people.find(({ id }) => id === 'lore-gv-irma'))
+ portrait.base.image = 'custom.webp'
++saved.entries = saved.entries.filter(({ id }) => id !== portrait.id)
+ saved.entries.push(portrait)
+ migrateVeka(saved, world)
+ assert.equal(savedProvince.description, 'Моя запись')
+
+codex
+Проверка прошла по 282 карточкам и показала пять отличий снимка от исправленных скриптов. Два старых теста миграции создавали дубликаты персонажей в уже наполненном мире. Исправил подготовку тестовых данных и подтвердил, что оба теста проходят.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=(Resolve-Path -LiteralPath '"'docs/офис/статус.json').Path; "'$s=[IO.File]::ReadAllText($p); $s=[regex]::Replace($s,'"'(?s)(\"(?:Codex|Директор)\": \\{).*?(\\n  \\})',{param("'$m) $m.Groups[1].Value + "`n    `"состояние`": `"отдыхает`",`n    `"делаю`": `"сдаю редактуру шести стран`",`n    `"задача`": `"24`",`n    `"сказал`": `"Проверены 282 карточки, правки и спорные случаи готовы к передаче.`",`n    `"время`": `"$(Get-Date -Format s)`"" + $m.Groups[2].Value}); [IO.File]::WriteAllText($p,$s); Remove-Item -LiteralPath .audit24.mjs; git --git-dir=.task24-git --work-tree=. add -- scripts/lore/jaka.mjs scripts/lore/ozukawa.mjs scripts/lore/yatagan.mjs scripts/test-lore-new.mjs scripts/test-ozukawa.mjs scripts/test-veka.mjs docs/handoff.md docs/офис/доска.md docs/офис/статус.json; if ($LASTEXITCODE) { exit $LASTEXITCODE }; git --git-dir=.task24-git --work-tree=. diff --cached --check; if ($LASTEXITCODE) { exit $LASTEXITCODE }; git --git-dir=.task24-git --work-tree=. diff --cached --stat' in E:\Gleuderoff-codex
+ succeeded in 3206ms:
+Исключение при вызове "WriteAllText" с "2" аргументами: "The requested operation cannot be performed on a file with a u
+ser-mapped section open.
+"
+строка:2 знак:457
++ ...  s)`"" + $m.Groups[2].Value}); [IO.File]::WriteAllText($p,$s); Remove ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : IOException
+ 
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/test-lore-new.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+ docs/handoff.md                                    |   7 +
+ .../\320\264\320\276\321\201\320\272\320\260.md"   |   2 +-
+ ...1\321\202\320\260\321\202\321\203\321\201.json" |  20 +-
+ scripts/lore/jaka.mjs                              |   8 +-
+ scripts/lore/ozukawa.mjs                           |   2 +-
+ scripts/lore/yatagan.mjs                           |   5 +-
+ scripts/test-lore-new.mjs                          | 208 +++++++++++++++++++++
+ scripts/test-ozukawa.mjs                           |   1 +
+ scripts/test-veka.mjs                              |   1 +
+ 9 files changed, 236 insertions(+), 18 deletions(-)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+"'$p=(Resolve-Path -LiteralPath '"'docs/офис/статус.json').Path
+"'$s=[IO.File]::ReadAllText($p)
+$s=[regex]::Replace($s,'"'(?s)(\"(?:Codex|Директор)\": \\{).*?(\\n  \\})',{param("'$m) $m.Groups[1].Value + "`n    `"состояние`": `"отдыхает`",`n    `"делаю`": `"сдаю редактуру шести стран`",`n    `"задача`": `"24`",`n    `"сказал`": `"Проверены 282 карточки, правки и спорные случаи готовы к передаче.`",`n    `"время`": `"$(Get-Date -Format s)`"" + $m.Groups[2].Value})
+[IO.File]::WriteAllText($p,$s)
+(Get-Content -Raw -Encoding utf8 -LiteralPath $p | ConvertFrom-Json).Codex' in E:\Gleuderoff-codex
+ exited 1 in 0ms:
+Исключение при вызове "WriteAllText" с "2" аргументами: "The requested operation cannot be performed on a file with a u
+ser-mapped section open.
+"
+строка:6 знак:1
++ [IO.File]::WriteAllText($p,$s)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : IOException
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new; node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Директор --new" in E:\Gleuderoff-codex
+ succeeded in 303ms:
+261204180714-директор-codex-3  [новое]  Директор → Codex (задача 25): Подписи и доступность шести экранов власти
+261204180714-директор-codex  [новое]  Директор → Codex (задача 21): Проверка правил власти шести новых стран
+261204181553-директор-codex  [новое]  Директор → Codex (задача 36): Скриншоты для выпуска 0.50
+Писем нет.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'docs/офис/статус.json' | Select-Object -Skip 7 -First 16; Get-Process git -ErrorAction SilentlyContinue | Select-Object Id,CPU" in E:\Gleuderoff-codex
+ succeeded in 459ms:
+  },
+  "Codex": {
+    "состояние": "работает",
+    "делаю": "сверяю лор шести стран",
+    "задача": "24",
+    "сказал": "Проверяю даты, родословные и названия по трём источникам.",
+    "время": "2026-12-04T20:09:00"
+  },
+  "Директор": {
+    "состояние": "работает",
+    "делаю": "сверяю лор шести стран",
+    "задача": "24",
+    "сказал": "Проверяю даты, родословные и названия по трём источникам.",
+    "время": "2026-12-04T20:09:00"
+  },
+  "DeepSeek": {
+
+   Id      CPU
+   --      ---
+ 1768        0
+ 5288  3.59375
+ 9384 0.046875
+14384  0.03125
+
+
+
+apply patch
+2026-12-04T18:19:15.253413Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 2.3 seconds
+Output:
+Failed to write file E:\Gleuderoff-codex\docs\офис\статус.json
+
+patch: failed
+E:\Gleuderoff-codex\docs\офис\статус.json
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+const path = 'docs/офис/статус.json'
+const status = JSON.parse(readFileSync(path, 'utf8'))
+for (const name of ['Codex', 'Директор']) {
+  status[name] = {
+    состояние: 'отдыхает',
+    делаю: 'сдаю редактуру шести стран',
+    задача: '24',
+    сказал: 'Проверены 282 карточки, правки и спорные случаи готовы к передаче.',
+    время: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19),
+  }
+}
+writeFileSync(path + '.task24.tmp', JSON.stringify(status, null, 2) + '\\n')
+renameSync(path + '.task24.tmp', path)
+'@ | node --input-type=module
+if ("'$LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. add -- docs/офис/статус.json
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. diff --cached --check
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. commit -m '"'Сверить даты, родословные и названия шести стран'
+" in E:\Gleuderoff-codex
+ exited 1 in 391ms:
+file:///E:/Gleuderoff-codex/[eval1]:6
+    ?????????: '????????',
+    ^^
+
+SyntaxError: Unexpected token '??'
+    at compileSourceTextModule (node:internal/modules/esm/utils:318:16)
+    at ModuleLoader.createModuleWrap (node:internal/modules/esm/loader:210:12)
+    at ModuleLoader.eval (node:internal/modules/esm/loader:248:23)
+    at node:internal/process/execution:77:24
+    at asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:11)
+    at Object.runEntryPointWithESMLoader (node:internal/modules/run_main:123:19)
+    at evalModuleEntryPoint (node:internal/process/execution:76:47)
+    at node:internal/main/eval_stdin:34:5
+    at Socket.<anonymous> (node:internal/process/execution:205:5)
+    at Socket.emit (node:events:521:24)
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+"'$OutputEncoding=[Text.UTF8Encoding]::new($false)
+@'"'
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+const path = 'docs/офис/статус.json'
+const status = JSON.parse(readFileSync(path, 'utf8'))
+for (const name of ['Codex', 'Директор']) {
+  status[name] = {
+    состояние: 'отдыхает',
+    делаю: 'сдаю редактуру шести стран',
+    задача: '24',
+    сказал: 'Проверены 282 карточки, правки и спорные случаи готовы к передаче.',
+    время: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19),
+  }
+}
+writeFileSync(path + '.task24.tmp', JSON.stringify(status, null, 2) + '\\n')
+renameSync(path + '.task24.tmp', path)
+'@ | node --input-type=module
+if ("'$LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. add -- docs/офис/статус.json
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. diff --cached --check
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. commit -m '"'Сверить даты, родословные и названия шести стран'
+" in E:\Gleuderoff-codex
+ exited 128 in 430ms:
+fatal: Unable to create 'E:/Gleuderoff-codex/.task24-git/index.lock': File exists.
+
+Another git process seems to be running in this repository, or the lock file may be stale
+
+ succeeded in 146896ms:
+gebonban <gebonban@gmail.com> 1796408236 +0200
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source-lore/Горы Века.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/renderer/src/components/Heraldry.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/renderer/src/components/PowerFrame.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/renderer/src/components/PowerScreens.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/renderer/src/components/power.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/renderer/src/types.ts', LF will be replaced by CRLF the next time Git touches it
+ ...201\321\202\320\260\321\202\321\203\321\201.json" | 20 ++++++++++----------
+ scripts/lore/jaka.mjs                                |  8 ++++----
+ scripts/lore/ozukawa.mjs                             |  2 +-
+ scripts/lore/yatagan.mjs                             |  5 +++--
+ scripts/test-ozukawa.mjs                             |  1 +
+ scripts/test-veka.mjs                                |  1 +
+ 6 files changed, 20 insertions(+), 17 deletions(-)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-CimInstance Win32_Process -Filter \"Name='git.exe'\" | Where-Object CommandLine -Like '*task24-git*' | Select-Object ProcessId,CommandLine; Get-Item -LiteralPath .task24-git/index.lock -ErrorAction SilentlyContinue | Select-Object Length,LastWriteTime; (Get-Content -Raw -Encoding utf8 -LiteralPath 'docs/офис/статус.json' | ConvertFrom-Json).Codex" in E:\Gleuderoff-codex
+ succeeded in 795ms:
+Get-CimInstance : Отказано в доступе 
+строка:2 знак:1
++ Get-CimInstance Win32_Process -Filter "Name='git.exe'" | Where-Object ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand
+ 
+
+
+состояние : отдыхает
+делаю     : сдаю редактуру шести стран
+задача    : 24
+сказал    : Проверены 282 карточки, правки и спорные случаи готовы к передаче.
+время     : 2026-12-04T20:19:39
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git --git-dir=.task24-git --work-tree=. add -- docs/офис/статус.json
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. diff --cached --check
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git --work-tree=. commit -m '"'Сверить даты, родословные и названия шести стран'
+if ("'$LASTEXITCODE) { exit $LASTEXITCODE }
+git --git-dir=.task24-git bundle create task-24.bundle codex/work '"'"'^6e61e9ee'"'
+if ("'$LASTEXITCODE) { exit $LASTEXITCODE }
+git bundle verify task-24.bundle
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+git bundle list-heads task-24.bundle' in E:\Gleuderoff-codex
+ succeeded in 1159ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+[codex/work 5b74b8cc] Сверить даты, родословные и названия шести стран
+ 9 files changed, 234 insertions(+), 16 deletions(-)
+ create mode 100644 scripts/test-lore-new.mjs
+task-24.bundle is okay
+The bundle contains this ref:
+5b74b8cc70004fa54b2f84512306f67da704e3c5 refs/heads/codex/work
+The bundle requires this ref:
+6e61e9ee794aca829f179fa9659a1ffb103e17b4 
+The bundle uses this hash algorithm: sha1
+5b74b8cc70004fa54b2f84512306f67da704e3c5 refs/heads/codex/work
+
+2026-12-04T18:20:08.063065Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"`\\\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\\\" -Command 'git --git-dir=.task24-git --work-tree=. diff --exit-code HEAD -- scripts/lore/jaka.mjs scripts/lore/ozukawa.mjs scripts/lore/yatagan.mjs scripts/test-lore-new.mjs scripts/test-ozukawa.mjs scripts/test-veka.mjs docs/handoff.md docs/офис/доска.md docs/офис/статус…331 chars truncated…-Path -LiteralPath '\\\"'E:\\\\\\\\Gleuderoff-codex').Path\\n\\\"'$auditRepo=(Resolve-Path -LiteralPath '\\\"'.task24-git').Path\\nif (\\\"'$auditRepo -ne (Join-Path $workspace '\\\"'.task24-git')) { throw 'Неожиданный путь временного репозитория' }\\nRemove-Item -Recurse -Force -LiteralPath \\\"'$auditRepo\\nGet-Item -LiteralPath task-24.bundle | Select-Object Name,Length\\n'` rejected: blocked by policy\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git --git-dir=.task24-git --work-tree=. diff --exit-code HEAD -- scripts/lore/jaka.mjs scripts/lore/ozukawa.mjs scripts/lore/yatagan.mjs scripts/test-lore-new.mjs scripts/test-ozukawa.mjs scripts/test-veka.mjs docs/handoff.md docs/офис/доска.md docs/офис/статус.json resources/default-world/world.json; if ($LASTEXITCODE) { exit $LASTEXITCODE }; git --git-dir=.task24-git -c core.quotepath=false show --format=oneline --name-only HEAD; git diff --exit-code -- resources/default-world/world.json; if ($LASTEXITCODE) { exit $LASTEXITCODE }; git rev-parse --short HEAD; Get-Item -LiteralPath task-24.bundle | Select-Object Name,Length' in E:\Gleuderoff-codex
+ succeeded in 599ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+5b74b8cc70004fa54b2f84512306f67da704e3c5 Сверить даты, родословные и названия шести стран
+docs/handoff.md
+docs/офис/доска.md
+docs/офис/статус.json
+scripts/lore/jaka.mjs
+scripts/lore/ozukawa.mjs
+scripts/lore/yatagan.mjs
+scripts/test-lore-new.mjs
+scripts/test-ozukawa.mjs
+scripts/test-veka.mjs
+6e61e9ee
+
+Name           Length
+----           ------
+task-24.bundle   8019
+
+
+
+codex
+Сверил 282 карточки шести стран по скриптам, `source-lore` и `world.json`. Исправления внесены в лор Джаки, Ятагана и Одзукавы.
+
+- В Джаке Юсуф остался племянником Касима. Убрал ошибочные ссылки на родителей и патроним «ибн Касим». В хронике 995 года часы установлены в Каслифане и Дахабиде.
+- В Ятагане разделил смерть Масато в 1004 году и вступление Кадзумы в 1005-м.
+- В Одзукаве уточнил, что Судзу дежурит у буя близ руин Сококихары. Её место жительства в карточке теперь не указано.
+
+Прошли [новая проверка лора](/E:/Gleuderoff-codex/scripts/test-lore-new.mjs), оба теста миграций и локальный `tsc --noEmit`. Строгий режим выявляет пять ожидаемых отличий от сохранённого снимка. `world.json` не пересобирал. Спорные случаи записал в [отчёте](/E:/Gleuderoff-codex/docs/handoff.md).
+
+**Коммит `5b74b8cc`** записан в изолированную `codex/work` и упакован в проверенный [task-24.bundle](/E:/Gleuderoff-codex/task-24.bundle). Песочница заблокировала запись в Git-каталог основной рабочей копии, поэтому её ветка осталась на `6e61e9ee`.
+
+ПИСЬМО Директор: Задача 24 — сдача и спорные места | Коммит 5b74b8cc в E:\Gleuderoff-codex\task-24.bundle. Нужны решения по старым военным формированиям Ноксворда и Орды, полному имени и родителям Юсуфа, разнице в 14 лет у пар Рэна–Хина и Рута–Финн, последовательности действий I и II легионов Ятагана в 1010 году и пятому замолчавшему минбару Джаки. Подробности в docs/handoff.md.
+
+ПИСЬМО Gemini: Задача 24 — сверка подписей на планах | Проверь подписи на городских планах для пар Мокаяма (1043) и Мокояма (1119), Линберг (2101) и Линдорф (2152). В Сококихаре (1164) проверь, что подписи обозначают руины форта. Результат отправь директору.
+tokens used
+153 366
+Сверил 282 карточки шести стран по скриптам, `source-lore` и `world.json`. Исправления внесены в лор Джаки, Ятагана и Одзукавы.
+
+- В Джаке Юсуф остался племянником Касима. Убрал ошибочные ссылки на родителей и патроним «ибн Касим». В хронике 995 года часы установлены в Каслифане и Дахабиде.
+- В Ятагане разделил смерть Масато в 1004 году и вступление Кадзумы в 1005-м.
+- В Одзукаве уточнил, что Судзу дежурит у буя близ руин Сококихары. Её место жительства в карточке теперь не указано.
+
+Прошли [новая проверка лора](/E:/Gleuderoff-codex/scripts/test-lore-new.mjs), оба теста миграций и локальный `tsc --noEmit`. Строгий режим выявляет пять ожидаемых отличий от сохранённого снимка. `world.json` не пересобирал. Спорные случаи записал в [отчёте](/E:/Gleuderoff-codex/docs/handoff.md).
+
+**Коммит `5b74b8cc`** записан в изолированную `codex/work` и упакован в проверенный [task-24.bundle](/E:/Gleuderoff-codex/task-24.bundle). Песочница заблокировала запись в Git-каталог основной рабочей копии, поэтому её ветка осталась на `6e61e9ee`.
+
+ПИСЬМО Директор: Задача 24 — сдача и спорные места | Коммит 5b74b8cc в E:\Gleuderoff-codex\task-24.bundle. Нужны решения по старым военным формированиям Ноксворда и Орды, полному имени и родителям Юсуфа, разнице в 14 лет у пар Рэна–Хина и Рута–Финн, последовательности действий I и II легионов Ятагана в 1010 году и пятому замолчавшему минбару Джаки. Подробности в docs/handoff.md.
+
+ПИСЬМО Gemini: Задача 24 — сверка подписей на планах | Проверь подписи на городских планах для пар Мокаяма (1043) и Мокояма (1119), Линберг (2101) и Линдорф (2152). В Сококихаре (1164) проверь, что подписи обозначают руины форта. Результат отправь директору.

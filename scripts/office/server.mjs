@@ -305,4 +305,5 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
   res.end(fs.readFileSync(path.join(ROOT, 'scripts/office/index.html')))
 })
-server.listen(PORT, '127.0.0.1', () => console.log(`Офис Gleuderoff: http://localhost:${PORT}`))
+// OFFICE_HOST=0.0.0.0 — смотреть офис с телефона в той же сети (сервер только читает, ничего не меняет)
+server.listen(PORT, process.env.OFFICE_HOST || '127.0.0.1', () => console.log(`Офис Gleuderoff: http://localhost:${PORT}`))
