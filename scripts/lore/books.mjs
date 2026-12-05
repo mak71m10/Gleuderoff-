@@ -151,6 +151,12 @@ export default function books({ E, entries, world }) {
       parts.push('# Роды Гряды', 'В Фейноко венец государя стоит, пока на Гряде в Фейне не меньше шести камней из девяти. Здесь род Минамото и род, что считает камни.')
       for (const h of fnh) parts.push(clanCard(h))
     }
+    // Лагоса — дома перевоза
+    const lgh = lore('dynasty').filter((e) => e.base.tags.includes('кланы') && e.base.tags.includes('Лагоса'))
+    if (lgh.length) {
+      parts.push('# Дома перевоза Лагосы', 'В Лагосе мандат не наследуют: правит тот, кто сам проведёт партию зерна. Здесь дом ключей откупщика, пристанский клан, мельники, артель, капитаны, управители амбаров и кондотьеры.')
+      for (const h of lgh) parts.push(`## ${h.base.name}\n\n${strip(h.base.body).replace(/^## .*\n/, '')}`)
+    }
     E('book-houses', 'note', 'Гербовник великих домов', {
       title: 'Щиты, девизы и судьбы великих домов Империи', summary: `${houses.length} великих домов, ${clans.length} кланов Севера, ${etts.length} родов Креита ${fv.length} родов Фарвольской лиги и ${hl.length} домов Высокогорного Княжества ${ch.length} домов Республики Чеафарал и ${cr.length} адмиралтейских домов Лиги: гербы, девизы, сторона в гражданской войне.`,
       body: parts.join('\n\n'), tags: ['книги', 'Великие дома']

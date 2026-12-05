@@ -91,18 +91,19 @@ export function ConsignmentView({ data, onOpen }: { data: ConsignmentData; onOpe
   const pierShut = !!block && blocked === 1 && day >= block.start && day < block.start + block.wait && phase !== 'accepted'
 
   // где сейчас груз
-  let at = plan.findIndex((p) => day < p.end)
+  // после срыва груз остаётся там, где его застал пятидесятый день
+  const posDay = live && phase === 'pora' ? data.limit : day
+  let at = plan.findIndex((p) => posDay < p.end)
   if (at < 0) at = plan.length
   let cargoX = centers[4]
   let waiting = false
   if (at < plan.length) {
     const p = plan[at]
-    const moved = day - p.start - p.wait
+    const moved = posDay - p.start - p.wait
     waiting = moved < 0
     cargoX = waiting ? centers[at] : centers[at] + (centers[at + 1] - centers[at]) * (moved / data.stations[at].days)
   }
   if (!live) cargoX = past.state === 'pora' ? centers[0] : centers[4]
-  if (live && phase === 'pora' && at < plan.length) cargoX = centers[at]
 
   const mandate = !live
     ? past.state === 'pora' ? null : { id: past.keeperId, name: past.keeper }
@@ -171,7 +172,7 @@ export function ConsignmentView({ data, onOpen }: { data: ConsignmentData; onOpe
           {data.stations.map((s, i) => {
             const x = centers[i] - BOX / 2
             const shut = live && blocked === i
-            const done = live ? day >= plan[i].end && !(fails && day > data.limit) : past.state === 'keeper'
+            const done = live ? posDay >= plan[i].end : past.state === 'keeper'
             const closed = !live && past.state === 'pora'
             return (
               <Hot key={s.key} tip={`${s.name}, ${s.city}: ${s.houseName}`} onClick={() => setPicked(picked === i ? null : i)}>
