@@ -122,7 +122,7 @@ function otherAgents() {
   const agents = ['Gemini', 'Codex', 'Qwen', 'FreeLLM', 'Groq', 'GeminiAPI'].map((who) => {
     const s = st[who] || {}
     let touched = 0
-    for (const p of watch[who]) {
+    for (const p of watch[who] || []) {
       try { touched = Math.max(touched, fs.statSync(path.resolve(ROOT, p)).mtimeMs) } catch { /* нет файла */ }
     }
     const told = s.время ? Date.parse(s.время) : 0
@@ -131,7 +131,7 @@ function otherAgents() {
     const active = age < 10 * 60_000 && s.состояние !== 'отдыхает'
     const state = s.состояние === 'ждёт автора' ? 'ask' : active ? 'work' : age < 60 * 60_000 ? 'idle' : 'away'
     return {
-      id: who.toLowerCase(), who, name: who === 'Gemini' ? 'Gemini (Antigravity)' : who, main: false, model: who === 'Qwen' ? 'qwen3.8:27b' : '',
+      id: who.toLowerCase(), who, name: who === 'Gemini' ? 'Gemini (Antigravity)' : who, main: false, model: who === 'Qwen' ? 'qwen3:8b' : '',
       state, action: s.делаю || (state === 'work' ? 'правит файлы' : ''), detail: s.задача ? `задача ${s.задача}` : '',
       said: s.сказал || '', ageMin: Number.isFinite(age) ? Math.round(age / 60000) : null
     }
