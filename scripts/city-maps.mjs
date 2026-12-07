@@ -407,63 +407,7 @@ function renderCity(c, J, terrain = null) {
     `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="#efe4c6" stroke-width="${(size / 5).toFixed(1)}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" ${extra}>${esc(t)}</text>`
   const ang = [0, 45, 90, 135]
 
-  const px = c.px ?? PX
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * px}" height="${H * px}" viewBox="0 0 ${W} ${H}">
-<defs>
-  ${ang.map((a) => `<pattern id="furrow${a}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="7" height="7" fill="#b9b06e"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9e9558" stroke-width="2.2"/></pattern>`).join('')}
-  <pattern id="vines" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="9" height="9" fill="#8f9a5a"/><circle cx="4.5" cy="4.5" r="2" fill="#5f6e3a"/></pattern>
-</defs>
-<rect width="${W}" height="${H}" fill="#3f6f86"/>
-<path d="${d(earth)}" fill="${land}"/>
-${reliefSvg}
-${kranzBgSvg}
-${water.map((r) => `<path d="${d(r)}" fill="#3f6f86" stroke="#9fc2cc" stroke-width="5" stroke-opacity="0.6"/><path d="${d(r)}" fill="none" stroke="#2c5367" stroke-width="16" stroke-opacity="0.25" stroke-dasharray="2 14"/>`).join('')}
-${fields.map((r, i) => `<path d="${d(r)}" fill="url(#furrow${ang[i % 4]})" stroke="#8a8150" stroke-width="1.2"/>`).join('')}
-${greens.map((r) => `<path d="${d(r)}" fill="${c.slug === 'erin' ? 'url(#vines)' : '#7f9156'}" stroke="#5c6b3c" stroke-width="1"/>`).join('')}
-${rocks.map(([x, y, r]) => `<path d="M${(x - r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}L${x.toFixed(1)} ${(y - r * 0.7).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}Z" fill="#8f877a" stroke="#5a544c" stroke-width="1"/>`).join('')}
-${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#9fc2cc" stroke-width="${(q.w + 6).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/><path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
-${roads.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#8a7a58" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d(q.r, false)}" fill="none" stroke="#ddd2b0" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
-${districts.map((q) => q.fill === 'none' ? '' : `<path d="${d(q.r)}" fill="${q.fill ?? '#d6c9a2'}" fill-opacity="${q.fill ? 0.85 : 0.55}"/>`).join('')}
-${squares.map((r) => `<path d="${d(r)}" fill="#e6dcbc" stroke="#a8966c" stroke-width="1.4"/>`).join('')}
-${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
-${planks.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#6b4f33" stroke-width="${Math.max(3, q.w).toFixed(1)}" stroke-linecap="butt"/>`).join('')}
-${bridges.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#4a4038" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="butt"/><path d="${d(q.r, false)}" fill="none" stroke="#b8ad94" stroke-width="${q.w.toFixed(1)}" stroke-linecap="butt"/>`).join('')}
-<g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b) => `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
-${B.map((b, i) => `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
-${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-width="${w.w.toFixed(1)}" stroke-linejoin="round"/>${towers(w)}`).join('')}
-${kranzFgSvg}
-${trees.map(([x, y, r]) => `<circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="${r.toFixed(1)}" fill="#1f2a14" opacity="0.35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#4f6b34" stroke="#2c3d1c" stroke-width="1"/>`).join('')}
-${districts.map((q) => { const [x, y] = centroid(q.r); if (x < 90 || x > W - 90 || y < 105 || y > H - 35) return ''; const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
-${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"')}
-<g transform="translate(${W - 90} ${H - 100})"><circle r="44" fill="#efe4c6" opacity="0.6"/><path d="M0 -40L9 0L0 40L-9 0Z" fill="#3a2a1c"/><path d="M0 -40L9 0L-9 0Z" fill="#a8323a"/><path d="M-40 0L0 7L40 0L0 -7Z" fill="#3a2a1c" opacity="0.6"/>${text(0, -50, 'С', 22, '#2a1d12', 'font-weight="bold"')}</g>
-</svg>`
-
-  // здания для приложения: [квартал, особое, x,y,x,y…]
-  // крупный органический город (меньше 1.5 px на метр): целый пиксель — до 0.4 м сдвига, и дом у дороги
-  // наезжает на неё; там пишем с десятой долей пикселя, остальные планы — как раньше, целыми
-  const rd = c.custom === 'city-organic.mjs' && s < 1.5 ? (v) => Math.round(v * 10) / 10 : Math.round
-  const plan = {
-    w: W, h: H,
-    districts: districts.map((q) => { const [x, y] = centroid(q.r); return { name: q.name, x: +x.toFixed(1), y: +y.toFixed(1) } }),
-    buildings: B.map((b) => [b.d, b.special ? 1 : 0, ...b.r.flat().map(rd)]),
-    // для 3D-вида: всё, кроме зданий, плоскими списками x,y… (деревья и камни рисует сам 3D по forest/hills/rocky)
-    scene: (() => {
-      const fl = (r) => r.flat().map(rd)
-      const line = (q) => ({ r: fl(q.r), w: +q.w.toFixed(1) })
-      return {
-        s: +s.toFixed(4), style: c.style ?? styleOf(c.state), forest: c.forest ?? 0.1, ...(c.hills ? { hills: 1 } : {}), ...(c.rocky ? { rocky: 1 } : {}), ...(c.ruins ? { ruins: 1 } : {}),
-        tower: +(vals.towerRadius ?? 7.6).toFixed(1), ...(c.roof ? { roof: c.roof } : {}), droof: districts.map((q) => q.roof ?? null), citadel: citadel ? walls.indexOf(citadel) : -1,
-        dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
-        walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),
-        // контур суши — для моря в 3D (если суша не на весь кадр, см. scripts/city-earth.mjs)
-        earth: fl(earth),
-        ...(terrain ? { terrain } : {}),
-        ...(kranzData ? { kranz: kranzData } : {})
-      }
-    })()
-  }
-
-  // примечательные здания по правилам из lore/cities.mjs
+  // примечательные здания по правилам из lore/cities.mjs (считаем до SVG, чтобы руины без кварталов могли подписать их на 2D-плане)
   const used = new Set()
   const ce = centroid(B.flatMap((b) => b.r))
   const info = B.map((b, i) => ({ i, c: centroid(b.r), a: area(b.r), special: b.special, d: districts[b.d]?.name }))
@@ -503,6 +447,74 @@ ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"'
     used.add(b.i)
     marks.push({ name, type, x: +b.c[0].toFixed(1), y: +b.c[1].toFixed(1), b: b.i, text: txt })
   }
+
+  const px = c.px ?? PX
+  const ruinsMarksSvg = c.ruins && !districts.length
+    ? marks.map((m) => {
+        const b = B[m.b]
+        const minY = b ? Math.min(...b.r.map(([, y]) => y)) : m.y - 20
+        const tx = Math.max(280, Math.min(W - 280, m.x))
+        const ty = Math.max(145, Math.min(H - 50, minY - 26))
+        return text(tx.toFixed(1), ty.toFixed(1), m.name.toUpperCase(), '34', '#2a1d12', 'letter-spacing="3" font-weight="bold" opacity="0.92"')
+      }).join('')
+    : ''
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * px}" height="${H * px}" viewBox="0 0 ${W} ${H}">
+<defs>
+  ${ang.map((a) => `<pattern id="furrow${a}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="7" height="7" fill="#b9b06e"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9e9558" stroke-width="2.2"/></pattern>`).join('')}
+  <pattern id="vines" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="9" height="9" fill="#8f9a5a"/><circle cx="4.5" cy="4.5" r="2" fill="#5f6e3a"/></pattern>
+</defs>
+<rect width="${W}" height="${H}" fill="#3f6f86"/>
+<path d="${d(earth)}" fill="${land}"/>
+${reliefSvg}
+${kranzBgSvg}
+${water.map((r) => `<path d="${d(r)}" fill="#3f6f86" stroke="#9fc2cc" stroke-width="5" stroke-opacity="0.6"/><path d="${d(r)}" fill="none" stroke="#2c5367" stroke-width="16" stroke-opacity="0.25" stroke-dasharray="2 14"/>`).join('')}
+${fields.map((r, i) => `<path d="${d(r)}" fill="url(#furrow${ang[i % 4]})" stroke="#8a8150" stroke-width="1.2"/>`).join('')}
+${greens.map((r) => `<path d="${d(r)}" fill="${c.slug === 'erin' ? 'url(#vines)' : '#7f9156'}" stroke="#5c6b3c" stroke-width="1"/>`).join('')}
+${rocks.map(([x, y, r]) => `<path d="M${(x - r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}L${x.toFixed(1)} ${(y - r * 0.7).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}Z" fill="#8f877a" stroke="#5a544c" stroke-width="1"/>`).join('')}
+${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#9fc2cc" stroke-width="${(q.w + 6).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/><path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+${roads.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#8a7a58" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d(q.r, false)}" fill="none" stroke="#ddd2b0" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+${districts.map((q) => q.fill === 'none' ? '' : `<path d="${d(q.r)}" fill="${q.fill ?? '#d6c9a2'}" fill-opacity="${q.fill ? 0.85 : 0.55}"/>`).join('')}
+${squares.map((r) => `<path d="${d(r)}" fill="#e6dcbc" stroke="#a8966c" stroke-width="1.4"/>`).join('')}
+${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+${planks.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#6b4f33" stroke-width="${Math.max(3, q.w).toFixed(1)}" stroke-linecap="butt"/>`).join('')}
+${bridges.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#4a4038" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="butt"/><path d="${d(q.r, false)}" fill="none" stroke="#b8ad94" stroke-width="${q.w.toFixed(1)}" stroke-linecap="butt"/>`).join('')}
+<g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b) => `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
+${B.map((b, i) => `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
+${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-width="${w.w.toFixed(1)}" stroke-linejoin="round"/>${towers(w)}`).join('')}
+${kranzFgSvg}
+${trees.map(([x, y, r]) => `<circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="${r.toFixed(1)}" fill="#1f2a14" opacity="0.35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#4f6b34" stroke="#2c3d1c" stroke-width="1"/>`).join('')}
+${districts.map((q) => { const [x, y] = centroid(q.r); if (x < 90 || x > W - 90 || y < 105 || y > H - 35) return ''; const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
+${ruinsMarksSvg}
+${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"')}
+${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-weight="bold" letter-spacing="4"') : ''}
+<g transform="translate(${W - 90} ${H - 100})"><circle r="44" fill="#efe4c6" opacity="0.6"/><path d="M0 -40L9 0L0 40L-9 0Z" fill="#3a2a1c"/><path d="M0 -40L9 0L-9 0Z" fill="#a8323a"/><path d="M-40 0L0 7L40 0L0 -7Z" fill="#3a2a1c" opacity="0.6"/>${text(0, -50, 'С', 22, '#2a1d12', 'font-weight="bold"')}</g>
+</svg>`
+
+  // здания для приложения: [квартал, особое, x,y,x,y…]
+  // крупный органический город (меньше 1.5 px на метр): целый пиксель — до 0.4 м сдвига, и дом у дороги
+  // наезжает на неё; там пишем с десятой долей пикселя, остальные планы — как раньше, целыми
+  const rd = c.custom === 'city-organic.mjs' && s < 1.5 ? (v) => Math.round(v * 10) / 10 : Math.round
+  const plan = {
+    w: W, h: H,
+    districts: districts.map((q) => { const [x, y] = centroid(q.r); return { name: q.name, x: +x.toFixed(1), y: +y.toFixed(1) } }),
+    buildings: B.map((b) => [b.d, b.special ? 1 : 0, ...b.r.flat().map(rd)]),
+    // для 3D-вида: всё, кроме зданий, плоскими списками x,y… (деревья и камни рисует сам 3D по forest/hills/rocky)
+    scene: (() => {
+      const fl = (r) => r.flat().map(rd)
+      const line = (q) => ({ r: fl(q.r), w: +q.w.toFixed(1) })
+      return {
+        s: +s.toFixed(4), style: c.style ?? styleOf(c.state), forest: c.forest ?? 0.1, ...(c.hills ? { hills: 1 } : {}), ...(c.rocky ? { rocky: 1 } : {}), ...(c.ruins ? { ruins: 1 } : {}),
+        tower: +(vals.towerRadius ?? 7.6).toFixed(1), ...(c.roof ? { roof: c.roof } : {}), droof: districts.map((q) => q.roof ?? null), citadel: citadel ? walls.indexOf(citadel) : -1,
+        dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
+        walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),
+        // контур суши — для моря в 3D (если суша не на весь кадр, см. scripts/city-earth.mjs)
+        earth: fl(earth),
+        ...(terrain ? { terrain } : {}),
+        ...(kranzData ? { kranz: kranzData } : {})
+      }
+    })()
+  }
+
   return { svg, plan, H, marks }
 }
 

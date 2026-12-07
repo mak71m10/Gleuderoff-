@@ -190,6 +190,7 @@ const MAJOR_BY_ID = {
 
   1164: (p, _baseGrow, why) => ({
     name: p?.name || 'Сококихара',
+    subtitle: 'Руины имперского форта',
     custom: 'lib/city-odzukava-ruins.mjs',
     ruins: true,
     hills: true,

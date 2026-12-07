@@ -143,6 +143,7 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
         style: spec.style ?? mod.STYLE,
         forest: spec.forest ?? 0.08,
         ...(spec.ruins ? { ruins: true } : {}),
+        ...(spec.subtitle ? { subtitle: spec.subtitle } : {}),
         ...(spec.hills ? { hills: true } : {}),
         ...(spec.rocky ? { rocky: true } : {}),
         ...(spec.citadelName ? { citadelName: spec.citadelName } : {}),
