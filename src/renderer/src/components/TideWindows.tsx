@@ -6,11 +6,13 @@ import { TrialToggle } from './PowerFrame'
 interface TideReport {
   year: number
   date: number
-  keeperId: string
-  keeper: string
+  keeperId: string | null
+  keeper: string | null
   east: [number, number, number]
   west: [number, number, number]
   repeat?: [number, number, number]
+  confirmations?: [boolean, boolean]
+  repeatConfirmations?: [boolean, boolean]
   ships: { name: string; cargo: string }[]
   note: string
 }
@@ -30,7 +32,8 @@ interface TideBank {
 }
 
 export function readTideWindows(report: TideReport, width: number, maxGap: number, repeat: boolean) {
-  const secondBank = repeat && report.repeat ? report.repeat : report.west
+  const repeated = repeat && report.repeat
+  const secondBank = repeated || report.west
   const tides = report.east.map((east, i) => {
     const west = secondBank[i]
     const start = Math.max(east, west)
@@ -38,7 +41,10 @@ export function readTideWindows(report: TideReport, width: number, maxGap: numbe
     const gap = Math.abs(east - west)
     return { east, west, start, end, gap, approved: gap <= maxGap && start < end }
   })
-  return { tides, open: tides.every((tide) => tide.approved) }
+  const matched = tides.every((tide) => tide.approved)
+  // Старый архив хранит сверенные таблицы, но не отдельные отметки берегов.
+  const confirmations = (repeated ? report.repeatConfirmations : report.confirmations) ?? [matched, matched]
+  return { tides, confirmations, open: matched && confirmations.every(Boolean) && Boolean(report.keeper) }
 }
 
 const eastInk = '#9bdaea'
@@ -74,7 +80,7 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
   const [selectedTide, selectTide] = useState<number | null>(null)
   const [repeat, setRepeat] = useState(false)
   const report = data.reports[index]
-  const { tides, open } = readTideWindows(report, data.width, data.maxGap, repeat)
+  const { tides, confirmations, open } = readTideWindows(report, data.width, data.maxGap, repeat)
   const matching = tides.filter((tide) => tide.approved).length
   const maxGap = Math.max(...tides.map((tide) => tide.gap))
   const selected = selectedTide == null ? null : tides[selectedTide]
@@ -99,9 +105,11 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
       kind="tideWindows"
       cls="oz"
       title="Служба двух башен"
-      ruler={{ id: report.keeperId, name: report.keeper, role: open ? 'Подписывает проход' : 'Хранит часы, подпись приостановлена' }}
+      ruler={report.keeper
+        ? { id: report.keeperId ?? undefined, name: report.keeper, role: open ? 'Подписывает проход' : 'Хранит часы, подпись приостановлена' }
+        : { name: 'Часы без держателя', role: 'Вакансия' }}
       onOpen={onOpen}
-      why={repeat ? 'Пробный протокол. Повторный замер второй башни даёт общие окна на все три прилива.' : report.note}
+      why={repeat ? (open ? 'Пробный протокол принят. Проход разрешён на три прилива.' : 'Пробный протокол не принят. Заморский вход остаётся закрытым.') : report.note}
       status={open ? 'Рейд открыт по расписанию' : 'Глухой рейд'}
       tone={open ? 'ok' : 'bad'}
       stats={[
@@ -165,7 +173,7 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
         <>
           <b>Прилив №{selectedTide + 1}</b>
           <p>{east.name} · {selected.east}–{selected.east + data.width} мин<br />{west.name} · {selected.west}–{selected.west + data.width} мин</p>
-          <p>{open ? `Проход открыт с ${selected.start}-й до ${selected.end}-й минуты.` : selected.approved ? 'Окно совпало. Заморский вход закрыт из-за другого прилива.' : `Расхождение превышает допуск в ${data.maxGap} мин. Действует Глухой рейд.`}</p>
+          <p>{open ? `Проход открыт с ${selected.start}-й до ${selected.end}-й минуты.` : selected.approved ? 'Окно совпало. Заморский вход ждёт утверждения всей тройки.' : `Расхождение превышает допуск в ${data.maxGap} мин. Действует Глухой рейд.`}</p>
         </>
       ) : null}
       onUnpick={() => selectTide(null)}
@@ -176,6 +184,14 @@ function TideReportView({ data, date, onOpen }: { data: TideWindowsData; date: n
         children: report.repeat && (
           <TrialToggle label="Повторный замер" pressed={repeat} onClick={() => setRepeat((value) => !value)} />
         ),
+      }}
+      record={{
+        title: 'Журнал сверки',
+        body: <ul>
+          {data.banks.map((bank, i) => <li key={bank.name}><b>Подпись · {bank.name}</b> · {confirmations[i] ? 'подтверждена' : 'не получена'}</li>)}
+          <li><b>Срок расписания</b> · {open ? 'действует на три прилива; затем нужна новая сверка' : 'приостановлен до годной сверки'}</li>
+          <li><b>Место держателя часов</b> · {report.keeper ? `занято · ${report.keeper}` : 'свободно до принятия годной таблицы с двумя подписями'}</li>
+        </ul>,
       }}
       sections={[{ title: 'Очередь у внешнего буя', body: queue }]}
       rules={data.rules}

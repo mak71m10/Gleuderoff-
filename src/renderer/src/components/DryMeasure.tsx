@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { useStore } from '../store'
+import { formatDate, yearLength, yearStart, toParts } from '../calendar'
 import { resolve } from '../temporal'
 import type { EntryFields } from '../types'
 import { PowerHead, PowerRules, TrialToggle } from './PowerFrame'
@@ -24,7 +25,14 @@ export function DryMeasureView({ data, onOpen }: { data: DryMeasure; onOpen: (id
   const strength = standings[0]?.strength
   const contenders = standings.filter((clan) => clan.strength === strength)
   const winning = contenders.find((clan) => clan.id === data.incumbent) ?? (contenders.length === 1 ? contenders[0] : null)
+  const calendar = world?.calendar
+  const dragos = calendar?.months.findIndex((month) => month.name === 'Драгос') ?? -1
+  const countDay = calendar && dragos >= 0
+    ? yearStart(calendar, toParts(calendar, date).year) + calendar.months.slice(0, dragos).reduce((days, month) => days + month.days, 0)
+    : null
+  const scheduledCount = calendar && countDay !== null && date > countDay ? countDay + yearLength(calendar) : countDay
   const scale = Math.max(12, ...standings.flatMap((clan) => clan.stocks))
+  const firstPlaceTie = `Лидеров: ${contenders.length}. Общий запас открыт для срочных выдач.`
 
   return (
     <section className="vl dry-measure">
@@ -34,7 +42,7 @@ export function DryMeasureView({ data, onOpen }: { data: DryMeasure; onOpen: (id
         ruler={fields?.ruler ? { name: fields.ruler, id: fields.rulerId, role: fields.rulerTitle } : null}
         kicker={historical ? 'Договор зимовки' : 'Пробный счёт'}
         headline={historical ? 'Сильнее тот, кто обеспечит больше дворов' : winning ? winning.name : 'Повторный счёт через 30 дней'}
-        sub={historical ? 'Устав действует с 973 года.' : winning ? `Гарантировано сотен дворов: ${winning.strength}` : 'Два претендента делят первое место. Общий запас открыт для срочных выдач.'}
+        sub={historical ? 'Устав действует с 973 года.' : winning ? `Гарантировано сотен дворов: ${winning.strength}` : firstPlaceTie}
         onOpen={onOpen}
       />
       {!historical && (
@@ -63,13 +71,15 @@ export function DryMeasureView({ data, onOpen }: { data: DryMeasure; onOpen: (id
               </article>
             ))}
           </div>
-          <p className="dry-measure__note" aria-live="polite">{winning?.id === data.incumbent ? `${winning.name} сохраняет Печать табора.` : winning ? `${winning.name} получает Печать табора и назначает Первого клыка.` : 'До нового счёта кланы снабжают местные караулы по своим книгам.'}</p>
+          <p className="dry-measure__note" aria-live="polite">{winning?.id === data.incumbent ? `${winning.name} сохраняет Печать табора.` : winning ? `${winning.name} получает Печать табора и назначает Первого клыка.` : 'Печать на хранении. До нового счёта кланы снабжают местные караулы по своим книгам.'}
+            {!winning && scheduledCount !== null && calendar && <> Следующий счёт · {formatDate(calendar, scheduledCount + 30)}.</>}
+          </p>
         </>
       )}
       <PowerRules rules={[
         'Воду, корм и обоз считают в сотнях дворов. Выделенная короткая полоса показывает предел клана.',
         'В первый день Драгоса клан с наибольшей мерой получает общий резерв и право созвать табор.',
-        'При равенстве сохраняет полномочия прежний клан, если он среди лидеров. В остальных случаях через 30 дней проводят новый счёт.',
+        'При равенстве сохраняет полномочия прежний клан, если он среди лидеров. Если прежний клан уступил и первое место делят несколько кланов, печать оставляют на хранении. Счёт повторяют каждые 30 дней до единственного победителя.',
         'Местные караулы остаются у их кланов при любом результате.',
       ]} />
     </section>

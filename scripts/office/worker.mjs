@@ -122,7 +122,16 @@ async function work() {
       console.log(`Лимит подписки: жду до ${when}`)
       return
     }
-    reply(m.id, NAME, code === 0 ? answer : `Не получилось (код ${code}).\n\n${answer}`, true)
+    // песочница Codex не может писать .git (index.lock) — коммит делает работник, он вне песочницы
+    let committed = ''
+    if (who === 'codex' && code === 0) {
+      try {
+        execSync('git add -A -- . ":!*.bundle" ":!*.patch" ":!.*-git" ":!.*-preview" ":!.task*"', { cwd: WT, stdio: 'ignore' })
+        execSync(`git commit -q -m "${(m.тема || 'Задача Codex').replace(/["`$\\]/g, '')}${m.задача ? ` (задача ${m.задача})` : ''}"`, { cwd: WT, stdio: 'ignore' })
+        committed = `\n\n_Работник закоммитил в ${who}/work: ${execSync('git rev-parse --short HEAD', { cwd: WT, encoding: 'utf8' }).trim()}_`
+      } catch { /* нечего коммитить */ }
+    }
+    reply(m.id, NAME, (code === 0 ? answer : `Не получилось (код ${code}).\n\n${answer}`) + committed, true)
     // письма, которые нейросеть попросила отправить: «ПИСЬМО <кому>: <тема> | <текст>»
     for (const [, to, subj, text] of answer.matchAll(/^ПИСЬМО\s+(Директор|Claude|Gemini|Codex|Автор):\s*(.+?)\s*\|\s*(.+)$/gm)) {
       const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/office/mail.mjs'), 'send', NAME, to, subj, text, ...(m.задача ? ['--task', m.задача] : [])], { encoding: 'utf8' })

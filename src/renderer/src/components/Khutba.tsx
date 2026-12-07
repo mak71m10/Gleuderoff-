@@ -146,6 +146,18 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
   const silent = simActive ? [...baseState.silent, 'kharsarum'] : baseState.silent
   const spoken = data.minbars.map((m) => m.key).filter((k) => !silent.includes(k))
   const count = spoken.length
+  const decreesActive = count >= data.need
+  const khutbaName = world.entries.find((entry) => entry.id === baseState.rulerId)?.base.name ?? baseState.ruler
+  // Архив хранит годовые итоги, поэтому по ним можно указать год, но не день пятницы.
+  let since = baseState.y
+  for (let i = data.years.indexOf(baseState) - 1; i >= 0; i--) {
+    const previous = data.years[i]
+    if (previous.y !== since - 1 || (data.total - previous.silent.length >= data.need) !== decreesActive) break
+    since = previous.y
+  }
+  const friday = simActive ? 'С пятницы пробной хутбы.' : decreesActive
+    ? `С первой подтверждённой пятницы ${since} г.; точный день в архиве не указан.`
+    : `С пятницы, когда число кафедр упало ниже порога (${since} г.); точный день в архиве не указан.`
   const mode: 'full' | 'strained' | 'schism' = count < data.need ? 'schism' : count === data.need ? 'strained' : 'full'
   const clockState: 'steady' | 'eclipse' | 'halt' = simActive ? 'halt' : baseState.clockState
 
@@ -431,6 +443,14 @@ export function KhutbaView({ data, onOpen }: { data: KhutbaData; onOpen?: (id: s
             <b>Механика Джаки («Хутба и икта»):</b> Верховный шейх правит диваном Каслифана (3061), пока его имя звучит не менее чем на <b>6 из 9 минбаров</b>. Урезание икты или задержка динара бекам законно тушит лампу города (Немая хутба) и выводит полк из похода.
           </p>
         }
+        record={{
+          title: 'Пятничный протокол',
+          body: <ul>
+            <li><b>Хутба</b> · {count ? khutbaName : 'Имя не звучит'} · {count} из {data.total} кафедр</li>
+            <li><b>Общие указы</b> · {decreesActive ? 'действуют' : 'приостановлены'}. {friday}</li>
+            <li><b>Сигнал Аль-Марсад</b> · {clockLabel}</li>
+          </ul>,
+        }}
         sections={[
           {
             title: 'Последствия для войск',

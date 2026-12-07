@@ -117,7 +117,7 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
       title="Обет дороги"
       ruler={{ id: report.keeperId, name: report.keeper, role: rootOpen ? 'Ведёт общий реестр' : 'Хранит книги' }}
       onOpen={onOpen}
-      why={trial && bypass?.authority?.holder ? `${bypass.authority.holder} открывает обход. Мост у Обербрука по-прежнему закрыт.` : report.note}
+      why={trial && bypass?.operating && bypass.authority?.holder ? `${bypass.authority.holder} открывает обход. Мост у Обербрука по-прежнему закрыт.` : report.note}
       status={status}
       tone={!rootOpen || !main?.open && !bypass?.operating ? 'bad' : bypass?.operating ? 'warn' : 'ok'}
       stats={[
@@ -162,7 +162,7 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
         <>
           <b>{selected.name}</b>
           <p>Проводники — {selected.guides} · свободные места — {selected.beds} · общие ночи — {selected.overlap}</p>
-          <p>{selected.ready ? 'Дежурство принято.' : selected.problems.join('. ') + '.'}</p>
+          <p>{selected.ready ? 'Дежурство принято по условиям обета.' : selected.problems.join('. ') + '.'}</p>
           {holderId && <button type="button" className="vl2-btn" onClick={() => onOpen(holderId)}>{selected.holder}</button>}
         </>
       )}
@@ -179,13 +179,24 @@ function RoadArchive({ data, date, onOpen }: { data: RoadVowData; date: number; 
           <TrialToggle label="Смена в Хольцштейне" pressed={trial} onClick={() => setTrial((value) => !value)} />
         ),
       }}
-      sections={[{ title: 'Кто распоряжается проходом', body: <ul>
-        {routes.map((route) => <li key={route.id}>
-          <b>{route.name}</b>{' · '}
-          {route.reserve ? 'в резерве' : route.operating ? (route.authority?.holder ?? report.keeper) : 'закрыт'}
-          {!route.open && route.lastPost && <span> · помощь с поста {route.lastPost.name}</span>}
-        </li>)}
-      </ul> }]}
+      record={{
+        title: 'Книга двора',
+        body: <>
+          <p>{rootOpen ? `Смена первого двора принята по состоянию на ${report.year} г. · ${report.keeper}` : 'Первый двор ждёт новой приёмки смены.'}</p>
+          <ul>
+            {routes.map((route) => <li key={route.id}>
+              <b>{route.name}</b>{' · '}
+              {route.reserve ? 'резерв, пошлина не взимается' : route.operating ? `пошлина действует · ${route.authority?.holder ?? report.keeper}` : 'пошлина приостановлена до приёмки'}
+            </li>)}
+          </ul>
+          <p><b>Спасение</b> · приюты принимают путников и высылают помощь без пошлины.</p>
+          <ul>
+            {routes.filter((route) => !route.open && route.lastPost).map((route) => (
+              <li key={route.id}>{route.name} · помощь с поста {route.lastPost?.name}</li>
+            ))}
+          </ul>
+        </>,
+      }}
       rules={data.rules}
     />
   )

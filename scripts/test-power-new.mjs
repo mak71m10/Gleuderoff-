@@ -112,13 +112,17 @@ await test('Ноксворд: срок, совпадение корешков, �
   }
   shows(screen(key, change({ east: { matches: false } })), suspended)
   shows(screen(key, change({ east: { failures: 0, arrived: 31 }, stores: { arrived: 31 } })), retained)
-  shows(screen(key, change({ east: { failures: 2, arrived: 30 } })), proposal)
+  const reconciled = screen(key, change({ east: { failures: 2, arrived: 30 } }))
+  shows(reconciled, suspended)
+  shows(reconciled, 'Для вступления осталось отметить принятие долгов')
   shows(screen(key, change({ east: { failures: 2, arrived: 30 } })), 'День 30 · провалы подряд 0')
   shows(screen(key, change({ east: { failures: 0, arrived: 31 } })), retained)
   rulers('71ef8bad-1', [[980, 'lore-nx-arn'], [991, 'lore-nx-gert'], [1005, 'lore-nx-elin']])
   const interim = resolve(world.states.find(({ id }) => id === '71ef8bad-1'), dateOf(1004))
   assert.equal(interim.rulerId, '')
   assert.equal(interim.ruler, 'Канцелярия междуслужья')
+  shows(screen(key, data, dateOf(1004)), 'Канцелярия ведёт реестр.')
+  shows(screen(key, data, dateOf(1005)), 'Запись о вступлении · 1005 г.')
 })
 
 await test('Орда: минимум трёх запасов, равенство с держателем и без него, повторный счёт', () => {
@@ -143,6 +147,8 @@ await test('Орда: минимум трёх запасов, равенство
   shows(tied, recount)
   shows(tied, 'Общий запас открыт для срочных выдач')
   shows(tied, 'местные караулы по своим книгам')
+  shows(tied, 'Печать на хранении')
+  shows(tied, 'Следующий счёт · 31 Драгос 1010')
   shows(screen(key, change({ ...contenders, stone: [11, 11, 11] })), transfers)
   shows(screen(key, change({ ...contenders, tooth: [11, 12, 10] })), retains)
   rulers('8b65576c-5', [[973, 'lore-or-gor'], [988, 'lore-or-ugra'], [1002, 'lore-or-sark']])
@@ -163,6 +169,7 @@ await test('Джака: 5/6/7 кафедр, повторная немая хут
     const silent = data.minbars.slice(count).map(({ key }) => key)
     const html = screen(key, { ...data, years: [{ ...current, silent }] })
     shows(html, labels[count])
+    shows(html, count >= 6 ? '· действуют.' : '· приостановлены.')
     shows(html, `Открыть: ${current.ruler}"`)
   }
   for (const [year, count, rulerId] of [
@@ -175,6 +182,7 @@ await test('Джака: 5/6/7 кафедр, повторная немая хут
     shows(screen(key, data, dateOf(year)), labels[count] ?? labels[count < 6 ? 5 : 7])
     rulers('e008ed73-2', [[year, rulerId]])
   }
+  shows(screen(key, data, dateOf(1006)), 'С первой подтверждённой пятницы 1006 г.')
 })
 
 await test('Ятаган: границы 65 и 75 коку, возвращение приказа и повторная блокада', () => {
@@ -183,19 +191,22 @@ await test('Ятаган: границы 65 и 75 коку, возвращени
   assert.deepEqual([data.needKoku, data.maxKoku], [65, 100])
   const current = data.years.find(({ y }) => y === 1010)
   assert.deepEqual([current.koku, current.rulerId, current.actualId], [62, 'lore-yt-kazuma', 'lore-yt-takeda'])
+  const shogun = entries.get(current.rulerId).base.name
   for (const [koku, status, holder] of [
     [64, 'Голодный занавес', current.actualHolder],
-    [65, 'Тугой пояс', current.ruler],
-    [66, 'Тугой пояс', current.ruler],
-    [74, 'Тугой пояс', current.ruler],
-    [75, 'Ширма открыта', current.ruler],
-    [76, 'Ширма открыта', current.ruler],
+    [65, 'Тугой пояс', shogun],
+    [66, 'Тугой пояс', shogun],
+    [74, 'Тугой пояс', shogun],
+    [75, 'Ширма открыта', shogun],
+    [76, 'Ширма открыта', shogun],
     [48, 'Голодный занавес', current.actualHolder],
-    [78, 'Ширма открыта', current.ruler],
+    [78, 'Ширма открыта', shogun],
   ]) {
     const html = screen(key, { ...data, years: [{ ...current, koku }] })
     shows(html, status)
     shows(html, `Открыть: ${holder}"`)
+    shows(html, 'Держатель амбаров')
+    shows(html, current.actualHolder)
   }
   rulers('3573fac9-c', [[1004, 'lore-yt-masato'], [1005, 'lore-yt-kazuma'], [1010, 'lore-yt-kazuma']])
 })
@@ -224,6 +235,15 @@ await test('Одзукава: 3/4/5 минут, все три окна, повт
   assert.equal(evaluate(now, true).open, true)
   const restored = screen(key, { ...data, reports: [{ ...now, west: now.repeat }] })
   shows(restored, 'Рейд открыт по расписанию')
+  shows(restored, 'действует на три прилива')
+  const oneSignature = { ...now, west: now.repeat, confirmations: [true, false] }
+  const unsigned = screen(key, { ...data, reports: [oneSignature] })
+  shows(unsigned, 'Подпись · Варутамура</b> · подтверждена')
+  shows(unsigned, 'Подпись · Фурунасато</b> · не получена')
+  shows(unsigned, 'Глухой рейд')
+  const vacancy = { ...now, west: now.repeat, keeper: null, keeperId: null }
+  shows(screen(key, { ...data, reports: [vacancy] }), 'свободно до принятия годной таблицы с двумя подписями')
+  assert.equal(evaluate(vacancy).open, false)
   shows(restored, '<b>0</b><small>судов ждут у буя</small>')
   for (const [year, id, open] of [
     [986, 'lore-oz-gen', false], [988, 'lore-oz-chiyo', true], [997, 'lore-oz-shigeru', true],
@@ -254,7 +274,11 @@ await test('Горы Века: три порога, приоритет осно�
     }
   }
   shows(screen(key, data), 'Пустая дверь')
-  shows(screen(key, { ...data, reports: [change(4026, bypass)] }), 'Обход открыт')
+  const opened = screen(key, { ...data, reports: [change(4026, bypass)] })
+  shows(opened, 'Обход открыт')
+  shows(opened, 'пошлина действует · Рута')
+  shows(opened, 'Спасение')
+  shows(screen(key, data), 'пошлина приостановлена до приёмки')
   assert.deepEqual(operating(now, true), ['shelter', 'east'])
   assert.equal(evaluate(now, true).routes.find(({ id }) => id === 'shelter').authority.holderId, 'lore-gv-ruta')
   const repaired = {
@@ -268,20 +292,20 @@ await test('Горы Века: три порога, приоритет осно�
   rulers('1267a158-7', data.reports.map(({ year, keeperId }) => [year, keeperId]))
 })
 
-await test('Орда: подпись об очередном счёте допускает трёх лидеров', { todo: 'Экран всегда пишет «Два претендента»' }, () => {
+await test('Орда: подпись об очередном счёте допускает трёх лидеров', () => {
   const key = 'dryMeasure'
   const data = powerRecord('lore-or-pole', key)
   const leaders = new Set(['stone', 'salt', 'track'])
   const clans = data.clans.map((clan) => leaders.has(clan.id) ? { ...clan, supplies: [10, 10, 10] } : clan)
-  assert.ok(!screen(key, { ...data, clans }).includes('Два претендента делят первое место'),
-    'При трёх лидерах экран по-прежнему сообщает о двух')
+  shows(screen(key, { ...data, clans }), 'Лидеров: 3.')
 })
 
-await test('Ятаган: при возвращении сёгуна шапка описывает восстановленные полномочия', { todo: 'Титул в шапке остаётся из годовой записи о занавесе' }, () => {
+await test('Ятаган: при возвращении сёгуна шапка описывает восстановленные полномочия', () => {
   const key = 'stipend'
   const data = powerRecord('lore-yt-bakufu', key)
   const current = data.years.find(({ y }) => y === 1010)
   const restored = screen(key, { ...data, years: [{ ...current, koku: 78 }] })
-  assert.ok(!restored.includes('Голодный занавес (62 коку в 1010 г.)'),
-    'При 78 коку в шапке остался исторический титул о 62 коку')
+  shows(restored, 'Сёгун Клинка · открытая ширма')
+  shows(screen(key, { ...data, years: [{ ...current, koku: 65 }] }), 'Сёгун Клинка · прикрытая ширма')
+  shows(screen(key, { ...data, years: [{ ...current, koku: 64 }] }), 'Сиккэн-регент · Голодный занавес')
 })

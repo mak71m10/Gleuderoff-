@@ -65,6 +65,7 @@ export function PowerScreen({
   picked,
   onUnpick,
   year,
+  record,
   trouble,
   sections,
   rules,
@@ -95,6 +96,7 @@ export function PowerScreen({
   picked?: ReactNode
   onUnpick?: () => void
   year?: ComponentProps<typeof YearSlider>
+  record?: PowerSection
   /** «Когда власть ломается»: условие сбоя и, если есть, переключатели «что если» */
   trouble: { text: ReactNode; tone?: Tone; children?: ReactNode }
   /** всё остальное — свёрнутые разделы */
@@ -178,6 +180,12 @@ export function PowerScreen({
       )}
 
       {year && <YearSlider {...year} />}
+      {record && (
+        <div className="vl2-section">
+          <h4>{record.title}</h4>
+          {record.body}
+        </div>
+      )}
 
       <div className={`vl2-trouble ${trouble.tone ?? ''}`}>
         <h4><span aria-hidden="true">⚠</span> Когда власть ломается</h4>

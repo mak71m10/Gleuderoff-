@@ -70,14 +70,16 @@ export interface StipendData {
 const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 
 const CURTAIN_META: Record<'open' | 'half' | 'shut', { status: string; tone: Tone; label: string }> = {
-  open: { status: 'Ширма открыта · полный коку', tone: 'ok', label: 'ОТКРЫТА' },
+  open: { status: 'Ширма открыта · полная вахта', tone: 'ok', label: 'ОТКРЫТА' },
   half: { status: 'Тугой пояс · тень сиккэна', tone: 'warn', label: 'ПРИКРЫТА' },
   shut: { status: 'Голодный занавес · < 65 коку', tone: 'bad', label: 'ЗАДВИНУТ ✕' },
 }
 
+const OPEN_KOKU = 75
+
 const LEGION_SUMMARY = {
   open: ['Полный паёк и сменные когорты', 'Сёгун ведёт оба легиона'],
-  half: ['Сукно и овёс дорожают', 'Сёгун командует, сиккэн проверяет выдачу'],
+  half: ['Сукно и овёс дорожают', 'Сёгун командует, сиккэн распределяет паи'],
   shut: ['Половина хлебного пайка', 'Поход и обоз требуют печати сиккэна'],
 }
 
@@ -117,18 +119,23 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
   const activeScenario = year >= 1010 ? scenario : null
   const koku = activeScenario === 'blockade' ? 48 : activeScenario === 'convoy' ? Math.min(data.maxKoku, base.koku + 16) : base.koku
   const raidsLost = activeScenario === 'blockade' ? 28 : base.raidsLost
-  const curtain: 'open' | 'half' | 'shut' = koku >= 75 ? 'open' : koku >= data.needKoku ? 'half' : 'shut'
+  const curtain: 'open' | 'half' | 'shut' = koku >= OPEN_KOKU ? 'open' : koku >= data.needKoku ? 'half' : 'shut'
   const meta = CURTAIN_META[curtain]
   const activeEffect = data.armyEffects.find((e) => e.curtain === curtain) ?? data.armyEffects[0]
   const pickedHouse = pickedHouseKey ? data.houses.find((h) => h.key === pickedHouseKey) : undefined
-  const activeRulerId = curtain === 'shut' ? base.actualId : base.rulerId
-  const activeRulerName = curtain === 'shut' ? base.actualHolder : base.ruler
+  const granaryKeeperId = base.actualId !== base.rulerId ? base.actualId : undefined
+  const activeRulerId = curtain === 'shut' ? granaryKeeperId : base.rulerId
+  const shogunName = world.entries.find((entry) => entry.id === base.rulerId)?.base.name ?? base.ruler
+  const granaryKeeper = granaryKeeperId ? base.actualHolder : 'Сиккэн, хранитель Пайковой книги'
+  const activeRulerName = curtain === 'shut' ? granaryKeeper : shogunName
+  const activeTitle = curtain === 'shut' ? 'Сиккэн-регент · Голодный занавес' : curtain === 'half' ? 'Сёгун Клинка · прикрытая ширма' : 'Сёгун Клинка · открытая ширма'
 
   // SVG 640x390 координатная сетка
   const W = 640, H = 390
   const barMaxH = 148
   const kokuH = Math.round((koku / data.maxKoku) * barMaxH)
   const needY = 230 - Math.round((data.needKoku / data.maxKoku) * barMaxH)
+  const openY = 230 - Math.round((OPEN_KOKU / data.maxKoku) * barMaxH)
   const toggleScenario = (next: NonNullable<typeof scenario>) => {
     if (year < 1010) setYear(1010)
     setScenario(activeScenario === next ? null : next)
@@ -144,20 +151,20 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
         ruler={{
           id: activeRulerId,
           name: activeRulerName,
-          role: curtain === 'shut' ? 'Фактический держатель власти за Занавесом' : base.title,
+          role: activeTitle,
         }}
         onOpen={onOpen}
         why={
           curtain === 'shut'
-            ? `В амбарах ${koku} коку (< ${data.needKoku}): сиккэн Такеда задвинул Голодный занавес за Сёгуном и решает паёк через пристань Шёненхольм.`
+            ? `В амбарах ${koku} коку (< ${data.needKoku}): сиккэн опускает Голодный занавес, отдаёт приказ легионам и распоряжается запасом.`
             : curtain === 'half'
-              ? `В амбарах ${koku} коку (рядом с порогом ${data.needKoku}): вторая ширма прикрыта, подрядчики удерживают ${Math.round(data.graftRate * 100)} % сукна и овса.`
+              ? `В амбарах ${koku} коку (${data.needKoku}–${OPEN_KOKU - 1}): ширма прикрыта, сёгун приказывает легионам, сиккэн распределяет паи.`
               : `В амбарах ${koku} из ${data.maxKoku} коку: сменная вахта всех 7 замков полна, Сёгун открыто командует обоими легионами.`
         }
         status={activeScenario === 'blockade' ? 'Блокада пролива: 48 коку' : activeScenario === 'convoy' ? `Конвой доставил зерно: ${koku} коку` : meta.status}
         tone={meta.tone}
         stats={[
-          { v: `${koku} / ${data.maxKoku}`, l: `коку хлеба в Шёненхольме (порог ${data.needKoku})`, tone: meta.tone },
+          { v: `${koku} / ${data.maxKoku}`, l: `коку хлеба в Шёненхольме (пороги ${data.needKoku} и ${OPEN_KOKU})`, tone: meta.tone },
           { v: `−${raidsLost} коку`, l: 'ушло на шторм и налёты Яны', tone: raidsLost >= 12 ? 'bad' : 'warn' },
           { v: `${Math.round(data.graftRate * 100)} %`, l: 'подрядная усушка (сукно и овёс)', tone: 'warn' },
         ]}
@@ -204,12 +211,14 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
               />
               {/* Красная черта порога 65 */}
               <line x1="26" y1={needY} x2="152" y2={needY} stroke="#f05a5a" strokeWidth="2" strokeDasharray="4 3" />
-              <text x="84" y={needY - 4} fill="#f07c7c" fontSize="8.8" fontWeight="700">ПОРОГ: {data.needKoku}</text>
+              <text x="84" y={needY - 3} fill="#f07c7c" fontSize="8.8" fontWeight="700">ПРИКАЗ · {data.needKoku}</text>
+              <line x1="26" y1={openY} x2="152" y2={openY} stroke="#a8dfa8" strokeWidth="2" strokeDasharray="4 3" />
+              <text x="84" y={openY - 3} fill="#a8dfa8" fontSize="8.8" fontWeight="700">ОТКРЫТА · {OPEN_KOKU}</text>
               <text x="56" y={230 - kokuH + 14} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700">{koku}</text>
 
               {/* Морской завоз и утечки справа от столбика */}
-              <text x="86" y="100" fill="#86c6d6" fontSize="8.5" fontWeight="700">Морем из Лагосы</text>
-              <text x="86" y="112" fill="#86c6d6" fontSize="8">за серебро и сталь</text>
+              <text x="86" y="87" fill="#86c6d6" fontSize="8.5" fontWeight="700">Морем из Лагосы</text>
+              <text x="86" y="99" fill="#86c6d6" fontSize="8">за серебро и сталь</text>
               <text x="86" y="156" fill="#e89a78" fontSize="8.3">Налёты Яны: −{raidsLost}</text>
               <text x="86" y="170" fill="#d8b468" fontSize="8.3">Подряды: −{Math.round(data.graftRate * 100)}%</text>
               <rect x="26" y="236" width="124" height="16" rx="4" fill={curtain === 'shut' ? '#3a161c' : '#18241b'} />
@@ -417,6 +426,13 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
             <b>Механика Ятагана («Пайковая роспись и Занавес Сёгуна»):</b> Архонт Целенталя (1953) освящает печать, Сёгун ведёт два легиона, Сиккэн держит Пайковую книгу коку. При запасе привозного зерна <b>&lt; 65 коку</b> сёгун теряет приказ, а власть уходит за Занавес сиккэна и морских цехов Шёненхольма (1985).
           </p>
         }
+        record={{
+          title: 'Приказ и амбары',
+          body: <ul>
+            <li><b>Приказ легионам</b> · {activeRulerName}</li>
+            <li><b>Держатель амбаров</b> · {granaryKeeper}</li>
+          </ul>,
+        }}
         sections={[
           {
             title: 'Три ширмы и последствия для легионов',
