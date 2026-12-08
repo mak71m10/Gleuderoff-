@@ -41,7 +41,7 @@ import { RoadView } from './Road'
 import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook'] as const
 import { VeilsView } from './Veils'
 import { SkyView } from './Sky'
 import { ThreadsView } from './Threads'
@@ -56,6 +56,7 @@ import { RoadVowView } from './RoadVow'
 import { ConsignmentView } from './Consignment'
 import { ReversePrintView } from './ReversePrint'
 import { AditView } from './Adit'
+import { PriceBookView } from './PriceBook'
 
 
 /** есть ли у организации свой экран-механика власти */
@@ -118,6 +119,7 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.roadVow && <RoadVowView data={f.roadVow} onOpen={onOpen} />}
       {f.reversePrint && <ReversePrintView data={f.reversePrint} onOpen={onOpen} />}
       {f.adit && <AditView data={f.adit} onOpen={onOpen} />}
+      {f.priceBook && <PriceBookView data={f.priceBook} onOpen={onOpen} />}
       {f.consignment && <ConsignmentView data={f.consignment} onOpen={onOpen} />}
     </OrganContext.Provider>
   )

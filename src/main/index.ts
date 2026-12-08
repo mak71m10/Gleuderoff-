@@ -1220,6 +1220,10 @@ async function migrateWorld(dir: string): Promise<void> {
       stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
     })
   }
+  // v86: Королевство Норонадо, Книга Цен.
+  if ((user.version ?? 1) < 86) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '60dde72a-6', prefix: 'nr', authority: 'priceBook', organ: 'price-book',
+  })
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
