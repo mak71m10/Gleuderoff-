@@ -119,7 +119,7 @@ function otherAgents() {
     Qwen: []
   }
   const now = Date.now()
-  const agents = ['Gemini', 'Codex', 'Qwen', 'FreeLLM', 'Groq', 'GeminiAPI'].map((who) => {
+  const agents = ['Gemini', 'Codex', 'FreeLLM'].map((who) => {
     const s = st[who] || {}
     let touched = 0
     for (const p of watch[who] || []) {

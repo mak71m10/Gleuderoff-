@@ -1,0 +1,90 @@
+// Картинки для записей без картинки через бесплатный FreeLLMAPI (локально, http://127.0.0.1:31415).
+// Чат-модель пишет английский промпт по данным записи, CogView 3 Flash рисует 1024×1024,
+// скрипт срезает угол с пометкой «AI生成» и кладёт 384×480 WebP в resources/default-world/portraits/<id>.webp.
+//   node scripts/free-images.mjs [--kinds character,artifact,organization,religion] [--limit N] [--ids id1,id2] [--dry]
+//   --local [--part 0/2] — рисовать своей видеокартой (scripts/sd.mjs; SD_PORT/SD_BACKEND как в tools/sd/ОЧЕРЕДЬ.md),
+//   промпт всё равно пишет бесплатная чат-модель. У CogView через FreeLLMAPI лимит 10 картинок в сутки.
+// Ключ — FREELLMAPI_KEY в E:/AI-data/office-keys.env (не печатается). Уже нарисованные файлы пропускаются.
+// После — node scripts/portraits-link.mjs (он же шаг конвейера) прописывает base.image.
+import fs from 'node:fs'
+import sharp from 'sharp'
+
+const API = process.env.FREELLM_URL || 'http://127.0.0.1:31415/v1'
+const KEY = process.env.FREELLMAPI_KEY || (fs.readFileSync('E:/AI-data/office-keys.env', 'utf8').match(/^FREELLMAPI_KEY=(.+)$/m) || [])[1]?.trim()
+if (!KEY) { console.error('Нет FREELLMAPI_KEY'); process.exit(1) }
+const IMG_MODEL = process.env.IMG_MODEL || 'cogview-3-flash'
+const DIR = 'resources/default-world/portraits/'
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1] }
+const kinds = arg('--kinds', 'character,artifact,religion,organization').split(',')
+const limit = +arg('--limit', 1e9)
+const ids = arg('--ids', '')?.split(',').filter(Boolean)
+const dry = process.argv.includes('--dry')
+const local = process.argv.includes('--local')
+const [pi, pn] = arg('--part', '0/1').split('/').map(Number)
+const sd = local && !dry ? await import('./sd.mjs') : null
+const SD_NEG = '(photograph, dslr, bokeh:1.3), (asian, east asian:1.4), epicanthic fold, monolid eyes, (beanie, knit hat, cowboy hat, wide brim hat, eyeglasses, hoodie, sweater, modern clothing:1.3), full body, legs, (cleavage, shirtless, nude, nsfw:1.4), text, letters, watermark, signature, frame border, picture frame, blurry, lowres, deformed, extra fingers, extra limbs, cartoon, anime, 3d render'
+const H = { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }
+
+const w = JSON.parse(fs.readFileSync('resources/default-world/world.json', 'utf8'))
+const file = (e) => DIR + String(e.id).replace(/^lore-/, '') + '.webp'
+const todo = w.entries
+  .filter((e) => (ids.length ? ids.includes(e.id) : kinds.includes(e.kind) && !e.base?.image && !fs.existsSync(file(e))))
+  .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind))
+  .filter((e, i) => i % pn === pi)
+  .slice(0, limit)
+console.log(`Нарисовать: ${todo.length} (${kinds.join(', ')}), ${local ? 'своя видеокарта, порт ' + (process.env.SD_PORT || 'по умолчанию') : 'модель ' + IMG_MODEL}`)
+if (sd) await sd.startSd()
+
+const STYLE = {
+  character: 'Half-length portrait, oil painting, old master style, medieval clothing, natural light, plain dark background. Northern European face (Scandinavian, Germanic or Baltic features) regardless of culture; clothing and setting follow the culture.',
+  artifact: 'Still life oil painting of a single object on a dark cloth, old master style, dramatic chiaroscuro light, detailed craftsmanship.',
+  organization: 'Oil painting, old master style: an emblematic scene or banner that represents this order or guild, medieval fantasy, no lettering.',
+  religion: 'Oil painting, old master style: a sacred symbol and an altar or shrine of this faith, medieval fantasy, candle light, no lettering.'
+}
+const NEG = 'No text, no letters, no watermark, no frame, no glasses, no modern clothes, no photo look, no nudity.'
+
+async function chat(content) {
+  const r = await fetch(API + '/chat/completions', { method: 'POST', headers: H, body: JSON.stringify({ model: 'auto', messages: [{ role: 'user', content }], max_tokens: 300, temperature: 0.6 }) })
+  const j = await r.json(); return (j.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim()
+}
+async function prompt(e) {
+  const b = e.base, p = b.props || {}
+  const facts = [`Name: ${b.name}`, b.title && `Title: ${b.title}`, b.summary && `Summary: ${b.summary}`, Object.entries(p).map(([k, v]) => `${k}: ${v}`).join('; '), (b.tags || []).length && `Country/tags: ${b.tags.join(', ')}`].filter(Boolean).join('\n')
+  const t = await chat(`Write one English image prompt (max 70 words, one paragraph, no quotes, no names) for a fantasy world picture of this ${e.kind}. Describe only what is visible: ${e.kind === 'character' ? 'age, gender, hair, face, clothing, pose, one telling detail' : 'shape, materials, colours, setting'}. Data (Russian):\n${facts}\nReply with the prompt only.`)
+  return `${t.split('\n')[0].slice(0, 600)} ${STYLE[e.kind] || STYLE.artifact} ${NEG}`
+}
+async function draw(text) {
+  for (let i = 0; i < 3; i++) {
+    const r = await fetch(API + '/images/generations', { method: 'POST', headers: H, body: JSON.stringify({ model: IMG_MODEL, prompt: text, n: 1, size: '1024x1024', response_format: 'b64_json' }) })
+    const j = await r.json().catch(() => ({}))
+    const b = j.data?.[0]?.b64_json; if (b) return Buffer.from(b, 'base64')
+    const u = j.data?.[0]?.url; if (u) return Buffer.from(await (await fetch(u)).arrayBuffer())
+    console.log('   повтор:', r.status, JSON.stringify(j.error || j).slice(0, 160))
+    await new Promise((s) => setTimeout(s, 15000 * (i + 1)))
+  }
+  return null
+}
+
+let ok = 0, fail = 0
+for (const [n, e] of todo.entries()) {
+  const t0 = Date.now()
+  try {
+    const p = await prompt(e)
+    if (dry) { console.log(e.id, '|', p); continue }
+    if (sd) {
+      const human = /A human, normal human ears/.test(p)
+      const seed = [...e.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1e9
+      const png = await sd.txt2img({ prompt: (e.kind === 'character' ? 'oil painting, old master, head and shoulders portrait, face in focus, ' : 'oil painting, old master, ') + p.replace(NEG, ''), negative: human ? `${SD_NEG}, (elf ears, pointed ears:1.4)` : SD_NEG, width: 448, height: 560, steps: 7, cfg: 1.8, seed })
+      await sharp(png).resize(384, 480).webp({ quality: 86 }).toFile(file(e))
+      ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`); continue
+    }
+    const png = await draw(p)
+    if (!png) { fail++; console.log(`✗ ${e.id} ${e.base.name}`); continue }
+    // пометка «AI生成» — в правом нижнем углу: берём 752×940 сверху по центру и сводим к 384×480
+    const m = await sharp(png).metadata(), k = m.width / 1024
+    await sharp(png).extract({ left: Math.round(136 * k), top: 0, width: Math.round(752 * k), height: Math.round(940 * k) }).resize(384, 480).webp({ quality: 86 }).toFile(file(e))
+    ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`)
+  } catch (err) { fail++; console.log(`✗ ${e.id}: ${err.message}`) }
+}
+if (sd) sd.stopSd()
+console.log(`Готово: нарисовано ${ok}, не вышло ${fail}. Теперь: node scripts/portraits-link.mjs`)
