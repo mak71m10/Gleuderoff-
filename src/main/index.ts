@@ -1257,6 +1257,23 @@ async function migrateWorld(dir: string): Promise<void> {
     stateId: 'eb52591d-5', prefix: 'zp', authority: 'mercy', organ: 'mercy',
     renamed: [[3694, 'Дубань']], areas: [['a-556', 'Курень Дубань']],
   })
+  // v92–v94: златайские государства — Содружество Общин, Лангинат, Гетманщина.
+  if ((user.version ?? 1) < 92) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '654dafce-d', prefix: 'zo', authority: 'witness', organ: 'circle',
+    oldNames: { 3432: 'Лугный Брод', 3463: 'Яроица', 3540: 'Степовка', 3568: 'Белгород' },
+    oldAreas: { 'a-501': 'Курень Яроица', 'a-503': 'Курень Степовка', 'a-502': 'Курень Белгород' },
+  })
+  if ((user.version ?? 1) < 93) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '52c1c684-a', prefix: 'ln', authority: 'blade', organ: 'altar',
+    oldNames: { 3831: 'Белань', 3763: 'Остищ', 3783: 'Яров', 3922: 'Сечиов' },
+    oldAreas: { 'a-574': 'Курень Белань', 'a-576': 'Курень Остищ', 'a-573': 'Курень Яров', 'a-575': 'Курень Сечиов' },
+  })
+  if ((user.version ?? 1) < 94) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '367c0cfb-e', prefix: 'gt', authority: 'cauldrons', organ: 'rada',
+    oldNames: { 3725: 'Красяр', 3636: 'Дононый Кут', 3623: 'Липищ' },
+    oldAreas: { 'a-550': 'Курень Красяр', 'a-551': 'Курень Дононый Кут' },
+    oldPlaceNames: { 'city-krasyar-0': 'Ратуша Красяр', 'city-krasyar-1': 'Храм Красяр' },
+  })
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

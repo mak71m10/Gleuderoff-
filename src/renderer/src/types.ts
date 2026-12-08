@@ -13,6 +13,9 @@ import type { CasketData } from './components/Casket'
 import type { WoundData } from './components/Wound'
 import type { ChartersData } from './components/Charters'
 import type { MercyData } from './components/Mercy'
+import type { WitnessData } from './components/Witness'
+import type { BladeData } from './components/WarmBlade'
+import type { CauldronsData } from './components/Cauldrons'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -251,6 +254,9 @@ export interface EntryFields {
   wound?: WoundData
   charters?: ChartersData
   mercy?: MercyData
+  witness?: WitnessData
+  blade?: BladeData
+  cauldrons?: CauldronsData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {

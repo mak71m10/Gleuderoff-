@@ -977,6 +977,10 @@ she-agata she-bartolomeo she-ascanio she-fabrizio she-giustina she-ottone she-ot
 - Установщик: `%LOCALAPPDATA%\electron` — ссылка (junction от 12.11) на неподключённый диск, `npm run dist` падает. Обход: `npx electron-vite build`, затем через Bash `npx electron-builder --win -c.electronDist=node_modules/electron/dist`.
 - Коммит: `git add -A -- . ':!video' ':!vk' ':!scripts/vk-*.mjs' ':!.gitignore' ':!source-maps/cities/*.png'`, затем `git reset -q -- .gitignore`.
 
+## Златаи, часть 2 (08.12.2026, ветка claude/zlatai-2-ab38ae)
+Содружество Общин (`zo`, «Право живой памяти», `witness`), Лангинат (`ln`, «Остывающий меч», `blade`), Гетманщина (`gt`, «Сорок котлов», `cauldrons`). Файлы: `scripts/lore/{zlatai-communes,langinat,hetmanate}.mjs` + общий `zlatai-apply.mjs`, шаги `*-detail`, тест `scripts/test-zlatai-2.mjs`, миграции v92–v94.
+Дальше (директор): слить с частью 1 (она даёт `lore-zlatai`, богов, `lore-zl-*`; её шаг должен стоять раньше), пересобрать мир, портреты, письма Gemini (отправлены с --hold, 2D/3D). Мир не пересобран.
+
 ## 08.12 вечер-2: диспетчер офиса и живая сводка
 - **Сводка 24/7:** http://localhost:5300/svodka (страница `scripts/office/svodka.html`, данные `/svodka.json` в `server.mjs`): мир, работники в сети/нет, сессии, план `docs/офис/план-до-нового-года.md`, портреты за час/сутки, письма по задачам, коммиты. Обновляется сама раз в 20 с.
 - **Диспетчер** `scripts/office/router.mjs` (крутится в фоне, проход раз в 5 мин): кто в сети — `presence.mjs` по `docs/офис/смены.json` (уход «нет до», процесс, лимит/ключ в статусе); новые письма ушедшего — его замене; письма «статус: ждёт» + «ждёт: id» открываются, когда те готовы (`mail.mjs send … --wait id1,id2`). Отчёт — `docs/офис/диспетчер.json`.

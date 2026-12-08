@@ -28,8 +28,34 @@ function syncMilitary(installed?: StateMilitary, shipped?: StateMilitary): void 
 interface CountryLore {
   stateId: string
   prefix: string
-  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy'
+  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy' | 'witness' | 'blade' | 'cauldrons'
   organ: string
+  /** прежние названия: переименование доходит, только если автор не менял их сам */
+  oldNames?: Record<number, string>
+  oldAreas?: Record<string, string>
+  oldPlaceNames?: Record<string, string>
+}
+
+function renameFromShipped(installed: WorldData, shipped: WorldData, config: CountryLore, fresh: Map<number, NonNullable<WorldData['provinces']>[number]>): void {
+  for (const province of installed.provinces ?? []) {
+    const next = fresh.get(province.id)
+    const old = config.oldNames?.[province.id]
+    if (!next || old === undefined || province.name !== old) continue
+    province.name = next.name
+    if (province.settlement && next.settlement) province.settlement.type = next.settlement.type
+    const map = installed.maps.find((row) => row.id === province.cityMapId)
+    if (map?.name.startsWith(old)) map.name = map.name.replace(old, next.name)
+  }
+  for (const [areaId, old] of Object.entries(config.oldAreas ?? {})) {
+    const area = installed.adminRegions?.find((row) => row.id === areaId)
+    const next = shipped.adminRegions?.find((row) => row.id === areaId)
+    if (area?.name === old && next) area.name = next.name
+  }
+  for (const [placeId, old] of Object.entries(config.oldPlaceNames ?? {})) {
+    const place = installed.places.find((row) => row.id === placeId)
+    const next = shipped.places.find((row) => row.id === placeId)
+    if (place?.base.name === old && next) place.base.name = next.base.name
+  }
 }
 
 export function migrateCountryLore(installed: WorldData, shipped: WorldData, config: CountryLore): void {
@@ -69,6 +95,7 @@ export function migrateCountryLore(installed: WorldData, shipped: WorldData, con
   installedArmies.push(...structuredClone(armies))
 
   const provinces = new Map((shipped.provinces ?? []).filter((province) => province.owners?.at(-1)?.[1] === stateId).map((province) => [province.id, province]))
+  renameFromShipped(installed, shipped, config, provinces)
   const maps = new Map(shipped.maps.map((map) => [map.id, map]))
   const knownMaps = new Set(installed.maps.map((map) => map.id))
   for (const province of installed.provinces ?? []) {
