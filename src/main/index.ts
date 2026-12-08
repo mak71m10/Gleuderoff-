@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
-import { migrateCountryLore, replaceCountryLore } from './countryLoreMigration'
+import { migrateCountryLore, migrateZlatai, replaceCountryLore } from './countryLoreMigration'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1233,6 +1233,29 @@ async function migrateWorld(dir: string): Promise<void> {
   // v87: Кростфорд переписан (колония имперцев в арабском мире) — прежняя редакция из v85 заменяется. v86 — Норонадо.
   if ((user.version ?? 1) < 87) replaceCountryLore(user as WorldData, def as WorldData, {
     stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
+  })
+  // v88: Златайское Княжество, ларец за матицей. Народ, боги и общая история златаев допишутся вместе с прочими новыми записями.
+  if ((user.version ?? 1) < 88) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: '33e1ccb0-2', prefix: 'zk', authority: 'casket', organ: 'casket',
+    renamed: [[3733, 'Златоица'], [3598, 'Степоный Брод'], [3639, 'Липный Кут'], [3549, 'Гороный Кут']],
+    areas: [['a-517', 'Курень Златоица'], ['a-518', 'Курень Степоный Брод'], ['a-519', 'Курень Липный Кут']],
+  })
+  // v89: Союз Северных Златайских Полисов, Право свежей раны.
+  if ((user.version ?? 1) < 89) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: '0745991d-c', prefix: 'zs', authority: 'wound', organ: 'wound',
+    renamed: [[3433, 'Степный Брод'], [3441, 'Лугоин'], [3490, 'Остец']],
+    areas: [['a-498', 'Курень Степный Брод'], ['a-500', 'Курень Лугоин'], ['a-499', 'Курень Остец']],
+  })
+  // v90: Дэодэсия, Грамоты открытых дорог.
+  if ((user.version ?? 1) < 90) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: '4df939a3-7', prefix: 'zd', authority: 'charters', organ: 'charters',
+    renamed: [[3579, 'Яворов'], [3597, 'Святиче'], [3646, 'Липица'], [3656, 'Явороиче']],
+    areas: [['a-533', 'Курень Яворов']],
+  })
+  // v91: Орден Порядка, Мера милости.
+  if ((user.version ?? 1) < 91) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: 'eb52591d-5', prefix: 'zo', authority: 'mercy', organ: 'mercy',
+    renamed: [[3694, 'Дубань']], areas: [['a-556', 'Курень Дубань']],
   })
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет

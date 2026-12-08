@@ -33,11 +33,15 @@ export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
   | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road' | 'parishes'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow' | 'consignment' | 'reversePrint' | 'adit' | 'priceBook'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow' | 'consignment' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 export const HOW: Record<PowerKind, string> = {
   priceBook: 'Каждый дом сам называет цену своей земли, платит с неё десятину и обязан продать по ней; жезл вице-короля — у самой большой оплаченной суммы.',
+  casket: 'Слово князя — закон; имя наследника лежит в запечатанном ларце, и смута начнётся, если за соперником окажется пятнадцать куреней из двадцати девяти.',
+  wound: 'Стратегию Союза держит полис с самой свежей раной: счёт сгоревших дворов стынет вдвое за год, а ниже двадцати стратега нет.',
+  charters: 'Каждая живая торговая грамота — голос дома-держателя; архонт у кого их больше, а меньше пяти — Закрытые ворота.',
+  mercy: 'Магистр правит, пока милует не меньше каждого седьмого и не больше каждого третьего; два года вне меры — его снимают.',
   adit: 'Девять шахт — девять голосов: голос шахты у того, чья штольня спускает её воду; пять голосов дают власть. Голосуют только имперские дома, а чистят штольни местные.',
   reversePrint: 'Двор держит временное полномочие до срока на доске. Суд возвращает обычный порядок после приёмки оборота.',
   consignment: 'Правит тот, кто под залог своего добра проведёт партию зерна через пристань, мельницу и артель и примет муку за пятьдесят дней.',
