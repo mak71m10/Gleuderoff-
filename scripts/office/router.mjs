@@ -7,7 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { allMail, BOX } from './mail.mjs'
+import { allMail, BOX, send } from './mail.mjs'
 import { presence } from './presence.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -23,6 +23,32 @@ function edit(id, fn) {
 function journal(id, text) {
   const dir = path.join(ROOT, 'docs/офис/журнал'); fs.mkdirSync(dir, { recursive: true })
   if (!dry) fs.appendFileSync(path.join(dir, id + '.log'), `[${now().slice(11)}] Диспетчер: ${text}\n`)
+}
+
+
+// 3) запас работы: у FreeLLM пустая очередь — выдаём следующую карточку государства на сверку (docs/офис/запас.json)
+const STOCK = path.join(ROOT, 'docs/офис/запас.json')
+function refill(mail, who, actions) {
+  const w = who.FreeLLM
+  if (!w?.online || mail.some((m) => m.кому === 'FreeLLM' && m.статус !== 'готово' && m.статус !== 'ждёт')) return
+  let stock; try { stock = JSON.parse(fs.readFileSync(STOCK, 'utf8')) } catch { return }
+  const world = JSON.parse(fs.readFileSync(path.join(ROOT, 'resources/default-world/world.json'), 'utf8'))
+  for (let n = 0; n < 4 && stock.очередь.length; n++) {
+    const id = stock.очередь.shift(), st = world.states.find((x) => x.id === id)
+    if (!st) continue
+    const b = st.base
+    const card = ['name', 'fullName', 'ruler', 'rulerTitle', 'government', 'religion', 'population', 'army', 'navy', 'economy', 'treasury', 'laws', 'culture', 'diplomacy', 'description'].map((k) => `${k}: ${typeof b[k] === 'object' ? JSON.stringify(b[k]).slice(0, 800) : String(b[k] ?? '—').slice(0, 1500)}`).join('\n')
+    const people = world.entries.filter((e) => e.kind === 'character' && (e.base.tags || []).includes(b.name)).slice(0, 25).map((e) => `${e.base.name}${e.base.title ? ' — ' + e.base.title : ''}`).join('; ')
+    if (!dry) send('Директор', 'FreeLLM', `Сверка карточки: ${b.name}`, `Задача 51 (запас). Проверь карточку государства на внутренние противоречия: правитель, форма власти, вера, числа (население, войско, флот), даты, имена, ссылки на соседей. Ответ — таблица: | Поле | Что не так | Как поправить | Уверенность (высокая/средняя/низкая) |. Если всё сходится — напиши «Противоречий нет». Ничего не выдумывай, только по данным ниже.
+
+## Карточка
+${card}
+
+## Люди страны
+${people || '—'}`, '51')
+    actions.push(`запас: сверка ${b.name} → FreeLLM`)
+  }
+  if (!dry) fs.writeFileSync(STOCK, JSON.stringify(stock, null, 1) + '\n')
 }
 
 export function pass() {
@@ -50,6 +76,7 @@ export function pass() {
     journal(m.id, `${from} не в сети — передано ${sub}`)
     actions.push(`${m.id}: ${from} → ${sub} (${m.тема})`)
   }
+  try { refill(mail, who, actions) } catch (e) { actions.push('запас: ' + e.message) }
   const report = {
     время: new Date().toISOString(),
     работники: Object.fromEntries(Object.entries(who).map(([k, v]) => [k, { вСети: v.online, почему: v.why, роль: v.role, очередь: queue(k), занят: v.busy, делаю: v.doing }])),
