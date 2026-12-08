@@ -9,6 +9,8 @@ import type { Bill, Legislature, LegislatureMember } from '../types'
 import { CabinetView, ElectionsView } from './Elections'
 import { PartyTile, PartyView } from './Party'
 import { Charter } from './Charter'
+import { PowerGuide } from './PowerGuide'
+import { legislatureGuide } from './legislatureGuide'
 
 type Tab = 'hall' | 'bills' | 'chronicle' | 'factions' | 'elections' | 'cabinet'
 const VOTE = { y: { label: 'За', color: '#5f9a4f' }, n: { label: 'Против', color: '#b8433a' }, a: { label: 'Воздержался', color: '#a99c80' }, '-': { label: 'Отсутствовал', color: '#3a3f4a' } } as const
@@ -418,6 +420,8 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
           <Icon name="x" size={18} />
         </button>
       </header>
+
+      <PowerGuide text={legislatureGuide(L)} />
 
       {tab === 'hall' && (
         <div className="pw-body">

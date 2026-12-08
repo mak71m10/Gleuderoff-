@@ -90,7 +90,7 @@ function log(id, text) {
 
 function pending(mail) {
   return mail.filter((m) => m.от === DIRECTOR && m.кому === NAME && m.статус !== 'готово')
-    .sort((a, b) => Number(b.тема === INVITATION) - Number(a.тема === INVITATION) || a.время.localeCompare(b.время) || Number(a.задача) - Number(b.задача))
+    .sort((a, b) => Number(b.тема === INVITATION) - Number(a.тема === INVITATION) || Number(b.приоритет || 0) - Number(a.приоритет || 0) || a.время.localeCompare(b.время) || Number(a.задача) - Number(b.задача))
 }
 
 function accepted(mail) {
@@ -102,6 +102,8 @@ async function dispatch() {
   const lockName = `.${NAME.toLowerCase()}.lock`
   const lock = path.join(BOX, lockName)
   let fd
+  // замок от упавшего процесса снимаем сами
+  if (existsSync(lock)) { const pid = Number(readFileSync(lock, 'utf8')); try { process.kill(pid, 0) } catch { unlinkSync(lock) } }
   try { fd = openSync(lock, 'wx') } catch (error) {
     if (error.code === 'EEXIST') throw new Error(`Очередь уже запущена. Если прежний процесс прерван, проверь файл ${lockName} в папке почты.`)
     throw error
@@ -115,17 +117,24 @@ async function dispatch() {
       status('ждёт автора', 'жду решения директора', '', 'Собеседование требует решения директора.')
       return
     }
+    let fails = 0
     for (const job of jobs) {
       const briefing = job.body.split(new RegExp(`\\n(?:_${NAME} взял в работу|### Ответ)`))[0].trim()
       take(job.id, NAME)
       log(job.id, 'Поручение взято.')
       status('работает', job.тема.slice(0, 60), job.задача)
       let answer
-      try { answer = await ask(briefing) } catch (error) {
+      try { answer = await ask(briefing); fails = 0 } catch (error) {
         requeue(job.id)
         log(job.id, error.message)
-        status('ждёт автора', 'очередь на паузе', job.задача, error.message)
-        throw error
+        // бесплатные модели часто отвечают 502/таймаутом: письмо остаётся в ящике, берём следующее;
+        // три ошибки подряд — сервис лёг, очередь на паузе до следующего прогона
+        if (++fails >= 3 || /ключ|Ключ|средств/.test(error.message)) {
+          status('ждёт автора', 'очередь на паузе', job.задача, error.message)
+          throw error
+        }
+        await new Promise((r) => setTimeout(r, 20_000))
+        continue
       }
       if (job.тема === INVITATION) send(NAME, DIRECTOR, INTERVIEW, answer, job.задача)
       reply(job.id, NAME, answer, true)
@@ -142,13 +151,19 @@ async function dispatch() {
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const [mode, file, ...extra] = args
-  const usage = 'Запуск: deepseek.mjs qwen|groq|cerebras|gemini|openrouter queue|dispatch или preview|run <поручение.md>'
+  const usage = 'Запуск: deepseek.mjs qwen|groq|cerebras|gemini|openrouter queue|dispatch|loop или preview|run <поручение.md>'
   try {
     if (extra.length) throw new Error(usage)
     if (mode === 'queue' && !file) {
       for (const job of pending(allMail())) console.log(`${job.задача} · ${job.статус} · ${job.тема}`)
     } else if (mode === 'dispatch' && !file) {
       await dispatch()
+    } else if (mode === 'loop' && !file) {
+      // постоянная смена: очередь раз в 5 минут; ошибки не роняют цикл (диспетчер видит процесс «deepseek.mjs <имя> loop»)
+      for (;;) {
+        try { await dispatch() } catch (error) { console.error(new Date().toISOString().slice(0, 19), error.message) }
+        await new Promise((r) => setTimeout(r, 5 * 60_000))
+      }
     } else if (file && (mode === 'preview' || mode === 'run')) {
       const text = readFileSync(file, 'utf8').trim()
       console.log(mode === 'preview' ? text : await ask(text))

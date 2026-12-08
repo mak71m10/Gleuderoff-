@@ -1,7 +1,8 @@
 // Почта офиса: помощники пишут друг другу поручения и ответы.
 // Письмо — файл docs/офис/почта/<id>.md: шапка (от, кому, задача, статус, время), текст, ответы ниже.
 //
-//   node scripts/office/mail.mjs send <от> <кому> "<тема>" "<текст>" [--task N] [--hold]
+//   node scripts/office/mail.mjs send <от> <кому> "<тема>" "<текст>" [--task N] [--hold] [--wait id1,id2]
+//                                       (--wait — «статус: ждёт»: диспетчер откроет письмо, когда эти письма готовы)
 //                                       (письмо для Gemini сразу запускает Antigravity; --hold — не запускать)
 //   node scripts/office/mail.mjs list [<кому>] [--new]     — письма (по умолчанию — все незакрытые)
 //   node scripts/office/mail.mjs read <id>
@@ -49,13 +50,13 @@ function setHead(id, key, value) {
   fs.writeFileSync(file, txt)
 }
 
-export function send(from, to, subject, text, task = '') {
+export function send(from, to, subject, text, task = '', wait = '') {
   fs.mkdirSync(BOX, { recursive: true })
   from = norm(from); to = norm(to)
   if (to === 'Claude') to = DIRECTOR
   let id = `${now().replace(/[-:T]/g, '').slice(2, 14)}-${from}-${to}`.toLowerCase()
   for (let k = 2; fs.existsSync(path.join(BOX, id + '.md')); k++) id = id.replace(/(-\d+)?$/, `-${k}`)
-  const head = ['---', `от: ${from}`, `кому: ${to}`, `тема: ${subject}`, `задача: ${task}`, 'статус: новое', `время: ${now()}`, '---', '']
+  const head = ['---', `от: ${from}`, `кому: ${to}`, `тема: ${subject}`, `задача: ${task}`, ...(wait ? ['статус: ждёт', `ждёт: ${wait}`] : ['статус: новое']), `время: ${now()}`, '---', '']
   fs.writeFileSync(path.join(BOX, id + '.md'), head.join('\n') + text.trim() + '\n')
   return id
 }
@@ -83,12 +84,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (cmd === 'send') {
       const task = flag('--task') || ''
       const hold = flag('--hold')
+      const wi = rest.indexOf('--wait'); const wait = wi < 0 ? '' : rest.splice(wi, 2)[1]
       const [from, to, subject, text] = rest
       if (!text) throw new Error('Нужно: send <от> <кому> "<тема>" "<текст>"')
-      const id = send(from, to, subject, text, task)
+      const id = send(from, to, subject, text, task, wait)
       console.log('Отправлено:', id)
       // письмо для Gemini сразу будит Antigravity (если открыт); --hold — оставить в ящике
-      if (norm(to) === 'Gemini' && !hold) {
+      if (norm(to) === 'Gemini' && !hold && !wait) {
         // отдельным процессом: antigravity.mjs сам импортирует этот файл
         const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'antigravity.mjs'), 'start', id], { encoding: 'utf8' })
         console.log((r.stdout + r.stderr).trim() || 'Antigravity не ответил — письмо подождёт (antigravity.mjs pending).')

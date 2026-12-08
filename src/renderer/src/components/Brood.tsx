@@ -51,7 +51,7 @@ export function BroodView({ data, onOpen }: { data: BroodData; onOpen: (id: stri
         brood.winner ? { v: fallen, l: 'выбыло из Жатвы', tone: fallen ? 'bad' : undefined } : { v: data.need - brood.children.length, l: 'не хватает до закона', tone: 'warn' }
       ]}
       min={0}
-      tap="Нажмите на ребёнка — карточка или тот шаг Жатвы, где он выбыл"
+      tap="Цвет полосы показывает род матери. Нажмите на имя, чтобы открыть карточку или перейти к выбытию из Жатвы."
       picture={
         <>
           <div className="brood-tabs">

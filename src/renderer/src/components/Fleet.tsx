@@ -71,7 +71,7 @@ export function FleetView({ data, onOpen }: { data: FleetData; onOpen: (id: stri
         { v: `${topP} / ${data.needPennants}`, l: 'вымпелов у первого / нужно', tone: topP >= data.needPennants ? 'ok' : 'warn' }
       ]}
       min={0}
-      tap="Нажмите на кандидата — открыть карточку; вахты листают ход выбора"
+      tap="Колонны кораблей показывают вымпелы, соседний счёт — голоса Коллегии. Переключайте вахты, чтобы увидеть переходы."
       picture={
         <>
           <div className="fleet-watches">

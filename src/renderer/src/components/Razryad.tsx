@@ -58,7 +58,7 @@ export function RazryadView({ data, onOpen }: { data: Data; onOpen: (id: string)
         { v: cur.marched.toLocaleString('ru'), l: `мечей в походе из ${data.levyTotal.toLocaleString('ru')}` }
       ]}
       min={360}
-      tap="Нажмите на место за столом — кто там сидит и почему"
+      tap="Нити соединяют спорящие Дома. Нажмите на место, чтобы узнать, кто его занимает и по какому праву."
       picture={
         <svg viewBox={`0 0 ${W} ${H}`} className="hm-wheel rzr-table">
           <defs>

@@ -59,6 +59,7 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
         { v: need, l: 'нужно для большинства' }
       ]}
       min={460}
+      tap="Чаши сравнивают места Камня и Шестерни. На гире в центре указаны места Поверхности."
       picture={
         <svg viewBox="0 0 600 270" className="vault-scales">
           <path d="M300 70 L300 236 M250 248 h100 l-12 -12 h-76 z" className="vault-post" />
