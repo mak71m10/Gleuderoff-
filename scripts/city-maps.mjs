@@ -158,6 +158,7 @@ const styleOf = (state) =>
     : state === 'Орда' ? 'orda'
     : state === 'Одзукава' || state === 'Берега Одзукавы' ? 'odzukava'
     : state === 'Горы Века' || state === 'Монастырские долины Гор Века' ? 'veka'
+    : state === 'Дзань Цинь' ? 'dzan'
     : state === 'Святая церковь' || String(state).startsWith('Архиепархия') ? 'church'
     : state === 'Корона Аргус' ? 'argus' : 'empire'
 
@@ -424,6 +425,7 @@ function renderCity(c, J, terrain = null) {
     if (rule === 'plaza' && squares.length) return biggest(by((b) => dist(b.c, centroid(squares[0])), 12))
     if (rule === 'citadel' && citadel) { const inC = pool.filter((b) => inside(b.c, citadel.r)); if (inC.length) return biggest(inC) }
     if (rule === 'water' && water.length) return biggest(by((b) => minDist(b.c, water), 25))
+    if (rule === 'shore' && water.length) return by((b) => minDist(b.c, water), 3)[0]
     if (rule === 'river' && rivers.length) return biggest(by((b) => minDist(b.c, rivers.map((q) => q.r)), 15))
     if (rule === 'gate' && roads.length) return biggest(by((b) => dist(b.c, roads[0].r[0]), 10))
     if (rule === 'edge') return biggest(by((b) => -dist(b.c, ce), Math.max(10, pool.length >> 3)))

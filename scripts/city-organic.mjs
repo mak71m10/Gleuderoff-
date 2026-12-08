@@ -287,7 +287,8 @@ function build(c, hint, dens) {
     const box = rect(s.c[0], s.c[1], s.u[0], s.u[1], s.L + 6, s.W + 6)
     for (const p of samples(box, 5)) {
       if (forCit) { if (!pip(p, cit) || edgeDist(p, cit) < 4) return false; continue }
-      if (!inWall(p, 5) || !offCit(p, 4) || wetDist(p) < 2 || pip(p, plaza)) return false
+      const shoreOk = s.lm.rule === 'shore' && sea ? Math.abs(p[0]) <= shoreU * 0.85 && wetDist(p) >= 11 && wetDist(p) <= 42 : inWall(p, 5)
+      if (!shoreOk || !offCit(p, 4) || wetDist(p) < 2 || pip(p, plaza)) return false
     }
     for (const p of samples(rect(s.c[0], s.c[1], s.u[0], s.u[1], s.L, s.W), 4)) if (mainIdx.clear(p) < 0.5 && !forCit) return false
     for (const o of spots) {
@@ -300,6 +301,7 @@ function build(c, hint, dens) {
     switch (l.rule) {
       case 'temple': return polar(rWall(G.templeAngle ?? 2.75) * 0.56, G.templeAngle ?? 2.75)
       case 'river': case 'water': return polar(rWall(Math.PI / 2 - 0.55) - l.W - 14, Math.PI / 2 - 0.55)
+      case 'shore': return sea ? [Ru * 0.68, quayV(Ru * 0.68) - l.W / 2 - 6] : polar(rWall(Math.PI / 2 - 0.55) - l.W - 14, Math.PI / 2 - 0.55)
       case 'gate': return lerp(gates[0].p, O, 0.3)
       case 'edge': return polar(rWall(-2.2) * 0.78, -2.2)
       case 'center': return hint || [0, 0]

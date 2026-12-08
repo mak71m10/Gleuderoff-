@@ -17,6 +17,7 @@ import * as modNoksvord from './city3d/noksvord'
 import * as modOrda from './city3d/orda'
 import * as modOdzukawa from './city3d/odzukava'
 import * as modVeka from './city3d/veka'
+import * as modDzan from './city3d/dzan'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
   dctm: modDarkChurch,
@@ -30,6 +31,7 @@ const CUSTOM_MODULES: Record<string, Country3dModule> = {
   orda: modOrda,
   odzukava: modOdzukawa,
   veka: modVeka,
+  dzan: modDzan,
   she: modLora8,
   vuf: modLora8,
   tos: modLora8,
@@ -205,7 +207,9 @@ export const STYLES: Record<string, Style> = {
   // Одзукава (Дэдзима / Служба двух башен): белёная глина, мокрый кедр, серая черепица, тусклая латунь
   odzukava: { plaster: ['#d5c6aa', '#dfd2b8', '#c8b89a', '#e4dac2', '#bfb090'], roof: ['#434e52', '#3a4448', '#4e595e', '#353e42', '#565048'], timber: '#493a2e', stone: '#545a5e', wall: '#5e6468', shutter: ['#493a2e', '#a77541', '#434e52'], pitch: 0.72, framed: true, floors: 1, grass: '#6b8856', grass2: '#789460', dirt: '#9e9278', pave: '#8f9290', lit: 0.56, conifer: 0.55, tower: '#a77541' },
   // Горы Века (Лхаса / Обет дороги): белёные откосы, красные кровли монастырей и шифер долин, тёмные карнизы
-  veka: { plaster: ['#eee1c5', '#e5d6b6', '#f3ead4', '#d8c7a4', '#ebe0c6'], roof: ['#752f33', '#465b6a', '#624039', '#374d49', '#5a4a42'], timber: '#614426', stone: '#7a7e82', wall: '#dfd2b6', shutter: ['#752f33', '#374d49', '#614426'], pitch: 0.42, framed: true, floors: 1, grass: '#768c52', grass2: '#82965c', dirt: '#9e927a', pave: '#9e9a90', lit: 0.46, conifer: 0.82, tower: '#752f33' }
+  veka: { plaster: ['#eee1c5', '#e5d6b6', '#f3ead4', '#d8c7a4', '#ebe0c6'], roof: ['#752f33', '#465b6a', '#624039', '#374d49', '#5a4a42'], timber: '#614426', stone: '#7a7e82', wall: '#dfd2b6', shutter: ['#752f33', '#374d49', '#614426'], pitch: 0.42, framed: true, floors: 1, grass: '#768c52', grass2: '#82965c', dirt: '#9e927a', pave: '#9e9a90', lit: 0.46, conifer: 0.82, tower: '#752f33' },
+  // Дзань Цинь (Двор двусторонней печати): охристая штукатурка, тёмное промасленное дерево, бордово-грушевая резьба и бирюзовые тенты
+  dzan: { plaster: ['#d9c08e', '#cfb27c', '#e2cca0', '#c4a46c', '#d5ba88'], roof: ['#3f464c', '#4a3536', '#335356', '#353a3e', '#563938'], timber: '#34261c', stone: '#7a7872', wall: '#b8a27c', shutter: ['#6d2d34', '#2e7278', '#34261c'], pitch: 0.62, framed: true, floors: 1, grass: '#708d50', grass2: '#7c9858', dirt: '#a08c68', pave: '#9c9282', lit: 0.5, conifer: 0.62, tower: '#6d2d34' }
 }
 
 // ---------- сборка геометрии: плоские грани, цвет в вершинах ----------
