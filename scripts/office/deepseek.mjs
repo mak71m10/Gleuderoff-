@@ -57,19 +57,21 @@ async function ask(text) {
     redirect: 'error',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 3072,
+      model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 8192,
       messages: [
         { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. Помечай допущения и приводи основания из материалов поручения.' },
         { role: 'user', content: text },
       ],
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(240_000),
   })
   if (!response.ok) throw new Error(`${knownErrors[response.status] || `Ошибка ${NAME}`} (HTTP ${response.status}).`)
   const result = await response.json()
   const choice = result.choices?.[0]
   const answer = choice?.message?.content?.trim()
-  if (!answer || choice.finish_reason !== 'stop') throw new Error(`${NAME}: ответ неполный.`)
+  if (!answer) throw new Error(`${NAME}: пустой ответ.`)
+  // длинную таблицу модель может оборвать по лимиту — берём то, что есть, с пометкой
+  if (choice.finish_reason !== 'stop') { if (answer.length < 400) throw new Error(`${NAME}: ответ неполный.`); return answer + '\n\n_Ответ оборван по длине — проверить конец._' }
   return answer
 }
 
