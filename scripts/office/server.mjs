@@ -8,6 +8,7 @@ import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { DIRECTOR, allMail } from './mail.mjs'
 import { conversationParent } from './antigravity.mjs'
+import { execSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PORT = Number(process.env.OFFICE_PORT || 5300)
@@ -285,6 +286,48 @@ function board() {
 // картинки отдаём только из папок проекта и копии Codex
 const ALLOWED = [ROOT, path.resolve(ROOT, '..', 'Gleuderoff-codex')].map((p) => path.resolve(p).toLowerCase())
 
+
+// ---------- живая сводка (/svodka): мир, работники, диспетчер, картинки, коммиты, план ----------
+const POWER_KEYS = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'src/renderer/src/components/PowerScreens.tsx'), 'utf8').match(/const KEYS = (\[[^\]]*\])/)[1].replace(/'/g, '"')) } catch { return [] } })()
+let worldCache = { t: 0, m: 0, v: null }
+function worldStats() {
+  const file = path.join(ROOT, 'resources/default-world/world.json')
+  const m = fs.statSync(file).mtimeMs
+  if (worldCache.v && worldCache.m === m) return worldCache.v
+  const w = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const kinds = {}
+  for (const e of w.entries) { const k = (kinds[e.kind] ||= { всего: 0, сКартинкой: 0 }); k.всего++; if (e.base?.image) k.сКартинкой++ }
+  const power = w.entries.filter((e) => POWER_KEYS.some((k) => e.base?.[k])).length
+  worldCache = { m, v: { версия: w.version, записей: w.entries.length, государств: w.states.length, экрановВласти: power, видовВласти: POWER_KEYS.length, виды: kinds, собран: new Date(m).toISOString() } }
+  return worldCache.v
+}
+function portraitsRate() {
+  const dir = path.join(ROOT, 'resources/default-world/portraits')
+  let hour = 0, day = 0, total = 0
+  try { for (const f of fs.readdirSync(dir)) { total++; const age = Date.now() - fs.statSync(path.join(dir, f)).mtimeMs; if (age < 3600e3) hour++; if (age < DAY) day++ } } catch { /* нет */ }
+  return { файлов: total, заЧас: hour, заСутки: day, последние: recentImages(['resources/default-world/portraits'], 10) }
+}
+function gitLog() { try { return execSync('git log -12 --format=%h|%cr|%s', { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').map((l) => { const [h, when, ...s] = l.split('|'); return { h, when, s: s.join('|') } }) } catch { return [] } }
+function plan() {
+  try {
+    const md = fs.readFileSync(path.join(ROOT, 'docs/офис/план-до-нового-года.md'), 'utf8')
+    const parts = []
+    for (const line of md.split('\n')) {
+      const h = line.match(/^## (.+)/); if (h) { parts.push({ title: h[1], items: [] }); continue }
+      const it = line.match(/^- \[( |x|~)\] (.+)/i); if (it && parts.length) parts.at(-1).items.push({ done: it[1].toLowerCase() === 'x', doing: it[1] === '~', text: it[2] })
+    }
+    return parts
+  } catch { return [] }
+}
+function svodka() {
+  let disp = {}; try { disp = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/офис/диспетчер.json'), 'utf8')) } catch { /* нет */ }
+  const mail = allMail()
+  const open = mail.filter((m) => m.статус !== 'готово')
+  const byTask = {}
+  for (const m of open) { const k = m.задача || '—'; (byTask[k] ||= { новое: 0, 'в работе': 0, ждёт: 0 })[m.статус] = ((byTask[k] ||= {})[m.статус] || 0) + 1 }
+  return { время: new Date().toISOString(), мир: worldStats(), портреты: portraitsRate(), диспетчер: disp, письма: byTask, доска: board().slice(-12), коммиты: gitLog(), план: plan(), сессии: claudeSessions().map((a) => ({ name: a.name, state: a.state, doing: [a.action, a.detail].filter(Boolean).join(': ') })) }
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x')
   const json = (o) => { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)) }
@@ -295,6 +338,8 @@ const server = http.createServer((req, res) => {
     const mail = mailAll.slice(-20).reverse().map((m) => ({ id: m.id, from: m.от, to: m.кому, subject: m.тема, status: m.статус, task: m.задача, replies: m.replies, time: m.время }))
     return json({ agents, board: board(), mail, office, time: new Date().toISOString() })
   }
+  if (url.pathname === '/svodka.json') { try { return json(svodka()) } catch (e) { return json({ ошибка: e.message }) } }
+  if (url.pathname === '/svodka') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(path.join(ROOT, 'scripts/office/svodka.html'))) }
   if (url.pathname === '/agent') return json(details(url.searchParams.get('id'), departments(), allMail()) || {})
   if (url.pathname === '/file') {
     const p = path.resolve(url.searchParams.get('p') || '')

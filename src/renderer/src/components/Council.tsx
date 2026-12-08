@@ -69,6 +69,7 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
   const best = Math.max(0, ...live.values())
   return (
     <PowerScreen kind="council" cls="council" title={council.name} onOpen={onOpen}
+      guideExample={`В этом совете порог — ${need} из ${total}. Сейчас у первого кандидата ${best}. Если претенденту нужно единогласие, ему требуются все ${total}.`}
       rules={rules ? undefined : council.rules?.split(String.fromCharCode(10)).filter(Boolean)}
       about={rules && <div className="council-rules">{rules}</div>}
       why={`Правителя не наследуют, а выбирают: нужно ${need} из ${total} голосов совета рода.`}

@@ -74,7 +74,10 @@ for (const [n, e] of todo.entries()) {
     if (sd) {
       const human = /A human, normal human ears/.test(p)
       const seed = [...e.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1e9
-      const png = await sd.txt2img({ prompt: (e.kind === 'character' ? 'oil painting, old master, head and shoulders portrait, face in focus, ' : 'oil painting, old master, ') + p.replace(NEG, ''), negative: human ? `${SD_NEG}, (elf ears, pointed ears:1.4)` : SD_NEG, width: 448, height: 560, steps: 7, cfg: 1.8, seed })
+      const req = { prompt: (e.kind === 'character' ? 'oil painting, old master, head and shoulders portrait, face in focus, ' : 'oil painting, old master, ') + p.replace(NEG, ''), negative: human ? `${SD_NEG}, (elf ears, pointed ears:1.4)` : SD_NEG, width: 448, height: 560, steps: 7, cfg: 1.8, seed }
+      let png
+      // sd-server иногда падает (fetch failed) — перезапускаем и повторяем один раз
+      try { png = await sd.txt2img(req) } catch (err) { console.log('   sd-server упал, перезапуск:', err.message); sd.stopSd(); await new Promise((r) => setTimeout(r, 5000)); await sd.startSd(); png = await sd.txt2img(req) }
       await sharp(png).resize(384, 480).webp({ quality: 86 }).toFile(file(e))
       ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`); continue
     }
