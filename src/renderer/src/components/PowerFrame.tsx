@@ -33,10 +33,11 @@ export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
   | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road' | 'parishes'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow' | 'consignment' | 'reversePrint'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow' | 'consignment' | 'reversePrint' | 'adit'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 export const HOW: Record<PowerKind, string> = {
+  adit: 'Девять шахт — девять голосов: голос шахты у того, чья штольня спускает её воду; пять голосов дают власть.',
   reversePrint: 'Двор держит временное полномочие до срока на доске. Суд возвращает обычный порядок после приёмки оборота.',
   consignment: 'Правит тот, кто под залог своего добра проведёт партию зерна через пристань, мельницу и артель и примет муку за пятьдесят дней.',
   roadVow: 'Право открыть путь принадлежит дежурным на непрерывной цепи монастырских постов.',

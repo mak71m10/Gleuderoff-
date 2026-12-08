@@ -1211,6 +1211,15 @@ async function migrateWorld(dir: string): Promise<void> {
   if ((user.version ?? 1) < 84) migrateCountryLore(user as WorldData, def as WorldData, {
     stateId: '57ee9bc7-b', prefix: 'dq', authority: 'reversePrint', organ: 'reverse-print',
   })
+  // v85: Кростфорд, Право наследной штольни.
+  if ((user.version ?? 1) < 85) {
+    const kf = user.states?.find((s: Json) => s.id === '6fcd3c36-8')
+    // заглушка из старого мира не должна заслонять новое описание
+    if (kf?.base.description === 'Бывшая часть Империи.') kf.base.description = ''
+    migrateCountryLore(user as WorldData, def as WorldData, {
+      stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
+    })
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
