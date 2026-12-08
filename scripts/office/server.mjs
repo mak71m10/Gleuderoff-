@@ -137,7 +137,7 @@ function otherAgents() {
     }
   })
   return [{
-    id: 'director', who: DIRECTOR, name: 'Codex — директор', main: true, model: '',
+    id: 'director', who: DIRECTOR, name: 'Claude — директор', main: true, model: '',
     state: ({ 'работает': 'work', 'ждёт автора': 'ask', 'ушёл': 'away' })[director.состояние] || 'idle',
     action: director.делаю || '', detail: director.задача ? 'задача ' + director.задача : '',
     said: director.сказал || '', ageMin: null
