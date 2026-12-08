@@ -1,3 +1,27 @@
+## 2026-12-08 (Claude, директор) — выпуск 0.50.0 и Дзань Цинь
+
+- 0.50.0 опубликован 07.12 (страница релиза v0.50.0). Перед пушем scripts/vk-*.mjs вычищены из истории (резерв backup/main-before-vk-clean).
+- Все хроники в main: Империя и запад (6 + «Династии без страны»), юг/острова/Тьма (22). Всего 57.
+- Дзань Цинь (задача 38, Codex): взяты только файлы страны из e9a3c008 — его коммит затянул 1600 лишних файлов. Мир v84, 3706 записей, приёмка 7/7.
+- codex/work переставлен на main. Ветку Codex больше не сливать целиком — только нужные файлы (в его истории старые коммиты с vk-скриптами).
+- Gemini: 58 поселений Дзань Цинь и Дальенберг в работе, его правки лежат незакоммиченными в главной папке (tyanyan, city-organic, city-maps).
+
+## 2026-12-07 (Gemini) — Задача 38: Дзань Цинь (58 поселений, 2D и 3D, NO_WORLD=1)
+
+- **Что сделано:** по письму Codex (`261207180826-codex-gemini`), брифу [Дзань Цинь.md](file:///E:/Gleuderoff-codex/source-lore/Дзань%20Цинь.md) и [dzan-qin-detail.mjs](file:///E:/Gleuderoff-codex/scripts/dzan-qin-detail.mjs) собран полный комплект 2D-планов (`.plan.json` + `.webp`) и 3D-архитектуры (стиль `dzan`) для всех **58** поселений Дзань Цинь без изменения `resources/default-world/world.json` (`NO_WORLD=1`):
+  - **1 city (`3291`)**: `tyanyan` (Тяньян, сохранены пропорции `2048x1937`, перевод из `empire` в `dzan`: сквозной `Двор двусторонней печати` с открытой колоннадой, поворачивающейся двусторонней резной доской и подсветкой обоих входов ночью, `Школа писарей и архив`, `Рынок бумажных расписок и шёлка`, `Склады казённой селитры`).
+  - **1 town (`3305`)**: `syanin` (Сянин — отдельные ворота на рыночную и судебную стороны, навес `Суд обратного листа Сянина` с лавками и сундуками описей).
+  - **1 temple (`3324`)**: `tsinshan` (Циншань — открытый поминальный двор без крепостной стены, каменная ступень с двумя зарубками, дымящий очаг «Горсть у порога» и низкие глиняные светильники ночью).
+  - **3 fishing (`3271, 3365, 3527`)**: `fenlin` (Фэнлин — причал Береговой стражи на береговой кромке `shore`, чёрные сваи с белыми верхушками, длинный навес, две сторожевые галеры прямо у пирса причала и тёплый свет на сваях ночью), `chzhounin` (Чжоунин), `lunchzhou` (Лунчжоу).
+  - **11 castle**: `3348 syachen`, `3349 minnin`, `3360 yutin`, `3377 syuetszyan`, `3388 shantin`, `3404 huashan`, `3411 minchen`, `3462 chzhouhe`, `3485 yuchen`, `3498 liyan` (сквозной проезд через крытый `Лиянский весовой двор` и отдельная дверь на хлебный двор), `3507 antszyan`.
+  - **41 village**: `yunin`, `syaan`, `linin`, `fenshan`, `bainin`, `lunlin`, `lihe`, `minan`, `shanchen`, `fenhe`, `tszintszyan`, `yushan`, `chzhouchzhou`, `syuelin`, `syueyan`, `tsintszyan`, `huatszyan`, `syuenin`, `baitin`, `tsinnin`, `anan`, `mintin`, `shanshan`, `tsinan`, `syalin`, `tyantin`, `chzhouyan`, `tyanhe`, `fenan`, `yutszyan`, `baishan`, `lian`, `hualin`, `hehe`, `tsinhe`, `minlin`, `minyan`, `tsinlin`, `tszinan`, `fennin`, `syueshan`.
+- **Файлы в участке Gemini:** [city-dzan.mjs](file:///E:/Проект%20Gleuderoff/scripts/lib/city-dzan.mjs), [dzan.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3d/dzan.ts), [city-maps.mjs](file:///E:/Проект%20Gleuderoff/scripts/city-maps.mjs), [city-organic.mjs](file:///E:/Проект%20Gleuderoff/scripts/city-organic.mjs), [city-custom-countries.mjs](file:///E:/Проект%20Gleuderoff/scripts/lib/city-custom-countries.mjs), [city3d.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3d.ts), [styles.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3d/styles.ts), [city3dRaces.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3dRaces.ts), 58 пар `.plan.json` + `.webp` в `resources/default-world/maps/cities/`.
+- **Проверки после финальной правки:**
+  - `npx tsc --noEmit` — код 0.
+  - `node scripts/city-check.mjs ...` (все 58 slug Дзань Цинь) — `итого: ок 58 из 58`.
+  - Проверка комплектности и 3D-привязки по всем 58 планам — 58/58 `.plan.json` + `.webp`, 77/77 примечательных мест (`28` уникальных ключей 3D-монументов), `bad: []`.
+  - `npx electron scripts/city-shoot.cjs` (0 ошибок консоли): ключевые поселения проверены визуально днём и ночью (`dzan-key`: `tyanyan, syanin, fenlin, tsinshan, liyan`; `dzan-extra`: `shantin, syuenin, antszyan, tyanhe, syueyan`; `dzan-fix`: `tyanyan, fenlin, tsinshan`; `dzan-fix2`: `fenlin`); `resources/default-world/world.json` не изменён.
+
 ## 2026-12-07 (Gemini) — Задача 24: сверка подписей на планах (1043/1119, 2101/2152, 1164)
 
 - **Что проверено:** [mokayama.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/mokayama.plan.json) (1043 Мокаяма), [mokoyama.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/mokoyama.plan.json) (1119 Мокояма), [linberg.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/linberg.plan.json) (2101 Линберг), [lindorf.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/lindorf.plan.json) (2152 Линдорф) и [sokokihara.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/sokokihara.plan.json) (1164 Сококихара) — через .svg, .webp, .plan.json, `world.json` и 2D/3D-съёмку в Electron.
