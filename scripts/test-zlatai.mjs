@@ -11,7 +11,7 @@ const entries = new Map(world.entries.map((entry) => [entry.id, entry]))
 for (const key of ['lore-zlatai', 'lore-god-leto', 'lore-god-holo', 'lore-god-mira', 'lore-zl-ev-creation', 'lore-zl-ev-clans', 'lore-zl-ev-zhalan-fall', 'lore-zl-ev-deodesia', 'lore-zl-ev-uglug-war']) assert.ok(entries.has(key), key)
 assert.equal(entries.get('lore-zlatai').kind, 'people')
 assert.equal(world.version, Math.max(original.version, VERSION))
-const ours = world.entries.filter((e) => /^lore-(zlatai|god-(leto|holo|mira)|z[klsdo]-)/.test(e.id))
+const ours = world.entries.filter((e) => /^lore-(zlatai|god-(leto|holo|mira)|z[klsdp]-)/.test(e.id))
 assert.equal(new Set(ours.map((e) => e.id)).size, ours.length, 'свои id без повторов')
 const mine = new Set(SPECS.map((s) => s.stateId))
 assert.deepEqual(world.states.filter((s) => !mine.has(s.id)), original.states.filter((s) => !mine.has(s.id)))
@@ -117,7 +117,7 @@ assert.equal(countCharters(charters, 1010, trials(charters, 'pav-away')).leader,
 assert.equal(countCharters(charters, 1010, trials(charters, 'uglug')).live, 7)
 assert.equal(countCharters(charters, 1010, trials(charters, 'crisis')).leader, null)
 
-const mercy = organ('lore-zo-mercy').mercy
+const mercy = organ('lore-zp-mercy').mercy
 assert.equal(weighMercy(mercy, 987).deposed, true)
 assert.equal(weighMercy(mercy, 989).state, 'ok')
 assert.equal(weighMercy(mercy, 1009).state, 'soft')

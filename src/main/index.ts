@@ -1254,7 +1254,7 @@ async function migrateWorld(dir: string): Promise<void> {
   })
   // v91: Орден Порядка, Мера милости.
   if ((user.version ?? 1) < 91) migrateZlatai(user as WorldData, def as WorldData, {
-    stateId: 'eb52591d-5', prefix: 'zo', authority: 'mercy', organ: 'mercy',
+    stateId: 'eb52591d-5', prefix: 'zp', authority: 'mercy', organ: 'mercy',
     renamed: [[3694, 'Дубань']], areas: [['a-556', 'Курень Дубань']],
   })
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
