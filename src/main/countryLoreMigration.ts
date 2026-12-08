@@ -28,7 +28,7 @@ function syncMilitary(installed?: StateMilitary, shipped?: StateMilitary): void 
 interface CountryLore {
   stateId: string
   prefix: string
-  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook'
+  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy'
   organ: string
 }
 
@@ -130,5 +130,37 @@ export function replaceCountryLore(installed: WorldData, shipped: WorldData, con
     if (!next || province.owners?.at(-1)?.[1] !== stateId) continue
     province.description = next.description
     province.culture = next.culture
+  }
+}
+
+/** v88–v91, златаи: лор страны плюс новые названия городов и округов — только там, где автор их сам не менял. */
+export function migrateZlatai(installed: WorldData, shipped: WorldData, config: CountryLore & {
+  /** [провинция, прежнее название] */
+  renamed: [number, string][]
+  /** [округ, прежнее название] */
+  areas: [string, string][]
+}): void {
+  const authorityId = 'lore-' + config.prefix + '-' + config.organ
+  if (installed.entries.some((entry) => entry.id === authorityId)) return
+  migrateCountryLore(installed, shipped, config)
+  if (!installed.entries.some((entry) => entry.id === authorityId)) return
+
+  const target = installed.states.find((state) => state.id === config.stateId)
+  const source = shipped.states.find((state) => state.id === config.stateId)
+  if (target && source && !target.base.dynastyId) target.base.dynastyId = source.base.dynastyId
+
+  for (const [id, old] of config.renamed) {
+    const province = installed.provinces?.find((row) => row.id === id)
+    const fresh = shipped.provinces?.find((row) => row.id === id)
+    if (!province || !fresh || province.name !== old) continue
+    province.name = fresh.name
+    if (province.settlement && fresh.settlement) province.settlement.type = fresh.settlement.type
+    const map = installed.maps.find((row) => row.id === province.cityMapId)
+    if (map && map.name.startsWith(old)) map.name = map.name.replace(old, fresh.name)
+  }
+  for (const [id, old] of config.areas) {
+    const area = installed.adminRegions?.find((row) => row.id === id)
+    const fresh = shipped.adminRegions?.find((row) => row.id === id)
+    if (area && fresh && area.name === old) area.name = fresh.name
   }
 }
