@@ -86,3 +86,49 @@ export function migrateCountryLore(installed: WorldData, shipped: WorldData, con
     }
   }
 }
+
+/** Страна переписана заново (v87, Кростфорд): лор прежней редакции заменяется, казна, состав войск и приказы остаются. */
+export function replaceCountryLore(installed: WorldData, shipped: WorldData, config: CountryLore): void {
+  const { stateId, prefix, authority: field, organ } = config
+  const lorePrefix = 'lore-' + prefix + '-'
+  const armyPrefix = 'lore-army-' + prefix + '-'
+  const reignPrefix = lorePrefix + 'reign-'
+  const source = shipped.states.find((state) => state.id === stateId)
+  const target = installed.states.find((state) => state.id === stateId)
+  if (!source || !target || !shipped.entries.find((entry) => entry.id === lorePrefix + organ)?.base[field]) return
+
+  for (const key of stateFields) {
+    if (source.base[key] !== undefined) Object.assign(target.base, { [key]: structuredClone(source.base[key]) })
+  }
+  target.history = [
+    ...structuredClone(source.history.filter((row) => row.id.startsWith(reignPrefix))),
+    ...target.history.filter((row) => !row.id.startsWith(reignPrefix)),
+  ]
+  target.factions = structuredClone(source.factions)
+
+  const ours = (row: { id: string }) => row.id.startsWith(lorePrefix)
+  const images = new Map(installed.entries.filter(ours).map((entry) => [entry.id, entry.base.image]))
+  const entries = structuredClone(shipped.entries.filter(ours))
+  for (const entry of entries) entry.base.image = images.get(entry.id) || entry.base.image
+  installed.entries = [...installed.entries.filter((entry) => !ours(entry)), ...entries]
+  installed.places = [...installed.places.filter((place) => !ours(place)), ...structuredClone(shipped.places.filter(ours))]
+  installed.armies = [
+    ...(installed.armies ?? []).filter((army) => !army.id.startsWith(armyPrefix)),
+    ...structuredClone((shipped.armies ?? []).filter((army) => army.id.startsWith(armyPrefix))),
+  ]
+
+  const posts = (military?: StateMilitary): { id: string; cmd?: { name: string; entryId?: string } }[] => [...(military?.formations ?? []), ...(military?.navy?.fleets ?? []), ...(military?.navy?.squadrons ?? [])]
+  const fresh = new Map(posts(source.base.military).map((post) => [post.id, post]))
+  for (const post of posts(target.base.military)) {
+    const next = fresh.get(post.id)
+    if (next?.cmd && post.cmd?.entryId?.startsWith(lorePrefix)) post.cmd = structuredClone(next.cmd)
+  }
+
+  const provinces = new Map((shipped.provinces ?? []).map((province) => [province.id, province]))
+  for (const province of installed.provinces ?? []) {
+    const next = provinces.get(province.id)
+    if (!next || province.owners?.at(-1)?.[1] !== stateId) continue
+    province.description = next.description
+    province.culture = next.culture
+  }
+}
