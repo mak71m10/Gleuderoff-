@@ -21,6 +21,15 @@ export const BOX = path.join(ROOT, 'docs/офис/почта')
 export const DIRECTOR = 'Директор'
 const WHO = [DIRECTOR, 'Gemini', 'Codex', 'DeepSeek', 'Qwen', 'FreeLLM', 'Groq', 'GeminiAPI', 'Cerebras', 'OpenRouter', 'Автор', 'Claude']
 
+// Windows иногда на миг держит файл (сводка, диспетчер, антивирус) — UNKNOWN/EBUSY/EPERM: повторяем
+const RETRY = /UNKNOWN|EBUSY|EPERM|EACCES/
+function retry(fn) {
+  for (let i = 0; ; i++) {
+    try { return fn() } catch (e) { if (i >= 8 || !RETRY.test(e.code || e.message)) throw e; const t = Date.now() + 150 * (i + 1); while (Date.now() < t) { /* ждём */ } }
+  }
+}
+const fsw = { readFileSync: (...a) => retry(() => fs.readFileSync(...a)), writeFileSync: (...a) => retry(() => fs.writeFileSync(...a)), appendFileSync: (...a) => retry(() => fs.appendFileSync(...a)) }
+
 const now = () => new Date().toISOString().slice(0, 19)
 function norm(w) {
   const n = WHO.find((x) => x.toLowerCase() === String(w || '').toLowerCase())
@@ -29,7 +38,7 @@ function norm(w) {
 }
 
 export function parse(file) {
-  const txt = fs.readFileSync(file, 'utf8')
+  const txt = fsw.readFileSync(file, 'utf8')
   const head = {}
   const m = txt.match(/^---\n([\s\S]*?)\n---\n/)
   if (m) for (const l of m[1].split('\n')) { const i = l.indexOf(':'); if (i > 0) head[l.slice(0, i).trim()] = l.slice(i + 1).trim() }
@@ -45,9 +54,9 @@ export function allMail() {
 
 function setHead(id, key, value) {
   const file = path.join(BOX, id + '.md')
-  let txt = fs.readFileSync(file, 'utf8')
+  let txt = fsw.readFileSync(file, 'utf8')
   txt = txt.replace(new RegExp(`^${key}:.*$`, 'm'), `${key}: ${value}`)
-  fs.writeFileSync(file, txt)
+  fsw.writeFileSync(file, txt)
 }
 
 export function send(from, to, subject, text, task = '', wait = '') {
@@ -57,19 +66,19 @@ export function send(from, to, subject, text, task = '', wait = '') {
   let id = `${now().replace(/[-:T]/g, '').slice(2, 14)}-${from}-${to}`.toLowerCase()
   for (let k = 2; fs.existsSync(path.join(BOX, id + '.md')); k++) id = id.replace(/(-\d+)?$/, `-${k}`)
   const head = ['---', `от: ${from}`, `кому: ${to}`, `тема: ${subject}`, `задача: ${task}`, ...(wait ? ['статус: ждёт', `ждёт: ${wait}`] : ['статус: новое']), `время: ${now()}`, '---', '']
-  fs.writeFileSync(path.join(BOX, id + '.md'), head.join('\n') + text.trim() + '\n')
+  fsw.writeFileSync(path.join(BOX, id + '.md'), head.join('\n') + text.trim() + '\n')
   return id
 }
 
 export function reply(id, who, text, done = false) {
   who = norm(who)
-  fs.appendFileSync(path.join(BOX, id + '.md'), `\n### Ответ ${who}, ${now()}\n\n${text.trim()}\n`)
+  fsw.appendFileSync(path.join(BOX, id + '.md'), `\n### Ответ ${who}, ${now()}\n\n${text.trim()}\n`)
   setHead(id, 'статус', done ? 'готово' : 'в работе')
 }
 
 export function take(id, who) {
   setHead(id, 'статус', 'в работе')
-  fs.appendFileSync(path.join(BOX, id + '.md'), `\n_${norm(who)} взял в работу, ${now()}_\n`)
+  fsw.appendFileSync(path.join(BOX, id + '.md'), `\n_${norm(who)} взял в работу, ${now()}_\n`)
 }
 
 export function requeue(id) {
