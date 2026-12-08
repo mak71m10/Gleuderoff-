@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
-import { migrateCountryLore } from './countryLoreMigration'
+import { migrateCountryLore, replaceCountryLore } from './countryLoreMigration'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1220,6 +1220,10 @@ async function migrateWorld(dir: string): Promise<void> {
       stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
     })
   }
+  // v87: Кростфорд переписан (колония имперцев в арабском мире) — прежняя редакция из v85 заменяется. v86 — Норонадо.
+  if ((user.version ?? 1) < 87) replaceCountryLore(user as WorldData, def as WorldData, {
+    stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
+  })
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

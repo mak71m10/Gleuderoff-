@@ -5,13 +5,16 @@ import { Hot, PowerScreen } from './PowerScreen'
 
 interface AditHouse { id: string; name: string; color: string; entryId: string }
 interface AditShaft { id: string; name: string; short: string; ore: string; province: number; house: string }
-interface Adit { id: string; name: string; house: string; outflow: string }
+interface Warden { name: string; clan: string; entryId: string }
+interface Adit { id: string; name: string; house: string; outflow: string; warden?: Warden }
 interface AditLink { year: number; adit: string; shaft: string; depth: number }
 interface AditTrial {
   id: string
   label: string
   why: string
   pumped?: string[]
+  /** на кого записан насос, если не на хозяина шахты */
+  owner?: string
   closed?: string[]
   links?: { adit: string; shaft: string; depth: number }[]
   drop?: { adit: string; shaft: string }[]
@@ -47,7 +50,7 @@ export function evaluateAdit(data: AditData, year: number, trials: AditTrial[] =
     ...trials.flatMap((t) => (t.links ?? []).map((l) => ({ ...l, year }))),
   ]
   const closed = new Set(trials.flatMap((t) => t.closed ?? []))
-  const pumped = new Set(trials.flatMap((t) => t.pumped ?? []))
+  const pumped = new Map(trials.flatMap((t) => (t.pumped ?? []).map((id) => [id, t.owner] as const)))
   const shafts: ShaftState[] = data.shafts.map((shaft) => {
     let heir: AditLink | null = null
     for (const l of links) {
@@ -56,7 +59,7 @@ export function evaluateAdit(data: AditData, year: number, trials: AditTrial[] =
       else if (l.adit === heir.adit && l.depth > heir.depth) heir = l
     }
     const base = { shaft: shaft.id, adit: heir?.adit ?? null, depth: heir?.depth ?? 0 }
-    if (pumped.has(shaft.id)) return { ...base, house: shaft.house, status: 'pump' }
+    if (pumped.has(shaft.id)) return { ...base, house: pumped.get(shaft.id) ?? shaft.house, status: 'pump' }
     if (!heir) return { ...base, house: null, status: 'none' }
     if (closed.has(heir.adit)) return { ...base, house: null, status: 'flood' }
     return { ...base, house: data.adits.find((a) => a.id === heir!.adit)!.house, status: 'adit' }
@@ -103,7 +106,7 @@ function AditSheet({ data, date, onOpen }: { data: AditData; date: number; onOpe
     <PowerScreen
       kind="adit"
       cls="kf"
-      title="Горный двор Эшфельда"
+      title="Горный двор Эшфельда — двор имперских домов"
       ruler={keeper}
       onOpen={onOpen}
       why={active.length ? active.map((t) => t.why).join(' ') : record.note}
@@ -165,7 +168,7 @@ function AditSheet({ data, date, onOpen }: { data: AditData; date: number; onOpe
           </g>
         </svg>
       }
-      tap="Нажмите на шахту: чья вода и сколько не хватает до наследства"
+      tap="Нажмите на шахту: чей голос, чьи руки чистят ход и сколько не хватает до наследства"
       picked={picked && pickedState && (
         <>
           <h4>{picked.name} · {picked.ore}</h4>
@@ -175,18 +178,22 @@ function AditSheet({ data, date, onOpen }: { data: AditData; date: number; onOpe
               : pickedState.status === 'none' ? 'Ни одна штольня сюда не дошла.'
               : <>Голос и девятина: <b>{house(pickedState.house)?.name}</b>. {adit(pickedState.adit)?.name}, {pickedState.depth} саж., вода уходит в {adit(pickedState.adit)?.outflow}.</>}
           </p>
+          {pickedState.status !== 'pump' && adit(pickedState.adit)?.warden && (
+            <p>Ход чистит и пьёт из него род <b>{adit(pickedState.adit)!.warden!.clan}</b>, без голоса.{' '}
+              <button type="button" className="vl2-btn" onClick={() => onOpen(adit(pickedState.adit)!.warden!.entryId)}>{adit(pickedState.adit)!.warden!.name} →</button></p>
+          )}
           {pickedState.adit && pickedState.status !== 'pump' && <p>Чтобы отнять наследство, новая штольня должна подойти на <b>{pickedState.depth + data.step}</b> саж.</p>}
           <ul>
             {history.map((l) => <li key={`${l.year}-${l.adit}`}>{l.year}: {adit(l.adit)?.name} на {l.depth} саж.{l.adit === pickedState.adit && l.depth === pickedState.depth ? ' — наследница' : ''}</li>)}
           </ul>
-          {house(pickedState.house) && <button type="button" className="vl2-btn" onClick={() => onOpen(house(pickedState.house)!.entryId)}>Дом {house(pickedState.house)!.name} →</button>}
+          {house(pickedState.house) && <button type="button" className="vl2-btn" onClick={() => onOpen(house(pickedState.house)!.entryId)}>{house(pickedState.house)!.name} →</button>}
         </>
       )}
       onUnpick={() => select(null)}
       year={{ min: 0, max: data.records.length - 1, value: index, onChange: change,
         from: data.records[0].year, to: data.records.at(-1)?.year, now: `${record.year} г.`, label: 'Весенний замер' }}
       trouble={{
-        text: 'Если пяти голосов нет ни у кого, наступает Мутная вода: Горный суд держит девятину и порядок, новых законов нет.',
+        text: 'Если пяти голосов нет ни у кого, наступает Мутная вода: Горный суд держит девятину и порядок, новых законов нет. У местных голоса нет, но уведут копателей — и штольня встанет.',
         tone: leader ? 'mute' : 'warn',
         children: record.trials?.map((t) => (
           <TrialToggle key={t.id} label={t.label} pressed={on.includes(t.id)} onClick={() => setOn(on.includes(t.id) ? on.filter((x) => x !== t.id) : [...on, t.id])} />
@@ -195,19 +202,21 @@ function AditSheet({ data, date, onOpen }: { data: AditData; date: number; onOpe
       about={
         <>
           <h4>Кто решает</h4>
-          <p>Дом, у которого {data.need} голосов из {data.shafts.length}, даёт Хранителя Стока: войну, талер и легатов решает он. Пяти нет ни у кого — правит Горный суд и новых законов не выпускает.</p>
+          <p>Только имперские дома, наследники колонии. Дом, у которого {data.need} голосов из {data.shafts.length}, даёт Хранителя Стока: войну, талер и легатов решает он. Пяти нет ни у кого — правит Горный суд и новых законов не выпускает.</p>
+          <h4>На чьих руках это держится</h4>
+          <ul>{data.adits.map((a) => a.warden && <li key={a.id}>{a.name}: {a.warden.clan}, {a.warden.name}. Вода уходит в {a.outflow}.</li>)}</ul>
           <h4>Как считается, по шагам</h4>
           <ol>
             <li>Берём девять великих шахт: каждая стоит один голос и девятую корзину руды.</li>
             <li>Смотрим, чья штольня спускает из шахты воду: это «наследница».</li>
             <li>Новая штольня отнимает наследство, только если подошла хотя бы на {data.step} саженей глубже.</li>
-            <li>Залитая затвором шахта не голосует. Шахта с собственным насосом голосует за своего хозяина.</li>
+            <li>Залитая шахта не голосует: хозяин опустил затвор или местный род увёл копателей. Шахта с насосом голосует за того, на кого записан насос.</li>
             <li>Складываем голоса по домам: {data.need} и больше — власть, меньше — Мутная вода.</li>
           </ol>
           <h4>Пример</h4>
           <p>Эринский ход подошёл под Норельберг на 25 саженей. Аурихи пробились на 31: это на 6 глубже, а нужно 7 — шахта остаётся у Фернау. На 32 саженях она перешла бы Аурихам.</p>
           <h4>Что может игрок</h4>
-          <p>Копать глубже и перебивать наследство, опустить затвор и оставить соседей без голоса, поставить огненный насос, оспорить замер перед Горным судом, а то и подкупить замерщика.</p>
+          <p>За имперцев: копать глубже и перебивать наследство, опустить затвор, поставить насос, оспорить замер перед Горным судом. За местных: увести людей из штольни, выторговать воду, записать насос на свой род.</p>
           <ul>{data.rules.map((r) => <li key={r}>{r.replace(/\*\*/g, '')}</li>)}</ul>
         </>
       }
