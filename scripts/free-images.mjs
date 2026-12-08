@@ -1,5 +1,6 @@
 // Картинки для записей без картинки через бесплатный FreeLLMAPI (локально, http://127.0.0.1:31415).
-// Чат-модель пишет английский промпт по данным записи, CogView 3 Flash рисует 1024×1024,
+// Чат-модель пишет английский промпт по данным записи, рисует IMG_MODEL (лучше всего
+// IMG_MODEL=@cf/black-forest-labs/flux-1-schnell — Cloudflare, ~2 с на картинку; CogView 3 Flash — 10 в сутки),
 // скрипт срезает угол с пометкой «AI生成» и кладёт 384×480 WebP в resources/default-world/portraits/<id>.webp.
 //   node scripts/free-images.mjs [--kinds character,artifact,organization,religion] [--limit N] [--ids id1,id2] [--dry]
 //   --local [--part 0/2] — рисовать своей видеокартой (scripts/sd.mjs; SD_PORT/SD_BACKEND как в tools/sd/ОЧЕРЕДЬ.md),
@@ -47,11 +48,26 @@ async function chat(content) {
   const r = await fetch(API + '/chat/completions', { method: 'POST', headers: H, body: JSON.stringify({ model: 'auto', messages: [{ role: 'user', content }], max_tokens: 300, temperature: 0.6 }) })
   const j = await r.json(); return (j.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim()
 }
+// раса и пол — первой фразой: FLUX не понимает отрицаний, поэтому облик описываем прямо
+function who(e) {
+  const p = e.base.props || {}, r = String(p.race || ''), f = /жен|female|ж$/i.test(String(p.gender || ''))
+  const sex = f ? 'woman' : 'man'
+  if (/полуорк/i.test(r)) return `A half-orc ${sex}: greenish skin, small tusks, heavy jaw, rounded ears.`
+  if (/орк/i.test(r)) return `An orc ${sex}: grey-green skin, two small lower tusks, heavy brow ridge, broad flat nose, small rounded ears (not elven).`
+  if (/дварф/i.test(r)) return `A dwarf ${sex}: short and stocky, broad weathered face, ${f ? 'braided hair' : 'long braided beard'}, rounded human ears.`
+  if (/гном/i.test(r)) return `A gnome ${sex}: very small, large nose, bright eyes, rounded human ears.`
+  if (/златай|златаец/i.test(r)) return `A human ${sex} of a mountain people: Northern European face, fair skin, hair with a golden sheen, amber or honey-coloured eyes, normal rounded human ears.`
+  if (/тролл/i.test(r)) return `A troll ${sex}: huge, grey stony skin, long nose, small eyes.`
+  if (/эльф|elf/i.test(r)) return `An elf ${sex} with long pointed ears.`
+  if (/человек|норд|^$/i.test(r)) return `A human ${sex}, Northern European face, normal rounded human ears.`
+  return `A ${sex}.`
+}
 async function prompt(e) {
   const b = e.base, p = b.props || {}
   const facts = [`Name: ${b.name}`, b.title && `Title: ${b.title}`, b.summary && `Summary: ${b.summary}`, Object.entries(p).map(([k, v]) => `${k}: ${v}`).join('; '), (b.tags || []).length && `Country/tags: ${b.tags.join(', ')}`].filter(Boolean).join('\n')
-  const t = await chat(`Write one English image prompt (max 70 words, one paragraph, no quotes, no names) for a fantasy world picture of this ${e.kind}. Describe only what is visible: ${e.kind === 'character' ? 'age, gender, hair, face, clothing, pose, one telling detail' : 'shape, materials, colours, setting'}. Data (Russian):\n${facts}\nReply with the prompt only.`)
-  return `${t.split('\n')[0].slice(0, 600)} ${STYLE[e.kind] || STYLE.artifact} ${NEG}`
+  const t = await chat(`Write one English image prompt (max 70 words, one paragraph, no quotes, no names) for a fantasy world picture of this ${e.kind}. Describe only what is visible: ${e.kind === 'character' ? 'age, gender, hair, face, clothing, pose, one telling detail' : 'shape, materials, colours, setting'}. Data (Russian):\n${facts}\nNever mention writing, signs, letters, labels or banners with words. Reply with the prompt only.`)
+  const lead = e.kind === 'character' ? who(e) + ' ' : ''
+  return `${lead}${t.split('\n')[0].slice(0, 600)} ${STYLE[e.kind] || STYLE.artifact} ${NEG}`
 }
 async function draw(text) {
   for (let i = 0; i < 3; i++) {
@@ -72,7 +88,7 @@ for (const [n, e] of todo.entries()) {
     const p = await prompt(e)
     if (dry) { console.log(e.id, '|', p); continue }
     if (sd) {
-      const human = /A human, normal human ears/.test(p)
+      const human = /^A human/.test(p)
       const seed = [...e.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1e9
       const req = { prompt: (e.kind === 'character' ? 'oil painting, old master, head and shoulders portrait, face in focus, ' : 'oil painting, old master, ') + p.replace(NEG, ''), negative: human ? `${SD_NEG}, (elf ears, pointed ears:1.4)` : SD_NEG, width: 448, height: 560, steps: 7, cfg: 1.8, seed }
       let png
@@ -83,9 +99,11 @@ for (const [n, e] of todo.entries()) {
     }
     const png = await draw(p)
     if (!png) { fail++; console.log(`✗ ${e.id} ${e.base.name}`); continue }
-    // пометка «AI生成» — в правом нижнем углу: берём 752×940 сверху по центру и сводим к 384×480
+    // CogView: пометка «AI生成» в правом нижнем углу — берём 752×940 сверху по центру и сводим к 384×480
+    // FLUX (Cloudflare): квадрат, снизу слева бывает каракуля-«подпись» — берём середину 4:5 без нижней полосы
     const m = await sharp(png).metadata(), k = m.width / 1024
-    await sharp(png).extract({ left: Math.round(136 * k), top: 0, width: Math.round(752 * k), height: Math.round(940 * k) }).resize(384, 480).webp({ quality: 86 }).toFile(file(e))
+    const box = /flux/i.test(IMG_MODEL) ? { left: 128, top: 0, width: 768, height: 960 } : { left: 136, top: 0, width: 752, height: 940 }
+    await sharp(png).extract({ left: Math.round(box.left * k), top: 0, width: Math.round(box.width * k), height: Math.round(box.height * k) }).resize(384, 480).webp({ quality: 86 }).toFile(file(e))
     ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`)
   } catch (err) { fail++; console.log(`✗ ${e.id}: ${err.message}`) }
 }
