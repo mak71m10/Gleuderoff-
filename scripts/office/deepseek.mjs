@@ -110,6 +110,8 @@ async function dispatch() {
   }
   try {
     writeFileSync(fd, `${process.pid}\n`)
+    // замок наш — значит, письма «в работе» остались от прерванного процесса: вернуть в очередь
+    for (const m of allMail()) if (m.кому === NAME && m.статус === 'в работе') requeue(m.id)
     const mail = allMail()
     const hired = accepted(mail)
     const jobs = pending(mail).filter((m) => hired || m.тема === INVITATION)
@@ -117,30 +119,33 @@ async function dispatch() {
       status('ждёт автора', 'жду решения директора', '', 'Собеседование требует решения директора.')
       return
     }
-    let fails = 0
-    for (const job of jobs) {
-      const briefing = job.body.split(new RegExp(`\\n(?:_${NAME} взял в работу|### Ответ)`))[0].trim()
-      take(job.id, NAME)
-      log(job.id, 'Поручение взято.')
-      status('работает', job.тема.slice(0, 60), job.задача)
-      let answer
-      try { answer = await ask(briefing); fails = 0 } catch (error) {
-        requeue(job.id)
-        log(job.id, error.message)
-        // бесплатные модели часто отвечают 502/таймаутом: письмо остаётся в ящике, берём следующее;
-        // три ошибки подряд — сервис лёг, очередь на паузе до следующего прогона
-        if (++fails >= 3 || /ключ|Ключ|средств/.test(error.message)) {
-          status('ждёт автора', 'очередь на паузе', job.задача, error.message)
-          throw error
+    // несколько писем разом (FREELLM_PARALLEL, по умолчанию 4): бесплатный роутер раздаёт их разным моделям
+    let fails = 0, stop = null
+    const PAR = Number(process.env[NAME.toUpperCase() + '_PARALLEL'] || (local ? 1 : 4))
+    const queue = [...jobs]
+    const one = async () => {
+      for (let job; !stop && (job = queue.shift());) {
+        const briefing = job.body.split(new RegExp(`\n(?:_${NAME} взял в работу|### Ответ)`))[0].trim()
+        take(job.id, NAME)
+        log(job.id, 'Поручение взято.')
+        status('работает', job.тема.slice(0, 60), job.задача)
+        let answer
+        try { answer = await ask(briefing); fails = 0 } catch (error) {
+          requeue(job.id)
+          log(job.id, error.message)
+          // 502/таймаут бесплатной модели: письмо остаётся в ящике; три ошибки подряд или нет ключа — пауза до следующего прогона
+          if (++fails >= 3 || /ключ|Ключ|средств/.test(error.message)) { stop = error; status('ждёт автора', 'очередь на паузе', job.задача, error.message); return }
+          await new Promise((r) => setTimeout(r, 20_000))
+          continue
         }
-        await new Promise((r) => setTimeout(r, 20_000))
-        continue
+        if (job.тема === INVITATION) send(NAME, DIRECTOR, INTERVIEW, answer, job.задача)
+        reply(job.id, NAME, answer, true)
+        log(job.id, 'Ответ записан в офисную почту.')
+        console.log(`Ответ получен по задаче ${job.задача || job.id}.`)
       }
-      if (job.тема === INVITATION) send(NAME, DIRECTOR, INTERVIEW, answer, job.задача)
-      reply(job.id, NAME, answer, true)
-      log(job.id, 'Ответ записан в офисную почту.')
-      console.log(`Ответ получен по задаче ${job.задача || job.id}.`)
     }
+    await Promise.all(Array.from({ length: PAR }, one))
+    if (stop) throw stop
     if (hired) status('отдыхает', '', '', 'Очередь выполнена.')
     else status('ждёт автора', 'жду решения директора', '', 'Ответ на собеседование в почте директора.')
   } finally {
