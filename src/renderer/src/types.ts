@@ -6,6 +6,7 @@ import type { ConsignmentData } from './components/Consignment'
 import type { StipendData } from './components/Stipend'
 import type { TideWindowsData } from './components/TideWindows'
 import type { RoadVowData } from './components/RoadVow'
+import type { ReversePrintData } from './components/ReversePrint'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -237,6 +238,7 @@ export interface EntryFields {
   stipend?: StipendData
   tideWindows?: TideWindowsData
   roadVow?: RoadVowData
+  reversePrint?: ReversePrintData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {
