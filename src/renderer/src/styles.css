@@ -3536,3 +3536,8 @@ button.pw-chip:hover { background: var(--panel-2); }
 .oas-fights li { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 1px solid #3c3424; border-left: 4px solid; border-radius: 10px; background: rgba(255, 255, 255, .03); }
 .vl .oas-customs { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; }
 @media (max-height: 520px) and (orientation: landscape) { .vl .vl-pic svg.oas-svg, .vl .vl-pic svg.vls-svg { max-height: 112vh; } .oas-name { font-size: 13.5px; } }
+
+/* Златайские экраны власти: свой только цвет */
+.zo { --acc: #d9b95a; }
+.ln { --acc: #e0573c; }
+.gt { --acc: #d98a45; }

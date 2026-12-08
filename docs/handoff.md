@@ -963,3 +963,7 @@ she-agata she-bartolomeo she-ascanio she-fabrizio she-giustina she-ottone she-ot
 - Не читать большие файлы целиком (kulagon.mjs, Cart.tsx) — иначе автосжатие контекста зацикливается.
 - Установщик: `%LOCALAPPDATA%\electron` — ссылка (junction от 12.11) на неподключённый диск, `npm run dist` падает. Обход: `npx electron-vite build`, затем через Bash `npx electron-builder --win -c.electronDist=node_modules/electron/dist`.
 - Коммит: `git add -A -- . ':!video' ':!vk' ':!scripts/vk-*.mjs' ':!.gitignore' ':!source-maps/cities/*.png'`, затем `git reset -q -- .gitignore`.
+
+## Златаи, часть 2 (08.12.2026, ветка claude/zlatai-2-ab38ae)
+Содружество Общин (`zo`, «Право живой памяти», `witness`), Лангинат (`ln`, «Остывающий меч», `blade`), Гетманщина (`gt`, «Сорок котлов», `cauldrons`). Файлы: `scripts/lore/{zlatai-communes,langinat,hetmanate}.mjs` + общий `zlatai-apply.mjs`, шаги `*-detail`, тест `scripts/test-zlatai-2.mjs`, миграции v92–v94.
+Дальше (директор): слить с частью 1 (она даёт `lore-zlatai`, богов, `lore-zl-*`; её шаг должен стоять раньше), пересобрать мир, портреты, письма Gemini (отправлены с --hold, 2D/3D). Мир не пересобран.

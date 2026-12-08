@@ -33,10 +33,13 @@ export type PowerKind =
   | 'stavka' | 'ting' | 'brood' | 'vault' | 'heights' | 'urn' | 'fleet' | 'lantern' | 'razryad' | 'threshold' | 'wall'
   | 'auction' | 'ridge' | 'pledge' | 'reserve' | 'star' | 'cart' | 'ford' | 'willow' | 'bans' | 'knots' | 'smoke' | 'ice'
   | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'standing' | 'disc' | 'bags' | 'primer' | 'anvil' | 'mouths' | 'road' | 'parishes'
-  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow' | 'consignment' | 'reversePrint' | 'adit' | 'priceBook'
+  | 'council' | 'tower' | 'descent' | 'ash' | 'chalice' | 'belt' | 'sentence' | 'silence' | 'ledger' | 'keys' | 'veils' | 'sky' | 'threads' | 'hoard' | 'oases' | 'mandate' | 'dryMeasure' | 'khutba' | 'stipend' | 'tideWindows' | 'roadVow' | 'consignment' | 'reversePrint' | 'adit' | 'priceBook' | 'witness' | 'blade' | 'cauldrons'
 
 /** Одна строка «как считается власть» — коротко то, что подробно расписано в правилах органа */
 export const HOW: Record<PowerKind, string> = {
+  witness: 'Обычай действует, пока трое живых видели его принятие; Круг возглавляет тот, кто видел больше всех действующих.',
+  blade: 'Клинки четырёх городов греют добычей, и без неё они остывают; трон держится, пока горячи три из четырёх.',
+  cauldrons: 'Гетман называет подать с двора; кому не по силам — переворачивает котёл, и двадцать один перевёрнутый ломает булаву.',
   priceBook: 'Каждый дом сам называет цену своей земли, платит с неё десятину и обязан продать по ней; жезл вице-короля — у самой большой оплаченной суммы.',
   adit: 'Девять шахт — девять голосов: голос шахты у того, чья штольня спускает её воду; пять голосов дают власть. Голосуют только имперские дома, а чистят штольни местные.',
   reversePrint: 'Двор держит временное полномочие до срока на доске. Суд возвращает обычный порядок после приёмки оборота.',
