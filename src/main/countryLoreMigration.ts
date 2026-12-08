@@ -28,7 +28,7 @@ function syncMilitary(installed?: StateMilitary, shipped?: StateMilitary): void 
 interface CountryLore {
   stateId: string
   prefix: string
-  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit'
+  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook'
   organ: string
 }
 

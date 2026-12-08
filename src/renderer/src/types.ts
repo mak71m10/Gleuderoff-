@@ -8,6 +8,7 @@ import type { TideWindowsData } from './components/TideWindows'
 import type { RoadVowData } from './components/RoadVow'
 import type { ReversePrintData } from './components/ReversePrint'
 import type { AditData } from './components/Adit'
+import type { PriceBookData } from './components/PriceBook'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -241,6 +242,7 @@ export interface EntryFields {
   roadVow?: RoadVowData
   reversePrint?: ReversePrintData
   adit?: AditData
+  priceBook?: PriceBookData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {
