@@ -16,6 +16,7 @@ assert.ok(provinces.every(({ description }) => description))
 assert.deepEqual(world.provinces.map(({ owners, settlement }) => [owners, settlement]),
   original.provinces.map(({ owners, settlement }) => [owners, settlement]))
 assert.deepEqual(world.states.filter(({ id }) => id !== STATE_ID), original.states.filter(({ id }) => id !== STATE_ID))
+assert.equal(country(world).base.color, '#f07d1a')
 const capital = world.places.find(({ id }) => id === country(world).base.capitalId)
 assert.equal(capital.base.name, 'Монико')
 assert.ok(world.entries.some(({ id }) => id === country(world).base.religionId))

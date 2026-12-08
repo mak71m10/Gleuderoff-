@@ -37,7 +37,7 @@ export interface PriceBookData {
 /** Десятина — десятая часть суммы названных цен */
 const tithe = (sum: number) => sum / 10
 
-/** Сначала монета, потом новые цены, потом выкупы; корона — самой большой оплаченной сумме */
+/** Сначала монета, потом новые цены, потом выкупы; жезл — самой большой оплаченной сумме */
 export function evaluatePrices(data: PriceBookData, year: number, trials: PriceTrial[] = []) {
   const record = data.records.find((r) => r.year === year) ?? data.records.at(-1)!
   const fiefs = data.fiefs.map((f, i) => ({ ...f, house: record.owners[i], price: record.prices[i] }))
@@ -88,11 +88,11 @@ function PriceSheet({ data, date, onOpen }: { data: PriceBookData; date: number;
   const step = 450 / shown.length
   const scale = TALL / Math.max(...shown.map((r) => r.sum), 270)
   const top = [...rows].sort((a, b) => b.sum - a.sum)[0]
-  // пока ничего не переключено, имя на венце — из летописи
+  // пока ничего не переключено, имя вице-короля — из летописи
   const keeper = leader && !active.length
-    ? { id: record.kingId, name: record.king, role: 'Венец по Книге Цен' }
+    ? { id: record.kingId, name: record.king, role: 'Вице-король по Книге Цен' }
     : leader
-      ? { id: house(leader.house).entryId, name: `Дом ${house(leader.house).name}`, role: 'берёт венец' }
+      ? { id: house(leader.house).entryId, name: `Дом ${house(leader.house).name}`, role: 'берёт жезл вице-короля' }
       : { id: '', name: 'Счётная палата', role: 'Пустой стол' }
   const picked = selected ? fiefs.find((f) => f.id === selected) : undefined
   const buyers = picked ? rows.filter((r) => r.house !== picked.house && r.crown && r.cash >= picked.price) : []
@@ -112,7 +112,7 @@ function PriceSheet({ data, date, onOpen }: { data: PriceBookData; date: number;
       status={leader ? (top.house === leader.house ? 'Десятина внесена' : 'Первый не заплатил') : 'Пустой стол'}
       tone={leader ? (top.house === leader.house ? 'ok' : 'warn') : 'bad'}
       stats={[
-        { v: leadRow.sum, l: 'тысяч лир — сумма цен венценосного дома' },
+        { v: leadRow.sum, l: 'тысяч лир — сумма цен правящего дома' },
         { v: leadRow.tax, l: 'десятина, которую он должен' },
         { v: leadRow.cash, l: 'монеты в его сундуке', tone: leadRow.cash - leadRow.tax < 5 ? 'warn' : 'ok' },
       ]}
@@ -166,7 +166,7 @@ function PriceSheet({ data, date, onOpen }: { data: PriceBookData; date: number;
       year={{ min: 0, max: data.records.length - 1, value: index, onChange: change,
         from: data.records[0].year, to: data.records.at(-1)?.year, now: `${record.year} г.`, label: 'День Цены' }}
       trouble={{
-        text: 'Не внесённая десятина отнимает венец без единого удара. Если не внёс никто — Пустой стол: Счётная палата держит порядок, но не воюет и не чеканит монету.',
+        text: 'Не внесённая десятина отнимает жезл без единого удара. Если не внёс никто — Пустой стол: Счётная палата держит порядок, но не воюет и не чеканит монету.',
         tone: leader ? 'mute' : 'warn',
         children: record.trials?.map((t) => (
           <TrialToggle key={t.id} label={t.label} pressed={on.includes(t.id)} onClick={() => setOn(on.includes(t.id) ? on.filter((x) => x !== t.id) : [...on, t.id])} />
@@ -176,17 +176,17 @@ function PriceSheet({ data, date, onOpen }: { data: PriceBookData; date: number;
       about={
         <>
           <h4>Кто решает</h4>
-          <p>Венец носит глава дома, у которого самая большая сумма цен и чья десятина внесена сполна. Никто не внёс — решает Счётная палата.</p>
+          <p>Король уплыл, его кресло пусто. Жезл вице-короля держит глава дома, у которого самая большая сумма цен и чья десятина внесена сполна. Никто не внёс — решает Счётная палата.</p>
           <h4>Как считается, по шагам</h4>
           <ol>
             <li>В День Цены каждый дом сам называет цену каждой своей вотчины.</li>
             <li>Складываем цены вотчин дома — это его сумма.</li>
             <li>Десятая часть суммы — десятина. Её кладут монетой.</li>
             <li>Любой дом, у которого хватает монеты, может выкупить чужую вотчину по названной цене.</li>
-            <li>Среди заплативших берём самую большую сумму — этот дом и носит венец. Равенство оставляет прежнего.</li>
+            <li>Среди заплативших берём самую большую сумму — этот дом и получает жезл. Равенство оставляет прежнего.</li>
           </ol>
           <h4>Пример с числами</h4>
-          <p>1010 год: у Кастельмаре Монико 120, Ортьеро 40 и Фьорико 20 — всего 180, десятина 18, в сундуке 20. Барбьери кладут на стол 40 за Ортьеро: у Кастельмаре остаётся 140, у Барбьери становится 150 + 40 = 190. Их десятина 19, а в сундуке после выкупа 50 — венец переходит к ним.</p>
+          <p>1010 год: у Кастельмаре Монико 120, Ортьеро 40 и Фьорико 20 — всего 180, десятина 18, в сундуке 20. Барбьери кладут на стол 40 за Ортьеро: у Кастельмаре остаётся 140, у Барбьери становится 150 + 40 = 190. Их десятина 19, а в сундуке после выкупа 50 — жезл переходит к ним.</p>
           <h4>Что может игрок</h4>
           <p>Назвать свою цену выше и платить больше, выкупить чужую землю, ссудить монету тому, кому не хватает на десятину, разорить соперника перед Днём, подсмотреть чужие объявления или помочь крестьянам вспомнить статью о молчании.</p>
         </>

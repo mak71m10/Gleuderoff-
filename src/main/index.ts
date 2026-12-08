@@ -1221,9 +1221,15 @@ async function migrateWorld(dir: string): Promise<void> {
     })
   }
   // v86: Королевство Норонадо, Книга Цен.
-  if ((user.version ?? 1) < 86) migrateCountryLore(user as WorldData, def as WorldData, {
-    stateId: '60dde72a-6', prefix: 'nr', authority: 'priceBook', organ: 'price-book',
-  })
+  if ((user.version ?? 1) < 86) {
+    migrateCountryLore(user as WorldData, def as WorldData, {
+      stateId: '60dde72a-6', prefix: 'nr', authority: 'priceBook', organ: 'price-book',
+    })
+    // почти белый цвет на карте не виден — меняем, только если автор не перекрашивал сам
+    const nr = user.states?.find((s: Json) => s.id === '60dde72a-6')
+    const fresh = def.states?.find((s: Json) => s.id === '60dde72a-6')
+    if (nr && fresh && nr.base.color === '#fbf6c7') nr.base.color = fresh.base.color
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
