@@ -55,7 +55,7 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
         { v: `${r + 1} из ${e.rounds.length}`, l: 'круг голосования' }
       ]}
       min={0}
-      tap="Нажмите на место или кандидата — открыть карточку"
+      tap="Белый шар означает голос за, чёрный — против. Место или портрет кандидата открывает карточку."
       picture={
         <>
           <div className="urn-rounds">

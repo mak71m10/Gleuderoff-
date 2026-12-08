@@ -1,3 +1,9 @@
+## (08.12.2026, Codex) Пояснения к экранам власти — задача 39
+
+- У 53 механик есть «Как это работает» с полномочиями, счётом, числовым примером и действием для игры. Та же панель работает во всех 18 залах заседаний, у Совета Десяти Мангениума и в пробных выборах династического совета.
+- Схемы ранних экранов получили общую подложку и обновлённые подписи. На 375 px схемы Ставки и Тинга прокручиваются отдельно от текста.
+- TypeScript — код 0. Тесты власти — 8/8. В Electron проверены Enter и пробел. [Список экранов и 14 снимков](экраны-власти-39/README.md) для 1280×800 и 375×812.
+
 ## 2026-12-07 (Gemini) — Задача 24: сверка подписей на планах (1043/1119, 2101/2152, 1164)
 
 - **Что проверено:** [mokayama.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/mokayama.plan.json) (1043 Мокаяма), [mokoyama.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/mokoyama.plan.json) (1119 Мокояма), [linberg.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/linberg.plan.json) (2101 Линберг), [lindorf.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/lindorf.plan.json) (2152 Линдорф) и [sokokihara.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/sokokihara.plan.json) (1164 Сококихара) — через .svg, .webp, .plan.json, `world.json` и 2D/3D-съёмку в Electron.

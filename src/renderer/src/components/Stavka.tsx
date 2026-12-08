@@ -37,8 +37,8 @@ export function StavkaView({ data, onOpen }: { data: StavkaData; onOpen: (id: st
         { v: present.length, l: 'генералов у трона' },
         lead ? { v: `${Math.round((lead.now / Math.max(1, total)) * 100)}%`, l: 'сабель у местоблюстителя', tone: lead.now * 2 > total ? 'ok' : 'warn' } : { v: max.toLocaleString('ru-RU'), l: 'сабель у сильнейшего' }
       ]}
-      min={0}
-      tap="Нажмите на генерала — открыть карточку"
+      min={500}
+      tap="Длина жезла показывает число сабель. Золотой жезл у местоблюстителя. Портрет открывает карточку генерала."
       picture={
         <div className="stavka-stage" style={{ aspectRatio: `${W} / ${H}` }}>
           <svg viewBox={`0 0 ${W} ${H}`} className="stavka-svg">
