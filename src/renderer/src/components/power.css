@@ -41,19 +41,10 @@
 .vl .vl2-btn.on, .vl .vl2-btn[aria-pressed='true'] { border-color: var(--acc, #c9a45c); background: color-mix(in srgb, var(--acc, #c9a45c) 42%, #1a1820); }
 .vl .vl2-btn:disabled { opacity: .4; cursor: default; }
 .vl2-btn i { font-style: normal; color: var(--acc, #c9a45c); }
-.vl .vl2-howbtn { margin-left: auto; align-self: center; }
 .vl-trial-state { display: inline-block; margin-inline-start: .55em; padding-inline: .4em; border: 1px solid currentColor; border-radius: 4px; font-size: .85em; white-space: nowrap; }
 .vl :focus-visible { outline: 2px solid #fff2c9; outline-offset: 2px; }
 .vl .vl-year button[aria-disabled='true'] { opacity: .5; cursor: default; }
 .vl .vl-year button[aria-disabled='true']:focus-visible { opacity: 1; }
-
-/* объяснение — на месте картинки */
-.vl2-how { margin-top: 12px; padding: 4px 18px 14px; border: 1px solid color-mix(in srgb, var(--acc, #c9a45c) 40%, #2a2832); border-radius: 10px; background: rgba(0, 0, 0, .3); }
-.vl .vl2-howline { font-family: var(--serif); font-size: 19px; line-height: 1.35; color: var(--gold-2); }
-.vl2-how p { max-width: 90ch; line-height: 1.5; }
-.vl2-how ul { margin: 0; padding-left: 20px; max-width: 100ch; line-height: 1.55; }
-.vl2-how li { margin: 0 0 7px; }
-.vl2-how b { color: var(--gold-2); }
 
 /* картинка механики и карточка выбранного */
 .vl2-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
@@ -104,7 +95,6 @@
   .vl2-num { flex: 1 1 28%; min-width: 0; padding: 5px 8px; }
   .vl2-num b { font-size: 20px; overflow-wrap: anywhere; }
   .vl2-num small { font-size: 12px; }
-  .vl .vl2-howbtn { flex: 1 0 100%; margin-left: 0; }
   .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { max-height: none; margin: 0; }
   .vl2-morebar .vl2-btn { flex: 1 1 40%; }
   .vl .vl2-try button[aria-pressed], .vl .vl2-x { min-height: 44px; }
@@ -116,9 +106,9 @@
   .vl2 > * { grid-column: 1; min-width: 0; }
   .vl2 > .vl2-head { grid-row: 1; align-content: start; gap: 8px 10px; }
   .vl2 > .vl2-nums { grid-row: 2; align-self: start; margin-top: 8px; gap: 6px; }
-  .vl2 > .vl-year { grid-row: 3; align-self: start; }
-  .vl2 > .vl2-stage, .vl2 > .vl2-how { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; align-self: start; }
-  .vl2 > .vl2-how { max-height: 82vh; overflow-y: auto; }
+  .vl2 > .power-guide { grid-row: 3; align-self: start; }
+  .vl2 > .vl-year { grid-row: 4; align-self: start; }
+  .vl2 > .vl2-stage { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; align-self: start; }
   .vl2 > .vl2-trouble, .vl2 > .vl2-more { grid-column: 1 / -1; }
   .vl2 .vl2-stage.has-picked { grid-template-columns: minmax(0, 1fr); }
   .vl.vl2 .vl2-pic .vl-pic > .vl-scroll > svg { max-height: calc(100vh - 96px); }
@@ -131,7 +121,6 @@
   .vl2-num { flex: 1 1 90px; min-width: 0; padding: 3px 8px 4px; }
   .vl2-num b { font-size: 19px; }
   .vl2-num small { font-size: 12px; }
-  .vl .vl2-howbtn { margin-left: 0; flex: 1 0 100%; min-height: 34px; }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
@@ -170,8 +159,9 @@
   .vl.vl.vl2.vl2-wide { grid-template-rows: auto auto auto; }
   .vl2.vl2-wide > .vl2-head { grid-column: 1; grid-row: 1; }
   .vl2.vl2-wide > .vl2-nums { grid-column: 2; grid-row: 1; margin-top: 0; }
-  .vl2.vl2-wide > .vl2-stage, .vl2.vl2-wide > .vl2-how { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
-  .vl2.vl2-wide > .vl-year { grid-column: 1 / -1; grid-row: 3; }
+  .vl2.vl2-wide > .power-guide { grid-column: 1 / -1; grid-row: 2; }
+  .vl2.vl2-wide > .vl2-stage { grid-column: 1 / -1; grid-row: 3; margin-top: 8px; }
+  .vl2.vl2-wide > .vl-year { grid-column: 1 / -1; grid-row: 4; }
   .vl.vl2.vl2-wide .vl2-pic .vl-pic > .vl-scroll > svg { max-height: calc(100vh - 50px); }
 }
 
@@ -187,7 +177,6 @@
   .vl2-nums { gap: 6px; margin-top: 8px; }
   .vl2-num { flex: 1 1 0; }
   .vl2-num small { font-size: 11.5px; line-height: 1.2; }
-  .vl .vl2-howbtn { min-height: 34px; padding: 4px 12px; }
   .vl2-stage { margin-top: 8px; }
   .vl .urn-count { order: -1; }
   .vl .vl2-section .vault-col { min-width: 0; flex: 1 1 0; }

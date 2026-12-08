@@ -97,7 +97,7 @@ export function HeightsView({ data, onOpen }: { data: HeightsData; onOpen: (id: 
         { v: changed.length, l: 'переселений за этот год', tone: changed.length ? 'warn' : undefined }
       ]}
       min={0}
-      tap="Нажмите на герб — Дом и его восхождения"
+      tap="Подъём герба показывает рост веса голоса. Нажмите на герб, чтобы увидеть Дом и его восхождения."
       picture={
         <>
           <Pic min={600}>

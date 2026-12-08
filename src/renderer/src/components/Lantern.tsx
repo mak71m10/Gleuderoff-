@@ -56,10 +56,10 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
       tone={cur.by === 'pledge' ? 'warn' : cur.by === 'dark' ? 'bad' : 'ok'}
       stats={[
         { v: Math.floor(cur.to), l: 'год передачи фонаря' },
-        { v: `${data.needCandles} из ${data.order.length}`, l: 'свечей погасить, чтобы отвести следующего' }
+        { v: `${data.needCandles} из ${data.order.length - 1}`, l: 'свечей для отвода следующего' }
       ]}
       min={390}
-      tap="Нажмите на дугу — очередь и князь; на герб — Дом"
+      tap="Фонарь отмечает действующую очередь. Дуга открывает запись о передаче, герб — карточку Дома."
       picture={
         <svg viewBox={`-34 -8 ${SZ + 68} ${SZ + 16}`} className="lan-wheel">
           <defs>

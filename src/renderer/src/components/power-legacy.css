@@ -1,0 +1,73 @@
+/* Общая подложка схем при сохранении своего рисунка и палитры у каждой страны. */
+.vl2 .vl2-pic {
+  padding: clamp(8px, 2cqi, 16px);
+  border: 1px solid color-mix(in srgb, var(--acc, #c9a45c) 31%, #34323a);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--acc, #c9a45c) 13%, transparent), transparent 68%),
+    #111116;
+}
+
+.vl2 .vl2-tap {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff20;
+  color: #ded6c9;
+  text-wrap: pretty;
+}
+
+.vl2 :is(.stavka-stage, .ting-stage) {
+  isolation: isolate;
+}
+.vl2 .stavka-stage::before,
+.vl2 .ting-stage::before {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--acc) 24%, #211915), transparent 70%);
+  content: '';
+}
+.vl2 :is(.stavka-name, .ting-name, .ting-clan) {
+  color: #fff3da;
+  text-shadow: 0 1px 3px #000, 0 1px 6px #000;
+}
+.vl2 :is(.stavka-face, .ting-face) { box-shadow: 0 2px 8px #000a; }
+
+.vl2 .brood-wall {
+  border: 1px solid #b8bcc857;
+  background: linear-gradient(145deg, #313541, #1a1b22 70%);
+}
+.vl2 .brood-knife:not(.empty) { box-shadow: 0 2px 5px #0007; }
+.vl2 .brood-knife.empty { border-style: dashed; }
+
+.vl2 .vault-scales {
+  background: radial-gradient(ellipse at 50% 40%, #725b352e, transparent 70%);
+}
+.vl2 .vault-rope { stroke: #b6a476; }
+.vl2 .vault-lbl { fill: #e4d7b8; }
+
+.vl2 .hts-mount,
+.vl2 .rzr-table {
+  border: 1px solid color-mix(in srgb, var(--acc) 34%, transparent);
+}
+.vl2 .rzr-bg { fill: #211a1b; }
+.vl2 .rzr-board { fill: #634532; }
+.vl2 .rzr-cloth { fill: #4a2730; }
+.vl2 .rzr-prince { fill: #fff0cf; }
+
+.vl2.urn .urn-side {
+  background: color-mix(in srgb, var(--fc, #d8d0b0) 18%, #211e24);
+}
+.vl2 .urn-seat.black { opacity: .8; }
+.vl2 .urn-seat:focus-visible, .vl2 .fleet-seat:focus-visible { outline-offset: -2px; }
+.vl2 .fleet-wind-bar { box-shadow: inset 0 0 0 1px #bbc2ca38; }
+.vl2 .lan-wheel { background: radial-gradient(ellipse, #5f472532, transparent 72%); }
+.vl2 .lan-seat-name { fill: #e6decb; }
+
+@container (max-width: 520px) {
+  .vl.vl2 .vl-scroll > .stavka-stage,
+  .vl.vl2 .vl-scroll > .ting-stage {
+    width: 500px;
+    max-width: none;
+  }
+}

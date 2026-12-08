@@ -1,8 +1,11 @@
 import { useCallback, useContext, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
-import { HOW, OrganContext, Pic, YearSlider, type PowerKind, type PowerRuler } from './PowerFrame'
+import { OrganContext, Pic, YearSlider, type PowerKind, type PowerRuler } from './PowerFrame'
+import { PowerGuide } from './PowerGuide'
+import { powerGuides } from './powerGuides'
 import './power.css'
+import './power-legacy.css'
 
 /**
  * Единый экран власти. Порядок у всех стран один и тот же:
@@ -69,7 +72,8 @@ export function PowerScreen({
   trouble,
   sections,
   rules,
-  about
+  about,
+  guideExample
 }: {
   kind: PowerKind
   /** класс страны: задаёт цвет --acc и стили своей картинки */
@@ -104,13 +108,16 @@ export function PowerScreen({
   rules?: string[]
   /** дополнение к объяснению, если правила приходят не списком */
   about?: ReactNode
+  /** пример, рассчитанный по текущему составу совета */
+  guideExample?: string
 }) {
   const organ = useContext(OrganContext)
   const world = useStore((s) => s.world!)
-  const [how, setHow] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const man = ruler?.id ? world.entries.find((e) => e.id === ruler.id) : undefined
   const go = man && onOpen ? () => onOpen(man.id) : undefined
+  const guide = powerGuides[kind]
+  const hasDetails = Boolean(organ?.summary || rules?.length || about)
   const list = (sections ?? []).filter(Boolean) as PowerSection[]
   const shown = list.find((s) => s.title === open)
   const stage = useRef<HTMLDivElement>(null)
@@ -149,35 +156,31 @@ export function PowerScreen({
             <small>{s.l}</small>
           </div>
         ))}
-        <button type="button" className={`vl2-btn vl2-howbtn${how ? ' on' : ''}`} aria-expanded={how} onClick={() => setHow(!how)}>
-          {how ? '✕ К картинке' : '❔ Как это работает'}
-        </button>
       </div>
 
-      {how ? (
-        <div className="vl2-how">
-          <p className="vl2-howline">{HOW[kind]}</p>
+      <PowerGuide text={guideExample ? { ...guide, example: guideExample } : guide}>
+        {hasDetails && <>
           {organ?.summary && <p>{bold(organ.summary)}</p>}
           {!!rules?.length && <ul>{rules.map((r) => <li key={r}>{bold(r)}</li>)}</ul>}
           {about}
+        </>}
+      </PowerGuide>
+
+      <div className={`vl2-stage${picked ? ' has-picked' : ''}`} ref={stage}>
+        <div className="vl2-pic">
+          {min === 0 ? picture : <Pic min={min ?? 340}>{picture}</Pic>}
+          {tap && <p className="vl2-tap"><span aria-hidden="true">☝</span> {tap}</p>}
         </div>
-      ) : (
-        <div className={`vl2-stage${picked ? ' has-picked' : ''}`} ref={stage}>
-          <div className="vl2-pic">
-            {min === 0 ? picture : <Pic min={min ?? 340}>{picture}</Pic>}
-            {tap && <p className="vl2-tap"><span aria-hidden="true">☝</span> {tap}</p>}
-          </div>
-          {picked && (
-            <aside className="vl2-picked" ref={reveal}>
-              {onUnpick && <button type="button" className="vl2-btn vl2-x" onClick={() => {
-                stage.current?.querySelector<SVGElement>('.vl-hot[aria-expanded="true"]')?.focus()
-                onUnpick()
-              }}>Закрыть сведения</button>}
-              {picked}
-            </aside>
-          )}
-        </div>
-      )}
+        {picked && (
+          <aside className="vl2-picked" ref={reveal}>
+            {onUnpick && <button type="button" className="vl2-btn vl2-x" onClick={() => {
+              stage.current?.querySelector<SVGElement>('.vl-hot[aria-expanded="true"]')?.focus()
+              onUnpick()
+            }}>Закрыть сведения</button>}
+            {picked}
+          </aside>
+        )}
+      </div>
 
       {year && <YearSlider {...year} />}
       {record && (

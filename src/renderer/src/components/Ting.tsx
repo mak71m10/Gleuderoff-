@@ -39,8 +39,8 @@ export function TingView({ data, onOpen }: { data: TingData; onOpen: (id: string
         { v: `${ev?.stones.length ?? 0} из ${data.clans.length}`, l: `камней положено в ${year} г.` },
         { v: data.need, l: 'камней хватает, чтобы вызвать конунга' }
       ]}
-      min={0}
-      tap="Нажмите на старейшину или на конунга — открыть карточку"
+      min={500}
+      tap="Линии к щиту идут от кланов, положивших камень за вызов. Портреты открывают карточки."
       picture={
         <div className="ting-stage" style={{ aspectRatio: `${W} / ${H}` }}>
           <svg viewBox={`0 0 ${W} ${H}`} className="ting-svg">
