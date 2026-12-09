@@ -12,6 +12,7 @@ import republicLore from './lore/republic.mjs'
 import southLore from './lore/south.mjs'
 import churchLore from './lore/church.mjs'
 import styriaLore from './lore/styria.mjs'
+import empireSealsLore from './lore/empire-seals.mjs'
 import mangeniumLore from './lore/mangenium.mjs'
 import exilesLore from './lore/exiles.mjs'
 import northLore from './lore/north.mjs'
@@ -128,7 +129,10 @@ const E = (id, kind, name, f = {}) => {
       ...(f.dryMeasure ? { dryMeasure: f.dryMeasure } : {}),
       ...(f.khutba ? { khutba: f.khutba } : {}),
       ...(f.stipend ? { stipend: f.stipend } : {}),
-      ...(f.consignment ? { consignment: f.consignment } : {})
+      ...(f.consignment ? { consignment: f.consignment } : {}),
+      ...(f.quietStores ? { quietStores: f.quietStores } : {}),
+      ...(f.bloodNote ? { bloodNote: f.bloodNote } : {}),
+      ...(f.seals ? { seals: f.seals } : {})
     },
     history: [],
     from: f.from ?? null,
@@ -234,6 +238,7 @@ world.entries = [...world.entries.filter((e) => !e.id.startsWith('lore-')), ...e
 world.version = 81
 states({ world, Y, reigns })
 empireLore({ E, Y, world })
+empireSealsLore({ E, Y, world })
 argusLore({ E, Y, world })
 republicLore({ E, Y, world })
 southLore({ E, Y, world })

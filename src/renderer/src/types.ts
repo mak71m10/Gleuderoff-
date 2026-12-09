@@ -8,6 +8,9 @@ import type { TideWindowsData } from './components/TideWindows'
 import type { RoadVowData } from './components/RoadVow'
 import type { ReversePrintData } from './components/ReversePrint'
 import type { AditData } from './components/Adit'
+import type { StoresData } from './components/Stores'
+import type { BloodNoteData } from './components/BloodNote'
+import type { SealsData } from './components/Seals'
 import type { PriceBookData } from './components/PriceBook'
 import type { CasketData } from './components/Casket'
 import type { WoundData } from './components/Wound'
@@ -249,6 +252,9 @@ export interface EntryFields {
   roadVow?: RoadVowData
   reversePrint?: ReversePrintData
   adit?: AditData
+  quietStores?: StoresData
+  bloodNote?: BloodNoteData
+  seals?: SealsData
   priceBook?: PriceBookData
   casket?: CasketData
   wound?: WoundData

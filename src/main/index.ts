@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
-import { migrateCountryLore, migrateZlatai, replaceCountryLore } from './countryLoreMigration'
+import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceCountryLore } from './countryLoreMigration'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1274,6 +1274,13 @@ async function migrateWorld(dir: string): Promise<void> {
     oldAreas: { 'a-550': 'Курень Красяр', 'a-551': 'Курень Дононый Кут' },
     oldPlaceNames: { 'city-krasyar-0': 'Ратуша Красяр', 'city-krasyar-1': 'Храм Красяр' },
   })
+  // v95: доработка старых стран — Империя (две печати), Аргус (смена королей), Штирия (вексель крови), Мангениум (тихие амбары).
+  if ((user.version ?? 1) < 95) {
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: 'be9b309a-e', ids: ['lore-seals', 'lore-emp-how', 'lore-council-ten'], organs: [{ id: 'lore-seals', field: 'seals' }] })
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: 'd79a323f-c', historyPrefix: 'lore-ag-reign-' })
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: '3d5277e1-a', ids: ['lore-sty-night', 'lore-sty-second-book'], prefixes: ['lore-sty-ev-'], organs: [{ id: 'lore-sty-night', field: 'bloodNote' }] })
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: 'db02c283-8', ids: ['lore-man-koessen', 'lore-man-hertz'], prefixes: ['lore-man-ev-'], organs: [{ id: 'lore-man-council', field: 'quietStores' }] })
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
