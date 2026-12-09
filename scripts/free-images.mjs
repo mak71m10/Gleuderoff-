@@ -66,6 +66,10 @@ function who(e) {
 function sdRace(e) {
   const r = String(e.base.props?.race || '')
   if (/орк/i.test(r)) return ['(orc:1.5), (green skin:1.4), (small tusks:1.3), heavy brow, ', '(elf, pointed ears:1.6), pale skin, delicate face']
+  if (/огр/i.test(r)) return ['(ogre:1.5), (huge brutish:1.3), grey-brown skin, heavy jaw, small eyes, ', '(elf, pointed ears:1.5), handsome, slender']
+  if (/гоблин/i.test(r)) return ['(goblin:1.5), (small green-skinned:1.3), large pointed ears, sharp teeth, ', 'handsome, tall']
+  if (/скугг/i.test(r)) return [(/высш/i.test(r) ? '(dark feathered wings folded like a cloak:1.4), ' : '') + '(very pale ashen skin:1.3), tall gaunt humanlike, sharp cheekbones, clawed fingers, black or silver hair, ', '(elf, pointed ears:1.4), tan skin, blond']
+  if (/тёмн.*эльф|дроу/i.test(r)) return ['(dark elf:1.4), (ash-grey skin:1.3), white hair, (pointed ears:1.2), ', 'blond, tan skin']
   if (/дварф/i.test(r)) return ['(dwarf:1.4), (stocky:1.2), broad face, ', '(elf, pointed ears:1.5), slender']
   if (/гном/i.test(r)) return ['(gnome:1.4), large nose, ', '(elf, pointed ears:1.5)']
   if (/тролл/i.test(r)) return ['(troll:1.5), (grey stone skin:1.4), long nose, ', '(elf, pointed ears:1.5), human skin']
