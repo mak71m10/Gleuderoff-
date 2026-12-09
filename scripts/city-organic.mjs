@@ -3,6 +3,7 @@
 // Подключение в scripts/lore/cities.mjs: custom:'city-organic.mjs', grow:{ type, houses, … }. Общие поля grow:
 //   houses — домов всего; outside — доля за стеной (по умолчанию 0.25–0.35 у river/road/port/cross/castle/hill: посад вдоль дорог, у каждой дороги свой вылет); axis — поворот оси u, градусы; roads — сколько дорог; seed, density,
 //   stretch (вытянутость вдоль u), block (шаг рядов, м), plaza (длина площади, м), plazaAngle, templeAngle, citadelAngle (радианы).
+//   imperialFrontage: -1 или 1 — пробная нарезка одной стороны главной улицы от ворот к рынку.
 // Типы и их поля (что смотреть на карте мира):
 //   river  — река вдоль u на одном берегу: water (ширина реки, м). road — вдоль дороги. port — морской берег (v>0 — море).
 //   cross  — перекрёсток: roads ≥3 (сколько дорог сходится) или dirs:[углы дорог, градусы в осях u/v, первая — главная];
@@ -87,6 +88,95 @@ function lineIndex(cell = 24) {
       return d
     }
   }
+}
+
+// Нарезаем пригодные отрезки фронта на наделы. Задняя часть каждого надела остаётся двором.
+function imperialFrontage(L, side) {
+  const street = L.mains.find((m) => m.gate?.main)
+  const r = street.r.slice(street.nOut), path = pathAt(r)
+  const { houses, wall, cit, plaza, market, reserved, wetDist } = L
+  const old = houses.filter((h) => h.mainSide === side)
+  const fixed = houses.filter((h) => h.mainSide !== side)
+  const roadIdx = lineIndex()
+  for (const m of [...L.mains, ...L.streets, ...L.lanes]) roadIdx.add(m.r, m.w)
+  const nearby = fixed.map(({ q }) => ({ q, center: lerp(q[0], q[2], 0.5) }))
+  const squares = [plaza, market].filter(Boolean)
+  const minWidth = 5.5, maxWidth = 9, gap = 1.4
+  const parcels = [], rejected = {}
+  const reject = (reason) => { rejected[reason] = (rejected[reason] || 0) + 1 }
+  const separated = (a, b) => a.every((p) => edgeDist(p, b) >= 0.7) && b.every((p) => edgeDist(p, a) >= 0.7)
+  const make = (x, width) => {
+    const { p, d } = path.at(x)
+    const box = (depth) => {
+      const offset = street.w / 2 + 2.45 + depth / 2
+      return rect(p[0] - d[1] * side * offset, p[1] + d[0] * side * offset, d[0], d[1], width, depth)
+    }
+    return { q: box(8.5), lot: box(13) }
+  }
+  const obstacle = ({ q, lot }) => {
+    const center = lerp(lot[0], lot[2], 0.5)
+    for (const p of [...dense(ring(lot), 1), center]) {
+      if (wetDist(p) < 3) return 'вода'
+      if (!pip(p, wall) || edgeDist(p, wall) < 6.5) return 'стена'
+      if (cit && (pip(p, cit) || edgeDist(p, cit) < 5.5)) return 'двор цитадели'
+      if (squares.some((square) => pip(p, square) || edgeDist(p, square) < 2)) return 'площадь'
+      if (roadIdx.clear(p) < 2) return 'дорога или поворот'
+    }
+    if (reserved.some((z) => sat(lot, z))) return 'ориентир'
+    for (const h of nearby) {
+      if (Math.hypot(center[0] - h.center[0], center[1] - h.center[1]) > 25) continue
+      if (sat(lot, h.q) || !separated(q, h.q)) return 'соседний дом'
+    }
+    return null
+  }
+
+  const runs = []
+  const step = 0.5
+  let start = null, end = null
+  for (let x = minWidth / 2; x <= path.len - minWidth / 2; x += step) {
+    const reason = obstacle(make(x, minWidth))
+    if (reason) {
+      reject(reason)
+      if (start !== null) runs.push([start, end])
+      start = null
+      continue
+    }
+    start ??= x - minWidth / 2
+    end = x + minWidth / 2
+  }
+  if (start !== null) runs.push([start, end])
+
+  const fits = (a, b) => !sat(a.lot, b.lot) && separated(a.q, b.q)
+  for (const [from, to] of runs) {
+    const length = to - from
+    const count = Math.floor((length + gap) / (minWidth + gap))
+    // У границы или изгиба пробуем более узкие фасады и сдвиг всего ряда по наделам.
+    for (let n = count; n >= 1; n--) {
+      const width = Math.min(maxWidth, (length - (n - 1) * gap) / n)
+      let accepted = false
+      for (const w of [width, minWidth]) {
+        const slack = length - n * w - (n - 1) * gap
+        for (const offset of [slack / 2, 0, slack]) {
+          const row = Array.from({ length: n }, (_, i) => make(from + offset + w / 2 + i * (w + gap), w))
+          const reason = row.map(obstacle).find(Boolean)
+          if (reason) { reject(reason); continue }
+          if (!row.every((a, i) => [...parcels, ...row.slice(0, i)].every((b) => fits(a, b)))) {
+            reject('стык наделов на повороте')
+            continue
+          }
+          parcels.push(...row)
+          accepted = true
+          break
+        }
+        if (accepted) break
+      }
+      if (accepted) break
+    }
+  }
+  if (!parcels.length || parcels.length < old.length) return
+  L.houses = [...fixed, ...parcels.map(({ q }) => ({ q, out: false }))]
+  L.frontage = { side, road: L.mains.indexOf(street), gate: street.nOut, start: fixed.length, count: parcels.length, rejected }
+  L.log.push(`имперский ряд: ${old.length} → ${parcels.length} домов`)
 }
 
 function build(c, hint, dens) {
@@ -476,7 +566,7 @@ function build(c, hint, dens) {
         const fw = between(5.5, 9), dp = between(7, 11.5), back = w / 2 + 0.8 + between(0, 1.2) + extra
         const { p, d } = Pth.at(x + fw / 2)
         const nx = -d[1] * s, ny = d[0] * s
-        cand.push({ q: rect(p[0] + nx * (back + dp / 2), p[1] + ny * (back + dp / 2), d[0], d[1], fw, dp), at: p })
+        cand.push({ q: rect(p[0] + nx * (back + dp / 2), p[1] + ny * (back + dp / 2), d[0], d[1], fw, dp), at: p, side: s })
         x += fw + (rand() < 0.1 ? between(3, 7) : between(1.1, 1.8))
       }
     }
@@ -517,7 +607,11 @@ function build(c, hint, dens) {
       }
     }
   }
-  for (const m of [...(noMainHouses ? [] : mains), ...streets.filter((m) => !m.noHouse), ...(noPlazaHouses ? [] : [{ r: ring(plaza), w: 0 }])]) for (const h of frontage(m.r, m.w, 0, m.sides)) if (okIn(h.q)) put(h.q, false)
+  for (const m of [...(noMainHouses ? [] : mains), ...streets.filter((m) => !m.noHouse), ...(noPlazaHouses ? [] : [{ r: ring(plaza), w: 0 }])]) for (const h of frontage(m.r, m.w, 0, m.sides)) {
+    if (!okIn(h.q)) continue
+    put(h.q, false)
+    if (m.gate?.main && G.imperialFrontage === h.side) houses.at(-1).mainSide = h.side
+  }
   // второй ряд в глубине квартала (дворовые дома; проход к ним — по щелям между домами первого ряда)
   for (const extra of LAY === 'fishing' ? [13.5, 27] : [13.5]) if (houses.length < Nin && LAY !== 'glade') for (const m of [...(noMainHouses ? [] : mains), ...streets.filter((m) => !m.noHouse)]) for (const h of frontage(m.r, m.w, extra, m.sides)) if (houses.length < Nin * 1.05 && okIn(h.q)) put(h.q, false)
   // лишние дома внутри: чаще убираем у стены — там сады
@@ -763,7 +857,7 @@ function build(c, hint, dens) {
     }
   }
 
-  return { R, el, ww, wall, open, noWall, market, cit, plaza, mains, streets, lanes, houses: live, spots, anchors, prisms, fields, greens, districts, rivers, water, planks, bridges, ce, log, inCount, outN, Nin, Nout, minD }
+  return { R, el, ww, wall, open, noWall, market, cit, plaza, mains, streets, lanes, houses: live, spots, anchors, prisms, fields, greens, districts, rivers, water, planks, bridges, ce, log, inCount, outN, Nin, Nout, minD, reserved, wetDist }
 }
 
 export default function organic(c) {
@@ -818,6 +912,7 @@ export default function organic(c) {
   }
   const center = L.spots.find((s) => s.lm.rule === 'center')
   if (center) { const d = Math.hypot(center.c[0] - L.ce[0], center.c[1] - L.ce[1]); if (d > 18) L.log.push(`«${center.lm.name}» в ${d.toFixed(0)} м от середины`) }
+  if (G.imperialFrontage === -1 || G.imperialFrontage === 1) imperialFrontage(L, G.imperialFrontage)
 
   // поворот на axis (градусы, y вниз) и flip в GeoJSON (y вверх)
   const a = ((G.axis ?? 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a)
@@ -835,7 +930,7 @@ export default function organic(c) {
   return {
     type: 'FeatureCollection',
     features: [
-      { type: 'Feature', id: 'values', ...(c.provId != null ? { provId: c.provId } : {}), roadWidth: 5, towerRadius: 7, wallThickness: 8, riverWidth: L.ww || 18, generator: 'gleuderoff-organic' },
+      { type: 'Feature', id: 'values', ...(c.provId != null ? { provId: c.provId } : {}), roadWidth: 5, towerRadius: 7, wallThickness: 8, riverWidth: L.ww || 18, generator: 'gleuderoff-organic', ...(L.frontage ? { frontage: L.frontage } : {}) },
       { type: 'Polygon', id: 'earth', coordinates: [ring(T([[-E, -E], [E, -E], [E, E], [-E, E]]))] },
       { type: 'GeometryCollection', id: 'roads', geometries: lines([...L.mains, ...L.lanes, ...L.streets]) },
       { type: 'GeometryCollection', id: 'walls', geometries: (L.open ? [L.cit] : L.noWall ? [L.cit] : [L.wall, L.cit]).filter(Boolean).map((w, i) => ({ type: 'Polygon', width: i || L.open ? 6 : 8, coordinates: [ring(T(w))] })) },
