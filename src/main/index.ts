@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
-import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceCountryLore } from './countryLoreMigration'
+import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCountry, replaceCountryLore } from './countryLoreMigration'
 import { migrateOldPolish } from './oldPolishMigration'
 import type { WorldData } from '../renderer/src/types'
 
@@ -1303,6 +1303,27 @@ async function migrateWorld(dir: string): Promise<void> {
     { stateId: 'c65b1039-5', prefix: 'at', authority: 'teeth', organ: 'palata' },
   ] as Parameters<typeof migrateCountryLore>[2][]) {
     if ((user.version ?? 1) < 97) migrateCountryLore(user as WorldData, def as WorldData, clan)
+  }
+  // v98: Углук (Большая Миска), Княжества Гротта (три запора), Офир (двадцать парусов) — страны по концептам автора. v96 и v97 — другие сессии.
+  if ((user.version ?? 1) < 98) {
+    for (const stub of ['91b342d4-5', 'a2fe6381-f']) {
+      const st = user.states?.find((s: Json) => s.id === stub)
+      // заглушки из старого мира не должны заслонять новое описание
+      if (st && ['Государство огров и троллей в центре Златайских земель; постоянно враждует со златайцами. Боги Углука — пятеро, верховный — Гурб-Гаш, пятый — Бурдяк.', 'Бывшая часть Империи.'].includes(st.base.description)) st.base.description = ''
+    }
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '91b342d4-5', prefix: 'ug', authority: 'bowl', organ: 'bowl',
+      renamed: [[3497, 'Таргург-Ухт'], [3484, 'Моруз-Тар'], [3529, 'Дрогагнак'], [3541, 'Грош-Ухт']], areas: [['a-516', 'Стоянка Таргург-Ухт']],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '114cbdfb-d', prefix: 'gr', authority: 'locks', organ: 'locks',
+      renamed: [[3431, 'Вугуз-Тар'], [3383, 'Дрогукнак'], [3395, 'Таргар-Гаш'], [3400, 'Болошмар'], [3406, 'Хрул-Гор'], [3422, 'Шагукнак'], [3439, 'Таргулнак'], [3455, 'Урзаг-Зок'], [3475, 'Кхарул-Зок'], [3478, 'Каргош-Гаш'], [3488, 'Гашук-Гаш'], [3491, 'Урзук-Гор'], [3516, 'Каргург-Тар'], [3528, 'Храг-Гор'], [3304, 'Шагулмар'], [3358, 'Ругхуз-Ухт'], [3370, 'Угрош-Зок'], [3384, 'Каргург-Гаш'], [3548, 'Дрогар-Гаш'], [3553, 'Храгмар'], [3557, 'Гашаг-Тар'], [3606, 'Таргузмар'], [3539, 'Гашар-Ухт'], [3567, 'Таргул'], [3602, 'Ругхаг-Зок'], [3610, 'Ругхул-Рук']],
+      areas: [['a-488', 'Стоянка Вугуз-Тар'], ['a-489', 'Стоянка Каргург-Гаш'], ['a-491', 'Стоянка Гашаг-Тар'], ['a-490', 'Стоянка Таргул']],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: 'a2fe6381-f', prefix: 'of', authority: 'sails', organ: 'sails',
+      renamed: [[3053, 'Кассарир'], [3236, 'Эль-Лифур'], [3169, 'Касзирур'], [3229, 'Хаззирия']], areas: [['a-467', 'Вилайет Кассарир']],
+    })
   }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет

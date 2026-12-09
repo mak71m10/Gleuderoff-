@@ -122,6 +122,15 @@ export const EMBLEMS: Record<string, { label: string; draw: (fg: string, bg: str
   },
   cross: { label: 'Крест', draw: (fg) => <path fill={fg} d="M42 10h16v28h28v16H58v36H42V54H14V38h28z" /> },
   key: { label: 'Ключ', draw: (fg, bg) => <g><circle cx="50" cy="26" r="16" fill={fg} /><circle cx="50" cy="26" r="7" fill={bg} /><path fill={fg} d="M45 40h10v50H45zM55 70h12v7H55zM55 82h8v7h-8z" /></g> },
+  handprint: {
+    label: 'Отпечаток руки',
+    draw: (fg) => (
+      <g fill={fg}>
+        <path d="M36 92c-10-8-14-20-14-30V44c0-4 6-4 6 0v14h3V24c0-4 6-4 6 0v28h3V16c0-5 6-5 6 0v36h3V22c0-4 6-4 6 0v32h3V34c0-4 6-4 6 0v32c0 12-4 22-12 26z" />
+        <path d="M22 56c-6-4-10-10-8-14 2-3 6-1 9 3z" />
+      </g>
+    )
+  },
   anchor: {
     label: 'Якорь',
     draw: (fg) => (

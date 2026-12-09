@@ -28,7 +28,7 @@ function syncMilitary(installed?: StateMilitary, shipped?: StateMilitary): void 
 interface CountryLore {
   stateId: string
   prefix: string
-  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy' | 'witness' | 'blade' | 'cauldrons' | 'gates' | 'flotsam' | 'tourney' | 'ageRanks' | 'teeth' | 'councilFire' | 'covenant' | 'borderGrants' | 'benches' | 'oathStones'
+  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy' | 'witness' | 'blade' | 'cauldrons' | 'bowl' | 'locks' | 'sails' | 'gates' | 'flotsam' | 'tourney' | 'ageRanks' | 'teeth' | 'councilFire' | 'covenant' | 'borderGrants' | 'benches' | 'oathStones'
   organ: string
   /** прежние названия: переименование доходит, только если автор не менял их сам */
   oldNames?: Record<number, string>
@@ -239,5 +239,42 @@ export function polishOldCountry(installed: WorldData, shipped: WorldData, confi
     const have = new Set(target.history.map((row) => row.id))
     const rows = source.history.filter((row) => row.id.startsWith(config.historyPrefix!) && !have.has(row.id))
     target.history = [...target.history, ...structuredClone(rows)].sort((a, b) => a.date - b.date)
+  }
+}
+
+/**
+ * v98: страны по концептам автора (Углук, Гротта, Офир). В мире до этого лежали почти пустые заготовки: лор страны заменяется
+ * целиком, прежние названия поселений и округов — только там, где игрок не переименовывал сам; казна, состав войск и приказы остаются.
+ */
+export function replaceConceptCountry(installed: WorldData, shipped: WorldData, config: CountryLore & {
+  /** [провинция, прежнее название] */
+  renamed: [number, string][]
+  /** [округ, прежнее название] */
+  areas: [string, string][]
+}): void {
+  const authorityId = 'lore-' + config.prefix + '-' + config.organ
+  if (!shipped.entries.some((entry) => entry.id === authorityId)) return
+  replaceCountryLore(installed, shipped, config)
+  for (const [id, old] of config.renamed) {
+    const province = installed.provinces?.find((row) => row.id === id)
+    const fresh = shipped.provinces?.find((row) => row.id === id)
+    if (!province || !fresh || province.name !== old) continue
+    province.name = fresh.name
+    if (province.settlement && fresh.settlement) province.settlement.type = fresh.settlement.type
+    const map = installed.maps.find((row) => row.id === province.cityMapId)
+    if (map && map.name.startsWith(old)) map.name = map.name.replace(old, fresh.name)
+  }
+  for (const [id, old] of config.areas) {
+    const area = installed.adminRegions?.find((row) => row.id === id)
+    const fresh = shipped.adminRegions?.find((row) => row.id === id)
+    if (area && fresh && area.name === old) area.name = fresh.name
+  }
+  // флот: по канону у Офира около двадцати судов
+  const target = installed.states.find((state) => state.id === config.stateId)
+  const source = shipped.states.find((state) => state.id === config.stateId)
+  if (target && source && !target.base.dynastyId) target.base.dynastyId = source.base.dynastyId
+  for (const squadron of target?.base.military?.navy?.squadrons ?? []) {
+    const next = source?.base.military?.navy?.squadrons?.find((row) => row.id === squadron.id)
+    if (next && squadron.count < next.count) squadron.count = next.count
   }
 }
