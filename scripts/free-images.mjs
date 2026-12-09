@@ -23,7 +23,7 @@ const dry = process.argv.includes('--dry')
 const local = process.argv.includes('--local')
 const [pi, pn] = arg('--part', '0/1').split('/').map(Number)
 const sd = local && !dry ? await import('./sd.mjs') : null
-const SD_NEG = '(photograph, dslr, bokeh:1.3), (asian, east asian:1.4), epicanthic fold, monolid eyes, (beanie, knit hat, cowboy hat, wide brim hat, eyeglasses, hoodie, sweater, modern clothing:1.3), full body, legs, (cleavage, shirtless, nude, nsfw:1.4), text, letters, watermark, signature, frame border, picture frame, blurry, lowres, deformed, extra fingers, extra limbs, cartoon, anime, 3d render'
+const SD_NEG = '(nude, topless, bare chest, breasts, nipples, cleavage:1.7), (photograph, dslr, bokeh:1.3), (asian, east asian:1.4), epicanthic fold, monolid eyes, (beanie, knit hat, cowboy hat, wide brim hat, eyeglasses, hoodie, sweater, modern clothing:1.3), full body, legs, (cleavage, shirtless, nude, nsfw:1.4), text, letters, watermark, signature, frame border, picture frame, blurry, lowres, deformed, extra fingers, extra limbs, cartoon, anime, 3d render'
 const H = { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }
 
 const w = JSON.parse(fs.readFileSync('resources/default-world/world.json', 'utf8'))
@@ -62,6 +62,17 @@ function who(e) {
   if (/человек|норд|^$/i.test(r)) return `A human ${sex}, Northern European face, normal rounded human ears.`
   return `A ${sex}.`
 }
+// своя видеокарта (SD-турбо, cfg 1.8) почти не слышит фразу о расе — добавляем веса и запреты
+function sdRace(e) {
+  const r = String(e.base.props?.race || '')
+  if (/орк/i.test(r)) return ['(orc:1.5), (green skin:1.4), (small tusks:1.3), heavy brow, ', '(elf, pointed ears:1.6), pale skin, delicate face']
+  if (/дварф/i.test(r)) return ['(dwarf:1.4), (stocky:1.2), broad face, ', '(elf, pointed ears:1.5), slender']
+  if (/гном/i.test(r)) return ['(gnome:1.4), large nose, ', '(elf, pointed ears:1.5)']
+  if (/тролл/i.test(r)) return ['(troll:1.5), (grey stone skin:1.4), long nose, ', '(elf, pointed ears:1.5), human skin']
+  if (/златай|златаец/i.test(r)) return ['(golden blonde hair:1.4), (amber eyes:1.2), fair skin, ', '(black hair, dark hair:1.4), (elf, pointed ears:1.5)']
+  if (/эльф|elf/i.test(r)) return ['(elf, pointed ears:1.3), ', '']
+  return ['(blond or light brown hair:1.1), ', '(elf, pointed ears:1.4)']
+}
 async function prompt(e) {
   const b = e.base, p = b.props || {}
   const facts = [`Name: ${b.name}`, b.title && `Title: ${b.title}`, b.summary && `Summary: ${b.summary}`, Object.entries(p).map(([k, v]) => `${k}: ${v}`).join('; '), (b.tags || []).length && `Country/tags: ${b.tags.join(', ')}`].filter(Boolean).join('\n')
@@ -88,9 +99,10 @@ for (const [n, e] of todo.entries()) {
     const p = await prompt(e)
     if (dry) { console.log(e.id, '|', p); continue }
     if (sd) {
-      const human = /^A human/.test(p)
+      const ch = e.kind === 'character'
+      const [rp, rn] = ch ? sdRace(e) : ['', '']
       const seed = [...e.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1e9
-      const req = { prompt: (e.kind === 'character' ? 'oil painting, old master, head and shoulders portrait, face in focus, ' : 'oil painting, old master, ') + p.replace(NEG, ''), negative: human ? `${SD_NEG}, (elf ears, pointed ears:1.4)` : SD_NEG, width: 448, height: 560, steps: 7, cfg: 1.8, seed }
+      const req = { prompt: (ch ? 'oil painting, old master, head and shoulders portrait, face in focus, (fully clothed, high collar, layered medieval clothes:1.4), ' + rp : 'oil painting, old master, ') + p.replace(NEG, ''), negative: rn ? `${SD_NEG}, ${rn}` : SD_NEG, width: 448, height: 560, steps: 7, cfg: 1.8, seed }
       let png
       // sd-server иногда падает (fetch failed) — перезапускаем и повторяем один раз
       try { png = await sd.txt2img(req) } catch (err) { console.log('   sd-server упал, перезапуск:', err.message); sd.stopSd(); await new Promise((r) => setTimeout(r, 5000)); await sd.startSd(); png = await sd.txt2img(req) }
