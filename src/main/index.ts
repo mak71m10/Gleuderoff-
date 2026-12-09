@@ -5,6 +5,7 @@ import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
 import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceCountryLore } from './countryLoreMigration'
+import { migrateOldPolish } from './oldPolishMigration'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1281,6 +1282,8 @@ async function migrateWorld(dir: string): Promise<void> {
     polishOldCountry(user as WorldData, def as WorldData, { stateId: '3d5277e1-a', ids: ['lore-sty-night', 'lore-sty-second-book'], prefixes: ['lore-sty-ev-'], organs: [{ id: 'lore-sty-night', field: 'bloodNote' }] })
     polishOldCountry(user as WorldData, def as WorldData, { stateId: 'db02c283-8', ids: ['lore-man-koessen', 'lore-man-hertz'], prefixes: ['lore-man-ev-'], organs: [{ id: 'lore-man-council', field: 'quietStores' }] })
   }
+  // v95: законы и тайны старых стран (Республика, юг, Святая церковь, архиепархии); Святцы приходят общим слиянием записей
+  if ((user.version ?? 1) < 95) migrateOldPolish(user as WorldData, def as WorldData)
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
