@@ -88,7 +88,7 @@ export function pass() {
     journal(m.id, `${from} не в сети — передано ${sub}`)
     actions.push(`${m.id}: ${from} → ${sub} (${m.тема})`)
   }
-  try { refill(mail, who, actions); refill(mail, who, actions, 'GeminiAPI', 6) } catch (e) { actions.push('запас: ' + e.message) }
+  try { refill(mail, who, actions); refill(mail, who, actions, 'GeminiAPI', 6); refill(mail, who, actions, 'OpenRouter', 3) } catch (e) { actions.push('запас: ' + e.message) }
   const report = {
     время: new Date().toISOString(),
     работники: Object.fromEntries(Object.entries(who).map(([k, v]) => [k, { вСети: v.online, почему: v.why, роль: v.role, очередь: queue(k), занят: v.busy, делаю: v.doing }])),

@@ -29,6 +29,14 @@
       "замена": [
         "FreeLLM"
       ]
+    },
+    "OpenRouter": {
+      "роль": "сверки (OpenRouter, Nemotron Ultra 550B бесплатно; ~50 запросов в сутки)",
+      "процесс": "deepseek.mjs openrouter",
+      "замена": [
+        "GeminiAPI",
+        "FreeLLM"
+      ]
     }
   }
 }

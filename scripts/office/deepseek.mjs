@@ -12,7 +12,7 @@ const CLOUD = {
   gemini: { name: 'GeminiAPI', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: 'GEMINI_API_KEY', model: 'gemini-3.5-flash' },
   // FreeLLMAPI — программа автора (порт 31415): сама раздаёт бесплатные модели разных сервисов по одному ключу
   freellm: { name: 'FreeLLM', url: 'http://127.0.0.1:31415/v1/chat/completions', key: 'FREELLMAPI_KEY', model: 'auto' },
-  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'openrouter/free' },
+  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
 }
 const args = process.argv.slice(2)
 const local = args[0] === 'qwen'
