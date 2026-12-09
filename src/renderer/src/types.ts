@@ -13,6 +13,9 @@ import type { BloodNoteData } from './components/BloodNote'
 import type { SealsData } from './components/Seals'
 import type { PriceBookData } from './components/PriceBook'
 import type { CasketData } from './components/Casket'
+import type { BowlData } from './components/Bowl'
+import type { LocksData } from './components/Locks'
+import type { SailsData } from './components/Sails'
 import type { WoundData } from './components/Wound'
 import type { ChartersData } from './components/Charters'
 import type { MercyData } from './components/Mercy'
@@ -258,6 +261,9 @@ export interface EntryFields {
   seals?: SealsData
   priceBook?: PriceBookData
   casket?: CasketData
+  bowl?: BowlData
+  locks?: LocksData
+  sails?: SailsData
   wound?: WoundData
   charters?: ChartersData
   mercy?: MercyData
