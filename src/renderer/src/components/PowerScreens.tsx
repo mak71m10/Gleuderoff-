@@ -41,7 +41,7 @@ import { RoadView } from './Road'
 import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'councilFire', 'covenant', 'borderGrants', 'benches', 'oathStones'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'gates', 'flotsam', 'tourney', 'ageRanks', 'teeth', 'councilFire', 'covenant', 'borderGrants', 'benches', 'oathStones'] as const
 import { VeilsView } from './Veils'
 import { SkyView } from './Sky'
 import { ThreadsView } from './Threads'
@@ -73,6 +73,11 @@ import { BorderGrantsView } from './BorderGrants'
 import { BenchesView } from './Benches'
 import { OathStonesView } from './OathStones'
 import { FeastsView } from './Feasts'
+import { GatesView } from './Gates'
+import { FlotsamView } from './Flotsam'
+import { TourneyView } from './Tourney'
+import { AgeRanksView } from './AgeRanks'
+import { TeethView } from './Teeth'
 
 
 /** есть ли у организации свой экран-механика власти */
@@ -152,6 +157,11 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.borderGrants && <BorderGrantsView data={f.borderGrants} onOpen={onOpen} />}
       {f.benches && <BenchesView data={f.benches} onOpen={onOpen} />}
       {f.oathStones && <OathStonesView data={f.oathStones} onOpen={onOpen} />}
+      {f.gates && <GatesView data={f.gates} onOpen={onOpen} />}
+      {f.flotsam && <FlotsamView data={f.flotsam} onOpen={onOpen} />}
+      {f.tourney && <TourneyView data={f.tourney} onOpen={onOpen} />}
+      {f.ageRanks && <AgeRanksView data={f.ageRanks} onOpen={onOpen} />}
+      {f.teeth && <TeethView data={f.teeth} onOpen={onOpen} />}
       {f.consignment && <ConsignmentView data={f.consignment} onOpen={onOpen} />}
     </OrganContext.Provider>
   )

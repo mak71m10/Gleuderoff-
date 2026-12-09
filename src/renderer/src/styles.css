@@ -3542,3 +3542,8 @@ button.pw-chip:hover { background: var(--panel-2); }
 .fs { --acc: #e8d9a0; }
 .ln { --acc: #e0573c; }
 .gt { --acc: #d98a45; }
+.orb-nz { --acc: #d9b84a; }
+.orb-kz { --acc: #6aa0d0; }
+.orb-ar { --acc: #d0584c; }
+.orb-mo { --acc: #c9964a; }
+.orb-at { --acc: #e0c060; }

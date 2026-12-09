@@ -25,6 +25,11 @@ import type { CovenantData } from './components/Covenant'
 import type { BorderGrantsData } from './components/BorderGrants'
 import type { BenchesData } from './components/Benches'
 import type { OathStonesData } from './components/OathStones'
+import type { GatesData } from './components/Gates'
+import type { FlotsamData } from './components/Flotsam'
+import type { TourneyData } from './components/Tourney'
+import type { AgeRanksData } from './components/AgeRanks'
+import type { TeethData } from './components/Teeth'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -275,6 +280,11 @@ export interface EntryFields {
   borderGrants?: BorderGrantsData
   benches?: BenchesData
   oathStones?: OathStonesData
+  gates?: GatesData
+  flotsam?: FlotsamData
+  tourney?: TourneyData
+  ageRanks?: AgeRanksData
+  teeth?: TeethData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {
