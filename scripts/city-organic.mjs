@@ -229,6 +229,7 @@ function build(c, hint, dens) {
     gates = [{ a: 0, main: true }, { a: Math.PI + between(-0.15, 0.15) }]
     if (nR >= 3) gates.push({ a: -Math.PI / 2 + 0.5 + between(-0.1, 0.1) })
     if (type !== 'road' || nR >= 4) gates.push({ a: Math.PI / 2 + 0.22 + between(-0.08, 0.08), water: type !== 'road' })
+    if (G.paradeFort) gates[1].a = type === 'port' ? -2 : 1.18
   } else if (type === 'cross') {
     const n = Math.max(3, G.dirs?.length ?? nR)
     gates = (G.dirs ? G.dirs.map((d) => (d * Math.PI) / 180) : Array.from({ length: n }, (_, i) => (i ? (i * 2 * Math.PI) / n + between(-0.25, 0.25) : 0))).map((a, i) => ({ a, main: i === 0 }))
@@ -249,14 +250,14 @@ function build(c, hint, dens) {
 
   // ---- особые места: размеры по 3D-памятникам ----
   const ts = townScale(N + 4)
-  const lms = (c.landmarks || []).filter(([, , rule]) => rule !== 'plaza2').map(([name, , rule]) => {
+  const lms = (c.landmarks || []).filter(([, , rule]) => rule !== 'plaza2' && rule !== 'parade').map(([name, , rule]) => {
     const kind = monumentKind(name, N)
     const [L, W] = kind ? MON_SIZE[kind].map((x) => x * ts) : rule === 'temple' ? [28 * ts + 6, 15 * ts + 3] : [17, 12]
     return { name, rule: rule || 'center', kind, L, W }
   })
 
   // ---- цитадель: своё кольцо у края, ворота смотрят в центр ----
-  let cit = null, citGate = null, cc = null, ga = 0
+  let cit = null, citGate = null, cc = null, ga = 0, parade = null
   // святыня: монастырь со своей стеной в стороне от села, храм — внутри
   // замок: кастра или замок из лора и есть цитадель (а не второй форт где-то в городе)
   const keepRe = /кастра|замок|цитадел|крепост|кастелян/i
@@ -269,6 +270,14 @@ function build(c, hint, dens) {
     let rC = type === 'shrine' ? rWall(tc) + rc + (G.shrineGap ?? 45) : Math.max(rWall(tc) - rc - (type === 'castle' ? 22 : 14), rc * 0.3)
     const buildCit = (rad) => {
       const c0 = polar(rad, tc), g0 = Math.atan2(-c0[1], -c0[0])
+      if (G.paradeFort) {
+        const [u, v] = polar(1, g0)
+        const wide = lm.L / 2 + 11, front = lm.W / 2 + 33, back = lm.W / 2 + 10
+        const point = (a, b) => [c0[0] + a * u - b * v, c0[1] + a * v + b * u]
+        const pts = [point(front, -13), point(front, -wide), point(-back, -wide),
+          point(-back, wide), point(front, wide), point(front, 13)]
+        return { c0, g0, pts, gate: point(front, 0), parade: rect(...point(front - 14, 0), u, v, 21, 2 * wide - 15) }
+      }
       const dc = 13 / rc, pts = [], n = 14
       for (let i = 0; i <= n; i++) { const a = g0 + dc + (i / n) * (2 * Math.PI - 2 * dc); pts.push(polar(rc * (i === 0 || i === n ? 1 : 1 + 0.04 * Math.sin(i * 2.3 + ph[0])), a).map((v, k) => v + c0[k])) }
       return { c0, g0, pts, gate: lerp(pts[0], pts[n], 0.5) }
@@ -277,12 +286,12 @@ function build(c, hint, dens) {
     // внешняя стена ломаная (хорды провисают внутрь) — сдвигаем цитадель к центру, если стена режет её кольцо
     if (!open && !noWall) {
       const minGap = type === 'castle' ? 12 : 6
-      while (rC > rc * 0.3 && !cur.pts.every((p) => pip(p, wall) && edgeDist(p, wall) >= minGap)) {
+      while (rC > rc * 0.3 && !cur.pts.every((p) => pip(p, wall) && edgeDist(p, wall) >= minGap && (!G.paradeFort || wetDist(p) >= 5))) {
         rC = Math.max(rc * 0.3, rC - 4)
         cur = buildCit(rC)
       }
     }
-    cc = cur.c0; ga = cur.g0; cit = cur.pts; citGate = cur.gate
+    cc = cur.c0; ga = cur.g0; cit = cur.pts; citGate = cur.gate; parade = cur.parade ?? null
   }
 
   // ---- площадь: на полпути от центра к главным воротам, с выемкой под ратушу ----
@@ -351,16 +360,17 @@ function build(c, hint, dens) {
     // r: от дальнего конца к воротам и внутрь
     const rr = [...outer.slice().reverse(), ...keepOff(dense(inner, 10)).slice(1)]
     void r
-    mains.push({ r: rr, w: g.main ? 8 : 7, gate: g, nOut: outer.length - 1 })
+    mains.push({ r: rr, w: G.mainWidth ?? (g.main ? 8 : 7), gate: g, nOut: outer.length - 1 })
   }
-  const toO = wobble(plazaIn, O, 2)
+  const toO = wobble(plazaIn, O, 2), squareRoadWidth = G.mainWidth ?? 7
   if (cit) {
     const outG = [citGate[0] + Math.cos(ga) * 8, citGate[1] + Math.sin(ga) * 8]
     const into = [citGate[0] + Math.cos(ga + Math.PI) * 13, citGate[1] + Math.sin(ga + Math.PI) * 13]
     // ворота замка: входим строго по нормали через середину пролёта, чтобы не задевать угловые башни (П5)
-    if (Math.hypot(citGate[0] - O[0], citGate[1] - O[1]) < 18) mains.push({ r: [...toO, ...dense([O, outG], 10).slice(1), citGate, into], w: 7 })
+    if (G.paradeFort) mains.push({ r: toO, w: 7 }, { r: dense([O, into], 8), w: 8 })
+    else if (Math.hypot(citGate[0] - O[0], citGate[1] - O[1]) < 18) mains.push({ r: [...toO, ...dense([O, outG], 10).slice(1), citGate, into], w: 7 })
     else mains.push({ r: toO, w: 7 }, { r: [...dense([O, outG], 10), citGate, into], w: 6 })
-  } else mains.push({ r: toO, w: 7 })
+  } else mains.push({ r: toO, w: squareRoadWidth })
   if (type === 'port') {
     const u0 = -R * 1.5, u1 = R * 1.5, q = []
     for (let u = u0; u <= u1; u += 10) q.push([u, quayV(u)])
@@ -488,11 +498,11 @@ function build(c, hint, dens) {
       const a = a0c + (i / K) * 2 * Math.PI + between(-0.25, 0.25), st = [pc[0] + r0 * Math.cos(a), pc[1] + r0 * Math.sin(a)], L = between(34, 58), b = a + between(-0.5, 0.5)
       const en = [st[0] + L * Math.cos(b), st[1] + L * Math.sin(b)], r = wobble(st, en, between(4, 8), 7)
       lanes0.push(r)
-      for (const run of clipRuns(r, streetOk)) streets.push({ r: run, w: 4 })
+      for (const run of clipRuns(r, streetOk)) streets.push({ r: run, w: G.localWidth ?? 4 })
     }
     for (let i = 0; i < K; i++) if (rand() < 0.7) {
       const A = lanes0[i], B = lanes0[(i + 1) % K], pa1 = A[Math.floor(A.length * between(0.55, 0.75))], pb1 = B[Math.floor(B.length * between(0.55, 0.75))]
-      for (const run of clipRuns(wobble(pa1, pb1, between(3, 7), 7), streetOk)) streets.push({ r: run, w: 3.8 })
+      for (const run of clipRuns(wobble(pa1, pb1, between(3, 7), 7), streetOk)) streets.push({ r: run, w: G.localWidth ?? 3.8 })
     }
   }
   if (LAY === 'farmsteads') {
@@ -540,11 +550,11 @@ function build(c, hint, dens) {
   for (let k = 0; k < rowAt.length; k++) {
     const row = []
     for (let u = -rMax; u <= rMax; u += 6) row.push([u, rowAt[k](u)])
-    for (const run of clipRuns(row, streetOk)) streets.push({ r: run, w: 5 })
+    for (const run of clipRuns(row, streetOk)) streets.push({ r: run, w: G.localWidth ?? 5 })
     if (k + 1 < rowAt.length)
       for (let u = -rMax + between(0, 50); u < rMax; u += between(46, 72)) {
         const u2 = u + between(-6, 6)
-        for (const run of clipRuns(dense([[u, rowAt[k](u)], [u2, rowAt[k + 1](u2)]], 6), streetOk)) streets.push({ r: run, w: 5 })
+        for (const run of clipRuns(dense([[u, rowAt[k](u)], [u2, rowAt[k + 1](u2)]], 6), streetOk)) streets.push({ r: run, w: G.localWidth ?? 5 })
       }
   }
 
@@ -709,7 +719,7 @@ function build(c, hint, dens) {
     }
   }
   // особое здание (дворец, длинный дом) уже стоит в середине цитадели — оно и есть донжон, вокруг него тоже кольцо служб
-  const midSpot = cit && type !== 'castle' && type !== 'shrine' && !keepQ ? spots.find((s) => Math.hypot(s.c[0] - cc[0], s.c[1] - cc[1]) < 6) : null
+  const midSpot = cit && !parade && type !== 'castle' && type !== 'shrine' && !keepQ ? spots.find((s) => Math.hypot(s.c[0] - cc[0], s.c[1] - cc[1]) < 6) : null
   const midZone = midSpot ? rect(midSpot.c[0], midSpot.c[1], midSpot.u[0], midSpot.u[1], midSpot.L + 4, midSpot.W + 4) : null
   if ((type === 'castle' || keepQ || midSpot) && cit) {
     const rcm = cit.reduce((t, q) => t + Math.hypot(q[0] - cc[0], q[1] - cc[1]), 0) / cit.length
@@ -729,7 +739,7 @@ function build(c, hint, dens) {
     }
   }
   // углы и середины рёбер дома не должны заходить на дорогу (запас 0.9 м под сетку city-check)
-  const onRoad = (h) => [lerp(h.q[0], h.q[2], 0.5), ...samples(h.q, 3)].some((p) => roadIdx.clear(p) < (h.ring ? 1.3 : 1.65) || wetDist(p) < 1.6 || pip(p, plaza) || edgeDist(p, plaza) < 1.6 || (market && (pip(p, market) || edgeDist(p, market) < 1.6)) || (cit && !h.ring && (pip(p, cit) || edgeDist(p, cit) < 4.5)) || (!open && !noWall && edgeDist(p, wall) < 4.5) || (sea && p[1] > shoreV(p[0]) - 6.5))
+  const onRoad = (h) => [lerp(h.q[0], h.q[2], 0.5), ...samples(h.q, 3)].some((p) => roadIdx.clear(p) < (h.ring ? 1.3 : G.roadClearance ?? 1.65) || wetDist(p) < 1.6 || pip(p, plaza) || edgeDist(p, plaza) < 1.6 || (market && (pip(p, market) || edgeDist(p, market) < 1.6)) || (cit && !h.ring && (pip(p, cit) || edgeDist(p, cit) < 4.5)) || (!open && !noWall && edgeDist(p, wall) < 4.5) || (sea && p[1] > shoreV(p[0]) - 6.5))
   let live = houses.filter((h) => h && !onRoad(h))
   // П7: дом ставится по касательной «своей» улицы, а у стыков и проулков ближе бывает другая — доворачиваем к ближайшей
   {
@@ -823,7 +833,10 @@ function build(c, hint, dens) {
   const nd = Math.max(1, (c.districts || []).length || 4), a0 = between(0, 2 * Math.PI), districts = []
   for (let i = 0; i < nd; i++) {
     const s0 = a0 + (i / nd) * 2 * Math.PI, s1 = a0 + ((i + 1) / nd) * 2 * Math.PI, pts = [O]
-    for (let k = 0; k <= 8; k++) pts.push(polar(R * 6, s0 + ((s1 - s0) * k) / 8))
+    for (let k = 0; k <= 8; k++) {
+      const a = s0 + ((s1 - s0) * k) / 8
+      pts.push(polar(G.paradeFort ? rWall(a) * 0.95 : R * 6, a))
+    }
     districts.push(pts)
   }
   if (cit) districts.push(cit)
@@ -857,7 +870,7 @@ function build(c, hint, dens) {
     }
   }
 
-  return { R, el, ww, wall, open, noWall, market, cit, plaza, mains, streets, lanes, houses: live, spots, anchors, prisms, fields, greens, districts, rivers, water, planks, bridges, ce, log, inCount, outN, Nin, Nout, minD, reserved, wetDist }
+  return { R, el, ww, wall, open, noWall, market, cit, plaza, parade, mains, streets, lanes, houses: live, spots, anchors, prisms, fields, greens, districts, rivers, water, planks, bridges, ce, log, inCount, outN, Nin, Nout, minD, reserved, wetDist }
 }
 
 export default function organic(c) {
@@ -939,7 +952,7 @@ export default function organic(c) {
       { type: 'GeometryCollection', id: 'bridges', geometries: lines(L.bridges) },
       { type: 'MultiPolygon', id: 'buildings', coordinates: poly(buildings) },
       { type: 'MultiPolygon', id: 'prisms', coordinates: poly(L.prisms) },
-      { type: 'MultiPolygon', id: 'squares', coordinates: poly(L.market ? [L.plaza, L.market] : [L.plaza]) },
+      { type: 'MultiPolygon', id: 'squares', coordinates: poly([L.plaza, L.market, L.parade].filter(Boolean)) },
       { type: 'MultiPolygon', id: 'greens', coordinates: poly(L.greens) },
       { type: 'MultiPolygon', id: 'fields', coordinates: poly(L.fields) },
       { type: 'MultiPoint', id: 'trees', coordinates: [] },

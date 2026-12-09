@@ -72,6 +72,9 @@ type JakaMonKey =
   | 'animalPens'
   | 'fishingPier'
   | 'villageVignette'
+  | 'colonialHall'
+  | 'souk'
+  | 'fishingShelter'
 
 interface MonSpecEntry {
   key: JakaMonKey
@@ -80,6 +83,12 @@ interface MonSpecEntry {
 }
 
 const MON_SPECS: readonly MonSpecEntry[] = [
+  // Кростфорд: местная застройка и отдельный каменный корпус при имперском плаце.
+  { key: 'colonialHall', match: /^(Горный двор Эшфельда|Имперская (канцелярия Зонерау|усадьба Фернау|таможня (Ротрита|Брукервальда))|Казармы (III легиона|Норельбергской когорты)|Комендатура (Ройендорфа|Касенгарда|Марельрита|Морельбурга|Ланденрита))$/i, size: () => [26, 16] },
+  { key: 'souk', match: /^(Крытый сук Зонерау|Сук (рыбных (и пряных )?рядов|медины Эшфельда|у Эринской чаши))$/i, size: (N) => fitPlanSize(N, 24, 15) },
+  { key: 'regionalMosque', match: /^Мечеть (Ротрита|у желобов|Брукервальда|караванных ворот|Утонувших|Эринхайма|посада|Марельрита)$/i, size: () => [28, 15] },
+  { key: 'fishingShelter', match: /^Рыбачий навес$/i, size: (N) => fitPlanSize(N, 18, 12) },
+
   // 5 эталонных монументов столицы Каслифан
   { key: 'mosque', match: /девяти ламп|собор.*ламп/i, size: () => [52, 28] },
   { key: 'divan', match: /большого дивана|палата.*дивана/i, size: () => [40, 24] },
@@ -1639,11 +1648,63 @@ function buildSmallSpecialtyVignette(
   return m.y + deck + 4.8 * ts
 }
 
+function buildColonialHall(ctx: CityCustomCtx, m: CustomMonInfo): number {
+  const loc = makeLocal(ctx, m)
+  const deck = loc.plinth(m.L * 0.5, m.W * 0.5, '#a69d91', '#726b63')
+  const height = Math.min(7.7, m.W * 0.65)
+  const front = m.W * 0.25
+  const back = -m.W * 0.46
+  loc.box(0, (front + back) / 2, deck, m.L * 0.92, height, front - back, '#c6beb1')
+  loc.box(0, m.W * 0.34, deck + height * 0.69, m.L * 0.92, 0.36, m.W * 0.24, '#eee1c8')
+  for (const step of [-0.38, -0.19, 0, 0.19, 0.38]) {
+    loc.box(m.L * step, m.W * 0.42, deck, 0.48, height * 0.69, 0.48, '#eee1c8')
+    loc.glow(m.L * step, front + 0.02, deck + height * 0.73, 0.6, height * 0.18, 0.08)
+  }
+  const roof = ctx.chunkAt(m.x, m.z).solid
+  const half = m.L * 0.48
+  const base = deck + height
+  const ridge = base + m.W * 0.34
+  const middle = (front + back) / 2
+  const peakL = loc.P(-half, middle, ridge), peakR = loc.P(half, middle, ridge)
+  const a = loc.P(-half, back, base), b = loc.P(half, back, base)
+  const c = loc.P(half, front, base), d = loc.P(-half, front, base)
+  roof.tri(a, peakL, peakR, '#5b4847')
+  roof.tri(a, peakR, b, '#5b4847')
+  roof.tri(d, c, peakR, '#725657')
+  roof.tri(d, peakR, peakL, '#725657')
+  roof.tri(a, d, peakL, '#c6beb1')
+  roof.tri(b, peakR, c, '#c6beb1')
+  return m.y + ridge
+}
+
+function buildCoveredRows(ctx: CityCustomCtx, m: CustomMonInfo, market: boolean): number {
+  const loc = makeLocal(ctx, m)
+  const deck = loc.plinth(m.L * 0.48, m.W * 0.47, PAL.ochreDark, PAL.earth)
+  const height = Math.min(3.2, m.W * 0.43)
+  const bays = market ? 4 : 2
+  const bay = m.L * 0.88 / bays
+  const colors = [PAL.crimson, PAL.indigo, PAL.salt, PAL.ochreMid]
+  for (let i = 0; i < bays; i++) {
+    const u = (i - (bays - 1) / 2) * bay
+    for (const side of [-1, 1]) {
+      loc.box(u, m.W * 0.33 * side, deck, 0.21, height, 0.21, PAL.timber)
+      loc.box(u, m.W * 0.3 * side, deck + height, bay + 0.16, 0.15, m.W * 0.34, market ? colors[i] : PAL.timberLight)
+      loc.box(u, m.W * 0.29 * side, deck, bay * 0.63, 0.74, m.W * 0.17, PAL.timberLight)
+    }
+  }
+  return m.y + deck + height + 0.15
+}
+
 export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): number | null {
   const hit = matchMonKey(m.name || '', ctx.N)
   if (!hit && ctx.style !== 'jaka') return null
   const nm = m.name || ''
   switch (hit?.key) {
+    case 'colonialHall':
+      return buildColonialHall(ctx, m)
+    case 'souk':
+    case 'fishingShelter':
+      return buildCoveredRows(ctx, m, hit.key === 'souk')
     case 'mosque':
       return buildNineLampsMosque(ctx, m)
     case 'divan':
@@ -1678,7 +1739,7 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
         ? 'ulama'
         : /кяриз/i.test(nm)
           ? 'qanat'
-          : /шакараур|рибат/i.test(nm)
+          : /шакараур|рибат|мечеть утонувших/i.test(nm)
             ? 'dark'
             : /хутб|минбар/i.test(nm)
               ? 'khutba'

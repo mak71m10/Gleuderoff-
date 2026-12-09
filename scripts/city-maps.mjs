@@ -6,13 +6,19 @@
 import sharp from 'sharp'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
-import { join } from 'path'
+import { join, resolve } from 'path'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
 import { extractTerrainPatch } from './lib/world-terrain.mjs'
 import { applyCustomCountries } from './lib/city-custom-countries.mjs'
 
-const WORLD = 'resources/default-world/world.json'
+const defaultWorld = 'resources/default-world/world.json'
+const WORLD = process.env.CITY_WORLD_INPUT ?? defaultWorld
+const worldOutput = process.env.CITY_WORLD_OUTPUT ?? WORLD
+if (process.env.CITY_WORLD_INPUT && process.env.NO_WORLD !== '1' &&
+    [WORLD, defaultWorld].some((file) => resolve(file) === resolve(worldOutput))) {
+  throw new Error('Для внешнего источника укажите отдельный CITY_WORLD_OUTPUT или NO_WORLD=1')
+}
 const OUT = 'resources/default-world/maps/cities'
 const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const worldMap = world.maps.find((m) => m.kind === 'world')
@@ -28,6 +34,10 @@ for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-or
 for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
 // эталонный спецплан столицы Высокогорного Княжества
 for (const c of CITIES) if (c.slug === 'himmelskrants') c.custom = 'himmelskrants-plan.mjs'
+const stateArg = process.argv.find((arg) => arg.startsWith('--state='))
+const country = stateArg?.slice('--state='.length)
+const selected = stateArg ? CITIES.filter((c) => c.state === country) : CITIES
+if (stateArg && !selected.length) throw new Error(`Нет городов государства «${country}»`)
 // проба типа без правки мира: GROW_TEST='{"slug":{"type":"cross",…}}' — пишет только план и svg, без картинки и world.json
 const GROW_TEST = process.env.GROW_TEST ? JSON.parse(process.env.GROW_TEST) : null
 if (GROW_TEST) for (const c of CITIES) if (GROW_TEST[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: GROW_TEST[c.slug] })
@@ -79,7 +89,7 @@ async function seaOf(x, y) {
 
 export async function genUrls() {
   const out = []
-  for (const c of CITIES.filter((c) => !c.custom)) {
+  for (const c of selected.filter((c) => !c.custom)) {
     const a = anchor(c)
     if (!a) continue
     const sea = c.gen.coast ? (c.sea ?? (await seaOf(a.x, a.y)) ?? 0) : 0
@@ -98,7 +108,7 @@ if (process.argv[2] === 'urls') {
 // без списка — только города, у которых плана ещё нет (готовые не трогаются)
 let generated = []
 if (process.argv[2] === 'gen') {
-  const want = process.argv.slice(3).filter((a) => a !== 'force')
+  const want = process.argv.slice(3).filter((a) => a !== 'force' && a !== stateArg)
   const jobs = (await genUrls()).filter((u) => (want.length ? want.includes(u.slug) : !existsSync(`source-maps/cities/${u.slug}.json`)))
   generated = jobs.map((u) => u.slug)
   const { execFileSync } = await import('child_process')
@@ -436,10 +446,12 @@ function renderCity(c, J, terrain = null) {
   }
   const marks = []
   for (const [name, type, rule, txt] of c.landmarks) {
-    if (rule === 'plaza2') {
-      if (!squares.length) continue
-      const [x, y] = centroid(squares[0])
-      marks.push({ name, type, x: +(x + 12).toFixed(1), y: +(y + 12).toFixed(1), b: -1, text: txt })
+    if (rule === 'plaza2' || rule === 'parade') {
+      const square = rule === 'parade' ? squares.at(-1) : squares[0]
+      if (!square) continue
+      const [x, y] = centroid(square)
+      const offset = rule === 'parade' ? 0 : 12
+      marks.push({ name, type, x: +(x + offset).toFixed(1), y: +(y + offset).toFixed(1), b: -1, text: txt })
       continue
     }
     // свой генератор (city-organic) сам говорит, какое здание под это место
@@ -523,10 +535,10 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
 mkdirSync(OUT, { recursive: true })
 const made = []
 const toRender = []
-// без аргументов — все города; slug … — только эти; force или gen — перерисовать картинку заново
-const only = process.argv[2] === 'gen' ? generated : process.argv.slice(2).filter((a) => a !== 'force')
+// Без аргументов — все города; --state=Имя или slug … ограничивают выборку; force обновляет картинку.
+const only = process.argv[2] === 'gen' ? generated : process.argv.slice(2).filter((a) => a !== 'force' && a !== stateArg)
 const FORCE = process.argv.includes('force') || process.argv[2] === 'gen'
-for (const c of CITIES) {
+for (const c of selected) {
   if (only.length && !only.includes(c.slug)) continue
   const src = `source-maps/cities/${c.slug}.json`
   const anc = anchor(c)
@@ -534,7 +546,8 @@ for (const c of CITIES) {
   // свой план вместо генератора Watabou (Хауссер): собирается скриптом из c.custom при каждом запуске
   if (c.custom) {
     if (!anc) { console.log(`${c.name}: нет места на карте — пропущен`); continue }
-    const J = (await import(`./${c.custom}`)).default(c, c.sea ?? (await seaOf(anc.x, anc.y)), terrain)
+    const sea = c.custom === 'city-organic.mjs' ? undefined : c.sea ?? (await seaOf(anc.x, anc.y))
+    const J = (await import(`./${c.custom}`)).default(c, sea, terrain)
     const old = existsSync(src) ? readFileSync(src, 'utf8') : ''
     if (JSON.stringify(J) !== old) writeFileSync(src, JSON.stringify(J))
   }
@@ -614,17 +627,17 @@ for (const { c, H, marks } of made) {
   marks.forEach((m, k) =>
     world.places.push({
       id: `city-${c.slug}-${k}`, mapId: id, x: m.x, y: m.y, ...(m.b >= 0 ? { building: m.b } : {}),
-      base: { name: m.name, type: m.type, stateId: state?.id ?? '', population: '', ruler: '', description: `${m.text}${m.text ? '\n\n' : ''}_черновик_`, image: '' },
+      base: { name: m.name, type: m.type, stateId: state?.id ?? '', population: '', ruler: '', description: process.env.CITY_WORLD_OUTPUT ? m.text : `${m.text}${m.text ? '\n\n' : ''}_черновик_`, image: '' },
       history: [], from: null, to: null
     })
   )
 }
 // на Windows читающие процессы (vite/офис) могут кратко блокировать world.json — пишем через tmp и renameSync
 const jsonStr = JSON.stringify(world)
-const tmpWorld = `${WORLD}.${process.pid}.tmp`
+const tmpWorld = `${worldOutput}.${process.pid}.tmp`
 writeFileSync(tmpWorld, jsonStr)
 for (let attempt = 0; attempt < 8; attempt++) {
-  try { renameSync(tmpWorld, WORLD); break }
+  try { renameSync(tmpWorld, worldOutput); break }
   catch (err) {
     if (attempt === 7) { rmSync(tmpWorld, { force: true }); throw err }
     await new Promise((r) => setTimeout(r, 150))
