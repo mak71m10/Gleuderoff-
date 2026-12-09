@@ -28,9 +28,9 @@ function journal(id, text) {
 
 // 3) запас работы: у FreeLLM пустая очередь — выдаём следующую карточку государства на сверку (docs/офис/запас.json)
 const STOCK = path.join(ROOT, 'docs/офис/запас.json')
-function refill(mail, who, actions) {
-  const w = who.FreeLLM
-  if (!w?.online || mail.some((m) => m.кому === 'FreeLLM' && m.статус !== 'готово' && m.статус !== 'ждёт')) return
+function refill(mail, who, actions, W = 'FreeLLM', N = 16) {
+  const w = who[W]
+  if (!w?.online || mail.some((m) => m.кому === W && m.статус !== 'готово' && m.статус !== 'ждёт')) return
   let stock; try { stock = JSON.parse(fs.readFileSync(STOCK, 'utf8')) } catch { return }
   const world = JSON.parse(fs.readFileSync(path.join(ROOT, 'resources/default-world/world.json'), 'utf8'))
   for (let n = 0; n < 4 && stock.очередь.length; n++) {
@@ -39,26 +39,26 @@ function refill(mail, who, actions) {
     const b = st.base
     const card = ['name', 'fullName', 'ruler', 'rulerTitle', 'government', 'religion', 'population', 'army', 'navy', 'economy', 'treasury', 'laws', 'culture', 'diplomacy', 'description'].map((k) => `${k}: ${typeof b[k] === 'object' ? JSON.stringify(b[k]).slice(0, 800) : String(b[k] ?? '—').slice(0, 1500)}`).join('\n')
     const people = world.entries.filter((e) => e.kind === 'character' && (e.base.tags || []).includes(b.name)).slice(0, 25).map((e) => `${e.base.name}${e.base.title ? ' — ' + e.base.title : ''}`).join('; ')
-    if (!dry) send('Директор', 'FreeLLM', `Сверка карточки: ${b.name}`, `Задача 51 (запас). Проверь карточку государства на внутренние противоречия: правитель, форма власти, вера, числа (население, войско, флот), даты, имена, ссылки на соседей. Ответ — таблица: | Поле | Что не так | Как поправить | Уверенность (высокая/средняя/низкая) |. Если всё сходится — напиши «Противоречий нет». Ничего не выдумывай, только по данным ниже.
+    if (!dry) send('Директор', W, `Сверка карточки: ${b.name}`, `Задача 51 (запас). Проверь карточку государства на внутренние противоречия: правитель, форма власти, вера, числа (население, войско, флот), даты, имена, ссылки на соседей. Ответ — таблица: | Поле | Что не так | Как поправить | Уверенность (высокая/средняя/низкая) |. Если всё сходится — напиши «Противоречий нет». Ничего не выдумывай, только по данным ниже.
 
 ## Карточка
 ${card}
 
 ## Люди страны
 ${people || '—'}`, '51')
-    actions.push(`запас: сверка ${b.name} → FreeLLM`)
+    actions.push(`запас: сверка ${b.name} → ${W}`)
   }
   // государства кончились — сверяем людей: по 10 карточек персонажей одной страны в письме (задача 53)
   const lands = new Set(world.states.map((x) => x.base.name))
   const chars = world.entries.filter((e) => e.kind === 'character' && lands.has(e.base.tags?.[0])).sort((a, b) => String(a.base.tags?.[0] || '').localeCompare(String(b.base.tags?.[0] || '')) || a.id.localeCompare(b.id))
   stock.людиСдвиг ||= 0
-  for (let n = 0; n < 16 && !stock.очередь.length && stock.людиСдвиг < chars.length; n++) {
+  for (let n = 0; n < N && !stock.очередь.length && stock.людиСдвиг < chars.length; n++) {
     const land = chars[stock.людиСдвиг].base.tags?.[0] || '—'
     const batch = []
     while (batch.length < 10 && stock.людиСдвиг < chars.length && (chars[stock.людиСдвиг].base.tags?.[0] || '—') === land) batch.push(chars[stock.людиСдвиг++])
     const text = batch.map((e) => `### ${e.base.name} (${e.id})\n` + [e.base.title && `титул: ${e.base.title}`, ...Object.entries(e.base.props || {}).map(([k, v]) => `${k}: ${v}`), e.base.summary && `кратко: ${String(e.base.summary).slice(0, 600)}`, e.base.description && `описание: ${String(e.base.description).slice(0, 900)}`].filter(Boolean).join('\n')).join('\n\n')
-    if (!dry) send('Директор', 'FreeLLM', `Сверка людей: ${land} (${batch.length})`, `Задача 53 (запас). Проверь карточки людей страны «${land}» на противоречия: возраст и даты, родство, должность и титул, раса и пол, место жительства, повторы имён, расхождения между «кратко» и «описанием». Ответ — таблица: | Персонаж (id) | Что не так | Как поправить | Уверенность |. Если всё сходится — «Противоречий нет». Ничего не выдумывай, только по данным ниже.\n\n${text}`, '53')
-    actions.push(`запас: люди ${land} (${batch.length}) → FreeLLM`)
+    if (!dry) send('Директор', W, `Сверка людей: ${land} (${batch.length})`, `Задача 53 (запас). Проверь карточки людей страны «${land}» на противоречия: возраст и даты, родство, должность и титул, раса и пол, место жительства, повторы имён, расхождения между «кратко» и «описанием». Ответ — таблица: | Персонаж (id) | Что не так | Как поправить | Уверенность |. Если всё сходится — «Противоречий нет». Ничего не выдумывай, только по данным ниже.\n\n${text}`, '53')
+    actions.push(`запас: люди ${land} (${batch.length}) → ${W}`)
   }
   if (!dry) fs.writeFileSync(STOCK, JSON.stringify(stock, null, 1) + '\n')
 }
@@ -88,7 +88,7 @@ export function pass() {
     journal(m.id, `${from} не в сети — передано ${sub}`)
     actions.push(`${m.id}: ${from} → ${sub} (${m.тема})`)
   }
-  try { refill(mail, who, actions) } catch (e) { actions.push('запас: ' + e.message) }
+  try { refill(mail, who, actions); refill(mail, who, actions, 'GeminiAPI', 6) } catch (e) { actions.push('запас: ' + e.message) }
   const report = {
     время: new Date().toISOString(),
     работники: Object.fromEntries(Object.entries(who).map(([k, v]) => [k, { вСети: v.online, почему: v.why, роль: v.role, очередь: queue(k), занят: v.busy, делаю: v.doing }])),
