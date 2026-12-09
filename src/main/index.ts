@@ -5,6 +5,7 @@ import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
 import { migrateCountryLore, migrateZlatai, replaceCountryLore } from './countryLoreMigration'
+import { migrateOldPolish } from './oldPolishMigration'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1274,6 +1275,8 @@ async function migrateWorld(dir: string): Promise<void> {
     oldAreas: { 'a-550': 'Курень Красяр', 'a-551': 'Курень Дононый Кут' },
     oldPlaceNames: { 'city-krasyar-0': 'Ратуша Красяр', 'city-krasyar-1': 'Храм Красяр' },
   })
+  // v95: законы и тайны старых стран (Республика, юг, Святая церковь, архиепархии); Святцы приходят общим слиянием записей
+  if ((user.version ?? 1) < 95) migrateOldPolish(user as WorldData, def as WorldData)
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

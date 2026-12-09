@@ -3539,5 +3539,6 @@ button.pw-chip:hover { background: var(--panel-2); }
 
 /* Златайские экраны власти: свой только цвет */
 .zo { --acc: #d9b95a; }
+.fs { --acc: #e8d9a0; }
 .ln { --acc: #e0573c; }
 .gt { --acc: #d98a45; }
