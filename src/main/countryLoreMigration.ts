@@ -28,7 +28,7 @@ function syncMilitary(installed?: StateMilitary, shipped?: StateMilitary): void 
 interface CountryLore {
   stateId: string
   prefix: string
-  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy' | 'witness' | 'blade' | 'cauldrons'
+  authority: 'tideWindows' | 'roadVow' | 'reversePrint' | 'adit' | 'priceBook' | 'casket' | 'wound' | 'charters' | 'mercy' | 'witness' | 'blade' | 'cauldrons' | 'councilFire' | 'covenant' | 'borderGrants' | 'benches' | 'channels'
   organ: string
   /** прежние названия: переименование доходит, только если автор не менял их сам */
   oldNames?: Record<number, string>

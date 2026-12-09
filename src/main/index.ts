@@ -1275,6 +1275,16 @@ async function migrateWorld(dir: string): Promise<void> {
     oldAreas: { 'a-550': 'Курень Красяр', 'a-551': 'Курень Дононый Кут' },
     oldPlaceNames: { 'city-krasyar-0': 'Ратуша Красяр', 'city-krasyar-1': 'Храм Красяр' },
   })
+  // v96: орочьи кланы Эльзы (первая пятёрка) — Хай-рок, Рогтер-зок, Крел-уру, Дрофтарруг, Рифлердер. v97 занята второй пятёркой.
+  if ((user.version ?? 1) < 96) {
+    for (const clan of [
+      { stateId: '4ae55d4e-6', prefix: 'hr', authority: 'councilFire', organ: 'circle' },
+      { stateId: 'c2f938d5-b', prefix: 'rz', authority: 'covenant', organ: 'moot' },
+      { stateId: '1558fb58-1', prefix: 'ku', authority: 'borderGrants', organ: 'mezha' },
+      { stateId: '4fed0a17-7', prefix: 'dr', authority: 'benches', organ: 'lodge' },
+      { stateId: '3e635045-6', prefix: 'rf', authority: 'channels', organ: 'reef' },
+    ] as const) migrateCountryLore(user as WorldData, def as WorldData, clan)
+  }
   // v95: доработка старых стран — Империя (две печати), Аргус (смена королей), Штирия (вексель крови), Мангениум (тихие амбары).
   if ((user.version ?? 1) < 95) {
     polishOldCountry(user as WorldData, def as WorldData, { stateId: 'be9b309a-e', ids: ['lore-seals', 'lore-emp-how', 'lore-council-ten'], organs: [{ id: 'lore-seals', field: 'seals' }] })
