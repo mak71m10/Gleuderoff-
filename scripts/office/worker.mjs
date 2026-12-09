@@ -35,7 +35,10 @@ function status(patch) {
   let s = {}
   try { s = JSON.parse(fs.readFileSync(STATUS, 'utf8')) } catch { /* нет файла */ }
   s[NAME] = { ...(s[NAME] || {}), ...patch, время: new Date().toISOString().slice(0, 19) }
-  fs.writeFileSync(STATUS, JSON.stringify(s, null, 2) + '\n')
+  // Windows иногда на миг не даёт открыть файл (UNKNOWN/EBUSY) — статус не повод бросать письмо
+  for (let i = 0; i < 5; i++) {
+    try { fs.writeFileSync(STATUS, JSON.stringify(s, null, 2) + '\n'); return } catch (e) { if (i === 4) console.error('статус не записан:', e.message) }
+  }
 }
 
 function ensureWorktree() {
@@ -151,6 +154,12 @@ async function work() {
 }
 
 ensureWorktree()
+// письма, брошенные «в работе» прошлым запуском, — снова в очередь
+for (const m of allMail().filter((m) => m.кому === NAME && m.статус === 'в работе')) {
+  const f = path.join(ROOT, 'docs/офис/почта', m.id + '.md')
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^статус:.*$/m, 'статус: новое'))
+  console.log('Снова в очереди:', m.id)
+}
 status({ состояние: 'отдыхает', делаю: 'жду письма' })
 await tick()
 if (!once) {

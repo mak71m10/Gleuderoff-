@@ -48,6 +48,18 @@ ${card}
 ${people || '—'}`, '51')
     actions.push(`запас: сверка ${b.name} → FreeLLM`)
   }
+  // государства кончились — сверяем людей: по 10 карточек персонажей одной страны в письме (задача 53)
+  const lands = new Set(world.states.map((x) => x.base.name))
+  const chars = world.entries.filter((e) => e.kind === 'character' && lands.has(e.base.tags?.[0])).sort((a, b) => String(a.base.tags?.[0] || '').localeCompare(String(b.base.tags?.[0] || '')) || a.id.localeCompare(b.id))
+  stock.людиСдвиг ||= 0
+  for (let n = 0; n < 4 && !stock.очередь.length && stock.людиСдвиг < chars.length; n++) {
+    const land = chars[stock.людиСдвиг].base.tags?.[0] || '—'
+    const batch = []
+    while (batch.length < 10 && stock.людиСдвиг < chars.length && (chars[stock.людиСдвиг].base.tags?.[0] || '—') === land) batch.push(chars[stock.людиСдвиг++])
+    const text = batch.map((e) => `### ${e.base.name} (${e.id})\n` + [e.base.title && `титул: ${e.base.title}`, ...Object.entries(e.base.props || {}).map(([k, v]) => `${k}: ${v}`), e.base.summary && `кратко: ${String(e.base.summary).slice(0, 600)}`, e.base.description && `описание: ${String(e.base.description).slice(0, 900)}`].filter(Boolean).join('\n')).join('\n\n')
+    if (!dry) send('Директор', 'FreeLLM', `Сверка людей: ${land} (${batch.length})`, `Задача 53 (запас). Проверь карточки людей страны «${land}» на противоречия: возраст и даты, родство, должность и титул, раса и пол, место жительства, повторы имён, расхождения между «кратко» и «описанием». Ответ — таблица: | Персонаж (id) | Что не так | Как поправить | Уверенность |. Если всё сходится — «Противоречий нет». Ничего не выдумывай, только по данным ниже.\n\n${text}`, '53')
+    actions.push(`запас: люди ${land} (${batch.length}) → FreeLLM`)
+  }
   if (!dry) fs.writeFileSync(STOCK, JSON.stringify(stock, null, 1) + '\n')
 }
 

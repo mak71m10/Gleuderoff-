@@ -319,13 +319,36 @@ function plan() {
     return parts
   } catch { return [] }
 }
+// по каждому работнику: что делает сейчас, очередь, сколько сделал за сегодня и за сутки, последний шаг журнала
+function workerStats(mail, disp) {
+  const BOXD = path.join(ROOT, 'docs/офис/почта'), LOG = path.join(ROOT, 'docs/офис/журнал')
+  const mt = (f) => { try { return fs.statSync(f).mtimeMs } catch { return 0 } }
+  const lastLog = (id) => { try { const l = fs.readFileSync(path.join(LOG, id + '.log'), 'utf8').trim().split('\n'); return l[l.length - 1] } catch { return '' } }
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0)
+  const names = [...new Set([...Object.keys(disp.работники || {}), ...mail.map((m) => m.кому)])].filter((n) => n && n !== 'Директор' && n !== 'Автор')
+  return names.map((n) => {
+    const mine = mail.filter((m) => m.кому === n)
+    const done = mine.filter((m) => m.статус === 'готово').map((m) => ({ m, t: mt(path.join(BOXD, m.id + '.md')) })).sort((a, b) => b.t - a.t)
+    const work = mine.filter((m) => m.статус === 'в работе')
+    const d = disp.работники?.[n] || {}
+    return {
+      имя: n, вСети: d.вСети ?? null, почему: d.почему || '',
+      сейчас: work.map((m) => ({ тема: m.тема, задача: m.задача, с: m.время, шаг: lastLog(m.id) })),
+      очередь: mine.filter((m) => m.статус === 'новое').length, ждут: mine.filter((m) => m.статус === 'ждёт').length,
+      сегодня: done.filter((x) => x.t >= day0.getTime()).length, заСутки: done.filter((x) => x.t >= Date.now() - 864e5).length, всего: done.length,
+      последнее: done[0] ? { тема: done[0].m.тема, когда: new Date(done[0].t).toISOString() } : null,
+      простой: work.length ? 0 : done[0] ? Math.round((Date.now() - done[0].t) / 60000) : null,
+    }
+  })
+}
+
 function svodka() {
   let disp = {}; try { disp = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/офис/диспетчер.json'), 'utf8')) } catch { /* нет */ }
   const mail = allMail()
   const open = mail.filter((m) => m.статус !== 'готово')
   const byTask = {}
   for (const m of open) { const k = m.задача || '—'; (byTask[k] ||= { новое: 0, 'в работе': 0, ждёт: 0 })[m.статус] = ((byTask[k] ||= {})[m.статус] || 0) + 1 }
-  return { время: new Date().toISOString(), мир: worldStats(), портреты: portraitsRate(), диспетчер: disp, письма: byTask, доска: board().slice(-12), коммиты: gitLog(), план: plan(), сессии: claudeSessions().map((a) => ({ name: a.name, state: a.state, doing: [a.action, a.detail].filter(Boolean).join(': ') })) }
+  return { время: new Date().toISOString(), работа: workerStats(mail, disp), мир: worldStats(), портреты: portraitsRate(), диспетчер: disp, письма: byTask, доска: board().slice(-12), коммиты: gitLog(), план: plan(), сессии: claudeSessions().map((a) => ({ name: a.name, state: a.state, doing: [a.action, a.detail].filter(Boolean).join(': ') })) }
 }
 
 const server = http.createServer((req, res) => {

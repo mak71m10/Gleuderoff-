@@ -51,7 +51,15 @@ function render(d) {
     return `<div class="small"><div class="row" style="border:0;padding:0"><span>${KIND[k]}</span><span class="mute">${v.сКартинкой} из ${v.всего} с картинкой</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`
   }).join('')
   const st = (d.диспетчер || {}).работники || {}
-  $('staff').innerHTML = Object.entries(st).map(([k, v]) => `<div class="row"><span><span class="dot ${!v.вСети ? 'off' : v.занят ? 'busy' : 'on'}"></span><b>${esc(k)}</b> <span class="mute small">${esc(v.роль)}</span><br><span class="small ${v.вСети ? '' : 'err'}">${esc(v.вСети ? (v.делаю || v.почему) : v.почему)}</span></span><span class="mute small">в очереди ${v.очередь}</span></div>`).join('') || '<span class="mute">диспетчер ещё не запускался</span>'
+  const ago = (m) => m == null ? '—' : m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' дн'
+  $('staff').innerHTML = (d.работа || []).map((v) => {
+    const s = st[v.имя] || {}, busy = v.сейчас.length > 0
+    const state = v.вСети === false ? ['off', 'не в сети: ' + v.почему] : busy ? ['busy', 'работает'] : v.очередь ? ['idle', 'есть очередь, не взял'] : ['idle', 'простаивает ' + ago(v.простой)]
+    const now = v.сейчас.map((m) => `<li class="doing">▸ ${esc(m.тема)} <span class="mute">· задача ${esc(m.задача || '—')}</span>${m.шаг ? `<br><span class="mute">${esc(m.шаг.slice(0, 140))}</span>` : ''}</li>`).join('')
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row" style="border:0;padding:0"><span><span class="dot ${state[0]}"></span><b>${esc(v.имя)}</b> <span class="mute small">${esc(s.роль || '')}</span></span><span class="small ${state[0] === 'off' || /простаивает/.test(state[1]) ? 'err' : 'mute'}">${esc(state[1])}</span></div>
+      <div class="kpis small" style="grid-template-columns:repeat(5,1fr);margin:6px 0"><div class="kpi"><span class="mute">в работе</span><b>${v.сейчас.length}</b></div><div class="kpi"><span class="mute">очередь</span><b>${v.очередь}</b></div><div class="kpi"><span class="mute">сегодня</span><b>${v.сегодня}</b></div><div class="kpi"><span class="mute">за сутки</span><b>${v.заСутки}</b></div><div class="kpi"><span class="mute">всего</span><b>${v.всего}</b></div></div>
+      <ul class="small">${now}${v.последнее ? `<li class="mute">✓ последнее: ${esc(v.последнее.тема)} · ${ago(Math.round((Date.now() - new Date(v.последнее.когда)) / 60000))} назад</li>` : ''}</ul></div>`
+  }).join('') || '<span class="mute">нет данных</span>'
   $('sessions').innerHTML = (d.сессии || []).map((s) => `<div class="row small"><span><span class="dot ${s.state === 'work' ? 'busy' : s.state === 'idle' ? 'idle' : 'off'}"></span>${esc(s.name)}</span><span class="mute">${esc((s.doing || '').slice(0, 50))}</span></div>`).join('')
   $('plan').innerHTML = (d.план || []).map((p) => {
     const done = p.items.filter((i) => i.done).length
