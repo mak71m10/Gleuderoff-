@@ -41,12 +41,13 @@ for (const spec of SPECS) {
       assert.ok(parent && child.from - parent.from >= adult, child.id + ' младше родителя недостаточно')
       assert.ok(parent.to == null || parent.to >= child.from, child.id + ' родился после смерти родителя')
     }
-    assert.ok(child.to == null || child.to - child.from <= 66 * 500, child.id + ': орки столько не живут')
+    const span = child.base.props.race === 'Человек' ? 90 : 66
+    assert.ok(child.to == null || child.to - child.from <= span * 500, child.id + ': столько не живут')
   }
   for (const record of records) assert.ok(Object.values(record.base.links).every((x) => entries.has(x)), record.id)
   assert.ok(!JSON.stringify(records).includes('черновик'))
   assert.equal(world.places.find((p) => p.id === state.base.capitalId)?.base.stateId, stateId)
-  assert.ok(entries.has(state.base.rulerId) && entries.has(state.base.dynastyId) && entries.has(state.base.religionId), name)
+  assert.ok(entries.has(state.base.rulerId) && entries.has(state.base.dynastyId) && (!state.base.religionId || entries.has(state.base.religionId)), name)
   for (const { patch } of state.history) assert.ok(!patch.rulerId || entries.has(patch.rulerId))
   for (const key of ['motto', 'government', 'ideology', 'culture', 'languages', 'army', 'navy', 'economy', 'laws', 'diplomacy', 'description', 'secret', 'treasury']) assert.ok(state.base[key], `${name}: ${key}`)
   assert.equal(state.factions.reduce((s, f) => s + f.influence, 0), 100, name + ': влияние фракций')
@@ -78,14 +79,14 @@ const { outputFiles } = await build({
     export { readCovenant } from './src/renderer/src/components/Covenant'
     export { walkBorder } from './src/renderer/src/components/BorderGrants'
     export { countBenches } from './src/renderer/src/components/Benches'
-    export { soundReef } from './src/renderer/src/components/Channels'
+    export { readOath } from './src/renderer/src/components/OathStones'
     export { migrateCountryLore } from './src/main/countryLoreMigration'`, resolveDir: process.cwd() },
   bundle: true, loader: { '.css': 'empty' }, platform: 'node', format: 'cjs', write: false, external: ['react', 'react/jsx-runtime', 'zustand', 'immer', 'nanoid'],
 })
 const { createRequire } = await import('node:module')
 const bundle = { exports: {} }
 Function('exports', 'module', 'require', outputFiles[0].text)(bundle.exports, bundle, createRequire(process.cwd() + '/x.js'))
-const { tendFire, readCovenant, walkBorder, countBenches, soundReef, migrateCountryLore } = bundle.exports
+const { tendFire, readCovenant, walkBorder, countBenches, readOath, migrateCountryLore } = bundle.exports
 const organ = (id) => entries.get(id).base
 const state = (stateId) => world.states.find((s) => s.id === stateId)
 const reignAt = (stateId, date) => state(stateId).history.filter((h) => h.date <= date).sort((a, b) => a.date - b.date).at(-1).patch.rulerId
@@ -154,19 +155,32 @@ assert.equal(countBenches(lodge, 1010, trials(lodge, 'plague')).sits, false)
 assert.equal(countBenches(lodge, 1010, trials(lodge, 'raid', 'refugees')).total, 47)
 assert.equal(countBenches(lodge, 1010, trials(lodge, 'exposed')).total, 33)
 
-// Рифлердер: проходы рифа
-const reef = organ('lore-rf-reef').channels
-assert.equal(reef.passages.length, 7)
-assert.equal(soundReef(reef, 1010).openCount, 4)
-assert.equal(soundReef(reef, 1010).head, 'nogar')
-assert.equal(soundReef(reef, 1010).wide, true)
-assert.equal(soundReef(reef, 1010, trials(reef, 'storm')).wide, false)
-assert.equal(soundReef(reef, 1010, trials(reef, 'silt', 'sound')).head, 'ruguz')
-assert.equal(soundReef(reef, 1010, trials(reef, 'silt', 'sound')).wide, true)
-assert.equal(soundReef(reef, 1010, trials(reef, 'coast')).openCount, 5)
-assert.equal(soundReef(reef, 980).head, 'ruguz')
-assert.equal(soundReef(reef, 1006).head, 'nogar')
-assert.equal(soundReef(reef, 970).openCount, 7)
+// Рифлердер: Камни присяги (люди, абсолютная монархия Норцев)
+const oath = organ('lore-rf-oath').oathStones
+assert.equal(oath.folks.length, 4)
+assert.equal(readOath(oath, 1010).wholeCount, 3)
+assert.equal(readOath(oath, 1010).held, true)
+assert.equal(readOath(oath, 1010).united, false)
+assert.equal(readOath(oath, 1010, trials(oath, 'tithe')).held, false)
+assert.equal(readOath(oath, 1010, trials(oath, 'silence')).held, false)
+assert.equal(readOath(oath, 1010, trials(oath, 'gifts')).united, true)
+assert.equal(readOath(oath, 1010, trials(oath, 'hostages')).held, true)
+assert.equal(readOath(oath, 960).united, true)
+assert.equal(readOath(oath, 997).stones[3].whole, true)
+for (const r of oath.records) assert.ok(r.cracks.length === 4 && r.cracks.every((c) => c >= 0 && c <= oath.max))
+for (const f of oath.folks) assert.ok(entries.get(f.elderId), 'старейшина ' + f.id)
+// Рифлердер — государство людей: ни одного орка, поселения с людскими названиями, культура провинций не орочья
+for (const e of ours) if (e.id.startsWith('lore-rf-') && e.kind === 'character') assert.equal(e.base.props.race, 'Человек', e.id)
+const rfOwned = world.provinces.filter((p) => p.owners?.at(-1)?.[1] === '3e635045-6')
+assert.equal(rfOwned.length, 37)
+for (const name of ['Рифлердер', 'Мернер', 'Натор', 'Морик']) assert.ok(rfOwned.some((p) => p.name === name), name)
+assert.ok(rfOwned.every((p) => p.culture !== 'orcish'), 'культура провинций Рифлердера')
+assert.equal(state('3e635045-6').base.rulerId, 'lore-rf-teobald')
+// Хай-рок: канон автора — два склада, Тьма, кулачный круг, чемпион
+assert.ok(entries.has('lore-hr-fists') && entries.has('lore-hr-gorb'), 'кулачный круг и чемпион')
+assert.match(state('4ae55d4e-6').base.government, /Абсолютная монархия/)
+assert.equal(state('4ae55d4e-6').base.religionId, 'lore-house-dark')
+for (const bad of ['Орсиниум', 'Даггерфол', 'Вейрест', 'Антиклер', 'Торуг', 'Кратос']) assert.ok(!JSON.stringify([...entries.values()].filter((e) => e.id.startsWith('lore-hr-'))).includes(bad), bad)
 
 // миграция v96: у установленного мира пустые поля заполняются, правки автора и картинки остаются
 const saved = structuredClone(original)

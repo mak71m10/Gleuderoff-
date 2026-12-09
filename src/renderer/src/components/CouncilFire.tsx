@@ -51,7 +51,7 @@ function FireSheet({ data, date, onOpen }: { data: CouncilFireData; date: number
       kind="councilFire"
       cls="oa oa-fire"
       title="Круг Общего костра"
-      ruler={cold ? { name: 'Хозяина нет', role: 'костёр остыл' } : { id: record.rulerId, name: record.ruler, role: 'Хозяин костра' }}
+      ruler={{ id: record.rulerId, name: record.ruler, role: cold ? 'Владыка без суда над соседями' : 'Владыка и Хозяин костра' }}
       onOpen={onOpen}
       why={active.length ? active.map((t) => t.why).join(' ') : record.note}
       status={word}
@@ -109,7 +109,7 @@ function FireSheet({ data, date, onOpen }: { data: CouncilFireData; date: number
       onUnpick={() => select(null)}
       year={yearSlider(data.records, index, change)}
       trouble={{
-        text: `Горят меньше ${data.need} поленьев из ${data.logs.length} — «Холодный очаг»: Хозяин не судит, пошлин не берёт, а пять соседей вправе пройти через Хай-рок как через пустой двор. Каждый приговор делает одного соседа друзьями, другого — обиженным.`,
+        text: `Горят меньше ${data.need} поленьев из ${data.logs.length} — «Холодный очаг»: Владыка остаётся хозяином дома, но не судит соседей и пошлин не берёт, а они вправе пройти через Хай-рок как через пустой двор. Каждый приговор делает одного соседа друзьями, другого — обиженным.`,
         tone: cold ? 'bad' : 'mute',
         children: <TrialButtons record={record} on={on} toggle={toggle} />,
       }}

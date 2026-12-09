@@ -24,7 +24,7 @@ import type { CouncilFireData } from './components/CouncilFire'
 import type { CovenantData } from './components/Covenant'
 import type { BorderGrantsData } from './components/BorderGrants'
 import type { BenchesData } from './components/Benches'
-import type { ChannelsData } from './components/Channels'
+import type { OathStonesData } from './components/OathStones'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -274,7 +274,7 @@ export interface EntryFields {
   covenant?: CovenantData
   borderGrants?: BorderGrantsData
   benches?: BenchesData
-  channels?: ChannelsData
+  oathStones?: OathStonesData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {

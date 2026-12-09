@@ -1282,7 +1282,7 @@ async function migrateWorld(dir: string): Promise<void> {
       { stateId: 'c2f938d5-b', prefix: 'rz', authority: 'covenant', organ: 'moot' },
       { stateId: '1558fb58-1', prefix: 'ku', authority: 'borderGrants', organ: 'mezha' },
       { stateId: '4fed0a17-7', prefix: 'dr', authority: 'benches', organ: 'lodge' },
-      { stateId: '3e635045-6', prefix: 'rf', authority: 'channels', organ: 'reef' },
+      { stateId: '3e635045-6', prefix: 'rf', authority: 'oathStones', organ: 'oath' },
     ] as const) migrateCountryLore(user as WorldData, def as WorldData, clan)
   }
   // v95: доработка старых стран — Империя (две печати), Аргус (смена королей), Штирия (вексель крови), Мангениум (тихие амбары).

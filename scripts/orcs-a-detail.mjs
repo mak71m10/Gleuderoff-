@@ -49,6 +49,14 @@ function applyCountry(world, spec, Y) {
   const id = (key) => `lore-${prefix}-${key}`
   const state = world.states.find((item) => item.id === stateId)
   if (!state) throw new Error(`${name}: нет страны в базе`)
+  for (const [pid, newName] of spec.renames ?? []) {
+    const province = world.provinces.find((p) => p.id === pid && p.owners?.at(-1)?.[1] === stateId)
+    if (!province) throw new Error(`${name}: нет провинции ${pid}`)
+    province.name = newName
+    if (spec.culture) province.culture = spec.culture
+    const map = province.cityMapId && world.maps.find((m) => m.id === province.cityMapId)
+    if (map) map.name = `${newName} — план города`
+  }
   const owned = fillSettlements(world, spec)
   const byId = new Map(owned.map((province) => [province.id, province]))
   const need = (pid) => {
@@ -81,6 +89,8 @@ function applyCountry(world, spec, Y) {
   }
 
   const oldPlaces = new Map((world.places ?? []).map((place) => [place.id, place]))
+  const siteIds = new Set(spec.sites.map(([key]) => id(key)))
+  world.places = (world.places ?? []).filter((place) => !place.id.startsWith(`lore-${prefix}-`) || siteIds.has(place.id))
   world.places = replaceById(world.places, spec.sites.map(([key, title, type, pid, year, dx, dy, description]) => {
     const province = need(pid)
     const innerMapId = oldPlaces.get(id(key))?.innerMapId ?? province.cityMapId
@@ -90,6 +100,8 @@ function applyCountry(world, spec, Y) {
       base: { name: title, type, description, stateId, population: key === 'capital' ? String(capital.pop) : '', ruler: '', image: '' },
     }
   }))
+  const marchIds = new Set(spec.marches.map(([key]) => `lore-army-${prefix}-${key}`))
+  world.armies = (world.armies ?? []).filter((army) => !army.id.startsWith(`lore-army-${prefix}-`) || marchIds.has(army.id))
   world.armies = replaceById(world.armies, spec.marches.map(([key, title, stops, year]) => ({
     id: `lore-army-${prefix}-${key}`, name: title, stateId, mapId: 'world', color: state.base.color,
     waypoints: stops.map((pid, index) => {
@@ -120,11 +132,19 @@ export function applyOrcsADetail(world) {
       for (const [relation, target] of Object.entries(relations)) byId.get(`lore-${spec.prefix}-${key}`).base.links[relation] = `lore-${spec.prefix}-${target}`
     }
   }
-  for (const entry of entries) {
-    if (entry.kind !== 'character') continue
-    entry.base.links.religion = 'lore-uktulalan'
-    if (entry.base.props.race === 'Орк') entry.base.links.people = 'lore-orcs'
+  for (const spec of SPECS) {
+    for (const [key] of spec.persons) {
+      const entry = byId.get(`lore-${spec.prefix}-${key}`)
+      const religion = spec.personReligion?.[key] ?? (spec.religion === undefined ? 'lore-uktulalan' : spec.religion)
+      if (religion) entry.base.links.religion = religion
+      if (entry.base.props.race === 'Орк') entry.base.links.people = 'lore-orcs'
+      else if (spec.peopleLink) entry.base.links.people = spec.peopleLink
+    }
   }
+  // записи прежней редакции клана (до правок канона) уходят: остаются только ключи из спецификации
+  const fresh = new Set(entries.map((entry) => entry.id))
+  const prefixes = SPECS.map((spec) => `lore-${spec.prefix}-`)
+  world.entries = world.entries.filter((entry) => fresh.has(entry.id) || !prefixes.some((p) => entry.id.startsWith(p)))
   world.entries = replaceById(world.entries, entries)
   for (const spec of SPECS) applyCountry(world, spec, Y)
   world.version = Math.max(world.version ?? 1, VERSION)
