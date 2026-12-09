@@ -191,3 +191,53 @@ export function migrateZlatai(installed: WorldData, shipped: WorldData, config: 
     if (area && fresh && area.name === old) area.name = fresh.name
   }
 }
+
+interface OldCountryPolish {
+  stateId: string
+  /** новые записи страны: по префиксу id или по списку */
+  prefixes?: string[]
+  ids?: string[]
+  /** организации, у которых могла появиться новая механика: поле → id записи */
+  organs?: { id: string; field: 'quietStores' | 'bloodNote' | 'seals' }[]
+  /** префикс записей смены правителя в истории страны */
+  historyPrefix?: string
+}
+
+/**
+ * v95: доработка старых стран (Империя, Аргус, Штирия, Мангениум). Мир игрока уже содержит эти страны, поэтому
+ * ничего не заменяется: приезжают только новые записи, пустые тайны и пустые поля, новая механика у органа
+ * и недостающие строки истории правителей.
+ */
+export function polishOldCountry(installed: WorldData, shipped: WorldData, config: OldCountryPolish): void {
+  const source = shipped.states.find((state) => state.id === config.stateId)
+  const target = installed.states.find((state) => state.id === config.stateId)
+  if (!source || !target) return
+  const known = new Set(installed.entries.map((entry) => entry.id))
+  const wanted = (id: string): boolean => !!config.ids?.includes(id) || !!config.prefixes?.some((prefix) => id.startsWith(prefix))
+  const fresh = shipped.entries.filter((entry) => wanted(entry.id))
+  installed.entries.push(...structuredClone(fresh.filter((entry) => !known.has(entry.id))))
+  for (const entry of fresh) {
+    const mine = installed.entries.find((row) => row.id === entry.id)
+    if (mine && !mine.base.secret && entry.base.secret) mine.base.secret = entry.base.secret
+  }
+  for (const { id, field } of config.organs ?? []) {
+    const mine = installed.entries.find((entry) => entry.id === id)
+    const next = shipped.entries.find((entry) => entry.id === id)
+    if (mine && next?.base[field] && !mine.base[field]) Object.assign(mine.base, { [field]: structuredClone(next.base[field]) })
+  }
+  for (const key of ['secret', 'treasury'] as const) {
+    if (!target.base[key] && source.base[key]) Object.assign(target.base, { [key]: source.base[key] })
+  }
+  const econ = target.base.econ
+  const nextEcon = source.base.econ
+  if (econ && nextEcon) {
+    if (!econ.special?.length && nextEcon.special?.length) econ.special = structuredClone(nextEcon.special)
+    if (nextEcon.strengths?.length && econ.strengths?.length === 1) econ.strengths = structuredClone(nextEcon.strengths)
+  }
+  if ((source.factions?.length ?? 0) > (target.factions?.length ?? 0) && !config.historyPrefix) target.factions = structuredClone(source.factions)
+  if (config.historyPrefix) {
+    const have = new Set(target.history.map((row) => row.id))
+    const rows = source.history.filter((row) => row.id.startsWith(config.historyPrefix!) && !have.has(row.id))
+    target.history = [...target.history, ...structuredClone(rows)].sort((a, b) => a.date - b.date)
+  }
+}

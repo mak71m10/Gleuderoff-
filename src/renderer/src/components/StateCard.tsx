@@ -10,8 +10,6 @@ import { HistoryList } from './Inspector'
 import { DynastyTree } from './DynastyTree'
 import { SuccessionCouncilView } from './Council'
 import { PowerButton } from './PowerView'
-import { PowerGuide } from './PowerGuide'
-import { mangeniumGuide } from './legislatureGuide'
 import { AdvisorsGrid } from './Advisors'
 import { PowerScreens, hasPowerScreen } from './PowerScreens'
 import { CoatOfArms, HeraldryEditor, defaultHeraldry } from './Heraldry'
@@ -377,7 +375,6 @@ function StateCardBody({ id }: { id: string }) {
                   <button className="link-btn" onClick={() => openEntry(o.id)}>Открыть карточку</button>
                 </div>
                 {of.summary && <p className="hint">{of.summary}</p>}
-                {o.id === 'lore-man-council' && <PowerGuide text={mangeniumGuide} />}
                 {advisors}
               </section>
             )
