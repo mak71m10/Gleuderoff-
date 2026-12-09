@@ -325,7 +325,9 @@ function workerStats(mail, disp) {
   const mt = (f) => { try { return fs.statSync(f).mtimeMs } catch { return 0 } }
   const lastLog = (id) => { try { const l = fs.readFileSync(path.join(LOG, id + '.log'), 'utf8').trim().split('\n'); return l[l.length - 1] } catch { return '' } }
   const day0 = new Date(); day0.setHours(0, 0, 0, 0)
-  const names = [...new Set([...Object.keys(disp.работники || {}), ...mail.map((m) => m.кому)])].filter((n) => n && n !== 'Директор' && n !== 'Автор')
+  // только те, кто в штате (docs/офис/смены.json): уволенные и разовые адресаты не засоряют сводку
+  let staff = []; try { staff = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/офис/смены.json'), 'utf8')).работники) } catch { /* нет */ }
+  const names = staff.length ? staff : Object.keys(disp.работники || {})
   return names.map((n) => {
     const mine = mail.filter((m) => m.кому === n)
     const done = mine.filter((m) => m.статус === 'готово').map((m) => ({ m, t: mt(path.join(BOXD, m.id + '.md')) })).sort((a, b) => b.t - a.t)
@@ -348,7 +350,8 @@ function svodka() {
   const open = mail.filter((m) => m.статус !== 'готово')
   const byTask = {}
   for (const m of open) { const k = m.задача || '—'; (byTask[k] ||= { новое: 0, 'в работе': 0, ждёт: 0 })[m.статус] = ((byTask[k] ||= {})[m.статус] || 0) + 1 }
-  return { время: new Date().toISOString(), работа: workerStats(mail, disp), мир: worldStats(), портреты: portraitsRate(), диспетчер: disp, письма: byTask, доска: board().slice(-12), коммиты: gitLog(), план: plan(), сессии: claudeSessions().map((a) => ({ name: a.name, state: a.state, doing: [a.action, a.detail].filter(Boolean).join(': ') })) }
+  let запас = null; try { const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/офис/запас.json'), 'utf8')); const ws = worldStats(); запас = { людей: q.людиСдвиг || 0, всего: ws.виды?.character?.всего || 0 } } catch { /* нет */ }
+  return { время: new Date().toISOString(), запас, работа: workerStats(mail, disp), мир: worldStats(), портреты: portraitsRate(), диспетчер: disp, письма: byTask, доска: board().slice(-12), коммиты: gitLog(), план: plan(), сессии: claudeSessions().map((a) => ({ name: a.name, state: a.state, doing: [a.action, a.detail].filter(Boolean).join(': ') })) }
 }
 
 const server = http.createServer((req, res) => {

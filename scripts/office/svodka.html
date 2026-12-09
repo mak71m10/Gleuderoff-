@@ -52,7 +52,9 @@ function render(d) {
   }).join('')
   const st = (d.диспетчер || {}).работники || {}
   const ago = (m) => m == null ? '—' : m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' дн'
-  $('staff').innerHTML = (d.работа || []).map((v) => {
+  const q = d.запас
+  const stock = q && q.всего ? `<div class="small" style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><span>Сверка карточек людей (запас)</span><span class="mute">${q.людей} из ${q.всего}</span></div><div class="bar"><i style="width:${Math.round(100 * q.людей / q.всего)}%;background:var(--ok)"></i></div></div>` : ''
+  $('staff').innerHTML = stock + (d.работа || []).map((v) => {
     const s = st[v.имя] || {}, busy = v.сейчас.length > 0
     const state = v.вСети === false ? ['off', 'не в сети: ' + v.почему] : busy ? ['busy', 'работает'] : v.очередь ? ['idle', 'есть очередь, не взял'] : ['idle', 'простаивает ' + ago(v.простой)]
     const now = v.сейчас.map((m) => `<li class="doing">▸ ${esc(m.тема)} <span class="mute">· задача ${esc(m.задача || '—')}</span>${m.шаг ? `<br><span class="mute">${esc(m.шаг.slice(0, 140))}</span>` : ''}</li>`).join('')
