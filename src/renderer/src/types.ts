@@ -20,6 +20,11 @@ import type { WitnessData } from './components/Witness'
 import type { BladeData } from './components/WarmBlade'
 import type { CauldronsData } from './components/Cauldrons'
 import type { FeastsData } from './components/Feasts'
+import type { DrumsData } from './components/Drums'
+import type { FlotsamData } from './components/Flotsam'
+import type { TentsData } from './components/Tents'
+import type { AgeRanksData } from './components/AgeRanks'
+import type { TeethData } from './components/Teeth'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -265,6 +270,11 @@ export interface EntryFields {
   blade?: BladeData
   cauldrons?: CauldronsData
   feasts?: FeastsData
+  drums?: DrumsData
+  flotsam?: FlotsamData
+  tents?: TentsData
+  ageRanks?: AgeRanksData
+  teeth?: TeethData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {

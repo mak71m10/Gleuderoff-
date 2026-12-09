@@ -1284,6 +1284,16 @@ async function migrateWorld(dir: string): Promise<void> {
   }
   // v95: законы и тайны старых стран (Республика, юг, Святая церковь, архиепархии); Святцы приходят общим слиянием записей
   if ((user.version ?? 1) < 95) migrateOldPolish(user as WorldData, def as WorldData)
+  // v97: орочьи кланы Эльзы, вторая пятёрка — Незерия (барабанная цепь), Кернуразог (береговой знак), Арк'ран (два шатра), Марф-Одр (восьмилетия), Атьмук (зубная казна).
+  for (const clan of [
+    { stateId: '5d173b05-7', prefix: 'nz', authority: 'drums', organ: 'drums' },
+    { stateId: 'e7f9aef4-4', prefix: 'kz', authority: 'flotsam', organ: 'shore' },
+    { stateId: '881ee8eb-3', prefix: 'ar', authority: 'tents', organ: 'tents' },
+    { stateId: 'c5f4eef5-9', prefix: 'mo', authority: 'ageRanks', organ: 'ranks' },
+    { stateId: 'c65b1039-5', prefix: 'at', authority: 'teeth', organ: 'palata' },
+  ] as const) {
+    if ((user.version ?? 1) < 97) migrateCountryLore(user as WorldData, def as WorldData, clan)
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
