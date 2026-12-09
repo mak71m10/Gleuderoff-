@@ -503,7 +503,7 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
       const fl = (r) => r.flat().map(rd)
       const line = (q) => ({ r: fl(q.r), w: +q.w.toFixed(1) })
       return {
-        s: +s.toFixed(4), style: c.style ?? styleOf(c.state), forest: c.forest ?? 0.1, ...(c.hills ? { hills: 1 } : {}), ...(c.rocky ? { rocky: 1 } : {}), ...(c.ruins ? { ruins: 1 } : {}),
+        s: +s.toFixed(4), ...(vals.generator === 'gleuderoff-organic' ? { metric: true } : {}), style: c.style ?? styleOf(c.state), forest: c.forest ?? 0.1, ...(c.hills ? { hills: 1 } : {}), ...(c.rocky ? { rocky: 1 } : {}), ...(c.ruins ? { ruins: 1 } : {}),
         tower: +(vals.towerRadius ?? 7.6).toFixed(1), ...(c.roof ? { roof: c.roof } : {}), droof: districts.map((q) => q.roof ?? null), citadel: citadel ? walls.indexOf(citadel) : -1,
         dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
         walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),

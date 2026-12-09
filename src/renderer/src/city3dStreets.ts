@@ -1,7 +1,7 @@
 /**
  * Улицы поселения. На плане Watabou улицы — просто промежутки между домами, поэтому сеть выводится из самого плана:
  * сперва проводятся главные улицы от ворот и примечательных зданий к центру, затем к ним подводятся дорожки от дверей
- * всех домов. Получается дерево путей, по которому рисуются улицы и ходят жители.
+ * всех домов. Дерево подходов дополняет улицы плана, включая кольца и сетку.
  */
 type P2 = [number, number]
 
@@ -9,6 +9,8 @@ export interface Streets {
   gw: number
   gh: number
   cell: number
+  /** Свободное расстояние от центра клетки до препятствия, в метрах. */
+  clearance: Float32Array
   /** Сколько домов «пользуется» клеткой улицы */
   traffic: Uint16Array
   /** Сглаженное положение клетки: x, z */
@@ -114,12 +116,14 @@ export function buildStreets(o: {
     }
 
   const cost = new Float32Array(n)
+  const onRoad = new Uint8Array(n)
   for (let j = 0; j < gh; j++)
     for (let i = 0; i < gw; i++) {
       const q = j * gw + i
       if (!open[q]) continue
       const c = clear[q] * cell
-      cost[q] = (1 + 7 / (c + 0.6)) * (o.roadAt((i + 0.5) * cell, (j + 0.5) * cell) > 0.4 ? 0.3 : 1)
+      onRoad[q] = o.roadAt((i + 0.5) * cell, (j + 0.5) * cell) > 0.4 ? 1 : 0
+      cost[q] = (1 + 7 / (c + 0.6)) * (onRoad[q] ? 0.3 : 1)
     }
 
   const cellOf = (p: P2): number => {
@@ -203,7 +207,7 @@ export function buildStreets(o: {
       q = parent[q]
     }
   }
-  for (let q = 0; q < n; q++) if (main[q]) cost[q] *= 0.28
+  for (let q = 0; q < n; q++) if (main[q] && !onRoad[q]) cost[q] *= 0.55
   solve()
   const traffic = new Uint16Array(n)
   const walk = (p: P2, weight: number): void => {
@@ -227,9 +231,13 @@ export function buildStreets(o: {
       y += ((w / gw) | 0) + 0.5
       m++
     }
-    sp[q * 2] = (x / m) * cell
-    sp[q * 2 + 1] = (y / m) * cell
+    const cx = ((q % gw) + 0.5) * cell, cz = (((q / gw) | 0) + 0.5) * cell
+    const sx = (x / m) * cell, sz = (y / m) * cell
+    const smooth = !onRoad[q] && o.free(sx, sz)
+    sp[q * 2] = smooth ? sx : cx
+    sp[q * 2 + 1] = smooth ? sz : cz
   }
+  for (let q = 0; q < n; q++) clear[q] = Math.max(0, (clear[q] - 0.5) * cell)
 
   const chain = (q: number): number[] => {
     const out: number[] = []
@@ -239,6 +247,40 @@ export function buildStreets(o: {
     }
     return out
   }
+  // Ищем сокращение по размеченной сети. Ограничиваем поиск, чтобы прокладка
+  // новых маршрутов жителями не задерживала кадр в большом городе.
+  const shortcutQueue = new Heap()
+  const roadShortcut = (from: number, to: number, limit: number): number[] | null => {
+    const estimate = (q: number): number => Math.hypot(q % gw - (to % gw), ((q / gw) | 0) - ((to / gw) | 0))
+    if (estimate(from) >= limit) return null
+    const queue = shortcutQueue
+    queue.n = 0
+    const found = new Map<number, { distance: number; prev: number }>([[from, { distance: 0, prev: -1 }]])
+    queue.push(estimate(from), from)
+    for (let count = 0; queue.n && count < 256; count++) {
+      queue.pop()
+      const q = queue.popVal, distance = found.get(q)!.distance
+      if (q === to) {
+        const path: number[] = []
+        for (let p = to; p >= 0; p = found.get(p)!.prev) path.push(p)
+        return path.reverse()
+      }
+      const x = q % gw, z = (q / gw) | 0
+      for (let i = 0; i < 8; i++) {
+        const dx = NBX[i], dz = NBY[i], xx = x + dx, zz = z + dz
+        if (xx < 0 || zz < 0 || xx >= gw || zz >= gh) continue
+        const next = zz * gw + xx
+        if (!onRoad[next] || (dx && dz && (!open[z * gw + xx] || !open[zz * gw + x]))) continue
+        const cost = distance + (i < 4 ? 1 : Math.SQRT2)
+        if (cost >= (found.get(next)?.distance ?? Infinity)) continue
+        const total = cost + estimate(next)
+        if (total >= limit) continue
+        found.set(next, { distance: cost, prev: q })
+        queue.push(total, next)
+      }
+    }
+    return null
+  }
   const trip = (a: P2, b: P2): Float32Array | null => {
     const ca = cellOf(a), cb = cellOf(b)
     if (ca < 0 || cb < 0 || (ca !== hub && parent[ca] < 0) || (cb !== hub && parent[cb] < 0)) return null
@@ -246,7 +288,20 @@ export function buildStreets(o: {
     // общий предок: идти через центр незачем, если дома на одной улице
     let i = A.length - 1, j = B.length - 1
     while (i > 0 && j > 0 && A[i - 1] === B[j - 1]) { i--; j-- }
-    const cells = [...A.slice(0, i + 1), ...B.slice(0, j).reverse()]
+    let cells = [...A.slice(0, i + 1), ...B.slice(0, j).reverse()]
+    const first = cells.findIndex((q) => onRoad[q])
+    let last = cells.length - 1
+    while (last > first && !onRoad[cells[last]]) last--
+    // У маршрута через общее дерево могут быть длинные обходы поперёк квартала.
+    if (first >= 0 && last - first > 4) {
+      let length = 0
+      for (let k = first + 1; k <= last; k++) {
+        const d = Math.abs(cells[k] - cells[k - 1])
+        length += d === 1 || d === gw ? 1 : Math.SQRT2
+      }
+      const shortcut = roadShortcut(cells[first], cells[last], length * 0.9)
+      if (shortcut) cells = [...cells.slice(0, first), ...shortcut, ...cells.slice(last + 1)]
+    }
     const step = Math.max(1, Math.round(2.4 / cell))
     const pts: number[] = []
     const put = (q: number): void => {
@@ -258,5 +313,5 @@ export function buildStreets(o: {
     return pts.length >= 4 ? new Float32Array(pts) : null
   }
 
-  return { gw, gh, cell, traffic, sp, parent, main, trip }
+  return { gw, gh, cell, clearance: clear, traffic, sp, parent, main, trip }
 }

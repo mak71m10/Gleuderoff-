@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { buildStreets, type Streets } from './city3dStreets'
+import { joinRoads, roadSurface } from './city3d/roads'
+import type { Province } from './types'
 import { buildMonument, MON_SIZE, monumentKind, type MonKind, type MonOut, type MonStyle } from './city3dMonuments'
 import { createLife, type PersonInfo, type Speech } from './city3dLife'
 import type { Race } from './city3dRaces'
@@ -66,6 +68,8 @@ export interface PlanKranz {
 }
 export interface PlanScene {
   s: number
+  /** Единица исходного плана — метр, s — пикселей на метр. */
+  metric?: boolean
   style: string
   forest: number
   hills?: number
@@ -324,28 +328,6 @@ function grow(r: P2[], d: number): P2[] {
   })
 }
 
-function tileTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const g = c.getContext('2d')!
-  const R = rng(17)
-  for (let row = 0; row < 8; row++)
-    for (let col = -1; col < 8; col++) {
-      const v = 205 + Math.floor(R() * 50)
-      g.fillStyle = `rgb(${v},${v},${v})`
-      g.fillRect(col * 16 + (row % 2) * 8, row * 16, 16, 16)
-      g.fillStyle = 'rgba(0,0,0,.34)'
-      g.fillRect(col * 16 + (row % 2) * 8, row * 16, 1.2, 16)
-    }
-  g.fillStyle = 'rgba(0,0,0,.42)'
-  for (let row = 0; row < 8; row++) g.fillRect(0, row * 16, 128, 2)
-  const t = new THREE.CanvasTexture(c)
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 4
-  return t
-}
-
 function softDot(): THREE.CanvasTexture {
   const c = document.createElement('canvas')
   c.width = c.height = 64
@@ -399,16 +381,45 @@ export interface CityWorld {
 
 export interface CityPlace { id: string; name: string; x: number; y: number; building?: number | null }
 
-export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: boolean; maxTexture: number; places: CityPlace[]; state: string; culture: string; gov?: string }): CityWorld {
-  const S: PlanScene = plan.scene ?? { s: 1, style: 'empire', forest: 0.1, tower: 7.6, droof: [], citadel: -1, dist: [], water: [], fields: [], greens: [], squares: [], walls: [], roads: [], rivers: [], planks: [] }
-  if (S.style === 'silva') S.forest = Math.max(S.forest, 0.45)
-  const st = STYLES[S.style] ?? STYLES.empire
-  const R = rng(hashOf(seedName) + 1)
+export interface CityBuildOptions {
+  mobile: boolean
+  maxTexture: number
+  places: CityPlace[]
+  state: string
+  culture: string
+  gov?: string
+  settlement?: NonNullable<Province['settlement']>['type']
+}
 
-  // единицы генератора Watabou — не метры: подбираем масштаб так, чтобы обычный дом занимал около 70 м²
+export function pixelsPerMeter(plan: CityPlan): number {
+  const scene = plan.scene
+  if (scene?.metric && Number.isFinite(scene.s) && scene.s > 0) return scene.s
+  // У старых планов s — коэффициент упаковки; масштаб оценивается по площади дома.
   const areas = plan.buildings.map((b) => Math.abs(areaOf(ringOf(b, 1, 2)))).sort((a, b) => a - b)
   const med = areas[areas.length >> 1] || 300
-  const k = Math.max(0.6, Math.min(Math.sqrt(med / 62), 12))
+  return Math.max(0.6, Math.min(Math.sqrt(med / 62), 12))
+}
+
+const compactStyles = new Set([
+  'empire', 'argus', 'harn', 'garef', 'temer', 'redan', 'uuna', 'gren', 'mgn', 'reich',
+  'south', 'kaya', 'lrsv', 'lyria', 'kagia', 'she', 'tos', 'noks', 'kalt',
+  'jaka', 'yatagan', 'dctm', 'nall', 'etow', 'gnome', 'kulag', 'momit'
+])
+const openStyles = new Set(['orda', 'elf', 'silva', 'olek', 'krec', 'kogal', 'tavar'])
+
+export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptions): CityWorld {
+  const S: PlanScene = plan.scene ?? { s: 1, style: 'empire', forest: 0.1, tower: 7.6, droof: [], citadel: -1, dist: [], water: [], fields: [], greens: [], squares: [], walls: [], roads: [], rivers: [], planks: [] }
+  const forestCover = S.style === 'silva' ? Math.max(S.forest, 0.45) : S.forest
+  const st = STYLES[S.style] ?? STYLES.empire
+  const R = rng(hashOf(seedName) + 1)
+  const type = opts.settlement ?? (plan.buildings.length < 60 ? 'village' : 'town')
+  const rural = type === 'village' || type === 'fishing'
+  const port = type === 'port'
+  const enclosed = type === 'castle' || type === 'temple' || type === 'tower'
+  const insetLimit = S.metric || (!rural && compactStyles.has(S.style)) ? 0.18 : rural || openStyles.has(S.style) ? 0.4 : 0.25
+  const mainWidth = rural ? (type === 'fishing' ? 4 : 5) : enclosed ? 5 : port ? 8 : 6
+  const laneWidth = rural || enclosed || compactStyles.has(S.style) ? 2.4 : port ? 3.8 : 3
+  const k = pixelsPerMeter(plan)
   const W = plan.w / k, H = plan.h / k
   const allPts = plan.buildings.flatMap((b) => ringOf(b, k, 2))
   const center: P2 = allPts.length ? centerOf(allPts) : [W / 2, H / 2]
@@ -425,35 +436,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   const R0 = Math.max(16, RP * 0.24)
   const PEAK = Math.max(60, RP * 0.75)
 
-  // на плане дома стоят почти вплотную: в 3D чуть уже, чтобы между ними появились проходы и улицы
-  // ширина дома (короткая сторона наименьшего описанного прямоугольника) и ось этой ширины
-  const narrowOf = (r: P2[]): { w: number; nx: number; nz: number; c: number } => {
-    let best = 1e18, w = 0, nx = 0, nz = 1, c = 0
-    for (let i = 0; i < r.length; i++) {
-      const p = r[i], q = r[(i + 1) % r.length]
-      const l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 0.01) continue
-      const ax = (q[0] - p[0]) / l, az = (q[1] - p[1]) / l
-      let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9
-      for (const t of r) { const u = t[0] * ax + t[1] * az, v = -t[0] * az + t[1] * ax; a0 = Math.min(a0, u); a1 = Math.max(a1, u); c0 = Math.min(c0, v); c1 = Math.max(c1, v) }
-      const s = (a1 - a0) * (c1 - c0)
-      if (s < best) { best = s; if (a1 - a0 < c1 - c0) { w = a1 - a0; nx = ax; nz = az; c = (a0 + a1) / 2 } else { w = c1 - c0; nx = -az; nz = ax; c = (c0 + c1) / 2 } }
-    }
-    return { w, nx, nz, c }
-  }
-  // минимальная ширина дома в 3D (бета-тестер: «дома очень узкие»): отступ не делает дом уже HOUSE_W,
-  // а слишком узкий участок плана раздвигается поперёк конька
-  const HOUSE_W = 4.6
+  // Сохраняем фасады рядов. Тут резерв на округление плана и стык кровель.
   const inset = (r: P2[]): P2[] => {
-    const a = Math.abs(areaOf(r))
-    const nw = narrowOf(r)
-    if (nw.w < HOUSE_W - 0.4) {
-      const f = Math.min(1.7, (HOUSE_W - 0.4) / Math.max(0.5, nw.w))
-      return r.map(([x, z]) => { const d = x * nw.nx + z * nw.nz - nw.c; return [x + nw.nx * d * (f - 1), z + nw.nz * d * (f - 1)] as P2 })
-    }
-    if (a < 18) return r
-    const dd = Math.min(1.5, 0.5 + Math.sqrt(a) * 0.05, Math.max(0.2, (nw.w - HOUSE_W) / 2))
-    const q = grow(r, -dd)
-    return Math.abs(areaOf(q)) > a * 0.4 && areaOf(q) * areaOf(r) > 0 ? q : r
+    const a = areaOf(r)
+    if (Math.abs(a) < 18) return r
+    const q = grow(r, -insetLimit)
+    return Math.abs(areaOf(q)) > Math.abs(a) * 0.8 && areaOf(q) * a > 0 ? q : r
   }
   const blds = plan.buildings.map((b) => { const r = ringOf(b, k, 2); return { d: b[0], special: b[1] === 1, r: b[1] === 1 ? r : inset(r) } })
   const dists = S.dist.map((f) => ringOf(f, k))
@@ -463,7 +451,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   // город на вершине: площади, что оказались на скале посреди платформы, не нужны — рынок и жителей там не будет
   const squares = S.squares.map((f) => ringOf(f, k)).filter((r) => { if (!kranz) return true; const c = centerOf(r); return Math.hypot(c[0] - center[0], c[1] - center[1]) > R0 * 1.35 })
   const lines = (l: PlanLine[]): { r: P2[]; w: number }[] => l.map((q) => ({ r: ringOf(q.r, k), w: q.w / k }))
-  const roads = lines(S.roads), rivers = lines(S.rivers), planks = lines(S.planks), bridges = lines(S.bridges ?? []), wallLines = lines(S.walls)
+  const roads = joinRoads(lines(S.roads)), rivers = lines(S.rivers), planks = lines(S.planks), bridges = lines(S.bridges ?? []), wallLines = lines(S.walls)
 
   const trace = (g: CanvasRenderingContext2D, r: P2[], close = true): void => {
     g.beginPath()
@@ -953,7 +941,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     fillLine([c, [c[0] + 0.1, c[1]]], 3.4, N + 2)
     pois.push([c[0] + 5, c[1] + 2], [c[0] - 4, c[1] - 5])
   })
-  const roadAt = sampler(canvasMask((c) => { roads.forEach((q) => { trace(c, q.r, false); c.lineWidth = Math.max(4, q.w); c.stroke() }) }, 0, 0))
+  const planRoads = [...roads, ...bridges]
+  const roadInk = roadSurface(planRoads)
+  const roadAt = sampler(canvasMask((c) => c.fill(roadInk), 0, 0))
   // концы дорог — главные цели улиц. За городской стеной это только выезды с карты: тупик слободского проулка
   // в поле главной улицей не считается, иначе от каждого такого тупика к воротам тянется мощёная колея вдоль стены
   const ringWall = wallLines.find((w, i) => i !== S.citadel && w.r.length > 2)
@@ -977,26 +967,6 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
       mains: [...gatePts, ...pois, ...roadEnds],
       doors
     })
-  }
-
-  // главные улицы шире: мелкие домики, что вылезают на проезд, сносятся (большие и примечательные остаются)
-  if (streets && N >= 150) {
-    const T = streets, mainMin = Math.max(5, Math.round(N * 0.035)), reach = Math.ceil((N < 500 ? 3 : 3.8) / T.cell)
-    const hit = new Set<number>()
-    for (let q = 0; q < T.traffic.length; q++) {
-      if (T.traffic[q] < mainMin) continue
-      const i0 = q % T.gw, j0 = (q / T.gw) | 0
-      for (let dj = -reach; dj <= reach; dj++) for (let di = -reach; di <= reach; di++) {
-        if (di * di + dj * dj > reach * reach) continue
-        const v = gridAt((i0 + di + 0.5) * T.cell, (j0 + dj + 0.5) * T.cell)
-        if (v > 0 && v <= N) hit.add(v - 1)
-      }
-    }
-    for (const i of hit) {
-      if (marks.has(i) || blds[i].special || Math.abs(areaOf(blds[i].r)) > 95) continue
-      removed[i] = 1
-      for (let q = 0; q < grid.length; q++) if (grid[q] === i + 1) grid[q] = 0
-    }
   }
 
   // ---------- земля: всё плоское рисуется на холсте ----------
@@ -1113,78 +1083,31 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
       g.stroke()
     }
   })
-  // дороги: обочина, бордюр и брусчатка на городских проспектах (при N >= 120), либо накатанная колея
-  const road = mixHex(st.dirt, st.grass, 0.08), rut = mixHex(st.dirt, '#2c2418', 0.45)
-  const pavedCity = N >= 120
-  for (const q of roads) {
-    const w = Math.max(q.w, 3.6)
-    trace(g, q.r, false)
-    g.strokeStyle = mixHex(st.dirt, st.grass, 0.55)
-    g.lineWidth = w + 2.2
-    g.stroke()
-    if (pavedCity && w >= 5.5) {
-      trace(g, q.r, false)
-      g.strokeStyle = mixHex(st.stone, '#2a2622', 0.3)
-      g.lineWidth = w + 0.7
-      g.stroke()
-      trace(g, q.r, false)
-      g.strokeStyle = cobblePat
-      g.lineWidth = w - 0.3
-      g.stroke()
-      continue
-    }
-    trace(g, q.r, false)
-    g.strokeStyle = road
-    g.lineWidth = w
-    g.stroke()
-    for (const off of [-0.75, 0.75]) {
-      g.beginPath()
-      q.r.forEach((p, i) => {
-        const a = q.r[Math.max(0, i - 1)], b = q.r[Math.min(q.r.length - 1, i + 1)]
-        const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-        const x = p[0] - ((b[1] - a[1]) / l) * off, y = p[1] + ((b[0] - a[0]) / l) * off
-        if (i) g.lineTo(x, y)
-        else g.moveTo(x, y)
-      })
-      g.strokeStyle = rut
-      g.globalAlpha = 0.55
-      g.lineWidth = 0.28
-      g.stroke()
-      g.globalAlpha = 1
-    }
-  }
-  // улицы: мостовая на главных, утоптанная земля на переулках и дорожках к дверям
+  // Оси плана и подходы к дверям образуют два общих контура: полотно и обочина.
+  // В Т-, Y- и Х-узлах обочина остаётся снаружи, земля под дорогой рисуется один раз.
+  const links: typeof roads = []
   if (streets) {
     const T = streets, mainMin = Math.max(5, Math.round(N * 0.035))
-    const pattern = cobblePat
-    const klass = (q: number): number => (T.traffic[q] >= mainMin || (T.main[q] && T.traffic[q] >= 6) ? 2 : T.traffic[q] >= 3 ? 1 : 0)
-    const paved = N >= 120
-    const strokeClass = (c: number, width: number, style: string | CanvasPattern, alpha = 1): void => {
-      g.beginPath()
-      for (let q = 0; q < T.traffic.length; q++) {
-        if (!T.traffic[q] || klass(q) < c) continue
-        const w = T.parent[q]
-        if (w < 0 || !T.traffic[w]) continue
-        g.moveTo(T.sp[q * 2], T.sp[q * 2 + 1])
-        g.lineTo(T.sp[w * 2], T.sp[w * 2 + 1])
-      }
-      g.strokeStyle = style
-      g.lineWidth = width
-      g.globalAlpha = alpha
-      g.stroke()
-      g.globalAlpha = 1
+    for (let q = 0; q < T.traffic.length; q++) {
+      const parent = T.parent[q]
+      if (!T.traffic[q] || parent < 0 || !T.traffic[parent]) continue
+      const a: P2 = [T.sp[q * 2], T.sp[q * 2 + 1]]
+      const b: P2 = [T.sp[parent * 2], T.sp[parent * 2 + 1]]
+      const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2
+      if (roadAt(a[0], a[1]) > 0.4 && roadAt(b[0], b[1]) > 0.4 && roadAt(x, z) > 0.4) continue
+      const main = T.traffic[q] >= mainMin || (T.main[q] && T.traffic[q] >= 6)
+      const width = roads.length === 0 && main ? mainWidth : T.traffic[q] >= 3 ? laneWidth : 1.15
+      // На старых планах свободная полоса бывает уже расчётной улицы.
+      const w = Math.min(width, 2 * T.clearance[q], 2 * T.clearance[parent])
+      if (w >= 0.7 && gridAt(x, z) <= 0) links.push({ r: [a, b], w })
     }
-    const lane = mixHex(st.dirt, st.grass, N < 120 ? 0.1 : 0)
-    const edge = mixHex(st.dirt, st.grass, 0.6)
-    strokeClass(0, 1.9, edge, 0.75)
-    strokeClass(0, 1.15, lane)
-    strokeClass(1, 3.9, edge, 0.8)
-    strokeClass(1, 2.9, paved && dense.some((d) => d > 0.3) ? mixHex(st.pave, st.dirt, 0.55) : lane)
-    const mw = N < 120 ? 4 : N < 500 ? 5.2 : 6.4
-    strokeClass(2, mw + 1.4, paved ? mixHex(st.pave, '#000', 0.34) : edge, 0.9)
-    strokeClass(2, mw, paved ? pattern : lane)
-    if (paved) strokeClass(2, 0.32, mixHex(st.pave, '#000', 0.42), 0.55)
   }
+  const roadNetwork = [...planRoads, ...links]
+  const paving = rural ? mixHex(st.dirt, '#594434', 0.19) : mixHex(st.pave, '#544332', 0.23)
+  g.fillStyle = mixHex(paving, st.grass, 0.35)
+  g.fill(roadSurface(roadNetwork, 0.65))
+  g.fillStyle = paving
+  g.fill(roadSurface(roadNetwork))
   rivers.forEach((q) => { trace(g, q.r, false); g.strokeStyle = '#3f7488'; g.lineWidth = q.w; g.stroke() })
   // тень у основания домов: читается даже там, где нет настоящих теней
   g.strokeStyle = 'rgba(25,18,10,.3)'
@@ -1204,8 +1127,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     tmp.setRGB(1, 1, 1)
     const mw = mtnOn ? mtnW(x, z) : 0
     const lo = 12 + mw * mAmp * 0.4
-    if (mw > 0 && S.forest > 0.02) {
-      const wood = smooth(0.42, 0.6, n1(x * 0.011 + 21, z * 0.011 + 8) * 0.7 + n1(x * 0.04, z * 0.04 + 33) * 0.3) * mw * Math.min(1, S.forest * 3) * (1 - smooth(lo * 0.7, lo * 1.1, y))
+    if (mw > 0 && forestCover > 0.02) {
+      const wood = smooth(0.42, 0.6, n1(x * 0.011 + 21, z * 0.011 + 8) * 0.7 + n1(x * 0.04, z * 0.04 + 33) * 0.3) * mw * Math.min(1, forestCover * 3) * (1 - smooth(lo * 0.7, lo * 1.1, y))
       tmp.lerp(landWood, wood * 0.8)
     }
     const rk = Math.max(smooth(lo, lo + 18 + mw * mAmp * 0.3, y) * 0.85, mw * smooth(0.55, 1.05, sl) * 0.9)
@@ -1349,41 +1272,10 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   disposable.push(groundGeo, groundMat)
 
   // ---------- материалы и куски города ----------
-  const wallBumpTex = (() => {
-    const c = document.createElement('canvas')
-    c.width = c.height = 512
-    const q = c.getContext('2d')!
-    q.fillStyle = '#585858'
-    q.fillRect(0, 0, 512, 512)
-    const RW = rng(53)
-    for (let row = 0; row < 24; row++) {
-      const y = row * (512 / 24), off = (row % 2) * 21
-      for (let col = -1; col < 12; col++) {
-        const bw = 38 + Math.floor(RW() * 10), x = col * 44 + off, v = 140 + Math.floor(RW() * 68)
-        q.fillStyle = `rgb(${v},${v},${v})`
-        q.fillRect(x + 1.5, y + 1.5, bw, 512 / 24 - 3)
-        q.fillStyle = `rgba(255,255,255,0.12)`
-        q.fillRect(x + 1.5, y + 1.5, bw, 2)
-      }
-    }
-    const t = new THREE.CanvasTexture(c)
-    t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.anisotropy = 4
-    return t
-  })()
-  const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.84, metalness: 0.04, bumpMap: wallBumpTex, bumpScale: 0.42 })
-  const tileTex = tileTexture()
-  const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, map: tileTex, roughness: 0.72, metalness: 0.06, bumpMap: tileTex, bumpScale: 0.52 })
+  const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 })
+  const roofMat = new THREE.MeshStandardMaterial({ name: 'city-roof', vertexColors: true, side: THREE.DoubleSide, roughness: 0.74 })
   const glowMat = new THREE.MeshBasicMaterial({ color: '#39464f', toneMapped: false, side: THREE.DoubleSide, fog: true })
-  // фактура штукатурки, камня и дерева: шум по мировым координатам, чтобы стены не были плоской заливкой
-  solidMat.onBeforeCompile = ((sh: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }): void => {
-    sh.uniforms.uGrain = { value: grain }
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform sampler2D uGrain;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat wg = texture2D(uGrain, vec2(vWp.x + vWp.z, vWp.y) * 0.22).r * 0.6 + texture2D(uGrain, vec2(vWp.x - vWp.z, vWp.y * 1.4) * 0.68 + 0.31).r * 0.4;\nfloat course = 0.94 + 0.06 * step(0.15, fract(vWp.y * 0.9));\ndiffuseColor.rgb *= (0.74 + 0.42 * wg) * course;')
-  }) as never
-  disposable.push(solidMat, roofMat, glowMat, tileTex, wallBumpTex)
+  disposable.push(solidMat, roofMat, glowMat)
   const CHUNK = Math.max(90, radius / 3)
   interface Chunk { solid: Bucket; roof: Bucket; glow: Bucket }
   const chunks = new Map<string, Chunk>()
@@ -1450,7 +1342,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     tops[m.i] = customTop ?? buildMonument(m.kind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut)
   }
   // кварталы народов: где живут дварфы, эльфы или орки, часть кварталов строится в их духе — так каждый город свой
-  const population = populationFor({ state: opts.state, culture: opts.culture, style: S.style, forest: S.forest, hills: !!S.hills, rocky: !!S.rocky, water: hasWater, buildings: N })
+  const population = populationFor({ state: opts.state, culture: opts.culture, style: S.style, forest: forestCover, hills: !!S.hills, rocky: !!S.rocky, water: hasWater, buildings: N })
   const popTotal = population.reduce((s, q) => s + q.weight, 0) || 1
   const shareOf = (ids: string[]): number => population.filter((q) => ids.includes(q.race.id)).reduce((s, q) => s + q.weight, 0) / popTotal
   const CULT_SHARE = { dwarf: shareOf(['dwarves', 'gnomes']), elf: shareOf(['high-elves', 'wood-elves', 'sylva', 'eleons', 'eluins']), orc: shareOf(['orcs', 'ogres', 'goliaths', 'tsions']) }
@@ -2164,13 +2056,15 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   }
   // дома лежат кусками: большой город строится упрощённо, а вокруг камеры куски достраиваются окнами и фахверком
   interface HouseCell { idxs: number[]; lvl: number; meshes: THREE.Mesh[]; x: number; z: number }
+  const houseDetail = opts.mobile && N >= 150 ? 0 : detail
+  const nearDetail = opts.mobile && houseDetail === 0 ? 1 : 2
   const HCELL = opts.mobile ? 180 : 120
   const cells = new Map<string, HouseCell>()
   blds.forEach((b, i) => {
     if (removed[i] || monAt.has(i)) return
     const c = centerOf(b.r), key = `${Math.floor(c[0] / HCELL)}:${Math.floor(c[1] / HCELL)}`
     let h = cells.get(key)
-    if (!h) cells.set(key, (h = { idxs: [], lvl: detail, meshes: [], x: (Math.floor(c[0] / HCELL) + 0.5) * HCELL, z: (Math.floor(c[1] / HCELL) + 0.5) * HCELL }))
+    if (!h) cells.set(key, (h = { idxs: [], lvl: houseDetail, meshes: [], x: (Math.floor(c[0] / HCELL) + 0.5) * HCELL, z: (Math.floor(c[1] / HCELL) + 0.5) * HCELL }))
     h.idxs.push(i)
   })
   const makeMeshes = (ch: Chunk): THREE.Mesh[] => {
@@ -2197,22 +2091,25 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
     h.meshes = makeMeshes(ch)
     h.lvl = lvl
   }
-  for (const h of cells.values()) fillCell(h, detail, true)
+  for (const h of cells.values()) fillCell(h, houseDetail, true)
   let dirty = false
   let upgradeWait = 0
   const upgradeNear = (cam: THREE.Camera, dt: number): void => {
     upgradeWait -= dt
     if (upgradeWait > 0) return
     const low = cam.position.y - heightAt(cam.position.x, cam.position.z) < (opts.mobile ? 45 : 110)
-    if (!low) return
-    let best: HouseCell | null = null, bd = (opts.mobile ? 1.1 : 1.8) * HCELL
+    if (!low && !opts.mobile) return
+    const reach = (opts.mobile ? 0.95 : 1.8) * HCELL
+    let best: HouseCell | null = null, bd = reach
+    let far: HouseCell | null = null
     for (const h of cells.values()) {
-      if (h.lvl >= 2) continue
       const d = Math.hypot(h.x - cam.position.x, h.z - cam.position.z)
-      if (d < bd) { bd = d; best = h }
+      if (opts.mobile && h.lvl > houseDetail && (!low || d > reach * 1.5)) far = h
+      if (low && h.lvl < nearDetail && d < bd) { bd = d; best = h }
     }
-    if (best) {
-      fillCell(best, 2, false)
+    if (far || best) {
+      if (far) fillCell(far, houseDetail, false)
+      else if (best) fillCell(best, nearDetail, false)
       dirty = true
       upgradeWait = 0.12
     }
@@ -3404,7 +3301,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: { mobile: bool
   // ---------- деревья, кусты, скалы ----------
   const treeSpots: { x: number; z: number; y: number; h: number; t: number }[] = []
   const cap = opts.mobile ? 600 : 2800
-  const forest = Math.min(1, S.forest * 2.6)
+  const forest = Math.min(1, forestCover * 2.6)
   const paved = sampler(canvasMask((c) => {
     dists.forEach((r) => { trace(c, r); c.fill() })
     fields.forEach((r) => { trace(c, r); c.fill() })
