@@ -167,7 +167,9 @@ const TABLES: Record<string, W> = {
   // Одзукава: островной народ ютов (моряки, часовые механики, мастера лака, немного гномов и дварфов на стапелях)
   odzukava: { imperials: 62, gladry: 14, yarmoly: 10, gnomes: 8, dwarves: 4, roma: 2 },
   // Горы Века: долинные горцы и пастухи, перевальные проводники, дварфы и голиафы высокогорья
-  veka: { imperials: 64, gladry: 14, dwarves: 8, goliaths: 6, gnomes: 6, nords: 2 }
+  veka: { imperials: 64, gladry: 14, dwarves: 8, goliaths: 6, gnomes: 6, nords: 2 },
+  // Дзань Цинь: резчики, печатники и судьи долин Лизы, горные мастера и торговцы пролива
+  dzan: { imperials: 64, gladry: 16, yarmoly: 8, gnomes: 6, dwarves: 4, roma: 2 }
 }
 
 /** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */
