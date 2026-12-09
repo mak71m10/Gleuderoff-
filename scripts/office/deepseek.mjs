@@ -167,7 +167,7 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
       // постоянная смена: очередь раз в 5 минут; ошибки не роняют цикл (диспетчер видит процесс «deepseek.mjs <имя> loop»)
       for (;;) {
         try { await dispatch() } catch (error) { console.error(new Date().toISOString().slice(0, 19), error.message) }
-        await new Promise((r) => setTimeout(r, 5 * 60_000))
+        await new Promise((r) => setTimeout(r, 60_000))
       }
     } else if (file && (mode === 'preview' || mode === 'run')) {
       const text = readFileSync(file, 'utf8').trim()

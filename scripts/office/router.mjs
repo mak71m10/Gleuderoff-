@@ -52,7 +52,7 @@ ${people || '—'}`, '51')
   const lands = new Set(world.states.map((x) => x.base.name))
   const chars = world.entries.filter((e) => e.kind === 'character' && lands.has(e.base.tags?.[0])).sort((a, b) => String(a.base.tags?.[0] || '').localeCompare(String(b.base.tags?.[0] || '')) || a.id.localeCompare(b.id))
   stock.людиСдвиг ||= 0
-  for (let n = 0; n < 4 && !stock.очередь.length && stock.людиСдвиг < chars.length; n++) {
+  for (let n = 0; n < 16 && !stock.очередь.length && stock.людиСдвиг < chars.length; n++) {
     const land = chars[stock.людиСдвиг].base.tags?.[0] || '—'
     const batch = []
     while (batch.length < 10 && stock.людиСдвиг < chars.length && (chars[stock.людиСдвиг].base.tags?.[0] || '—') === land) batch.push(chars[stock.людиСдвиг++])
