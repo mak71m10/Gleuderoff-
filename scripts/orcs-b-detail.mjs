@@ -51,7 +51,28 @@ export const settlementsOf = (world, spec) => fillSettlements(
   spec.own, spec.pools,
 )
 
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** замена целого имени: падежные формы не трогаем, только точное название */
+const swapName = (text, from, to) => (typeof text === 'string'
+  ? text.replace(new RegExp('(?<![А-Яа-яЁё])' + escapeRe(from) + '(?![А-Яа-яЁё-])', 'g'), () => to)
+  : text)
+
+/** Переименование провинций и областей клана: имена в провинциях, планах городов, местах и областях меняются разом; повтор безвреден */
+function applyRenames(world, spec) {
+  const pairs = [
+    ...(Array.isArray(spec.areas) ? spec.areas.map(([, from, to]) => [from, to]) : []),
+    ...spec.renames.map(([, from, to]) => [from, to]),
+  ]
+  if (!pairs.length) return
+  const swap = (text) => pairs.reduce((value, [from, to]) => swapName(value, from, to), text)
+  for (const province of world.provinces) province.name = swap(province.name)
+  for (const map of world.maps) map.name = swap(map.name)
+  for (const area of world.adminRegions ?? []) area.name = swap(area.name)
+  for (const place of world.places ?? []) place.base.name = swap(place.base.name)
+}
+
 function applyCountry(world, spec, Y) {
+  applyRenames(world, spec)
   const { prefix, name, stateId } = spec
   const id = (key) => `lore-${prefix}-${key}`
   const state = world.states.find((item) => item.id === stateId)

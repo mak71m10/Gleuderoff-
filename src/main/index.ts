@@ -1284,14 +1284,14 @@ async function migrateWorld(dir: string): Promise<void> {
   }
   // v95: законы и тайны старых стран (Республика, юг, Святая церковь, архиепархии); Святцы приходят общим слиянием записей
   if ((user.version ?? 1) < 95) migrateOldPolish(user as WorldData, def as WorldData)
-  // v97: орочьи кланы Эльзы, вторая пятёрка — Незерия (барабанная цепь), Кернуразог (береговой знак), Арк'ран (два шатра), Марф-Одр (восьмилетия), Атьмук (зубная казна).
+  // v97: орочьи кланы Эльзы, вторая пятёрка — Незерия (ворота замков, людское королевство), Кернуразог (береговой знак), Арк'ран (три круга турнира), Марф-Одр (восьмилетия), Атьмук (зубная казна).
   for (const clan of [
-    { stateId: '5d173b05-7', prefix: 'nz', authority: 'drums', organ: 'drums' },
+    { stateId: '5d173b05-7', prefix: 'nz', authority: 'gates', organ: 'gates', oldNames: { 3866: 'Уграг-Тар', 3998: 'Вугокнак', 3948: 'Таргургнак', 4022: 'Каргош-Ухт', 3876: 'Урзург-Дум', 3882: 'Ногук-Гаш', 3888: 'Болош-Дум', 3902: 'Гашул', 3925: 'Кхарош-Рук', 3927: 'Каргар-Ухт', 3949: 'Угрул-Дум', 3980: 'Шагуз-Тар', 4003: 'Шагаг-Ухт', 4065: 'Ругхагнак', 4067: 'Каргул-Гор', 4068: 'Угрург', 4116: 'Дрогош-Тар' }, oldAreas: { 'a-584': 'Стоянка Уграг-Тар', 'a-585': 'Стоянка Вугокнак' } },
     { stateId: 'e7f9aef4-4', prefix: 'kz', authority: 'flotsam', organ: 'shore' },
-    { stateId: '881ee8eb-3', prefix: 'ar', authority: 'tents', organ: 'tents' },
+    { stateId: '881ee8eb-3', prefix: 'ar', authority: 'tourney', organ: 'tourney', oldNames: { 3374: 'Вугук-Ухт', 3295: 'Урзармар', 3297: 'Ногург-Ухт', 3321: 'Гашок-Зок', 3281: 'Хрулмар' }, oldAreas: { 'a-484': 'Стоянка Вугук-Ухт', 'a-486': 'Стоянка Гашок-Зок' } },
     { stateId: 'c5f4eef5-9', prefix: 'mo', authority: 'ageRanks', organ: 'ranks' },
     { stateId: 'c65b1039-5', prefix: 'at', authority: 'teeth', organ: 'palata' },
-  ] as const) {
+  ] as Parameters<typeof migrateCountryLore>[2][]) {
     if ((user.version ?? 1) < 97) migrateCountryLore(user as WorldData, def as WorldData, clan)
   }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше

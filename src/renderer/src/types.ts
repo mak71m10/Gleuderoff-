@@ -20,9 +20,9 @@ import type { WitnessData } from './components/Witness'
 import type { BladeData } from './components/WarmBlade'
 import type { CauldronsData } from './components/Cauldrons'
 import type { FeastsData } from './components/Feasts'
-import type { DrumsData } from './components/Drums'
+import type { GatesData } from './components/Gates'
 import type { FlotsamData } from './components/Flotsam'
-import type { TentsData } from './components/Tents'
+import type { TourneyData } from './components/Tourney'
 import type { AgeRanksData } from './components/AgeRanks'
 import type { TeethData } from './components/Teeth'
 
@@ -270,9 +270,9 @@ export interface EntryFields {
   blade?: BladeData
   cauldrons?: CauldronsData
   feasts?: FeastsData
-  drums?: DrumsData
+  gates?: GatesData
   flotsam?: FlotsamData
-  tents?: TentsData
+  tourney?: TourneyData
   ageRanks?: AgeRanksData
   teeth?: TeethData
   khutba?: KhutbaData

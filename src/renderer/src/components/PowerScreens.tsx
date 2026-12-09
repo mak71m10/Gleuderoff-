@@ -41,7 +41,7 @@ import { RoadView } from './Road'
 import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'drums', 'flotsam', 'tents', 'ageRanks', 'teeth'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'gates', 'flotsam', 'tourney', 'ageRanks', 'teeth'] as const
 import { VeilsView } from './Veils'
 import { SkyView } from './Sky'
 import { ThreadsView } from './Threads'
@@ -68,9 +68,9 @@ import { WitnessView } from './Witness'
 import { BladeView } from './WarmBlade'
 import { CauldronsView } from './Cauldrons'
 import { FeastsView } from './Feasts'
-import { DrumsView } from './Drums'
+import { GatesView } from './Gates'
 import { FlotsamView } from './Flotsam'
-import { TentsView } from './Tents'
+import { TourneyView } from './Tourney'
 import { AgeRanksView } from './AgeRanks'
 import { TeethView } from './Teeth'
 
@@ -147,9 +147,9 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.blade && <BladeView data={f.blade} onOpen={onOpen} />}
       {f.cauldrons && <CauldronsView data={f.cauldrons} onOpen={onOpen} />}
       {f.feasts && <FeastsView data={f.feasts} onOpen={onOpen} />}
-      {f.drums && <DrumsView data={f.drums} onOpen={onOpen} />}
+      {f.gates && <GatesView data={f.gates} onOpen={onOpen} />}
       {f.flotsam && <FlotsamView data={f.flotsam} onOpen={onOpen} />}
-      {f.tents && <TentsView data={f.tents} onOpen={onOpen} />}
+      {f.tourney && <TourneyView data={f.tourney} onOpen={onOpen} />}
       {f.ageRanks && <AgeRanksView data={f.ageRanks} onOpen={onOpen} />}
       {f.teeth && <TeethView data={f.teeth} onOpen={onOpen} />}
       {f.consignment && <ConsignmentView data={f.consignment} onOpen={onOpen} />}
