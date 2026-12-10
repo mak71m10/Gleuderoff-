@@ -1060,7 +1060,7 @@ export function specFor(p, baseGrow = {}, meta = {}) {
   const why = meta.why ?? p.why ?? ''
   const bg = baseGrow && Object.keys(baseGrow).length ? baseGrow : p.autoGrow || {}
 
-  // 1. Эталонная столица 3061 Каслифан — сохраняется полностью без потери деталей
+  // 1. Столица 3061 Каслифан — дорожный зазор учитывается уже при расстановке рядов.
   if (p.id === 3061 || slug === 'kaslifan') {
     return {
       name: 'Каслифан',
@@ -1080,6 +1080,7 @@ export function specFor(p, baseGrow = {}, meta = {}) {
         stretch: 1.48,
         templeAngle: -0.95,
         plazaAngle: 0.22,
+        alignRoadClearance: true,
       },
       districts: KASLIFAN_DISTRICTS,
       landmarks: KASLIFAN_LANDMARKS,

@@ -570,6 +570,8 @@ function build(c, hint, dens) {
   // ---- дома ----
   const roadIdx = lineIndex()
   for (const m of [...mains, ...streets]) roadIdx.add(m.r, m.w)
+  const roadClearance = G.roadClearance ?? 1.65
+  const roadSamples = (q) => [lerp(q[0], q[2], 0.5), ...samples(q, 3)]
   const houses = [], hcell = 14, hmap = new Map()
   const cellsOf = (q) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), out = []; for (let x = Math.floor(Math.min(...xs) / hcell); x <= Math.floor(Math.max(...xs) / hcell); x++) for (let y = Math.floor(Math.min(...ys) / hcell); y <= Math.floor(Math.max(...ys) / hcell); y++) out.push(x * 100003 + y); return out }
   // зазор между домами не меньше ~0.6 м: проверяем чуть раздутый контур
@@ -580,10 +582,11 @@ function build(c, hint, dens) {
   const put = (q, out) => { const id = houses.push({ q, out }) - 1; for (const k of cellsOf(q)) { if (!hmap.has(k)) hmap.set(k, []); hmap.get(k).push(id) } }
   const frontage = (r, w, extra = 0, sides = [-1, 1]) => {
     const Pth = pathAt(r), cand = []
+    const setback = G.alignRoadClearance && w > 0 ? Math.max(0.8, roadClearance) : 0.8
     for (const s of sides) {
       let x = between(0, 4)
       while (x < Pth.len - 3) {
-        const fw = between(5.5, 9), dp = between(7, 11.5), back = w / 2 + 0.8 + between(0, 1.2) + extra
+        const fw = between(5.5, 9), dp = between(7, 11.5), back = w / 2 + setback + between(0, 1.2) + extra
         const { p, d } = Pth.at(x + fw / 2)
         const nx = -d[1] * s, ny = d[0] * s
         cand.push({ q: rect(p[0] + nx * (back + dp / 2), p[1] + ny * (back + dp / 2), d[0], d[1], fw, dp), at: p, side: s })
@@ -593,7 +596,8 @@ function build(c, hint, dens) {
     return cand
   }
   const common = (q) => {
-    for (const p of samples(q)) if (wetDist(p) < 3 || pip(p, plaza) || edgeDist(p, plaza) < 0.6 || (market && (pip(p, market) || edgeDist(p, market) < 0.6)) || roadIdx.clear(p) < 0.4 || !offCit(p, 5.5)) return false
+    if (G.alignRoadClearance && roadSamples(q).some((p) => roadIdx.clear(p) < roadClearance)) return false
+    for (const p of samples(q)) if (wetDist(p) < 3 || pip(p, plaza) || edgeDist(p, plaza) < 0.6 || (market && (pip(p, market) || edgeDist(p, market) < 0.6)) || (!G.alignRoadClearance && roadIdx.clear(p) < 0.4) || !offCit(p, 5.5)) return false
     return !reserved.some((z) => sat(q, z)) && !hit(q)
   }
   const okIn = (q) => samples(q).every((p) => inWall(p, 6.5)) && common(q)
@@ -749,7 +753,7 @@ function build(c, hint, dens) {
     }
   }
   // углы и середины рёбер дома не должны заходить на дорогу (запас 0.9 м под сетку city-check)
-  const onRoad = (h) => [lerp(h.q[0], h.q[2], 0.5), ...samples(h.q, 3)].some((p) => roadIdx.clear(p) < (h.ring ? 1.3 : G.roadClearance ?? 1.65) || wetDist(p) < 1.6 || pip(p, plaza) || edgeDist(p, plaza) < 1.6 || (market && (pip(p, market) || edgeDist(p, market) < 1.6)) || (cit && !h.ring && (pip(p, cit) || edgeDist(p, cit) < 4.5)) || (!open && !noWall && edgeDist(p, wall) < 4.5) || (sea && p[1] > shoreV(p[0]) - 6.5))
+  const onRoad = (h) => roadSamples(h.q).some((p) => roadIdx.clear(p) < (h.ring ? 1.3 : roadClearance) || wetDist(p) < 1.6 || pip(p, plaza) || edgeDist(p, plaza) < 1.6 || (market && (pip(p, market) || edgeDist(p, market) < 1.6)) || (cit && !h.ring && (pip(p, cit) || edgeDist(p, cit) < 4.5)) || (!open && !noWall && edgeDist(p, wall) < 4.5) || (sea && p[1] > shoreV(p[0]) - 6.5))
   let live = houses.filter((h) => h && !onRoad(h))
   // П7: дом ставится по касательной «своей» улицы, а у стыков и проулков ближе бывает другая — доворачиваем к ближайшей
   {
