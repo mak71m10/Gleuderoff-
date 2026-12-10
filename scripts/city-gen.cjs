@@ -8,6 +8,10 @@ const { app, BrowserWindow, session } = require('electron')
 const { mkdirSync, readFileSync, writeFileSync } = require('fs')
 const path = require('path')
 
+if (process.env.CITY_RENDER_PROFILE) {
+  app.setPath('userData', path.resolve(process.env.CITY_RENDER_PROFILE))
+}
+
 const SITE = 'https://watabou.github.io/city-generator/'
 const OUT = path.resolve('source-maps/cities')
 // длинные списки (сотни деревень) не влезают в командную строку Windows — их передают файлом: --list=<json>

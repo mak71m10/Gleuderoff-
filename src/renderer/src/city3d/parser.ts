@@ -1,5 +1,5 @@
 import type { CityPlan, PlanLine, PlanScene } from '../city3d'
-import { areaOf, centerOf, ringOf } from '../city3d'
+import { areaOf, centerOf, pixelsPerMeter, ringOf } from '../city3d'
 
 export const GENERATOR_VERSION = '2.0.0'
 
@@ -98,7 +98,7 @@ export function parseCityPlan(plan: CityPlan, cityId: string): ParsedCity {
     s: 1, style: 'empire', forest: 0.1, tower: 7.6, droof: [], citadel: -1,
     dist: [], water: [], fields: [], greens: [], squares: [], walls: [], roads: [], rivers: [], planks: []
   }
-  const k = S.s || 1
+  const k = pixelsPerMeter(plan)
   const width = (plan.w || 2048) / k
   const height = (plan.h || 2048) / k
   const landmarks = new Map<number, string>()

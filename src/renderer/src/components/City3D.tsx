@@ -99,7 +99,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
         // чьё поселение: состав жителей зависит от государства и культуры
         const prov = w.provinces?.find((p) => p.cityMapId === mapDef.id)
         const stateId = prov?.owners?.at(-1)?.[1] ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
-        const buildOpts = { mobile, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(), state: w.states.find((q) => q.id === stateId)?.base.name ?? '', culture: prov?.culture ?? 'imperial', gov: w.states.find((q) => q.id === stateId)?.base.government ?? '', loadMs }
+        const buildOpts = { mobile, settlement: prov?.settlement?.type, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(), state: w.states.find((q) => q.id === stateId)?.base.name ?? '', culture: prov?.culture ?? 'imperial', gov: w.states.find((q) => q.id === stateId)?.base.government ?? '', loadMs }
         let city: ProceduralCityHandle | CityWorld
         try {
           city = buildProceduralCity(plan, mapDef.id, buildOpts)

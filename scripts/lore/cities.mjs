@@ -19,7 +19,7 @@ export const ORGANIC = {
   heiddalen: { type: 'port', houses: 220, outside: 0.3, axis: 60, roads: 3 },
   albanana: { type: 'port', houses: 130, outside: 0.3, axis: 168, roads: 2 },
   tingvell: { type: 'road', houses: 380, outside: 0.3, axis: 15, roads: 4 },
-  aurhafen: { type: 'port', houses: 2000, outside: 0.35, axis: 290, roads: 3, stretch: 1.6 },
+  aurhafen: { type: 'port', houses: 2000, outside: 0.35, axis: 290, roads: 3, stretch: 1.6, imperialFrontage: -1 },
   norershtadt: { type: 'road', houses: 1200, outside: 0.3, axis: 135, roads: 3, seed: 5 }, // реки на карте рядом нет (22.11.2026)
   landveiler: { type: 'hill', houses: 800, outside: 0.3, axis: 100, roads: 3 },
   lauenvald: { type: 'port', houses: 440, outside: 0.3, axis: 125, roads: 2 },

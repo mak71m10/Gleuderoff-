@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { buildCity, type CityPlace, type CityPlan, type CityWorld } from '../city3d'
+import { buildCity, type CityBuildOptions, type CityPlan, type CityWorld } from '../city3d'
 import { parseCityPlan, type ParsedCity } from './parser'
 import { resolveArchProfile, type CityOverrides } from './styles'
 import { collectDiagnostics, DEFAULT_LAYERS, type CityDiagnostics, type LayerToggles } from './diagnostics'
@@ -35,13 +35,7 @@ export interface ProceduralCityHandle extends CityWorld {
 export function buildProceduralCity(
   plan: CityPlan,
   cityId: string,
-  opts: {
-    mobile: boolean
-    maxTexture: number
-    places: CityPlace[]
-    state: string
-    culture: string
-    gov?: string
+  opts: CityBuildOptions & {
     overrides?: CityOverrides
     loadMs?: number
   }
@@ -84,7 +78,7 @@ export function buildProceduralCity(
       } else if (obj.castShadow && !obj.receiveShadow) {
         obj.visible = layers.buildings
       } else if (obj.castShadow && obj.receiveShadow) {
-        const isRoof = (mat as THREE.MeshStandardMaterial).map !== null && (mat as THREE.MeshStandardMaterial).roughness < 0.75
+        const isRoof = mat.name === 'city-roof' || (!!(mat as THREE.MeshStandardMaterial).map && (mat as THREE.MeshStandardMaterial).roughness < 0.75)
         obj.visible = isRoof ? layers.roofs : layers.buildings
       }
     })

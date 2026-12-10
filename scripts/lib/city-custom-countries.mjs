@@ -14,9 +14,11 @@ import * as ord from './city-orda.mjs'
 import * as oz from './city-odzukava.mjs'
 import * as vk from './city-veka.mjs'
 import * as dz from './city-dzan.mjs'
+import * as krostford from './city-krostford.mjs'
+import * as noronado from './city-noronado.mjs'
 import { LORA8_STYLES, patchLora8 } from './city-lora8.mjs'
 
-const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz]
+const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado]
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 
 let cachedMaps = null
