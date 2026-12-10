@@ -176,7 +176,8 @@ const TABLES: Record<string, W> = {
 
 /** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */
 export function populationFor(i: PopInput): { race: Race; weight: number }[] {
-  const base: W = { ...(i.state === 'Республика' ? TABLES.republic : TABLES[i.style] && i.style !== 'empire' ? TABLES[i.style] : TABLES[i.culture] ?? EMPIRE) }
+  const style = i.style.startsWith('orc-camp-') ? 'orcish' : i.style
+  const base: W = { ...(i.state === 'Республика' ? TABLES.republic : TABLES[style] && style !== 'empire' ? TABLES[style] : TABLES[i.culture] ?? EMPIRE) }
   const up = (id: string, k: number, min = 0): void => { base[id] = Math.max((base[id] ?? 0) * k, min) }
   if (i.forest > 0.2) { up('wood-elves', 3, 2); up('sylva', 3, 0.8); up('gremlins', 0.6) }
   if (i.hills) { up('dwarves', 1.6); up('gnomes', 1.5) }

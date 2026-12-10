@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, existsSync } from 'fs'
 
 process.removeAllListeners('warning')
 const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
+const { orcSites } = await import('../src/renderer/src/city3d/orcCampSites.ts')
 
 const DIR = 'resources/default-world/maps/cities'
 const args = process.argv.slice(2)
@@ -156,10 +157,12 @@ function check(slug) {
     const r = blds[lm.b]
     if (!r || r.length < 3) continue
     const kind = monumentKind(lm.name, N)
-    if (!kind) continue
+    const span = S.style?.startsWith('orc-camp-') ? orcSites[lm.name]?.span : undefined
+    const want = span ?? MON_SIZE[kind]
+    if (!want) continue
     const o = obbOf(r)
     if (!o) continue
-    const ts = townScale(N), want = MON_SIZE[kind]
+    const ts = townScale(N)
     let L = Math.max(o.L, want[0] * ts), Wd = Math.max(o.W, want[1] * ts), placed = null
     void hub
     for (let t = 0; t < 5 && !placed; t++) {
