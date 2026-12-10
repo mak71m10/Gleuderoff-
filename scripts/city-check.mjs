@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'fs'
 process.removeAllListeners('warning')
 const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
 const { orcSites } = await import('../src/renderer/src/city3d/orcCampSites.ts')
+const { uglukStyles, customMonSize: uglukMonSize } = await import('../src/renderer/src/city3d/ugluk.ts')
 
 const DIR = 'resources/default-world/maps/cities'
 const args = process.argv.slice(2)
@@ -157,7 +158,8 @@ function check(slug) {
     const r = blds[lm.b]
     if (!r || r.length < 3) continue
     const kind = monumentKind(lm.name, N)
-    const span = S.style?.startsWith('orc-camp-') ? orcSites[lm.name]?.span : undefined
+    const span = S.style?.startsWith('orc-camp-') ? orcSites[lm.name]?.span
+      : Object.hasOwn(uglukStyles, S.style) ? uglukMonSize(lm.name) : undefined
     const want = span ?? MON_SIZE[kind]
     if (!want) continue
     const o = obbOf(r)

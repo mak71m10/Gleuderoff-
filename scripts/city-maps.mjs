@@ -1,4 +1,5 @@
 import { oathStones, oathStonesName } from '../src/renderer/src/city3d/humanSouthSites.ts'
+import { bowlRadius, caveMouths, uglukNames, uglukStyles } from '../src/renderer/src/city3d/ugluk.ts'
 // Карты городов. Одной командой: node scripts/city-maps.mjs gen [slug …] — по карте рельефа смотрит, где у
 // города вода, генератор Watabou в скрытом окне (scripts/city-gen.cjs) строит план и кладёт его
 // в source-maps/cities/<slug>.json; затем план → наша карта в стиле
@@ -470,7 +471,30 @@ function renderCity(c, J, terrain = null) {
     return `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" fill="${stone.color}" stroke="#342e2a" stroke-width="1"/>`
   }).join('') : ''
   const px = c.px ?? PX
-  const ruinsMarksSvg = c.ruins && !districts.length
+  const isUgluk = Object.hasOwn(uglukStyles, c.style)
+  const bowlMark = isUgluk && marks.find((m) => m.name === uglukNames.bowl)
+  const bowlSvg = bowlMark ? (() => {
+    const r = bowlRadius(B[bowlMark.b].r.slice(0, -1))
+    return `<circle cx="${bowlMark.x}" cy="${bowlMark.y}" r="${r}" fill="#40352d" stroke="#332d29" stroke-width="${s * 2.6}"/><circle cx="${bowlMark.x}" cy="${bowlMark.y}" r="${r}" fill="none" stroke="#8d7e6a" stroke-width="${s * 2}" stroke-dasharray="1 ${s * 3.19}"/>`
+  })() : ''
+  const caveMarks = new Map(isUgluk ? marks.filter((m) => caveMouths[m.name]).map((m) => [m.b, m]) : [])
+  const caveSvg = [...caveMarks.values()].map((m) => {
+    const [a, b, q] = B[m.b].r
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]), width = Math.hypot(q[0] - b[0], q[1] - b[1])
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI
+    const count = caveMouths[m.name], step = length / count
+    const front = width * 0.37
+    const mouths = Array.from({ length: count }, (_, i) => {
+      const x = step * (i + 0.5) - length / 2
+      return `<path d="M${x - step * 0.22} ${front}a${step * 0.22} ${width * 0.26} 0 0 1 ${step * 0.44} 0Z" fill="#322821" stroke="#ada089" stroke-width="2"/>`
+    }).join('')
+    return `<g transform="translate(${m.x} ${m.y}) rotate(${angle})"><path d="M${-length * 0.5} ${front}L${-length * 0.43} ${-width * 0.25}L${-length * 0.25} ${-width * 0.48}L${length * 0.14} ${-width * 0.37}L${length * 0.34} ${-width * 0.48}L${length * 0.49} ${-width * 0.17}L${length * 0.5} ${front}Z" fill="#7a6c58" stroke="#594d3d" stroke-width="2"/>${mouths}</g>`
+  }).join('')
+  const uglukMarksSvg = isUgluk ? marks.map((m) => {
+    const top = Math.min(...B[m.b].r.map(([, y]) => y))
+    return text(m.x, m === bowlMark ? m.y + 9 : top - 13, m.name, 24, '#30231a', 'font-weight="bold"')
+  }).join('') : ''
+  const ruinsMarksSvg = c.ruins && !districts.length && !isUgluk
     ? marks.map((m) => {
         const b = B[m.b]
         const minY = b ? Math.min(...b.r.map(([, y]) => y)) : m.y - 20
@@ -499,13 +523,16 @@ ${squares.map((r) => `<path d="${d(r)}" fill="#e6dcbc" stroke="#a8966c" stroke-w
 ${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
 ${planks.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="${c.grow?.harborHeadland && q.w / s >= 8 ? '#a59174' : '#6b4f33'}" stroke-width="${Math.max(3, q.w).toFixed(1)}" stroke-linecap="butt"${c.grow?.harborHeadland ? ' stroke-linejoin="round"' : ''}/>`).join('')}
 ${bridges.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#4a4038" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="butt"/><path d="${d(q.r, false)}" fill="none" stroke="#b8ad94" stroke-width="${q.w.toFixed(1)}" stroke-linecap="butt"/>`).join('')}
-<g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b) => `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
-${B.map((b, i) => `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
+<g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b, i) => i === bowlMark?.b || caveMarks.has(i) ? '' : `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
+${B.map((b, i) => i === bowlMark?.b || caveMarks.has(i) ? '' : `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
+${bowlSvg}
+${caveSvg}
 ${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-width="${w.w.toFixed(1)}" stroke-linejoin="round"/>${towers(w)}`).join('')}
 ${kranzFgSvg}
 ${trees.map(([x, y, r]) => `<circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="${r.toFixed(1)}" fill="#1f2a14" opacity="0.35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#4f6b34" stroke="#2c3d1c" stroke-width="1"/>`).join('')}
-${districts.map((q) => { const [x, y] = centroid(q.r); if (x < 90 || x > W - 90 || y < 105 || y > H - 35) return ''; const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
+${districts.map((q) => { const [x, y] = centroid(q.r); if (x < 90 || x > W - 90 || y < 105 || y > H - 35 || [...caveMarks.keys()].some((i) => inside([x, y], B[i].r))) return ''; const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
 ${oathSvg}
+${uglukMarksSvg}
 ${ruinsMarksSvg}
 ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"')}
 ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-weight="bold" letter-spacing="4"') : ''}

@@ -24,8 +24,12 @@ import * as modNoronado from './city3d/noronado'
 import * as modOfirGrotta from './city3d/ofirGrotta'
 import * as modOrcCamp from './city3d/orcCamp'
 import * as modHumanSouth from './city3d/humanSouth'
+import * as modUgluk from './city3d/ugluk'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
+  ugluk: modUgluk,
+  'ugluk-kettles': modUgluk,
+  'ugluk-stone': modUgluk,
   riflerder: modHumanSouth,
   nezeria: modHumanSouth,
   dctm: modDarkChurch,
@@ -137,6 +141,7 @@ export interface Style {
   tower: string
 }
 export const STYLES: Record<string, Style> = {
+  ...modUgluk.uglukStyles,
   ...modOrcCamp.campStyles,
   // Земли Севера: тёмное смолёное дерево, дерновые крыши, крутые скаты, крашеные ставни, ели
   norse: { plaster: ['#5a4232', '#4e3a2c', '#634a38', '#463427', '#6b5240'], roof: ['#5b7340', '#4f6638', '#66784a', '#6d6a4a', '#4a5a36', '#5a4a36'], timber: '#2a1e16', stone: '#6e6c66', wall: '#5a4a3a', shutter: ['#7a2a22', '#2f4a6a', '#3a5a3a'], pitch: 1.3, framed: false, floors: 0, grass: '#6a7f4e', grass2: '#748a56', dirt: '#8a7a5e', pave: '#7f7668', lit: 0.32, conifer: 0.9, tower: '#3a2e26' },
@@ -427,7 +432,7 @@ const compactStyles = new Set([
   'south', 'kaya', 'lrsv', 'lyria', 'kagia', 'she', 'tos', 'noks', 'kalt', 'noronado', 'ofir',
   'jaka', 'yatagan', 'dctm', 'nall', 'etow', 'gnome', 'kulag', 'momit'
 ])
-const openStyles = new Set(['orda', 'elf', 'silva', 'olek', 'krec', 'kogal', 'tavar', ...Object.keys(modOrcCamp.campStyles)])
+const openStyles = new Set(['orda', 'elf', 'silva', 'olek', 'krec', 'kogal', 'tavar', ...Object.keys(modOrcCamp.campStyles), ...Object.keys(modUgluk.uglukStyles)])
 
 export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptions): CityWorld {
   const S: PlanScene = plan.scene ?? { s: 1, style: 'empire', forest: 0.1, tower: 7.6, droof: [], citadel: -1, dist: [], water: [], fields: [], greens: [], squares: [], walls: [], roads: [], rivers: [], planks: [] }
@@ -476,7 +481,14 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const roads = joinRoads(lines(S.roads)), rivers = lines(S.rivers), planks = lines(S.planks), bridges = lines(S.bridges ?? []), wallLines = lines(S.walls)
   const noronado = S.style === 'noronado'
   const orcCamp = Object.hasOwn(modOrcCamp.campStyles, S.style)
-  const abandoned = !!S.ruins && (orcCamp || S.style === 'nezeria')
+  const ugluk = Object.hasOwn(modUgluk.uglukStyles, S.style)
+  const abandoned = !!S.ruins && (orcCamp || ugluk || S.style === 'nezeria')
+  const bowlMark = ugluk ? plan.landmarks?.find(({ name }) => name === modUgluk.uglukNames.bowl) : undefined
+  const bowlFootprint = bowlMark ? blds[bowlMark.b]?.r : undefined
+  const bowlCenter = bowlFootprint ? centerOf(bowlFootprint.slice(0, -1)) : null
+  const bowlRadius = bowlFootprint ? modUgluk.bowlRadius(bowlFootprint) : 1
+  const bowlDepth = (x: number, z: number) => bowlCenter
+    ? 5 * (1 - smooth(0.52, 0.96, Math.hypot(x - bowlCenter[0], z - bowlCenter[1]) / bowlRadius)) : 0
   const ofir = S.style === 'ofir'
   const grotta = S.style === 'grotta'
   const deep = S.style === 'deep' || grotta
@@ -700,7 +712,10 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const GN = opts.mobile ? 150 : EW > 2500 ? 384 : 256
   const GM = Math.round((GN * EH) / EW)
   const hgrid = new Float32Array((GN + 1) * (GM + 1))
-  for (let j = 0; j <= GM; j++) for (let i = 0; i <= GN; i++) hgrid[j * (GN + 1) + i] = rawHeight(x0 + (i / GN) * EW, z0 + (j / GM) * EH)
+  for (let j = 0; j <= GM; j++) for (let i = 0; i <= GN; i++) {
+    const x = x0 + (i / GN) * EW, z = z0 + (j / GM) * EH
+    hgrid[j * (GN + 1) + i] = rawHeight(x, z) - bowlDepth(x, z)
+  }
   const heightAt = (x: number, z: number): number => {
     const u = Math.max(0, Math.min(GN - 0.001, ((x - x0) / EW) * GN)), v = Math.max(0, Math.min(GM - 0.001, ((z - z0) / EH) * GM))
     const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, L = GN + 1
@@ -881,7 +896,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     return out
   }
   const at0 = (r: number, a: number): P2 => [center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r]
-  const hubAim: P2 = squares[0] ? centerOf(squares[0]) : kranz ? at0(R0 * 1.7, 0.6) : center
+  const hubAim: P2 = bowlCenter ?? (squares[0] ? centerOf(squares[0]) : kranz ? at0(R0 * 1.7, 0.6) : center)
   const townScale = N < 60 ? 0.42 : N < 150 ? 0.62 : N < 500 ? 0.84 : 1
   interface Mon { i: number; kind: MonKind; x: number; z: number; rot: number; L: number; W: number }
   const mons: Mon[] = []
@@ -1225,6 +1240,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
           continue
         }
         paintLand(tmp, x, z, y, Math.hypot((hgrid[i < GN ? q + 1 : q - 1] - y) / (EW / GN), (hgrid[j < GM ? q + GN + 1 : q - GN - 1] - y) / (EH / GM)))
+        if (bowlCenter) tmp.multiplyScalar(1 - 0.12 * bowlDepth(x, z))
         col[q * 3] = tmp.r; col[q * 3 + 1] = tmp.g; col[q * 3 + 2] = tmp.b
       }
     const idx = new Uint32Array(GN * GM * 6)
@@ -1447,6 +1463,11 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const ctr = centerOf(r)
     const base = heightAt(ctr[0], ctr[1])
     if (abandoned) {
+      const ruinsTop = ugluk ? modUgluk.ruinedCurtain(customCtx, ch, r, idx) : null
+      if (ruinsTop !== null) {
+        tops[idx] = ruinsTop
+        return
+      }
       let top = base
       r.forEach(([x, z], i) => {
         if ((i + idx) % 4 === 0) return
@@ -1457,6 +1478,10 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
         top = Math.max(top, cap)
       })
       tops[idx] = top
+      return
+    }
+    if (ugluk) {
+      tops[idx] = modUgluk.shelter(customCtx, ch, r, idx)
       return
     }
     const foundation = harborShore || orcCamp ? Math.min(base - 2, ...r.map(([x, z]) => heightAt(x, z) - 0.3)) : base - 2
