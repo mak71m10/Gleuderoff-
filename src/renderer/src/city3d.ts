@@ -20,6 +20,7 @@ import * as modOrda from './city3d/orda'
 import * as modOdzukawa from './city3d/odzukava'
 import * as modVeka from './city3d/veka'
 import * as modDzan from './city3d/dzan'
+import * as modNoronado from './city3d/noronado'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
   dctm: modDarkChurch,
@@ -34,6 +35,7 @@ const CUSTOM_MODULES: Record<string, Country3dModule> = {
   odzukava: modOdzukawa,
   veka: modVeka,
   dzan: modDzan,
+  noronado: modNoronado,
   she: modLora8,
   vuf: modLora8,
   tos: modLora8,
@@ -187,6 +189,7 @@ export const STYLES: Record<string, Style> = {
   styria: { plaster: ['#8a858f', '#7b7682', '#96919b', '#6f6b76'], roof: ['#3f3d44', '#4a4650', '#38363e', '#524d55', '#45424a'], timber: '#1e1a20', stone: '#3b3840', wall: '#4a4750', shutter: ['#221d22', '#2d2528'], pitch: 1.35, framed: true, floors: 1, grass: '#55683f', grass2: '#4d5e3c', dirt: '#6f675a', pave: '#5b5650', lit: 0.24, conifer: 0.85, tower: '#26222c' },
   church: { plaster: ['#efe9dc', '#e6dfd0', '#f4efe5', '#dcd4c2'], roof: ['#56677f', '#4d5e78', '#64768c', '#d9d3c5'], timber: '#6a6258', stone: '#c9c4b8', wall: '#ddd6c6', shutter: ['#3f5f86', '#2f4a70'], pitch: 0.5, framed: false, floors: 0, grass: '#7aa552', grass2: '#88b05a', dirt: '#d3c8ac', pave: '#ddd4c0', lit: 0.4, conifer: 0.15, tower: '#465a7d' },
   south: { plaster: ['#e8cfa0', '#e6bd8c', '#efdcb8', '#d9a878'], roof: ['#c4683c', '#b85c34', '#cf7446', '#ad5530'], timber: '#6b4a30', stone: '#b7a888', wall: '#c9b48c', shutter: ['#2f6f6a', '#3f7a4a', '#8a4a2a'], pitch: 0.42, framed: false, floors: 0, grass: '#8fa055', grass2: '#a0a95f', dirt: '#cdb488', pave: '#d8c4a0', lit: 0.45, conifer: 0.5, tower: '#a8552f' },
+  noronado: { plaster: ['#d3b68d', '#dfcba9', '#c4aa85', '#ead8b9', '#d8ae86'], roof: ['#b65536', '#b16844', '#c97950', '#a34832'], timber: '#604936', stone: '#a59174', wall: '#bca78a', shutter: ['#3b5f51', '#3b5760', '#774d38'], pitch: 0.36, framed: false, floors: 1, grass: '#8b9861', grass2: '#a7a972', dirt: '#b4a07c', pave: '#c3b397', lit: 0.45, conifer: 0.15, tower: '#ad5b3e' },
   kalt: { plaster: ['#a3a184', '#8f8d72', '#b0ae90', '#8a8a6c'], roof: ['#5d6b3a', '#6b7344', '#54603a', '#7a6a42'], timber: '#3e3524', stone: '#7d7b68', wall: '#7d7b68', shutter: ['#3e3524', '#4a4a30'], pitch: 0.3, framed: false, floors: 0, grass: '#7b8a4a', grass2: '#8a9452', dirt: '#b3a177', pave: '#a39878', lit: 0.3, conifer: 0.4, tower: '#46503a' },
   dctm: { plaster: ['#a87a52', '#8e6442', '#9a6e4a', '#7d5638', '#b2865e'], roof: ['#6e4c34', '#5c3e2a', '#7a563c', '#4d3524', '#2e2932'], timber: '#3a2618', stone: '#484148', wall: '#8a5e3c', shutter: ['#241c20', '#3a241a'], pitch: 0.24, framed: false, floors: 0, grass: '#9a8c58', grass2: '#8e804c', dirt: '#98825a', pave: '#6e5e4d', lit: 0.03, conifer: 0.1, tower: '#28222a' },
   etow: { plaster: ['#ebe5d8', '#e0d9c8', '#f2ede2', '#d4ccb8', '#eae2cf'], roof: ['#4a7060', '#9a6e32', '#3e5e50', '#b0803a', '#344e44'], timber: '#5a4228', stone: '#ded8c8', wall: '#e4decb', shutter: ['#386454', '#9c7234', '#284458'], pitch: 0.72, framed: false, floors: 1, grass: '#58823c', grass2: '#649042', dirt: '#968a68', pave: '#cec6b4', lit: 0.56, conifer: 0.25, tower: '#b0803a' },
@@ -406,7 +409,7 @@ export function pixelsPerMeter(plan: CityPlan): number {
 
 const compactStyles = new Set([
   'empire', 'argus', 'harn', 'garef', 'temer', 'redan', 'uuna', 'gren', 'mgn', 'reich',
-  'south', 'kaya', 'lrsv', 'lyria', 'kagia', 'she', 'tos', 'noks', 'kalt',
+  'south', 'kaya', 'lrsv', 'lyria', 'kagia', 'she', 'tos', 'noks', 'kalt', 'noronado',
   'jaka', 'yatagan', 'dctm', 'nall', 'etow', 'gnome', 'kulag', 'momit'
 ])
 const openStyles = new Set(['orda', 'elf', 'silva', 'olek', 'krec', 'kogal', 'tavar'])
@@ -456,6 +459,11 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const squares = S.squares.map((f) => ringOf(f, k)).filter((r) => { if (!kranz) return true; const c = centerOf(r); return Math.hypot(c[0] - center[0], c[1] - center[1]) > R0 * 1.35 })
   const lines = (l: PlanLine[]): { r: P2[]; w: number }[] => l.map((q) => ({ r: ringOf(q.r, k), w: q.w / k }))
   const roads = joinRoads(lines(S.roads)), rivers = lines(S.rivers), planks = lines(S.planks), bridges = lines(S.bridges ?? []), wallLines = lines(S.walls)
+  const noronado = S.style === 'noronado'
+  const harborShore = noronado && planks.some((q) => q.w >= 8) ? waters[0] : null
+  const squareCenter = harborShore && squares.length ? centerOf(squares[0]) : null
+  const citadelWall = harborShore ? wallLines[S.citadel] : null
+  const fort = citadelWall ? centerOf(citadelWall.r) : null
 
   const trace = (g: CanvasRenderingContext2D, r: P2[], close = true): void => {
     g.beginPath()
@@ -591,6 +599,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     }
     return mAmp * w * gap * (0.16 + 1.25 * a) * (1 - smooth(0, 0.55, wb))
   }
+  const harborRise = (distance: number): number => 46 * smooth(9, Math.max(125, coreR), distance)
+  const squareHeight = harborShore && squareCenter ? harborRise(polyDist2(squareCenter, harborShore, true)) : 0
   const rawHeight = (x: number, z: number): number => {
     const f = 1 / Math.max(90, radius * 0.5)
     const hill = n1(x * f, z * f) * 0.65 + n1(x * f * 2.3 + 40, z * f * 2.3) * 0.28 + n1(x * f * 6 + 90, z * f * 6) * 0.07
@@ -598,7 +608,15 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const edge = Math.min(1.5, Math.max(0, Math.max(-x, x - W, -z, z - H)) / margin)
     const wh = T ? worldH(x, z) * (0.28 + 0.72 * out) : 0
     const mtnFactor = T ? (T.cls >= 4 ? 0.95 : smooth(-25, 15, worldH(x, z)) * 0.75 + 0.25) : 1
-    const baseLand = 1.1 + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) + mtn(x, z) * mtnFactor
+    let baseLand = 1.1 + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) + mtn(x, z) * mtnFactor
+    const harborMix = harborShore ? 1 - smooth(0, 0.4, edge) : 0
+    if (harborShore && harborMix > 0) {
+      const depth = polyDist2([x, z], harborShore, true)
+      const squareGrade = squareCenter ? smooth(20, 53, Math.hypot(x - squareCenter[0], z - squareCenter[1])) : 1
+      const bluff = fort ? 13 * (1 - smooth(8, 39, Math.hypot(x - fort[0], z - fort[1]))) * smooth(4, 18, depth) : 0
+      const coastLand = 1.1 + (baseLand - 1.1) * 0.23 + squareHeight * (1 - squareGrade) + harborRise(depth) * squareGrade + bluff
+      baseLand += (coastLand - baseLand) * harborMix
+    }
     // суша (вне воды) никогда не опускается ниже +0.65 м, иначе при отрицательном уклоне от карты мира дома уходят под воду
     const land = kranz ? baseLand : Math.max(0.65, baseLand)
     const w = waterAt(x, z)
@@ -1401,6 +1419,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (r.length < 3) { r = b.r; if (r.length < 3) return }
     const ctr = centerOf(r)
     const base = heightAt(ctr[0], ctr[1])
+    const foundation = harborShore ? Math.min(base - 2, ...r.map(([x, z]) => heightAt(x, z) - 0.3)) : base - 2
     const area = Math.abs(areaOf(r))
     const kind0 = kindOf(idx)
     const vik = S.style === 'viking'
@@ -1565,7 +1584,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       for (let s = 0; s + 1 < parts.length; s++) {
         const p = parts[s], q = parts[s + 1]
         const tp = kind === 'keep' ? base + eave : topAt(p), tq = kind === 'keep' ? base + eave : topAt(q)
-        ch.solid.quad([p[0], base - 2, p[1]], [q[0], base - 2, q[1]], [q[0], tq, q[1]], [p[0], tp, p[1]], wallCol)
+        ch.solid.quad([p[0], foundation, p[1]], [q[0], foundation, q[1]], [q[0], tq, q[1]], [p[0], tp, p[1]], wallCol)
       }
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1
       const nx = ((c[1] - a[1]) / l) * orient, nz = (-(c[0] - a[0]) / l) * orient
@@ -2551,7 +2570,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       // угловая башня
       const ty = heightAt(a[0], a[1]), ch = chunkAt(a[0], a[1])
       ch.solid.cyl(a[0], ty - 2, a[1], towerR, wh + 4.5, detail ? 12 : 8, wallColor)
-      if (i % 3 === 0 && S.style !== 'south') ch.solid.cyl(a[0], ty + wh + 2.5, a[1], towerR * 1.15, towerR * 2.1, 12, st.tower, 0, false)
+      if (i % 3 === 0 && S.style !== 'south' && !noronado) ch.solid.cyl(a[0], ty + wh + 2.5, a[1], towerR * 1.15, towerR * 2.1, 12, st.tower, 0, false)
       else if (detail >= 1) for (let m = 0; m < 10; m++) { const q = (m / 10) * 6.283; ch.solid.box(a[0] + Math.cos(q) * towerR, ty + wh + 2.5, a[1] + Math.sin(q) * towerR, 1, 1.1, 0.5, wallColor, q + 1.57) }
     }
   })
@@ -2560,10 +2579,18 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const DECK = 1.5
   planks.forEach((q) => {
     const w = Math.max(q.w, 3.2)
+    const stoneMole = noronado && w >= 8
     for (let s = 1; s < q.r.length; s++) {
       const a = q.r[s - 1], b = q.r[s], ch = chunkAt(a[0], a[1])
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]), rot = Math.atan2(b[1] - a[1], b[0] - a[0])
       const cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2
+      if (stoneMole) {
+        ch.solid.box(cx, -3.2, cz, len + 0.35, DECK + 3.2, w, st.stone, rot)
+        ch.solid.box(cx, DECK - 0.25, cz, len + 0.35, 0.25, w, st.pave, rot)
+        const offset = w / 2 - 0.32
+        ch.solid.box(cx - Math.sin(rot) * offset, DECK, cz + Math.cos(rot) * offset, len, 0.84, 0.64, st.wall, rot)
+        continue
+      }
       ch.solid.box(cx, DECK - 0.2, cz, len + 0.2, 0.2, w, '#6b4f33', rot)
       const n = Math.max(1, Math.floor(len / 4))
       for (let i = 0; i <= n; i++) {

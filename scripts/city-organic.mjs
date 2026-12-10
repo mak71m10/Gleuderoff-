@@ -206,7 +206,7 @@ function build(c, hint, dens) {
   // стена — не эллипс: выступы к воротам и две-три крупные лопасти (отдельный датчик — прочие города не сдвигаются)
   const lobe = [between2(0, 6.3), between2(0, 6.3)]
   const gateBulge = (t) => gates.reduce((a, g) => a + Math.exp(-((adiff(t, g.a) / 0.42) ** 2)), 0)
-  const shapeK = open ? () => 1 : type === 'castle' ? (t) => 1 - 0.17 * Math.cos(t - tc0) : (t) => (1 + 0.16 * gateBulge(t)) * (1 + 0.12 * Math.sin(2 * t + lobe[0]) + 0.08 * Math.sin(3 * t + lobe[1]))
+  const shapeK = open ? () => 1 : type === 'castle' ? (t) => 1 - 0.17 * Math.cos(t - tc0) : (t) => (1 + 0.16 * gateBulge(t)) * (1 + 0.12 * Math.sin(2 * t + lobe[0]) + 0.08 * Math.sin(3 * t + lobe[1]) + (G.harborHeadland ? 0.31 * Math.exp(-((adiff(t, tc0) / 0.53) ** 2)) : 0))
   const rBase = (t) => (1 / Math.hypot(Math.cos(t) / Ru, Math.sin(t) / Rv)) * (1 + 0.05 * Math.sin(3 * t + ph[0]) + 0.035 * Math.sin(5 * t + ph[1])) * shapeK(t)
   const log = []
 
@@ -218,7 +218,8 @@ function build(c, hint, dens) {
   const shoreU = Math.max(Ru, Rv) * 1.1
   // у моря изгибы берега к краям гаснут: за shoreU берег — та же прямая v = D, что и у дальнего края воды (иначе дороги уходят в воду)
   const fade = (u) => (sea ? Math.min(1, Math.max(0, (shoreU - Math.abs(u)) / (0.3 * shoreU))) : 1)
-  const shoreV = (u) => D + fade(u) * (amp * Math.sin(u / lam + wph) + amp * 0.5 * Math.sin(u / (lam * 0.43) + 2 * wph))
+  const headland = (u) => G.harborHeadland ? Rv * 0.7 * Math.exp(-(((u + Ru * 0.73) / (Ru * 0.23)) ** 2)) : 0
+  const shoreV = (u) => D + fade(u) * (amp * Math.sin(u / lam + wph) + amp * 0.5 * Math.sin(u / (lam * 0.43) + 2 * wph) + headland(u))
   const wetDist = type === 'river' ? (p) => Math.abs(p[1] - shoreV(p[0])) - ww / 2 : sea ? (p) => shoreV(p[0]) - p[1] : () => Infinity
   const wallGap = type === 'river' ? 12 : type === 'port' ? 24 : LAY === 'fishing' ? 3 : 0
   const rWall = (t) => { const rb = rBase(t); if (type === 'road') return rb; for (let r = 4; r <= rb; r += 1.5) if (wetDist(polar(r, t)) < wallGap) return r - 1.5; return rb }
@@ -230,6 +231,7 @@ function build(c, hint, dens) {
     if (nR >= 3) gates.push({ a: -Math.PI / 2 + 0.5 + between(-0.1, 0.1) })
     if (type !== 'road' || nR >= 4) gates.push({ a: Math.PI / 2 + 0.22 + between(-0.08, 0.08), water: type !== 'road' })
     if (G.paradeFort) gates[1].a = type === 'port' ? -2 : 1.18
+    if (G.harborHeadland) gates[1].a = -2.35
   } else if (type === 'cross') {
     const n = Math.max(3, G.dirs?.length ?? nR)
     gates = (G.dirs ? G.dirs.map((d) => (d * Math.PI) / 180) : Array.from({ length: n }, (_, i) => (i ? (i * 2 * Math.PI) / n + between(-0.25, 0.25) : 0))).map((a, i) => ({ a, main: i === 0 }))
@@ -304,8 +306,15 @@ function build(c, hint, dens) {
   const spots = [] // {lm, c, u, L, W}
   if (hallLm) {
     const hy = pw / 2 - hallLm.W / 2 - 1.5, hx = hallLm.L / 2 + 2, hb = hy - hallLm.W / 2 - 2
-    plaza = [P(-pl / 2, -pw / 2), P(pl / 2, -pw / 2), P(pl / 2, pw / 2), P(hx, pw / 2), P(hx, hb), P(-hx, hb), P(-hx, pw / 2), P(-pl / 2, pw / 2)]
-    spots.push({ lm: hallLm, c: P(0, hy), u: pd, L: hallLm.L, W: hallLm.W })
+    const cx = G.churchSquare ? pl / 2 - hx - 6 : 0
+    plaza = [P(-pl / 2, -pw / 2), P(pl / 2, -pw / 2), P(pl / 2, pw / 2), P(cx + hx, pw / 2), P(cx + hx, hb), P(cx - hx, hb), P(cx - hx, pw / 2), P(-pl / 2, pw / 2)]
+    spots.push({ lm: hallLm, c: P(cx, hy), u: pd, L: hallLm.L, W: hallLm.W })
+  }
+  const squareChurch = G.churchSquare ? lms.find((l) => l.rule === 'temple') : null
+  if (squareChurch) {
+    const cy = -pw / 2 - squareChurch.W / 2 - 3
+    const cx = (pl - squareChurch.L) / 2 - 4
+    spots.push({ lm: squareChurch, c: P(-cx, cy), u: pd, L: squareChurch.L, W: squareChurch.W })
   }
   const plazaIn = P(-pl / 2, -pw / 4), plazaOut = P(pl / 2, -pw / 4)
   // рыночная площадь за главными воротами — слобода растёт вокруг неё
@@ -410,7 +419,7 @@ function build(c, hint, dens) {
       default: return polar(rWall(-1.1) * 0.55, -1.1)
     }
   }
-  const order = [...new Set([...(citLm ? [citLm] : []), ...lms.filter((l) => l.rule === 'citadel'), ...lms.filter((l) => l.rule === 'temple'), ...lms.filter((l) => l.rule === 'center'), ...lms.filter((l) => l !== hallLm && !['citadel', 'center', 'temple'].includes(l.rule))])]
+  const order = [...new Set([...(citLm ? [citLm] : []), ...lms.filter((l) => l.rule === 'citadel'), ...lms.filter((l) => l.rule === 'temple' && l !== squareChurch), ...lms.filter((l) => l.rule === 'center'), ...lms.filter((l) => l !== hallLm && !['citadel', 'center', 'temple'].includes(l.rule))])]
   for (const l of order) {
     // в цитадели одно здание: второе «цитадельное» место (Гнездо Дома при замке) ищет место в городе, а не встаёт в тот же центр
     if ((l.rule === 'citadel' || l === citLm) && cit && !spots.some((s) => s.c === cc)) {
@@ -528,7 +537,7 @@ function build(c, hint, dens) {
   }
   if (LAY === 'fishing') {
     // мостки в воду; сараи ставим между ними
-    for (let u = -Ru * 0.8 + between2(0, 20); u < Ru * 0.8; u += between2(30, 46)) jetU.push(u)
+    if (!G.quietShore) for (let u = -Ru * 0.8 + between2(0, 20); u < Ru * 0.8; u += between2(30, 46)) jetU.push(u)
   }
   // след роста у крупного города: старое ядро — кольцевая улица там, где стояла первая стена (стену снесли, улица осталась)
   if (!open && N >= 400) {
@@ -564,8 +573,9 @@ function build(c, hint, dens) {
   const houses = [], hcell = 14, hmap = new Map()
   const cellsOf = (q) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), out = []; for (let x = Math.floor(Math.min(...xs) / hcell); x <= Math.floor(Math.max(...xs) / hcell); x++) for (let y = Math.floor(Math.min(...ys) / hcell); y <= Math.floor(Math.max(...ys) / hcell); y++) out.push(x * 100003 + y); return out }
   // зазор между домами не меньше ~0.6 м: проверяем чуть раздутый контур
-  // план хранит точки в целых пикселях (±0.3 м), поэтому держим запас: каждую сторону отодвигаем на 1 м
-  const fat = (q) => { const un = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l] }, u = un(q[1][0] - q[0][0], q[1][1] - q[0][1]), v = un(q[3][0] - q[0][0], q[3][1] - q[0][1]), sg = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; return q.map(([x, y], i) => [x + (sg[i][0] * u[0] + sg[i][1] * v[0]) * 1.8, y + (sg[i][0] * u[1] + sg[i][1] * v[1]) * 1.8]) }
+  // План хранит точки в целых пикселях, поэтому проверяем контуры с запасом.
+  const houseGap = G.houseGap ?? 1.8
+  const fat = (q) => { const un = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l] }, u = un(q[1][0] - q[0][0], q[1][1] - q[0][1]), v = un(q[3][0] - q[0][0], q[3][1] - q[0][1]), sg = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; return q.map(([x, y], i) => [x + (sg[i][0] * u[0] + sg[i][1] * v[0]) * houseGap, y + (sg[i][0] * u[1] + sg[i][1] * v[1]) * houseGap]) }
   const hit = (q) => { const g = fat(q); for (const k of cellsOf(g)) for (const id of hmap.get(k) || []) if (houses[id] && sat(g, houses[id].q)) return true; return false }
   const put = (q, out) => { const id = houses.push({ q, out }) - 1; for (const k of cellsOf(q)) { if (!hmap.has(k)) hmap.set(k, []); hmap.get(k).push(id) } }
   const frontage = (r, w, extra = 0, sides = [-1, 1]) => {
@@ -852,6 +862,10 @@ function build(c, hint, dens) {
     water.push([[-F, D], ...r, [F, D], [F, D + F], [-F, D + F]])
     if (LAY === 'fishing') for (const u of jetU) planks.push({ r: [[u, shoreV(u) - 4], [u + between2(-2, 2), shoreV(u) + between2(14, 28)]], w: 3 })
     else for (let u = -R * 0.9 + between(0, 20); u < R * 0.9; u += between(28, 44)) planks.push({ r: [[u, quayV(u) + 3], [u + between(-3, 3), shoreV(u) + between(24, 44)]], w: 4 })
+    if (G.harborHeadland) {
+      const u = -Ru * 0.73, v = shoreV(u)
+      planks.push({ r: [[u, quayV(u) + 2], [u + 8, v + R * 0.34], [u + R * 0.55, v + R * 0.43]], w: 10 })
+    }
   }
   // ---- мосты: где дорога или улица проходит над рекой — прямой пролёт от берега до берега с заездом на сушу ----
   // (главная дорога от речных ворот всегда идёт за реку, так что на ней мост есть всегда; П11 city-check)

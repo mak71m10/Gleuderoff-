@@ -193,7 +193,7 @@ function renderCity(c, J, terrain = null) {
     const near = w.filter(([x, y]) => Math.hypot(x - cx0, y - cy0) < rad * 1.9)
     if (near.length) grow(near)
   }
-  const pad = Math.max(x1 - x0, y1 - y0) * 0.22
+  const pad = Math.max(x1 - x0, y1 - y0) * (c.grow?.harborHeadland ? 0.17 : 0.22)
   x0 -= pad; x1 += pad; y0 -= pad; y1 += pad
   const existingMap = process.env.NO_WORLD === '1' ? world.maps.find((m) => m.id === `map-city-${c.slug}`) : null
   if (existingMap?.height && existingMap?.width) {
@@ -490,7 +490,7 @@ ${roads.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#8a7a58" stro
 ${districts.map((q) => q.fill === 'none' ? '' : `<path d="${d(q.r)}" fill="${q.fill ?? '#d6c9a2'}" fill-opacity="${q.fill ? 0.85 : 0.55}"/>`).join('')}
 ${squares.map((r) => `<path d="${d(r)}" fill="#e6dcbc" stroke="#a8966c" stroke-width="1.4"/>`).join('')}
 ${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
-${planks.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#6b4f33" stroke-width="${Math.max(3, q.w).toFixed(1)}" stroke-linecap="butt"/>`).join('')}
+${planks.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="${c.grow?.harborHeadland && q.w / s >= 8 ? '#a59174' : '#6b4f33'}" stroke-width="${Math.max(3, q.w).toFixed(1)}" stroke-linecap="butt"${c.grow?.harborHeadland ? ' stroke-linejoin="round"' : ''}/>`).join('')}
 ${bridges.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#4a4038" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="butt"/><path d="${d(q.r, false)}" fill="none" stroke="#b8ad94" stroke-width="${q.w.toFixed(1)}" stroke-linecap="butt"/>`).join('')}
 <g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b) => `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
 ${B.map((b, i) => `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
