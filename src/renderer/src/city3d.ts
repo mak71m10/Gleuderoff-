@@ -23,8 +23,11 @@ import * as modDzan from './city3d/dzan'
 import * as modNoronado from './city3d/noronado'
 import * as modOfirGrotta from './city3d/ofirGrotta'
 import * as modOrcCamp from './city3d/orcCamp'
+import * as modHumanSouth from './city3d/humanSouth'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
+  riflerder: modHumanSouth,
+  nezeria: modHumanSouth,
   dctm: modDarkChurch,
   etow: modEastTower,
   ondr: modOndar,
@@ -196,6 +199,8 @@ export const STYLES: Record<string, Style> = {
   styria: { plaster: ['#8a858f', '#7b7682', '#96919b', '#6f6b76'], roof: ['#3f3d44', '#4a4650', '#38363e', '#524d55', '#45424a'], timber: '#1e1a20', stone: '#3b3840', wall: '#4a4750', shutter: ['#221d22', '#2d2528'], pitch: 1.35, framed: true, floors: 1, grass: '#55683f', grass2: '#4d5e3c', dirt: '#6f675a', pave: '#5b5650', lit: 0.24, conifer: 0.85, tower: '#26222c' },
   church: { plaster: ['#efe9dc', '#e6dfd0', '#f4efe5', '#dcd4c2'], roof: ['#56677f', '#4d5e78', '#64768c', '#d9d3c5'], timber: '#6a6258', stone: '#c9c4b8', wall: '#ddd6c6', shutter: ['#3f5f86', '#2f4a70'], pitch: 0.5, framed: false, floors: 0, grass: '#7aa552', grass2: '#88b05a', dirt: '#d3c8ac', pave: '#ddd4c0', lit: 0.4, conifer: 0.15, tower: '#465a7d' },
   south: { plaster: ['#e8cfa0', '#e6bd8c', '#efdcb8', '#d9a878'], roof: ['#c4683c', '#b85c34', '#cf7446', '#ad5530'], timber: '#6b4a30', stone: '#b7a888', wall: '#c9b48c', shutter: ['#2f6f6a', '#3f7a4a', '#8a4a2a'], pitch: 0.42, framed: false, floors: 0, grass: '#8fa055', grass2: '#a0a95f', dirt: '#cdb488', pave: '#d8c4a0', lit: 0.45, conifer: 0.5, tower: '#a8552f' },
+  riflerder: { plaster: ['#9a9790', '#aea7a0', '#c4bcb0', '#a8a096'], roof: ['#53565e', '#696873', '#86766d'], timber: '#493b34', stone: '#8b8680', wall: '#9b968f', shutter: ['#576770', '#55483e'], pitch: 0.88, framed: false, floors: 0, grass: '#8d906d', grass2: '#737851', dirt: '#9b8a73', pave: '#aaa39b', lit: 0.32, conifer: 0.68, tower: '#656570' },
+  nezeria: { plaster: ['#e0c49f', '#d2ae89', '#ebd4b0', '#cdb18d'], roof: ['#694c3b', '#855e45', '#756052'], timber: '#694833', stone: '#ab9071', wall: '#c1a989', shutter: ['#365863', '#996947'], pitch: 0.58, framed: false, floors: 0, grass: '#939765', grass2: '#727b51', dirt: '#a48c6a', pave: '#c1aa89', lit: 0.48, conifer: 0.83, tower: '#766154' },
   ofir: { plaster: ['#f1e7d2', '#e9d8bb', '#f4e3c9'], roof: ['#dfc99d', '#cbac7d', '#dabb8d'], timber: '#6f4930', stone: '#b59a74', wall: '#d3b88a', shutter: ['#357979'], pitch: 0.3, framed: false, floors: 0, grass: '#c4aa7a', grass2: '#ab925e', dirt: '#b09363', pave: '#d9c6a0', lit: 0.28, conifer: 0, tower: '#59867c' },
   grotta: { plaster: ['#62586a', '#544d60', '#6f6470'], roof: ['#514b58', '#594f5a', '#49424e'], timber: '#392f3d', stone: '#5d5460', wall: '#514853', shutter: ['#342c39'], pitch: 0.2, framed: false, floors: 0, grass: '#655b63', grass2: '#5a505a', dirt: '#554958', pave: '#807681', lit: 0.95, conifer: 0, tower: '#3e3541' },
   'grotta-surface': { plaster: ['#b2aaaf', '#a69da5', '#c4bcc2'], roof: ['#494653', '#605665', '#514753'], timber: '#3e3745', stone: '#7d747e', wall: '#79717d', shutter: ['#51455c'], pitch: 0.85, framed: false, floors: 0, grass: '#74715f', grass2: '#8a866d', dirt: '#797062', pave: '#a29aa2', lit: 0.65, conifer: 0.7, tower: '#4f4658' },
@@ -471,7 +476,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const roads = joinRoads(lines(S.roads)), rivers = lines(S.rivers), planks = lines(S.planks), bridges = lines(S.bridges ?? []), wallLines = lines(S.walls)
   const noronado = S.style === 'noronado'
   const orcCamp = Object.hasOwn(modOrcCamp.campStyles, S.style)
-  const abandonedCamp = orcCamp && !!S.ruins
+  const abandoned = !!S.ruins && (orcCamp || S.style === 'nezeria')
   const ofir = S.style === 'ofir'
   const grotta = S.style === 'grotta'
   const deep = S.style === 'deep' || grotta
@@ -1441,7 +1446,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (r.length < 3) { r = b.r; if (r.length < 3) return }
     const ctr = centerOf(r)
     const base = heightAt(ctr[0], ctr[1])
-    if (abandonedCamp) {
+    if (abandoned) {
       let top = base
       r.forEach(([x, z], i) => {
         if ((i + idx) % 4 === 0) return
@@ -2543,6 +2548,15 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const r = w.r
     if (r.length < 2) return
     if (S.style === 'viking' || orcCamp && (S.style !== 'orc-camp-teeth' || wi !== S.citadel)) return palisade(r, wi === S.citadel)
+    if (abandoned && S.style === 'nezeria') {
+      for (let i = 0; i < r.length - 1; i++) {
+        if (i % 5 === 2) continue
+        const [x, z] = r[i], [nx, nz] = r[i + 1]
+        const y = Math.min(heightAt(x, z), heightAt(nx, nz)) - 0.15
+        chunkAt(x, z).solid.box((x + nx) / 2, y, (z + nz) / 2, Math.hypot(nx - x, nz - z), 1.3 + i % 4 * 0.58, 2.2, st.stone, Math.atan2(nz - z, nx - x))
+      }
+      return
+    }
     const isCit = wi === S.citadel
     const wh = (isCit ? 9 : 7) * (S.style === 'styria' ? 1.15 : 1)
     const th = Math.max(1.8, Math.min(3.2, w.w / 2))
@@ -2728,8 +2742,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // Гарефорд: Светочная башня всегда встаёт на самую большую площадь
   const garefSq = (S.style === 'garef' || S.style === 'temer' || S.style === 'lyria' || S.style === 'kogal' || S.style === 'kulag' || S.style === 'elf' || S.style === 'silva' || S.style === 'harn' || S.style === 'kagia' || S.style === 'redan' || S.style === 'pavil' || S.style === 'tavar' || S.style === 'momit' || S.style === 'olek' || S.style === 'uuna' || S.style === 'gren' || S.style === 'ntow' || S.style === 'bezd' || S.style === 'bolet' || S.style === 'mgn' || S.style === 'krec' || S.style === 'reich' || S.style === 'oblv' || S.style === 'kaya' || S.style === 'lrsv') && squares.length ? squares.reduce((bi, r, i) => (Math.abs(areaOf(r)) > Math.abs(areaOf(squares[bi])) ? i : bi), 0) : -1
   squares.forEach((r, si) => {
-    if (abandonedCamp) return
+    if (abandoned) return
     const [cx, cz] = centerOf(r), area = Math.abs(areaOf(r)), y = heightAt(cx, cz), ch = chunkAt(cx, cz)
+    if (si === 0 && S.style === 'riflerder' && /^(?:map-city-)?riflerder$/.test(seedName)) {
+      modHumanSouth.buildOathSquare(customCtx, cx, cz)
+      return
+    }
     if (!orcCamp && (area > 500 || si === garefSq)) {
       // большая площадь: фонтан или памятник на постаменте; в гарде Креита — жертвенный камень, кострище и резные столбы богов
       if (S.style === 'viking') {
@@ -3498,7 +3516,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     blockProp(x, z, 0.4)
   }
   const LAMP_STEP = S.style === 'styria' || orcCamp ? 68 : 34
-  const noStreetLamps = abandonedCamp || S.style === 'veka' && /^(?:map-city-)?(?:holtsshtein|vedenberg)$/.test(seedName)
+  const noStreetLamps = abandoned || S.style === 'veka' && /^(?:map-city-)?(?:holtsshtein|vedenberg)$/.test(seedName)
   if (detail >= 1 && !noStreetLamps) {
     for (const q of roads) {
       let run = 0
@@ -3774,7 +3792,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   scene.add(clouds)
 
   // ---------- люди ----------
-  const life = createLife({ scene, streets, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandonedCamp })
+  const life = createLife({ scene, streets, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
   let marksOn = false
 
   // ---------- дым из труб ----------

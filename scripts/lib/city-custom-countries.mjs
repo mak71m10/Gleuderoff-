@@ -20,8 +20,9 @@ import { LORA8_STYLES, patchLora8 } from './city-lora8.mjs'
 
 import { ofir, grotta } from './city-ofir-grotta.mjs'
 import { orcCamps } from './city-orc-camps.mjs'
+import { riflerder, nezeria } from './city-riflerder-nezeria.mjs'
 
-const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado, ofir, grotta, ...orcCamps]
+const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado, ofir, grotta, ...orcCamps, riflerder, nezeria]
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 
 let cachedMaps = null

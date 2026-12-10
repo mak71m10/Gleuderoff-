@@ -1,3 +1,4 @@
+import { oathStones, oathStonesName } from '../src/renderer/src/city3d/humanSouthSites.ts'
 // Карты городов. Одной командой: node scripts/city-maps.mjs gen [slug …] — по карте рельефа смотрит, где у
 // города вода, генератор Watabou в скрытом окне (scripts/city-gen.cjs) строит план и кладёт его
 // в source-maps/cities/<slug>.json; затем план → наша карта в стиле
@@ -446,11 +447,11 @@ function renderCity(c, J, terrain = null) {
   }
   const marks = []
   for (const [name, type, rule, txt] of c.landmarks) {
-    if (rule === 'plaza2' || rule === 'parade') {
+    if (['plaza2', 'parade', 'oath-square'].includes(rule)) {
       const square = rule === 'parade' ? squares.at(-1) : squares[0]
       if (!square) continue
       const [x, y] = centroid(square)
-      const offset = rule === 'parade' ? 0 : 12
+      const offset = rule === 'plaza2' ? 12 : 0
       marks.push({ name, type, x: +(x + offset).toFixed(1), y: +(y + offset).toFixed(1), b: -1, text: txt })
       continue
     }
@@ -462,6 +463,12 @@ function renderCity(c, J, terrain = null) {
     marks.push({ name, type, x: +b.c[0].toFixed(1), y: +b.c[1].toFixed(1), b: b.i, text: txt })
   }
 
+  const oathMark = c.style === 'riflerder' && marks.find((m) => m.name === oathStonesName)
+  const oathSvg = oathMark ? oathStones.map((stone) => {
+    const x = oathMark.x + stone.x * s, y = oathMark.y + stone.z * s
+    const size = (stone.split ? 2 : 1.65) * s
+    return `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" fill="${stone.color}" stroke="#342e2a" stroke-width="1"/>`
+  }).join('') : ''
   const px = c.px ?? PX
   const ruinsMarksSvg = c.ruins && !districts.length
     ? marks.map((m) => {
@@ -498,6 +505,7 @@ ${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-widt
 ${kranzFgSvg}
 ${trees.map(([x, y, r]) => `<circle cx="${(x + 2).toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="${r.toFixed(1)}" fill="#1f2a14" opacity="0.35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#4f6b34" stroke="#2c3d1c" stroke-width="1"/>`).join('')}
 ${districts.map((q) => { const [x, y] = centroid(q.r); if (x < 90 || x > W - 90 || y < 105 || y > H - 35) return ''; const sz = Math.max(13, Math.min(32, Math.sqrt(area(q.r)) / 11)); return text(x.toFixed(1), y.toFixed(1), q.name.toUpperCase(), sz.toFixed(1), '#3a2a1c', `letter-spacing="${(sz / 6).toFixed(1)}" font-weight="bold" opacity="0.85"`) }).join('')}
+${oathSvg}
 ${ruinsMarksSvg}
 ${text(W / 2, 64, c.name, 58, '#2a1d12', 'font-weight="bold" letter-spacing="6"')}
 ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-weight="bold" letter-spacing="4"') : ''}

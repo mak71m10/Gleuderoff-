@@ -158,6 +158,8 @@ const TABLES: Record<string, W> = {
   buv: { imperials: 58, gladry: 20, yarmoly: 6, dwarves: 4, 'high-elves': 4, eluins: 5, nargi: 3 },
   lup: { imperials: 56, gladry: 22, yarmoly: 6, dwarves: 4, eluins: 6, nargi: 4, 'high-elves': 2 },
   osh: { imperials: 52, gladry: 20, dukulites: 10, yarmoly: 6, eluins: 6, dwarves: 3, nargi: 3 },
+  riflerder: { imperials: 100 },
+  nezeria: { imperials: 100 },
   // Джака: пустынные нарги, дукулиты, ярмольские лекари и звездочёты, табакси, синти-рома, гулямы
   jaka: { nargi: 58, dukulites: 22, yarmoly: 12, tabaxi: 3, roma: 3, imperials: 2 },
   // Ятаган: горные колонисты-имперцы, дварфийские каменщики и кузнецы, гномьи казначеи и арбалетчики
