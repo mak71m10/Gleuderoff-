@@ -69,7 +69,7 @@ function check(slug) {
   const plan = JSON.parse(readFileSync(file, 'utf8')), S = plan.scene || {}
   const areas = plan.buildings.map((b) => Math.abs(areaOf(ringOf(b, 1, 2)))).sort((a, b) => a - b)
   const med = areas[areas.length >> 1] || 300
-  const k = Math.max(0.6, Math.min(Math.sqrt(med / 62), 12))
+  const k = S.metric && S.s > 0 ? S.s : Math.max(0.6, Math.min(Math.sqrt(med / 62), 12)) // как pixelsPerMeter в city3d.ts
   const W = plan.w / k, H = plan.h / k
   const lines = (arr) => (arr || []).map((q) => ({ r: ringOf(q.r, k), w: q.w / k }))
   const roads = lines(S.roads), rivers = lines(S.rivers), planks = lines(S.planks), walls = lines(S.walls)
@@ -129,7 +129,9 @@ function check(slug) {
           for (let i = Math.max(0, Math.floor((x0 - 0.2) / c1)); i <= Math.min(g1w - 1, Math.floor((x1 + 0.2) / c1)); i++) {
             const p = [(i + 0.5) * c1, (j + 0.5) * c1]
             let inn = pointIn(p, r)
-            if (!inn) for (let e = 0; e < r.length && !inn; e++) inn = segDist(p, r[e], r[(e + 1) % r.length]) < 0.2
+            // плотная застройка (scene.dense): общие стены — норма, нарушение только настоящее наложение глубже 0.25 м
+            if (S.dense) { for (let e = 0; e < r.length && inn; e++) inn = segDist(p, r[e], r[(e + 1) % r.length]) > 0.25 }
+            else if (!inn) for (let e = 0; e < r.length && !inn; e++) inn = segDist(p, r[e], r[(e + 1) % r.length]) < 0.2
             if (!inn) continue
             const o = own[j * g1w + i] - 1
             if (o >= 0 && o !== bi) {
