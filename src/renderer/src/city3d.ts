@@ -21,6 +21,7 @@ import * as modOdzukawa from './city3d/odzukava'
 import * as modVeka from './city3d/veka'
 import * as modDzan from './city3d/dzan'
 import * as modNoronado from './city3d/noronado'
+import * as modOfirGrotta from './city3d/ofirGrotta'
 
 const CUSTOM_MODULES: Record<string, Country3dModule> = {
   dctm: modDarkChurch,
@@ -36,6 +37,9 @@ const CUSTOM_MODULES: Record<string, Country3dModule> = {
   veka: modVeka,
   dzan: modDzan,
   noronado: modNoronado,
+  ofir: modOfirGrotta,
+  grotta: modOfirGrotta,
+  'grotta-surface': modOfirGrotta,
   she: modLora8,
   vuf: modLora8,
   tos: modLora8,
@@ -189,6 +193,9 @@ export const STYLES: Record<string, Style> = {
   styria: { plaster: ['#8a858f', '#7b7682', '#96919b', '#6f6b76'], roof: ['#3f3d44', '#4a4650', '#38363e', '#524d55', '#45424a'], timber: '#1e1a20', stone: '#3b3840', wall: '#4a4750', shutter: ['#221d22', '#2d2528'], pitch: 1.35, framed: true, floors: 1, grass: '#55683f', grass2: '#4d5e3c', dirt: '#6f675a', pave: '#5b5650', lit: 0.24, conifer: 0.85, tower: '#26222c' },
   church: { plaster: ['#efe9dc', '#e6dfd0', '#f4efe5', '#dcd4c2'], roof: ['#56677f', '#4d5e78', '#64768c', '#d9d3c5'], timber: '#6a6258', stone: '#c9c4b8', wall: '#ddd6c6', shutter: ['#3f5f86', '#2f4a70'], pitch: 0.5, framed: false, floors: 0, grass: '#7aa552', grass2: '#88b05a', dirt: '#d3c8ac', pave: '#ddd4c0', lit: 0.4, conifer: 0.15, tower: '#465a7d' },
   south: { plaster: ['#e8cfa0', '#e6bd8c', '#efdcb8', '#d9a878'], roof: ['#c4683c', '#b85c34', '#cf7446', '#ad5530'], timber: '#6b4a30', stone: '#b7a888', wall: '#c9b48c', shutter: ['#2f6f6a', '#3f7a4a', '#8a4a2a'], pitch: 0.42, framed: false, floors: 0, grass: '#8fa055', grass2: '#a0a95f', dirt: '#cdb488', pave: '#d8c4a0', lit: 0.45, conifer: 0.5, tower: '#a8552f' },
+  ofir: { plaster: ['#f1e7d2', '#e9d8bb', '#f4e3c9'], roof: ['#dfc99d', '#cbac7d', '#dabb8d'], timber: '#6f4930', stone: '#b59a74', wall: '#d3b88a', shutter: ['#357979'], pitch: 0.3, framed: false, floors: 0, grass: '#c4aa7a', grass2: '#ab925e', dirt: '#b09363', pave: '#d9c6a0', lit: 0.28, conifer: 0, tower: '#59867c' },
+  grotta: { plaster: ['#62586a', '#544d60', '#6f6470'], roof: ['#514b58', '#594f5a', '#49424e'], timber: '#392f3d', stone: '#5d5460', wall: '#514853', shutter: ['#342c39'], pitch: 0.2, framed: false, floors: 0, grass: '#655b63', grass2: '#5a505a', dirt: '#554958', pave: '#807681', lit: 0.95, conifer: 0, tower: '#3e3541' },
+  'grotta-surface': { plaster: ['#b2aaaf', '#a69da5', '#c4bcc2'], roof: ['#494653', '#605665', '#514753'], timber: '#3e3745', stone: '#7d747e', wall: '#79717d', shutter: ['#51455c'], pitch: 0.85, framed: false, floors: 0, grass: '#74715f', grass2: '#8a866d', dirt: '#797062', pave: '#a29aa2', lit: 0.65, conifer: 0.7, tower: '#4f4658' },
   noronado: { plaster: ['#d3b68d', '#dfcba9', '#c4aa85', '#ead8b9', '#d8ae86'], roof: ['#b65536', '#b16844', '#c97950', '#a34832'], timber: '#604936', stone: '#a59174', wall: '#bca78a', shutter: ['#3b5f51', '#3b5760', '#774d38'], pitch: 0.36, framed: false, floors: 1, grass: '#8b9861', grass2: '#a7a972', dirt: '#b4a07c', pave: '#c3b397', lit: 0.45, conifer: 0.15, tower: '#ad5b3e' },
   kalt: { plaster: ['#a3a184', '#8f8d72', '#b0ae90', '#8a8a6c'], roof: ['#5d6b3a', '#6b7344', '#54603a', '#7a6a42'], timber: '#3e3524', stone: '#7d7b68', wall: '#7d7b68', shutter: ['#3e3524', '#4a4a30'], pitch: 0.3, framed: false, floors: 0, grass: '#7b8a4a', grass2: '#8a9452', dirt: '#b3a177', pave: '#a39878', lit: 0.3, conifer: 0.4, tower: '#46503a' },
   dctm: { plaster: ['#a87a52', '#8e6442', '#9a6e4a', '#7d5638', '#b2865e'], roof: ['#6e4c34', '#5c3e2a', '#7a563c', '#4d3524', '#2e2932'], timber: '#3a2618', stone: '#484148', wall: '#8a5e3c', shutter: ['#241c20', '#3a241a'], pitch: 0.24, framed: false, floors: 0, grass: '#9a8c58', grass2: '#8e804c', dirt: '#98825a', pave: '#6e5e4d', lit: 0.03, conifer: 0.1, tower: '#28222a' },
@@ -409,7 +416,7 @@ export function pixelsPerMeter(plan: CityPlan): number {
 
 const compactStyles = new Set([
   'empire', 'argus', 'harn', 'garef', 'temer', 'redan', 'uuna', 'gren', 'mgn', 'reich',
-  'south', 'kaya', 'lrsv', 'lyria', 'kagia', 'she', 'tos', 'noks', 'kalt', 'noronado',
+  'south', 'kaya', 'lrsv', 'lyria', 'kagia', 'she', 'tos', 'noks', 'kalt', 'noronado', 'ofir',
   'jaka', 'yatagan', 'dctm', 'nall', 'etow', 'gnome', 'kulag', 'momit'
 ])
 const openStyles = new Set(['orda', 'elf', 'silva', 'olek', 'krec', 'kogal', 'tavar'])
@@ -460,7 +467,11 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const lines = (l: PlanLine[]): { r: P2[]; w: number }[] => l.map((q) => ({ r: ringOf(q.r, k), w: q.w / k }))
   const roads = joinRoads(lines(S.roads)), rivers = lines(S.rivers), planks = lines(S.planks), bridges = lines(S.bridges ?? []), wallLines = lines(S.walls)
   const noronado = S.style === 'noronado'
-  const harborShore = noronado && planks.some((q) => q.w >= 8) ? waters[0] : null
+  const ofir = S.style === 'ofir'
+  const grotta = S.style === 'grotta'
+  const deep = S.style === 'deep' || grotta
+  const stoneHarbor = noronado || ofir
+  const harborShore = stoneHarbor && planks.some((q) => q.w >= 8) ? waters[0] : null
   const squareCenter = harborShore && squares.length ? centerOf(squares[0]) : null
   const citadelWall = harborShore ? wallLines[S.citadel] : null
   const fort = citadelWall ? centerOf(citadelWall.r) : null
@@ -572,7 +583,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     return waterIn(Math.max(0, Math.min(W, x)) + ox, Math.max(0, Math.min(H, z)) + oz)
   }
   // горы вокруг города: начинаются за краем плана и растут к горизонту (не для пещер и Кулагона)
-  const mtnOn = !kranz && S.style !== 'deep'
+  const mtnOn = !kranz && !deep
   const mAmp = mtnOn ? margin * (S.rocky ? 0.42 : S.hills ? 0.24 : 0.1) : 0
   const SKIRT = mtnOn ? Math.max(EW, EH) * 0.45 : 0
   const mtnW = (x: number, z: number): number => smooth(margin * 0.45, margin * 1.6, Math.max(0, -x, x - W, -z, z - H))
@@ -1384,6 +1395,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const distCult = S.dist.map(() => pickCult(distRnd(), 1.6))
   const houseCult = (idx: number, u: number): Cult => {
     if (dwStyle) return 'dwarf'
+    if (ofir || grotta || S.style === 'grotta-surface') return 'human'
     if (gnStyle) return 'gnome'
     if (elStyle) return u < 0.85 ? 'elf' : 'human'
     if (S.style === 'olek' || S.style === 'ondr' || S.style === 'etow') return 'human' // элуины/О'Ндар/Вост. Башня используют свой каменный/стеклянный стиль, а не бело-зелёный Сильвленд
@@ -1459,7 +1471,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (cult === 'dwarf' || cult === 'orc') floors = Math.max(1, floors - 1)
     if (cult === 'gnome' && area < 140) floors += 1
     // дварфы лиги: плоская каменная крыша с парапетом, на ней сушат руду
-    const flat = dwStyle && !kind && !hall
+    const flat = (dwStyle || ofir || grotta) && !kind && !hall
+    if (grotta) floors = 1
     if (vik) floors = 1
     const plaster0 = look ? look.wall[Math.floor(rv() * look.wall.length)] : mixHex(st.plaster[Math.floor(rv() * st.plaster.length)], town.tint, town.tintK)
     // у каждого дома свой оттенок стены: светлее или темнее, чуть к общей пастельной гамме
@@ -1697,7 +1710,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const storeys = kind === 'temple' ? 1 : kind === 'keep' ? Math.floor(eave / 4) : kind === 'civic' ? 3 : floors
       const fh = kind === 'temple' ? eave - 1 : kind === 'keep' ? 4 : (eave - 0.5) / Math.max(1, storeys)
       for (const e of visible) {
-        const count = vik && !kind ? (e.len > 7 ? 1 : 0) : dwStyle && !kind ? Math.min(2, Math.floor(e.len / 5)) : Math.max(0, Math.min(kind === 'temple' ? 6 : 6, Math.floor(e.len / (kind === 'temple' ? 3.4 : 2.7))))
+        const count = grotta ? 0 : vik && !kind ? (e.len > 7 ? 1 : 0) : dwStyle && !kind ? Math.min(2, Math.floor(e.len / 5)) : Math.max(0, Math.min(kind === 'temple' ? 6 : 6, Math.floor(e.len / (kind === 'temple' ? 3.4 : 2.7))))
         // дварфы: пояс рун под карнизом и каменные углы
         if (dwStyle && detail >= 2 && !kind) {
           ch.solid.quad(...wq(e, 0, 1, base + eave - 0.75, base + eave - 0.45, 0.05), mixHex(wallCol, '#000', 0.3))
@@ -1957,7 +1970,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
         }
       }
       // огород за плетнём с задней стороны дома, стог или поленница
-      if (rv() < town.yard) {
+      if (rv() < town.yard && !grotta) {
         const bx = ctr[0] - nx * (hw + 4.2), bz = ctr[1] - nz * (hw + 4.2)
         if (free(bx, bz) && free(bx + co * 3, bz + si * 3) && free(bx - co * 3, bz - si * 3) && free(bx - nx * 2.4, bz - nz * 2.4)) {
           const y = heightAt(bx, bz), fw = 6.4, fd = 4.2
@@ -2579,7 +2592,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const DECK = 1.5
   planks.forEach((q) => {
     const w = Math.max(q.w, 3.2)
-    const stoneMole = noronado && w >= 8
+    const stoneMole = stoneHarbor && w >= 8
     for (let s = 1; s < q.r.length; s++) {
       const a = q.r[s - 1], b = q.r[s], ch = chunkAt(a[0], a[1])
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]), rot = Math.atan2(b[1] - a[1], b[0] - a[0])
@@ -3537,6 +3550,26 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       b.box(x, 0.56, z, 3.6, 0.08, 1.1, '#7a5a38', rot)
       made++
     }
+    // Доу швартуются к внешним концам молов: положение берём из плана гавани.
+    if (ofir && port) for (const { r, w } of planks) {
+      if (r.length !== 2 || w > 6) continue
+      const [a, end] = r
+      const dx = end[0] - a[0], dz = end[1] - a[1]
+      const length = Math.hypot(dx, dz)
+      if (length < 16) continue
+      const ux = dx / length, uz = dz / length
+      const x = end[0] - ux * 6 - uz * (w / 2 + 2.8)
+      const z = end[1] - uz * 6 + ux * (w / 2 + 2.8)
+      if ([0, -4, 4].some(d => heightAt(x + ux * d, z + uz * d) >= -0.5)) continue
+      const at = (d: number, y: number): V3 => [x + ux * d, y, z + uz * d]
+      const rot = Math.atan2(uz, ux)
+      b.box(x, 0.03, z, 7.6, 0.8, 2.45, '#62422c', rot)
+      b.box(x, 0.79, z, 6.7, 0.15, 2.12, '#a27950', rot)
+      b.box(x, 0.82, z, 0.16, 5.2, 0.16, '#64442e')
+      const lead = at(-3.2, 2.2), top = at(0.7, 6.25), trail = at(2.85, 1.75)
+      b.tri(lead, top, trail, '#f4e3ba')
+      b.tri(trail, top, lead, '#ead7ab')
+    }
     const bg = b.geometry()
     if (bg) { const bm = new THREE.Mesh(bg, solidMat); bm.castShadow = true; scene.add(bm); disposable.push(bg) }
 
@@ -3842,7 +3875,6 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
 
   // ---------- подгорный город (Фарвольская лига): свод пещеры, сталактиты, столбы, кристаллы и фонари на цепях ----------
   // свод рисуется только изнутри: сверху (в обзоре) видна дальняя стена пещеры, как в разрезе, а на прогулке — потолок
-  const deep = S.style === 'deep'
   if (deep) {
     const RX = radius * 1.12 + 40, RY = Math.max(60, Math.min(150, radius * 0.55 + 34))
     const y0 = heightAt(center[0], center[1]) - 4
@@ -3854,7 +3886,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i)
       const k = 1 + Math.sin(x * 9 + z * 5) * 0.035 + Math.sin(z * 13 - y * 7) * 0.03 + Math.sin(x * 23 + y * 17) * 0.015
       pos.setXYZ(i, center[0] + x * RX * k, y0 + y * RY * k, center[1] + z * RX * k)
-      const c = C(mixHex('#55493e', '#2c2520', (Math.sin(x * 31 + z * 27) + 1) / 2))
+      const c = C(mixHex(grotta ? '#554e61' : '#55493e', grotta ? '#302b3b' : '#2c2520', (Math.sin(x * 31 + z * 27) + 1) / 2))
       cols.push(c.r, c.g, c.b)
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3))
@@ -3867,15 +3899,15 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const rock = new Bucket(), crys = new Bucket(), lant = new Bucket()
     const rockCol = (): string => mixHex('#4a4038', '#6e6252', cr())
     // сталактиты, на концах некоторых — светящиеся кристаллы
-    for (let i = 0; i < 170; i++) {
+    for (let i = 0; i < (grotta ? 72 : 170); i++) {
       const a = cr() * Math.PI * 2, d = Math.sqrt(cr()) * RX * 0.93
       const x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d
-      const top = domeY(x, z) + 2, len = 5 + cr() * RY * 0.24, rr = 1.2 + cr() * 3.6
+      const top = domeY(x, z) + 2, len = 5 + cr() * RY * (grotta ? 0.12 : 0.24), rr = 1.2 + cr() * (grotta ? 2 : 3.6)
       rock.cyl(x, top - len, z, 0, len, 6, rockCol(), rr, false)
-      if (i % 3 === 0) crys.cyl(x, top - len - 1.6, z, 0, 2.2, 5, '#ffffff', 0.7, false)
+      if (!grotta && i % 3 === 0) crys.cyl(x, top - len - 1.6, z, 0, 2.2, 5, '#ffffff', 0.7, false)
     }
     // кристаллы на полу у стен пещеры
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; !grotta && i < 90; i++) {
       const a = cr() * Math.PI * 2, d = RX * (0.75 + cr() * 0.2)
       const x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d
       if (gridAt(x, z) !== 0) continue
@@ -4247,12 +4279,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       skyUni.uTop.value.set('#0c0907')
       skyUni.uHor.value.set('#1a120c')
       skyUni.uSunK.value = 0
-      fog.color.set('#160f0a')
+      fog.color.set(grotta ? '#171322' : '#160f0a')
       waterUni.uFog.value.copy(fog.color)
       waterUni.uSky.value.set('#3a2a1c')
       waterUni.uDeep.value.set('#0e1a20')
       waterUni.uDay.value = 0.3
-      hemi.color.set('#c8a888')
+      hemi.color.set(grotta ? '#bcb1d7' : '#c8a888')
       hemi.groundColor.set('#4a3626')
       hemi.intensity = 1.2
       sun.color.set('#ffc890')

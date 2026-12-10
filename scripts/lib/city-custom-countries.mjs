@@ -18,7 +18,9 @@ import * as krostford from './city-krostford.mjs'
 import * as noronado from './city-noronado.mjs'
 import { LORA8_STYLES, patchLora8 } from './city-lora8.mjs'
 
-const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado]
+import { ofir, grotta } from './city-ofir-grotta.mjs'
+
+const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado, ofir, grotta]
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 
 let cachedMaps = null
@@ -107,7 +109,8 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
           (p.cityMapId && `map-city-${c.slug}` === p.cityMapId) ||
           (c.state === mod.STATE && c.province === p.name)
       )
-      const slug = existingIdx >= 0 ? CITIES[existingIdx].slug : nextSlug(p)
+      const slug = mod.preserveMapId && p.cityMapId ? p.cityMapId.replace(/^map-city-/, '')
+        : existingIdx >= 0 ? CITIES[existingIdx].slug : nextSlug(p)
       usedSlugs.add(slug)
 
       const { grow: autoGrow, why } = growFor(

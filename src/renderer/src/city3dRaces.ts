@@ -77,6 +77,8 @@ export interface PopInput {
 type W = Record<string, number>
 const EMPIRE: W = { imperials: 58, gladry: 12, nords: 4, dwarves: 6, gnomes: 5, 'high-elves': 3, 'wood-elves': 2, gremlins: 3, eleons: 1, gordols: 2, roma: 2, dragonborn: 1, tabaxi: 0.6, aarakocra: 0.5, lizardfolk: 0.4, dalorians: 0.6, tsions: 0.5, orcs: 1, ogres: 0.4, skugga: 0.5, 'dark-elves': 0.3, sylva: 0.6, momits: 0.6, yarmoly: 0.8, nargi: 0.6, tieflings: 0.2 }
 const TABLES: Record<string, W> = {
+  grotta: { skugga: 92, 'dark-elves': 8 },
+  'grotta-surface': { skugga: 58, 'dark-elves': 42 },
   // Святая церковь сжигает тифлингов и не терпит тёмных; зато паломники со всех земель
   church: { imperials: 60, gladry: 18, yarmoly: 5, dwarves: 3, gnomes: 2, 'high-elves': 3, eluins: 5, gordols: 1, nargi: 2, momits: 1 },
   // Корона Аргус: Цепной народ всех рас, сребролистые эльфы, горцы-фьяли
