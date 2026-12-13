@@ -51,7 +51,7 @@ function command(prompt, outFile) {
   if (who === 'codex') {
     // задание идёт через стандартный ввод: в Windows длинная строка в аргументах режется на слова
     // --add-dir: git-каталог копии лежит в главной папке (.git/worktrees) — без него песочница не даёт коммитить
-    return ['codex', ['exec', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', `"${WT}"`, '--add-dir', `"${path.join(ROOT, '.git')}"`, '-o', `"${outFile}"`], prompt]
+    return ['codex', ['exec', '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort=high', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', `"${WT}"`, '--add-dir', `"${path.join(ROOT, '.git')}"`, '-o', `"${outFile}"`], prompt]
   }
   if (!process.env.GEMINI_API_KEY) throw new Error('Нет GEMINI_API_KEY: Gemini CLI на личном аккаунте больше не работает')
   return ['gemini', ['-p', '" "', '--approval-mode', 'auto_edit', '-o', 'text'], prompt]
