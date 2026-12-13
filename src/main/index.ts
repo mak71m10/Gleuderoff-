@@ -1325,6 +1325,16 @@ async function migrateWorld(dir: string): Promise<void> {
       renamed: [[3053, 'Кассарир'], [3236, 'Эль-Лифур'], [3169, 'Касзирур'], [3229, 'Хаззирия']], areas: [['a-467', 'Вилайет Кассарир']],
     })
   }
+  // v101: тайные земли между Норонадо и Ноксвордом — Гидра (рубка голов), Дресфент (расписки на залп), Хамелига (палитра перегонов). v99 и v100 — другие сессии.
+  if ((user.version ?? 1) < 101) {
+    for (const secret of [
+      { stateId: 'e5ac7d9c-b', prefix: 'gi', authority: 'heads', organ: 'heads' },
+      { stateId: 'bdcc8b68-d', prefix: 'df', authority: 'salvos', organ: 'salvos' },
+      { stateId: 'ddf4aa6a-b', prefix: 'ml', authority: 'palette', organ: 'palette' },
+    ] as const) {
+      replaceConceptCountry(user as WorldData, def as WorldData, { ...secret, renamed: [], areas: [] })
+    }
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))

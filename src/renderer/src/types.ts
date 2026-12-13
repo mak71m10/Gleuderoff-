@@ -16,6 +16,9 @@ import type { CasketData } from './components/Casket'
 import type { BowlData } from './components/Bowl'
 import type { LocksData } from './components/Locks'
 import type { SailsData } from './components/Sails'
+import type { HeadsData } from './components/Heads'
+import type { SalvosData } from './components/Salvos'
+import type { PaletteData } from './components/Palette'
 import type { WoundData } from './components/Wound'
 import type { ChartersData } from './components/Charters'
 import type { MercyData } from './components/Mercy'
@@ -274,6 +277,9 @@ export interface EntryFields {
   bowl?: BowlData
   locks?: LocksData
   sails?: SailsData
+  heads?: HeadsData
+  salvos?: SalvosData
+  palette?: PaletteData
   wound?: WoundData
   charters?: ChartersData
   mercy?: MercyData
