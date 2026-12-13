@@ -21,6 +21,9 @@ import type { TributeData } from './components/Tribute'
 import type { TrailsData } from './components/Trails'
 import type { CondottaData } from './components/Condotta'
 import type { NeedlesData } from './components/Needles'
+import type { HeadsData } from './components/Heads'
+import type { SalvosData } from './components/Salvos'
+import type { PaletteData } from './components/Palette'
 import type { WoundData } from './components/Wound'
 import type { ChartersData } from './components/Charters'
 import type { MercyData } from './components/Mercy'
@@ -289,6 +292,9 @@ export interface EntryFields {
   trails?: TrailsData
   condotta?: CondottaData
   needles?: NeedlesData
+  heads?: HeadsData
+  salvos?: SalvosData
+  palette?: PaletteData
   wound?: WoundData
   charters?: ChartersData
   mercy?: MercyData
