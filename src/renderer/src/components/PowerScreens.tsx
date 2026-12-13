@@ -41,7 +41,7 @@ import { RoadView } from './Road'
 import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'bowl', 'locks', 'sails', 'gates', 'flotsam', 'tourney', 'ageRanks', 'teeth', 'councilFire', 'covenant', 'borderGrants', 'benches', 'oathStones'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'bowl', 'locks', 'sails', 'gates', 'flotsam', 'tourney', 'ageRanks', 'teeth', 'councilFire', 'covenant', 'borderGrants', 'benches', 'oathStones', 'touchstone', 'veins', 'egg', 'godord', 'youngest'] as const
 import { VeilsView } from './Veils'
 import { SkyView } from './Sky'
 import { ThreadsView } from './Threads'
@@ -72,6 +72,11 @@ import { CovenantView } from './Covenant'
 import { BorderGrantsView } from './BorderGrants'
 import { BenchesView } from './Benches'
 import { OathStonesView } from './OathStones'
+import { TouchstoneView } from './Touchstone'
+import { VeinsView } from './Veins'
+import { EggView } from './Egg'
+import { GodordView } from './Godord'
+import { YoungestView } from './Youngest'
 import { FeastsView } from './Feasts'
 import { GatesView } from './Gates'
 import { FlotsamView } from './Flotsam'
@@ -160,6 +165,11 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.borderGrants && <BorderGrantsView data={f.borderGrants} onOpen={onOpen} />}
       {f.benches && <BenchesView data={f.benches} onOpen={onOpen} />}
       {f.oathStones && <OathStonesView data={f.oathStones} onOpen={onOpen} />}
+      {f.touchstone && <TouchstoneView data={f.touchstone} onOpen={onOpen} />}
+      {f.veins && <VeinsView data={f.veins} onOpen={onOpen} />}
+      {f.egg && <EggView data={f.egg} onOpen={onOpen} />}
+      {f.godord && <GodordView data={f.godord} onOpen={onOpen} />}
+      {f.youngest && <YoungestView data={f.youngest} onOpen={onOpen} />}
       {f.gates && <GatesView data={f.gates} onOpen={onOpen} />}
       {f.flotsam && <FlotsamView data={f.flotsam} onOpen={onOpen} />}
       {f.tourney && <TourneyView data={f.tourney} onOpen={onOpen} />}

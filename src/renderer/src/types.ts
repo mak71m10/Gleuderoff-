@@ -28,6 +28,11 @@ import type { CovenantData } from './components/Covenant'
 import type { BorderGrantsData } from './components/BorderGrants'
 import type { BenchesData } from './components/Benches'
 import type { OathStonesData } from './components/OathStones'
+import type { TouchstoneData } from './components/Touchstone'
+import type { VeinsData } from './components/Veins'
+import type { EggData } from './components/Egg'
+import type { GodordData } from './components/Godord'
+import type { YoungestData } from './components/Youngest'
 import type { GatesData } from './components/Gates'
 import type { FlotsamData } from './components/Flotsam'
 import type { TourneyData } from './components/Tourney'
@@ -286,6 +291,11 @@ export interface EntryFields {
   borderGrants?: BorderGrantsData
   benches?: BenchesData
   oathStones?: OathStonesData
+  touchstone?: TouchstoneData
+  veins?: VeinsData
+  egg?: EggData
+  godord?: GodordData
+  youngest?: YoungestData
   gates?: GatesData
   flotsam?: FlotsamData
   tourney?: TourneyData

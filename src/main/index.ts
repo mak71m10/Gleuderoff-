@@ -1325,6 +1325,30 @@ async function migrateWorld(dir: string): Promise<void> {
       renamed: [[3053, 'Кассарир'], [3236, 'Эль-Лифур'], [3169, 'Касзирур'], [3229, 'Хаззирия']], areas: [['a-467', 'Вилайет Кассарир']],
     })
   }
+  // v99: Алые Королевства (Пробирный камень), Империя Йота (Три жилы), Азами Звёздный Клюв (Первое яйцо), Западная Яна (Камень Весланда), Восточная Яна (Младший у очага)
+  if ((user.version ?? 1) < 99) {
+    const mine = [
+      { stateId: 'e84e587f-b', prefix: 'al', authority: 'touchstone', organ: 'touchstone' },
+      { stateId: '808ad8a8-a', prefix: 'yo', authority: 'veins', organ: 'veins' },
+      { stateId: '8daf8330-c', prefix: 'az', authority: 'egg', organ: 'egg' },
+      { stateId: '4f63c70b-b', prefix: 'zy', authority: 'godord', organ: 'godord' },
+      { stateId: '63236c63-9', prefix: 'vy', authority: 'youngest', organ: 'youngest' },
+    ] as const
+    for (const c of mine) {
+      const st = user.states?.find((x: Json) => x.id === c.stateId)
+      // заглушка из старого мира не должна заслонять новое описание
+      if (st && ['Бывшая часть Империи.'].includes(st.base.description)) st.base.description = ''
+      replaceConceptCountry(user as WorldData, def as WorldData, { ...c, renamed: [], areas: [] })
+    }
+    // старые связи этих стран подставлены по совпадению слов — заменяются связями из лора
+    const ids = new Set<string>(mine.map((c) => c.stateId))
+    const fresh = (def.relations ?? []).filter((r: Json) => String(r.id).startsWith('lore-ey-r'))
+    const freshIds = new Set<string>(fresh.map((r: Json) => r.id))
+    user.relations = [
+      ...(user.relations ?? []).filter((r: Json) => !freshIds.has(r.id) && !((ids.has(r.a) || ids.has(r.b)) && (r.source === 'lore' || r.source === 'auto'))),
+      ...fresh,
+    ]
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
