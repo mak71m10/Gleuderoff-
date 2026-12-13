@@ -9,6 +9,13 @@
 - Файлы: `scripts/lore/ey-*.mjs`, `scripts/elza-yana-detail.mjs` (в rebuild-world.sh после orcs-b-detail), `scripts/test-elza-yana.mjs`, экраны `Touchstone/Veins/Egg/Godord/Youngest.tsx`, миграция v99 в `src/main/index.ts` (+ замена связей), справки в `powerGuides.ts`, цвета `.tst .vns .egg .gdr .yng`.
 - Проверено: tsc чисто, `test-elza-yana.mjs` (лор, все годы и пробы, миграция, повторный прогон), `test-concepts.mjs`, `FROM=elza-yana-detail bash scripts/rebuild-world.sh`.
 - НЕ сделано: портреты (директор), планы городов/3D, экраны не открыты в браузере (915×412 не проверено). При слиянии с «Лизой» и «Тайными землями»: общие файлы `types.ts`, `PowerScreens.tsx`, `powerGuides.ts`, `styles.css`, `index.ts` (блок v99 — у всех трёх, объединить в один), `rebuild-world.sh`.
+## 2026-12-14 (Claude, сессия «Лиза») — пять стран Лизы, ветка claude/liza-five-3f1b1d
+
+Канона нет, всё придумано; механики в общем реестре `docs/механики-13-стран.md`. Мир v100 (миграция v100 в `src/main/index.ts`).
+- **Кросчжас** — «Мать-гиря» (`weights`): 26 рынков, нужно 18 ровных гирь. **Анастар** — «Двойная дань» (`tribute`): 14 мешков, Цинь/Союз ≥4. **Эль-Амур** — «Хозяева троп» (`trails`): 5 троп по 12 вех. **Симионы** — «Ферма и респетто» (`condotta`): долг ≤2 мес. **Южная Башня** — «Три стрелки» (`needles`): уход севера ≤2,0°; закрыты 5 вопросов хроники.
+- Файлы: `scripts/lore/{ks,an,ea,sm,sb}-*.mjs`, `scripts/liza-detail.mjs` (в rebuild-world.sh после concepts-detail), `scripts/test-liza.mjs`, экраны `Weights/Tribute/Trails/Condotta/Needles.tsx`, ключи в `types.ts`, `PowerScreens.tsx` (KEYS), `powerGuides.ts`, `styles.css` (.lz-*), `countryLoreMigration.ts`.
+- Проверено: tsc, test-liza, test-concepts, `FROM=liza-detail bash scripts/rebuild-world.sh` (201 запись, 5 стран). world.json в коммит НЕ включён: директору пересобрать весь мир после слияния с v99 и v101.
+- Не сделано: портреты ≈60 людей, 2D/3D городов (3D-идея Южной Башни — Стрелочная галерея), проверка экранов в веб-превью, `export-lore`. При слиянии сверить `types.ts`, `PowerScreens.tsx`, `powerGuides.ts`, `index.ts` (v100 после v99) и `rebuild-world.sh`.
 
 ## 2026-12-10 (Claude, директор) — сверка людей и 854 несостыковки хроник
 

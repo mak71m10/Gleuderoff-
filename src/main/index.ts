@@ -1349,6 +1349,24 @@ async function migrateWorld(dir: string): Promise<void> {
       ...fresh,
     ]
   }
+  // v100: Кросчжас (Мать-гиря), Анастар (двойная дань), Эль-Амур (хозяева троп), Симионы (ферма и респетто), Южная Башня (три стрелки)
+  if ((user.version ?? 1) < 100) {
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: 'fe23f15c-c', prefix: 'ks', authority: 'weights', organ: 'weights', renamed: [], areas: [],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '6692268c-f', prefix: 'an', authority: 'tribute', organ: 'tribute', renamed: [], areas: [],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '86899229-7', prefix: 'ea', authority: 'trails', organ: 'trails', renamed: [], areas: [],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '58816f59-4', prefix: 'sm', authority: 'condotta', organ: 'condotta', renamed: [], areas: [],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '8adb33a2-4', prefix: 'sb', authority: 'needles', organ: 'needles', renamed: [], areas: [],
+    })
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
