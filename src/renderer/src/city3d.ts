@@ -1,5 +1,9 @@
 import * as THREE from 'three'
 import { buildStreets, type Streets } from './city3dStreets'
+import { facadeTexture, useFacadeAtlas, ROOF, WALL, type FacadeUniforms, type WallMat } from './city3d/atlas'
+import { buildHouseShell, type HouseEdge } from './city3d/facades'
+import { resolveHouseStyle, type RoofForm } from './city3d/styles'
+import { hazeRange, skyAt } from './city3d/lighting'
 import { joinRoads, roadSurface } from './city3d/roads'
 import type { Province } from './types'
 import { buildMonument, MON_SIZE, monumentKind, type MonKind, type MonOut, type MonStyle } from './city3dMonuments'
@@ -251,6 +255,20 @@ export class Bucket {
   p: number[] = []
   c: number[] = []
   uv: number[] = []
+  /** атлас фасадов: (u, v, слой стены, слой проёма + 1) и (дерево, ставни, зерно) на вершину — см. city3d/atlas.ts */
+  f: number[] = []
+  t: number[] = []
+  /** Треугольник с плиткой атласа; ks — светотень по вершинам (тень под карнизом и у земли) */
+  triF(a: V3, b: V3, d: V3, col: string, ks: [number, number, number], fac: number[], tint: [number, number, number]): void {
+    const need = this.p.length / 3
+    while (this.f.length < need * 4) this.f.push(0, 0, 0, 1)
+    while (this.t.length < need * 3) this.t.push(0, 0, 0)
+    this.tri(a, b, d, col)
+    const q = C(col), from = this.c.length - 9
+    for (let i = 0; i < 3; i++) { this.c[from + i * 3] = q.r * ks[i]; this.c[from + i * 3 + 1] = q.g * ks[i]; this.c[from + i * 3 + 2] = q.b * ks[i] }
+    this.f.push(...fac)
+    this.t.push(...tint, ...tint, ...tint)
+  }
   tri(a: V3, b: V3, d: V3, col: string, k = 1, uva?: number[]): void {
     this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], d[0], d[1], d[2])
     const q = C(col)
@@ -295,6 +313,12 @@ export class Bucket {
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3))
     while (this.uv.length && this.uv.length < (this.p.length / 3) * 2) this.uv.push(0, 0)
     if (this.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
+    if (this.f.length) {
+      while (this.f.length < (this.p.length / 3) * 4) this.f.push(0, 0, 0, 1)
+      while (this.t.length < (this.p.length / 3) * 3) this.t.push(0, 0, 0)
+      g.setAttribute('aFac', new THREE.Float32BufferAttribute(this.f, 4))
+      g.setAttribute('aTint', new THREE.Float32BufferAttribute(this.t, 3))
+    }
     g.computeVertexNormals()
     return g
   }
@@ -1339,7 +1363,11 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 })
   const roofMat = new THREE.MeshStandardMaterial({ name: 'city-roof', vertexColors: true, side: THREE.DoubleSide, roughness: 0.74 })
   const glowMat = new THREE.MeshBasicMaterial({ color: '#39464f', toneMapped: false, side: THREE.DoubleSide, fog: true })
-  disposable.push(solidMat, roofMat, glowMat)
+  // стены и крыши читают общий атлас: кладка, дерево, окна и черепица без лишних треугольников
+  const facade: FacadeUniforms = { uFac: { value: facadeTexture(opts.mobile ? 128 : 256) }, uNight: { value: 0 }, uLit: { value: st.lit } }
+  useFacadeAtlas(solidMat, facade)
+  useFacadeAtlas(roofMat, facade)
+  disposable.push(solidMat, roofMat, glowMat, facade.uFac.value)
   const CHUNK = Math.max(90, radius / 3)
   interface Chunk { solid: Bucket; roof: Bucket; glow: Bucket }
   const chunks = new Map<string, Chunk>()
@@ -1455,13 +1483,24 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     yard: N < 80 ? 0.85 : N < 300 ? 0.45 : 0.12
   }
   const AWNINGS = S.style === 'styria' ? ['#2a2230', '#3a2c3a', '#40303a'] : S.style === 'viking' ? ['#6a5440', '#7a6650', '#5a4634', '#8a7a62'] : ['#b03a2e', '#d9b44a', '#3f6a8a', '#5d8a4a', '#c97a3a', '#e8e0c8']
+  const hs = resolveHouseStyle(S.style, st, opts.state ?? '', N)
+  // этажность растёт к площади
+  const hub0: P2 = squares[0] ? centerOf(squares[0]) : center
+  const coreSpan = Math.max(45, Math.min(radius, coreR) * 0.85)
+  const pickForm = (u: number): RoofForm => {
+    let sum = hs.roofs.reduce((n, q) => n + q[1], 0) * u
+    for (const [form, w] of hs.roofs) if ((sum -= w) < 0) return form
+    return hs.roofs[0][0]
+  }
   // один дом заданной детальности; случайность своя у каждого дома, поэтому при достройке он остаётся тем же
   const buildHouse = (idx: number, ch: Chunk, detail: number, first: boolean): void => {
     const b = blds[idx]
     let r = b.r.filter((p, i) => { const q = b.r[(i + 1) % b.r.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.25 })
     if (r.length < 3) { r = b.r; if (r.length < 3) return }
     const ctr = centerOf(r)
-    const base = heightAt(ctr[0], ctr[1])
+    // пол — по самому высокому углу участка, ниже его добирает цоколь
+    const ground0 = heightAt(ctr[0], ctr[1])
+    const base = S.style === 'silva' ? ground0 : Math.min(ground0 + 2.2, Math.max(ground0, ...r.map(([x, z]) => heightAt(x, z)))) + 0.04
     if (abandoned) {
       const ruinsTop = ugluk ? modUgluk.ruinedCurtain(customCtx, ch, r, idx) : null
       if (ruinsTop !== null) {
@@ -1484,7 +1523,6 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       tops[idx] = modUgluk.shelter(customCtx, ch, r, idx)
       return
     }
-    const foundation = harborShore || orcCamp ? Math.min(base - 2, ...r.map(([x, z]) => heightAt(x, z) - 0.3)) : base - 2
     const area = Math.abs(areaOf(r))
     const kind0 = kindOf(idx)
     const vik = S.style === 'viking'
@@ -1516,31 +1554,48 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const toUV = (p: P2): P2 => [p[0] * ux + p[1] * uz, -p[0] * uz + p[1] * ux - vc]
     const fromUV = (u: number, v: number): P2 => [u * ux - (v + vc) * uz, u * uz + (v + vc) * ux]
 
-    let floors = 1 + (area > 55 ? 1 : 0) + (area > 110 && rv() < 0.55 ? 1 : 0)
-    if (rv() < 0.25) floors = Math.max(1, floors - 1)
-    if (N > 200 && dists.length) floors += st.floors
+    const far = smooth(0.3, 1.15, Math.hypot(ctr[0] - hub0[0], ctr[1] - hub0[1]) / coreSpan)
+    let floors = Math.max(1, Math.floor(hs.floorsCenter + (hs.floorsEdge - hs.floorsCenter) * far + rv() * 0.9 - 0.2))
+    if (area < 24) floors = 1
+    else if (area < 45) floors = Math.min(floors, 2)
     const cult: Cult = kind ? 'human' : houseCult(idx, rng(hashOf(seedName) + idx * 104729)())
     const look = cult === 'human' || orcCamp ? null : CULT_LOOK[cult]
     if (cult === 'dwarf' || cult === 'orc') floors = Math.max(1, floors - 1)
     if (cult === 'gnome' && area < 140) floors += 1
-    // дварфы лиги: плоская каменная крыша с парапетом, на ней сушат руду
-    const flat = (dwStyle || ofir || grotta) && !kind && !hall
-    if (grotta) floors = 1
-    if (vik || orcCamp) floors = 1
-    const plaster0 = look ? look.wall[Math.floor(rv() * look.wall.length)] : mixHex(st.plaster[Math.floor(rv() * st.plaster.length)], town.tint, orcCamp ? 0.05 : town.tintK)
+    if (vik || orcCamp || grotta) floors = 1
+    if (kind === 'civic') floors = Math.max(floors, 3)
+    const walls = hs.wallColors ?? st.plaster
+    const plaster0 = look ? look.wall[Math.floor(rv() * look.wall.length)] : mixHex(walls[Math.floor(rv() * walls.length)], town.tint, town.tintK)
     // у каждого дома свой оттенок стены: светлее или темнее, чуть к общей пастельной гамме
     const plaster = mixHex(mixHex(plaster0, rx() < 0.5 ? '#e8dcc0' : '#b9a98c', rx() * (look ? 0.1 : 0.22)), '#cfc2a4', look ? 0.04 : 0.12)
     const quoin = rx() < 0.4
-    const pal = look ? look.roof : S.droof[b.d] ?? S.roof ?? st.roof
+    const pal = look ? look.roof : hs.roofColors ?? S.droof[b.d] ?? S.roof ?? st.roof
     const roofCol = kind === 'temple' ? (vik ? mixHex(st.tower, '#8a6a48', 0.4) : st.tower) : kind === 'keep' ? mixHex(st.stone, '#000', 0.2) : look ? pal[Math.floor(rv() * pal.length)] : mixHex(pal[Math.floor(rv() * pal.length)], town.roofTone, town.roofK * rv())
     const stoneBody = !vik && (kind === 'temple' || kind === 'keep' || kind === 'civic')
     // хоф у викингов — деревянный, но светлее жилых срубов, чтобы не сливаться в чёрную глыбу
     const wallCol = stoneBody ? mixHex(st.wall, st.plaster[0], 0.3) : vik && kind === 'temple' ? mixHex(plaster, '#9a7a52', 0.35) : plaster
-    const eave = orcCamp ? (hall || kind ? 4.1 : 2.8) : vik && !kind ? (hall ? 4.4 : 2.7) : vik && kind === 'temple' ? Math.min(7, 4.5 + Math.sqrt(area) * 0.1) : kind === 'temple' ? Math.min(16, 8 + Math.sqrt(area) * 0.2) : kind === 'keep' ? Math.min(22, 11 + Math.sqrt(area) * 0.3) : kind === 'civic' ? 3.3 * Math.max(floors, 3) : 0.5 + floors * 3 + (look?.eave ?? 0)
+    // у соседей разная высота этажа — линия крыш не строем
+    const fh = kind === 'keep' ? 4 : 2.7 + rx() * 0.5
+    let h0 = fh + 0.35 + (look?.eave ?? 0)
+    let eave = h0 + (floors - 1) * fh
+    if (orcCamp) h0 = eave = hall || kind ? 4.1 : 2.8
+    else if (kind === 'temple') { floors = 1; h0 = eave = vik ? Math.min(7, 4.5 + Math.sqrt(area) * 0.1) : Math.min(16, 8 + Math.sqrt(area) * 0.2) }
+    else if (kind === 'keep') { eave = Math.min(22, 11 + Math.sqrt(area) * 0.3); floors = Math.floor(eave / fh); h0 = eave - (floors - 1) * fh }
+    else if (vik) h0 = eave = hall ? 4.4 : 2.7
+    // дварфы лиги: плоская каменная крыша с парапетом, на ней сушат руду
+    let form: RoofForm = pickForm(rx())
+    if (kind === 'keep' || (dwStyle && !kind && !hall)) form = 'flat'
+    else if (vik) form = 'steep'
+    else if (cult === 'elf' || cult === 'gnome') form = 'steep'
+    else if (cult === 'orc' || cult === 'dwarf') form = 'gable'
+    else if (kind) form = hs.roofs[0][0] === 'curved' ? 'curved' : 'steep'
+    if ((grotta || ofir) && !kind) form = 'flat'
+    let flat = form === 'flat'
     // эльфы строят высокие крутые крыши, дварфы — низкие каменные, орки — приземистые
-    const rise = flat ? 0 : Math.min(hw * st.pitch * (look?.pitch ?? 1) * (kind ? 1 : town.pitchK), kind === 'keep' ? 0 : hw > 8 ? (cult === 'elf' ? 11 : hall ? 12 : vik ? 9 : 7) : 99)
-    const pitch = flat ? 0 : rise / hw
-    const topAt = (p: P2): number => { const v = Math.abs(toUV(p)[1]); return base + eave + Math.max(-1.5, rise - v * pitch) }
+    const pf0 = st.pitch * (look?.pitch ?? 1) * (kind ? 1 : town.pitchK)
+    const pf = form === 'steep' ? Math.max(pf0 * 1.08, 1.05) : form === 'gable' && !look ? Math.max(0.42, Math.min(1.05, pf0)) : form === 'hip' ? Math.max(0.42, Math.min(0.85, pf0)) : form === 'curved' ? Math.max(0.55, Math.min(0.85, pf0)) : form === 'pyramid' ? Math.max(0.95, pf0) : pf0
+    const rise = flat ? 0 : Math.min(hw * pf, hw > 8 ? (cult === 'elf' ? 11 : hall ? 12 : vik ? 9 : 7) : 99)
+    let pitch = flat ? 0 : rise / hw
     tops[idx] = base + eave + rise + (flat ? 0.6 : 0)
     // Сильвленд: каждый дом — живое дерево с дуплом; ни стен, ни крыш. Дверь, окна и лестница вырезаны в стволе
     if (S.style === 'silva') {
@@ -1639,46 +1694,54 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       return
     }
 
-    // стены: каждую сторону делим на коньке, чтобы щипец вышел ровным
-    const edges: { a: P2; b: P2; n: P2; len: number; hidden: boolean }[] = []
-    for (let i = 0; i < r.length; i++) {
-      const a = r[i], c = r[(i + 1) % r.length]
-      const va = toUV(a)[1], vb = toUV(c)[1]
-      const parts: P2[] = [a]
-      if (va > 0 !== vb > 0 && va !== vb && kind !== 'keep') { const t = va / (va - vb); parts.push([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]) }
-      parts.push(c)
-      for (let s = 0; s + 1 < parts.length; s++) {
-        const p = parts[s], q = parts[s + 1]
-        const tp = kind === 'keep' ? base + eave : topAt(p), tq = kind === 'keep' ? base + eave : topAt(q)
-        ch.solid.quad([p[0], foundation, p[1]], [q[0], foundation, q[1]], [q[0], tq, q[1]], [p[0], tp, p[1]], wallCol)
-      }
+    const edges: HouseEdge[] = r.map((a, i) => {
+      const c = r[(i + 1) % r.length]
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1
       const nx = ((c[1] - a[1]) / l) * orient, nz = (-(c[0] - a[0]) / l) * orient
-      const mx = (a[0] + c[0]) / 2 + nx * 1.1, mz = (a[1] + c[1]) / 2 + nz * 1.1
-      const other = gridAt(mx, mz)
-      edges.push({ a, b: c, n: [nx, nz], len: l, hidden: other > 0 && other !== idx + 1 })
-      // цоколь; у дварфов — высокий, из тёмного камня
-      if (detail >= 1 && !edges[edges.length - 1].hidden) {
-        const off = 0.07, ph = cult === 'dwarf' ? 1.5 : 0.55, pc = cult === 'dwarf' ? mixHex(st.stone, '#000', 0.25) : st.stone
-        ch.solid.quad([a[0] + nx * off, base - 0.5, a[1] + nz * off], [c[0] + nx * off, base - 0.5, c[1] + nz * off], [c[0] + nx * off, base + ph, c[1] + nz * off], [a[0] + nx * off, base + ph, a[1] + nz * off], pc)
-      }
+      const other = gridAt((a[0] + c[0]) / 2 + nx * 1.1, (a[1] + c[1]) / 2 + nz * 1.1)
+      return { a, b: c, n: [nx, nz], len: l, hidden: other > 0 && other !== idx + 1 }
+    })
+    const visible = edges.filter((e) => !e.hidden && e.len > 1.6)
+    // дверь там же, куда ведут тропы жителей; иначе — самая длинная открытая стена
+    let door: HouseEdge | null = visible.length ? visible.reduce((a, e) => (e.len > a.len ? e : a), visible[0]) : null
+    const planDoor = doorEdges.get(idx)
+    if (planDoor !== undefined) {
+      const mx = (b.r[planDoor][0] + b.r[(planDoor + 1) % b.r.length][0]) / 2, mz = (b.r[planDoor][1] + b.r[(planDoor + 1) % b.r.length][1]) / 2
+      const near = (e: HouseEdge): number => Math.hypot((e.a[0] + e.b[0]) / 2 - mx, (e.a[1] + e.b[1]) / 2 - mz)
+      if (visible.length) door = visible.reduce((a, e) => (near(e) < near(a) ? e : a), visible[0])
     }
-
-    // крыша: два ската по контуру со свесом; плоская — у цитадельных башен
-    if (flat) {
-      const tr = THREE.ShapeUtils.triangulateShape(r.map(([x, z]) => new THREE.Vector2(x, z)), [])
-      for (const [i, j, m] of tr) ch.solid.tri([r[i][0], base + eave, r[i][1]], [r[j][0], base + eave, r[j][1]], [r[m][0], base + eave, r[m][1]], mixHex(roofCol, '#000', 0.08))
-      // парапет из каменных плит по краю крыши
-      if (detail >= 1) for (const e of edges) {
-        const rot = Math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0])
-        ch.solid.box((e.a[0] + e.b[0]) / 2 - e.n[0] * 0.18, base + eave - 0.05, (e.a[1] + e.b[1]) / 2 - e.n[1] * 0.18, e.len + 0.36, 0.6, 0.36, mixHex(wallCol, '#000', 0.18), rot)
-      }
-      // руда и мешки на крыше
-      if (detail >= 2 && rv() < 0.4) ch.solid.box(ctr[0], base + eave, ctr[1], 1.2, 0.4, 0.9, rv() < 0.5 ? '#6a4a3a' : '#8a7a5a', rv() * 3)
-    } else if (kind === 'keep') {
-      const flat = r.map(toUV)
-      const tris = THREE.ShapeUtils.triangulateShape(flat.map(([u, v]) => new THREE.Vector2(u, v)), [])
-      for (const [i, j, m] of tris) ch.solid.tri([r[i][0], base + eave, r[i][1]], [r[j][0], base + eave, r[j][1]], [r[m][0], base + eave, r[m][1]], roofCol)
+    const shop = !kind && !!door && N > 40 && door.len > 2.6 && roadAt((door.a[0] + door.b[0]) / 2 + door.n[0] * 3, (door.a[1] + door.b[1]) / 2 + door.n[1] * 3) > 0.5 && rx() < 0.3
+    const shutter = vik ? st.timber : look ? look.shutter || st.timber : rv() < 0.5 ? town.shutters[Math.floor(rv() * 2)] : st.shutter[Math.floor(rv() * st.shutter.length)]
+    // ящики с цветами под окнами — у людей и эльфов, не у каждого дома
+    const flowers = !vik && !kind && cult !== 'dwarf' && cult !== 'orc' && S.style !== 'styria' && S.style !== 'jaka' && S.style !== 'orda' && rv() < (cult === 'elf' ? 0.7 : 0.35) * town.flowers
+    const wallMat: WallMat = stoneBody ? 'ashlar' : cult === 'dwarf' ? 'ashlar' : cult === 'orc' ? 'planks' : vik ? 'logs' : hs.wall
+    // одноэтажный фахверковый дом чаще весь в балках, без каменного низа
+    const groundMat: WallMat = stoneBody || cult === 'dwarf' ? 'ashlar' : cult === 'orc' || vik ? wallMat : hs.framed && floors === 1 && rx() < 0.7 ? wallMat : hs.ground
+    const groundCol = groundMat === wallMat ? wallCol : groundMat === 'brick' ? mixHex('#9a6250', wallCol, 0.25) : mixHex(st.stone, wallCol, 0.45)
+    const framed = hs.framed && !kind && cult === 'human'
+    const res = buildHouseShell({
+      ch, r, edges, axis: { u0, u1, hw, toUV, fromUV }, base, detail, floors, h0, fh,
+      jetty: framed ? hs.jetty : 0,
+      ground: WALL[groundMat], wall: WALL[wallMat], groundCol, wallCol, stone: cult === 'dwarf' ? mixHex(st.stone, '#000', 0.25) : st.stone,
+      trim: cult === 'elf' ? '#b59a6a' : cult === 'dwarf' ? '#7a5a2a' : st.timber,
+      shutter, framed,
+      windows: vik && !kind ? null : kind === 'temple' || cult === 'elf' ? 'arched' : kind === 'keep' || cult === 'dwarf' || cult === 'orc' ? 'small' : kind === 'civic' ? 'window' : hs.windows,
+      shutters: !kind && cult === 'human' && rx() < hs.shutters,
+      arched: kind === 'temple' || kind === 'civic' || cult === 'elf' || (!framed && hs.arched),
+      door: door ? edges.indexOf(door) : -1, shop,
+      form, rise, over: vik ? 0.8 : kind ? 0.55 : look ? 0.4 : hs.over * (0.85 + rx() * 0.3),
+      roofMat: ROOF[kind === 'temple' || kind === 'civic' ? (hs.roofMat === 'pantile' ? 'pantile' : 'slate') : cult === 'orc' ? 'thatch' : cult === 'dwarf' ? 'slab' : vik ? 'shingle' : hs.roofMat],
+      roofCol, roofK: S.style === 'styria' ? 1.5 : 1,
+      seed: idx * 31 + 7, heightAt,
+      flowers: flowers ? () => FLOWERS[Math.floor(rv() * FLOWERS.length)] : null
+    })
+    form = res.form
+    flat = form === 'flat'
+    pitch = res.pitch
+    const gabled = form === 'gable' || form === 'steep'
+    // руда и мешки на плоской крыше
+    if (flat && kind !== 'keep' && detail >= 2 && rv() < 0.4) ch.solid.box(ctr[0], base + eave, ctr[1], 1.2, 0.4, 0.9, rv() < 0.5 ? '#6a4a3a' : '#8a7a5a', rv() * 3)
+    if (kind === 'keep') {
       for (const e of edges) crenel(ch, e.a, e.b, base + eave, wallCol, 0.7, 2.2)
       for (const p of r) if (r.length <= 10) ch.solid.cyl(p[0], base, p[1], 2.2, eave + 2.2, 8, wallCol)
       if (area > 90) {
@@ -1688,201 +1751,90 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
         ch.solid.box(ctr[0], base + eave + 6, ctr[1], 0.1, 5, 0.1, '#2a2420')
         ch.solid.box(ctr[0] + 0.8, base + eave + 9.8, ctr[1], 1.6, 1, 0.05, S.style === 'styria' ? '#2a1a2a' : '#8f2f2f')
       }
-    } else {
-      const over = grow(r, vik ? 0.8 : kind ? 0.5 : 0.35)
-      const uv = over.map(toUV)
-      const LIFT = 0.02
-      // фактический размах крыши по линии конька (для непрямоугольных контуров он короче описанного прямоугольника)
-      let rU0 = 1e9, rU1 = -1e9
-      for (const sgn of [1, -1]) {
-        const half = clipHalf(uv, sgn)
-        for (const q of half) if (Math.abs(q[1]) < 1e-4) { rU0 = Math.min(rU0, q[0]); rU1 = Math.max(rU1, q[0]) }
-        if (half.length < 3) continue
-        const tris = THREE.ShapeUtils.triangulateShape(half.map(([u, v]) => new THREE.Vector2(u, v)), [])
-        const P = (q: P2): V3 => { const w = fromUV(q[0], q[1]); return [w[0], base + eave + rise - Math.abs(q[1]) * pitch + LIFT, w[1]] }
-        const slope = Math.sqrt(1 + pitch * pitch)
-        for (const [i, j, m] of tris) {
-          const A = half[i], B = half[j], D = half[m]
-          if (orcCamp) ch.solid.tri(P(A), P(B), P(D), sgn === 1 ? roofCol : mixHex(roofCol, st.timber, 0.13))
-          else ch.roof.tri(P(A), P(B), P(D), roofCol, S.style === 'styria' ? 1.5 : 1, [A[0] / 2.4, (Math.abs(A[1]) * slope) / 2.4, B[0] / 2.4, (Math.abs(B[1]) * slope) / 2.4, D[0] / 2.4, (Math.abs(D[1]) * slope) / 2.4])
-        }
+    }
+    // Креит: на щипцах — скрещённые доски, концы которых вырезаны драконьими головами
+    if (vik && detail >= 1 && kind !== 'keep') {
+      const top = base + eave + rise
+      const ov = 0.8
+      const strip = (u: number, v0: number, y0: number, v1: number, y1: number, w: number, col: string): void => {
+        const dv = v1 - v0, dy = y1 - y0, l = Math.hypot(dv, dy) || 1
+        const nv = (-dy / l) * (w / 2), ny = (dv / l) * (w / 2)
+        const P = (v: number, y: number): V3 => { const p = fromUV(u, v); return [p[0], y, p[1]] }
+        const A = P(v0 + nv, y0 + ny), B = P(v1 + nv, y1 + ny), Cq = P(v1 - nv, y1 - ny), Dq = P(v0 - nv, y0 - ny)
+        ch.solid.quad(A, B, Cq, Dq, col)
+        ch.solid.quad(Dq, Cq, B, A, col)
       }
-      // конёк
-      if (detail >= 1 && rU1 - rU0 > 0.6) {
-        const a = fromUV(rU0 + 0.05, 0), c = fromUV(rU1 - 0.05, 0), y = base + eave + rise + 0.02
-        ch.solid.box((a[0] + c[0]) / 2, y - 0.08, (a[1] + c[1]) / 2, Math.hypot(c[0] - a[0], c[1] - a[1]), 0.18, 0.28, mixHex(roofCol, '#000', 0.35), Math.atan2(c[1] - a[1], c[0] - a[0]))
-      }
-      if (orcCamp && detail >= 1 && rU1 - rU0 > 2.4) {
-        // Поперечные прижимы у конька держат настил на крыше.
-        for (const t of [0.2, 0.8]) {
-          const [x, z] = fromUV(rU0 + (rU1 - rU0) * t, 0)
-          ch.solid.box(x, base + eave + rise - 0.19, z, 0.25, 0.28, 1.15, st.tower, Math.atan2(uz, ux))
-        }
-      }
-      // Креит: на щипцах — скрещённые доски, концы которых вырезаны драконьими головами
-      if (vik && detail >= 1 && kind !== 'keep') {
-        const top = base + eave + rise
-        const ov = 0.8
-        const strip = (u: number, v0: number, y0: number, v1: number, y1: number, w: number, col: string): void => {
-          const dv = v1 - v0, dy = y1 - y0, l = Math.hypot(dv, dy) || 1
-          const nv = (-dy / l) * (w / 2), ny = (dv / l) * (w / 2)
-          const P = (v: number, y: number): V3 => { const p = fromUV(u, v); return [p[0], y, p[1]] }
-          const A = P(v0 + nv, y0 + ny), B = P(v1 + nv, y1 + ny), Cq = P(v1 - nv, y1 - ny), Dq = P(v0 - nv, y0 - ny)
-          ch.solid.quad(A, B, Cq, Dq, col)
-          ch.solid.quad(Dq, Cq, B, A, col)
-        }
-        const board = mixHex(st.timber, '#7a5a3a', 0.45)
-        const head = hall ? '#6a2a1a' : mixHex(st.timber, '#5a3a22', 0.4)
-        const big = hall ? 1.5 : 1
-        for (const [u, out] of [[u0 - ov - 0.05, -1], [u1 + ov + 0.05, 1]] as [number, number][]) {
-          for (const s of [1, -1]) {
-            // доска идёт по краю ската от свеса к коньку и дальше за конёк, перекрещиваясь с другой
-            const vE = s * (hw + ov), yE = top - (hw + ov) * pitch
-            const vT = -s * 0.55 * big, yT = top + 0.55 * big * pitch
-            strip(u, vE, yE, vT, yT, 0.22, board)
-            // голова дракона: шея загибается наружу, морда смотрит вперёд
-            const vH = vT - s * 0.32 * big, yH = yT + 0.22 * big
-            strip(u, vT, yT, vH, yH, 0.22 * big, head)
-            strip(u + out * 0.01, vH, yH, vH - s * 0.22 * big, yH - 0.1 * big, 0.17 * big, head)
-          }
+      const board = mixHex(st.timber, '#7a5a3a', 0.45)
+      const head = hall ? '#6a2a1a' : mixHex(st.timber, '#5a3a22', 0.4)
+      const big = hall ? 1.5 : 1
+      for (const [u, out] of [[u0 - ov - 0.05, -1], [u1 + ov + 0.05, 1]] as [number, number][]) {
+        for (const s of [1, -1]) {
+          // доска идёт по краю ската от свеса к коньку и дальше за конёк, перекрещиваясь с другой
+          const vE = s * (hw + ov), yE = top - (hw + ov) * pitch
+          const vT = -s * 0.55 * big, yT = top + 0.55 * big * pitch
+          strip(u, vE, yE, vT, yT, 0.22, board)
+          // голова дракона: шея загибается наружу, морда смотрит вперёд
+          const vH = vT - s * 0.32 * big, yH = yT + 0.22 * big
+          strip(u, vT, yT, vH, yH, 0.22 * big, head)
+          strip(u + out * 0.01, vH, yH, vH - s * 0.22 * big, yH - 0.1 * big, 0.17 * big, head)
         }
       }
     }
 
-    // окна, двери, фахверк
-    const shutter = vik || orcCamp ? '' : look ? look.shutter : rv() < 0.5 ? town.shutters[Math.floor(rv() * 2)] : st.shutter[Math.floor(rv() * st.shutter.length)]
-    // ящики с цветами под окнами первого этажа — у людей и эльфов, не у каждого дома
-    const flowers = !orcCamp && !vik && !kind && cult !== 'dwarf' && cult !== 'orc' && S.style !== 'styria' && S.style !== 'jaka' && S.style !== 'orda' && rv() < (cult === 'elf' ? 0.7 : 0.35) * town.flowers
-    const litHere = kind === 'temple' ? 0.9 : st.lit
-    const wq = (e: (typeof edges)[number], t0: number, t1: number, y0: number, y1: number, off: number): [V3, V3, V3, V3] => {
+    const wq = (e: HouseEdge, t0: number, t1: number, y0: number, y1: number, off: number): [V3, V3, V3, V3] => {
       const ax = e.a[0] + (e.b[0] - e.a[0]) * t0 + e.n[0] * off, az = e.a[1] + (e.b[1] - e.a[1]) * t0 + e.n[1] * off
       const bx = e.a[0] + (e.b[0] - e.a[0]) * t1 + e.n[0] * off, bz = e.a[1] + (e.b[1] - e.a[1]) * t1 + e.n[1] * off
       return [[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az]]
     }
-    const visible = edges.filter((e) => !e.hidden && e.len > 1.6)
-    let door: (typeof edges)[number] | null = null
-    if (visible.length) door = visible.reduce((a, e) => (e.len > a.len ? e : a), visible[0])
     // кабачок: вывеска и столы у двери, если перед домом оживлённая улица
     if (door && !kind && detail >= 2 && N > 30 && rv() < 0.07) {
       const cx = (door.a[0] + door.b[0]) / 2 + door.n[0] * 2.4, cz = (door.a[1] + door.b[1]) / 2 + door.n[1] * 2.4
-      if (gridAt(cx, cz) === 0) tavern({ x: cx, z: cz, y: base, rot: Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0]), ch })
+      if (gridAt(cx, cz) === 0) tavern({ x: cx, z: cz, y: heightAt(cx, cz), rot: Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0]), ch })
     }
-    if (detail >= 1) {
-      const storeys = kind === 'temple' ? 1 : kind === 'keep' ? Math.floor(eave / 4) : kind === 'civic' ? 3 : floors
-      const fh = kind === 'temple' ? eave - 1 : kind === 'keep' ? 4 : (eave - 0.5) / Math.max(1, storeys)
-      for (const e of visible) {
-        const count = grotta ? 0 : (vik || orcCamp) && !kind ? (e.len > 7 ? 1 : 0) : dwStyle && !kind ? Math.min(2, Math.floor(e.len / 5)) : Math.max(0, Math.min(kind === 'temple' ? 6 : 6, Math.floor(e.len / (kind === 'temple' ? 3.4 : 2.7))))
-        // дварфы: пояс рун под карнизом и каменные углы
-        if (dwStyle && detail >= 2 && !kind) {
-          ch.solid.quad(...wq(e, 0, 1, base + eave - 0.75, base + eave - 0.45, 0.05), mixHex(wallCol, '#000', 0.3))
-          for (const t0 of [0, 1 - 0.3 / e.len]) ch.solid.quad(...wq(e, t0, t0 + 0.3 / e.len, base + 1.5, base + eave - 0.75, 0.07), mixHex(wallCol, '#fff', 0.12))
-        }
-        // бревенчатые венцы: тёмные пазы между брёвнами
-        if ((vik || orcCamp) && detail >= 2 && !kind) {
-          for (let y = base + 0.62; y < base + eave - 0.12; y += 0.42) ch.solid.quad(...wq(e, 0, 1, y - 0.035, y + 0.035, 0.04), mixHex(wallCol, '#000', 0.45))
-          // торцы брёвен на углах
-          ch.solid.quad(...wq(e, 0, 0.12 / e.len, base + 0.4, base + eave, 0.06), mixHex(wallCol, '#c8a878', 0.25))
-        }
-        for (let fl = 0; fl < storeys; fl++) {
-          const wy = kind === 'temple' ? base + 2.2 : base + 0.5 + fl * fh + fh * 0.32
-          const wh = kind === 'temple' ? eave - 4 : vik ? 0.5 : Math.min(1.25, fh * 0.45)
-          if (wy + wh > base + eave - 0.2) continue
-          for (let i = 0; i < count; i++) {
-            const c = (i + 0.5) / count
-            if (e === door && fl === 0 && Math.abs(c - 0.5) < 1.1 / e.len + 0.02) continue
-            const hwn = (kind === 'temple' ? 0.45 : kind === 'keep' ? 0.25 : 0.42) / e.len
-            const lit = rv() < litHere
-            const ce = (i * 2 + fl) % 3 === 0 && count > 1 && detail < 2
-            if (ce) continue
-            if (detail >= 2 && !kind) {
-              ch.solid.quad(...wq(e, c - hwn - 0.08 / e.len, c + hwn + 0.08 / e.len, wy - 0.08, wy + wh + 0.08, 0.05), cult === 'elf' ? '#b59a6a' : st.timber)
-              if (shutter) {
-                ch.solid.quad(...wq(e, c - hwn - 0.42 / e.len, c - hwn - 0.08 / e.len, wy - 0.02, wy + wh + 0.02, 0.06), shutter)
-                ch.solid.quad(...wq(e, c + hwn + 0.08 / e.len, c + hwn + 0.42 / e.len, wy - 0.02, wy + wh + 0.02, 0.06), shutter)
-              }
-              if (flowers && fl === 0) {
-                const fx = e.a[0] + (e.b[0] - e.a[0]) * c + e.n[0] * 0.22, fz = e.a[1] + (e.b[1] - e.a[1]) * c + e.n[1] * 0.22
-                const rot = Math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0])
-                ch.solid.box(fx, wy - 0.3, fz, 1.0, 0.24, 0.3, '#6b4a2c', rot)
-                ch.solid.box(fx, wy - 0.06, fz, 0.92, 0.16, 0.26, FLOWERS[Math.floor(rv() * FLOWERS.length)], rot)
-              }
-            }
-            const q = wq(e, c - hwn, c + hwn, wy, wy + wh, 0.08)
-            if (lit) ch.glow.quad(...q, '#ffffff')
-            else ch.solid.quad(...q, '#2b333b')
-            // вблизи у окна есть глубина: каменный подоконник, перемычка и деревянный переплёт крестом
-            if (detail >= 2 && !kind && cult !== 'orc') {
-              const mx = e.a[0] + (e.b[0] - e.a[0]) * c + e.n[0] * 0.1, mz = e.a[1] + (e.b[1] - e.a[1]) * c + e.n[1] * 0.1
-              const rot = Math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]), ww = hwn * 2 * e.len
-              ch.solid.box(mx, wy - 0.16, mz, ww + 0.34, 0.1, 0.26, cult === 'elf' ? '#d8d2c0' : st.stone, rot)
-              if (!st.framed || cult !== 'human') ch.solid.box(mx, wy + wh + 0.04, mz, ww + 0.26, 0.12, 0.16, cult === 'elf' ? '#b59a6a' : mixHex(st.stone, '#000', 0.12), rot)
-              ch.solid.quad(...wq(e, c - 0.035 / e.len, c + 0.035 / e.len, wy, wy + wh, 0.1), st.timber)
-              ch.solid.quad(...wq(e, c - hwn, c + hwn, wy + wh * 0.55 - 0.035, wy + wh * 0.55 + 0.035, 0.1), st.timber)
-              if (idx % 2 === 0 && e.len > 4.2) {
-                const shut = mixHex(roofCol, st.timber, 0.55), sw = hwn * 0.92
-                ch.solid.quad(...wq(e, c - hwn - sw, c - hwn - 0.04 / e.len, wy, wy + wh, 0.09), shut)
-                ch.solid.quad(...wq(e, c + hwn + 0.04 / e.len, c + hwn + sw, wy, wy + wh, 0.09), shut)
-              }
-            }
-          }
-        }
-        // фахверк: балки между этажами, стойки, раскосы верхнего этажа
-        if (detail >= 2 && st.framed && !kind && cult === 'human') {
-          for (let fl = 1; fl <= floors; fl++) {
-            const y = base + 0.5 + fl * fh
-            if (y > base + eave + 0.05) break
-            ch.solid.quad(...wq(e, 0, 1, y - 0.1, y + 0.1, 0.05), st.timber)
-          }
-          ch.solid.quad(...wq(e, 0, 0.16 / e.len, base + 0.5, base + eave, 0.05), st.timber)
-          ch.solid.quad(...wq(e, 1 - 0.16 / e.len, 1, base + 0.5, base + eave, 0.05), st.timber)
-          if (floors > 1 && e.len > 3.5) {
-            for (const f of [0.34, 0.66]) ch.solid.quad(...wq(e, f - 0.06 / e.len, f + 0.06 / e.len, base + 0.5, base + eave, 0.05), st.timber)
-          }
-          // раскосы верхнего этажа у углов
-          const yb = base + 0.5 + (floors - 1) * fh, yt = base + eave - 0.2
-          if (e.len > 3 && yt - yb > 1.5) {
-            const w = 0.14 / e.len, run = Math.min(0.3, ((yt - yb) * 0.55) / e.len), c0 = 0.16 / e.len
-            for (const [t0, t1] of [[c0 + run, c0], [1 - c0 - run - w, 1 - c0 - w]] as const) {
-              const a = wq(e, t0, t0 + w, yb, yb, 0.05), b = wq(e, t1, t1 + w, yt, yt, 0.05)
-              ch.solid.quad(a[0], a[1], b[1], b[0], st.timber)
-            }
-          }
-        }
-        if (!vik && !kind && !flat) {
-          // карниз под свесом крыши
-          ch.solid.quad(...wq(e, 0, 1, base + eave - 0.24, base + eave, 0.08), mixHex(wallCol, '#000', 0.2))
-          // угловые камни у оштукатуренных домов
-          if (detail >= 2 && quoin && !st.framed && cult === 'human') {
-            const qc = mixHex(wallCol, st.stone, 0.72)
-            for (let k = 0, y = base + 0.55; y + 0.42 < base + eave - 0.3; k++, y += 0.62) {
-              const w = (k % 2 ? 0.24 : 0.42) / e.len
-              ch.solid.quad(...wq(e, 0, w, y, y + 0.42, 0.06), qc)
-              ch.solid.quad(...wq(e, 1 - w, 1, y, y + 0.42, 0.06), qc)
-            }
-          }
+    if (detail >= 2 && !kind) for (const e of visible) {
+      // дварфы: пояс рун под карнизом и каменные углы
+      if (dwStyle) {
+        ch.solid.quad(...wq(e, 0, 1, base + eave - 0.75, base + eave - 0.45, 0.05), mixHex(wallCol, '#000', 0.3))
+        for (const t0 of [0, 1 - 0.3 / e.len]) ch.solid.quad(...wq(e, t0, t0 + 0.3 / e.len, base + 0.5, base + eave - 0.75, 0.07), mixHex(wallCol, '#fff', 0.12))
+      }
+      // угловые камни у оштукатуренных домов
+      if (!vik && !flat && quoin && !hs.framed && cult === 'human' && wallMat === 'plaster') {
+        const qc = mixHex(wallCol, st.stone, 0.72)
+        for (let k = 0, y = base + 0.55; y + 0.42 < base + eave - 0.3; k++, y += 0.62) {
+          const w = (k % 2 ? 0.24 : 0.42) / e.len
+          ch.solid.quad(...wq(e, 0, w, y, y + 0.42, 0.06), qc)
+          ch.solid.quad(...wq(e, 1 - w, 1, y, y + 0.42, 0.06), qc)
         }
       }
-      if (door && !stoneBody && dwStyle) {
-        const hd = 0.7 / door.len
-        ch.solid.quad(...wq(door, 0.5 - hd - 0.35 / door.len, 0.5 + hd + 0.35 / door.len, base, base + 2.9, 0.06), mixHex(st.stone, '#000', 0.3))
-        ch.solid.quad(...wq(door, 0.5 - hd, 0.5 + hd, base, base + 2.3, 0.1), '#7a5a2a')
-        ch.solid.quad(...wq(door, 0.5 - hd, 0.5 + hd, base + 1.1, base + 1.25, 0.12), '#b8903a')
-      } else if (door && !stoneBody) {
-        const hd = 0.55 / door.len
-        ch.solid.quad(...wq(door, 0.5 - hd - 0.1 / door.len, 0.5 + hd + 0.1 / door.len, base, base + 2.2, 0.05), st.timber)
-        ch.solid.quad(...wq(door, 0.5 - hd, 0.5 + hd, base, base + 2.1, 0.08), mixHex(st.timber, '#6b3f22', 0.5))
-        if (detail >= 2) {
-          const cx = (door.a[0] + door.b[0]) / 2 + door.n[0] * 0.9, cz = (door.a[1] + door.b[1]) / 2 + door.n[1] * 0.9
-          const rot = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0])
-          // навес над дверью, столбики, бочка или ящик рядом
-          ch.solid.box(cx, base + 2.55, cz, 2.1, 0.14, 1.9, mixHex(roofCol, st.timber, 0.3), rot)
-          if (rv() < 0.6) for (const s of [-0.9, 0.9]) ch.solid.box(cx + Math.cos(rot) * s + door.n[0] * 0.75, base, cz + Math.sin(rot) * s + door.n[1] * 0.75, 0.13, 2.55, 0.13, st.timber)
-          if (gridAt(cx + door.n[0] * 1.2, cz + door.n[1] * 1.2) === 0 && rv() < 0.5) {
-            const sx = cx + Math.cos(rot) * 1.4 + door.n[0] * 0.2, sz = cz + Math.sin(rot) * 1.4 + door.n[1] * 0.2
-            if (rv() < 0.5) ch.solid.cyl(sx, base, sz, 0.36, 0.95, 7, '#6e4a2c')
-            else ch.solid.box(sx, base, sz, 0.8, 0.7, 0.8, '#8a6a42', rot)
-            blockProp(sx, sz, 0.5)
-          }
+    }
+    if (door && !stoneBody && detail >= 1) {
+      const cx = (door.a[0] + door.b[0]) / 2, cz = (door.a[1] + door.b[1]) / 2
+      const rot = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0])
+      // крыльцо на склоне: каменные ступени к двери
+      const drop = base - heightAt(cx + door.n[0] * 1.2, cz + door.n[1] * 1.2)
+      if (drop > 0.18) {
+        const steps = Math.min(6, Math.ceil(drop / 0.24))
+        for (let i = 0; i < steps; i++) {
+          const d = 0.3 + i * 0.32, y = base - ((i + 1) * drop) / steps
+          ch.solid.box(cx + door.n[0] * d, y - 0.3, cz + door.n[1] * d, 1.5, (drop / steps) + 0.3, 0.36, mixHex(st.stone, '#ffffff', 0.1), rot)
+        }
+      }
+      // фонарь у двери: ночью тёплое пятно
+      if (!vik && idx % 4 === 1) {
+        const lx = cx + Math.cos(rot) * 0.85 + door.n[0] * 0.2, lz = cz + Math.sin(rot) * 0.85 + door.n[1] * 0.2
+        ch.solid.box(lx, base + 2.42, lz, 0.26, 0.07, 0.26, '#2a2420', rot)
+        ch.glow.box(lx, base + 2.1, lz, 0.18, 0.3, 0.18, '#ffffff', rot)
+        if (first && glows.length < 540) glows.push(lx, base + 2.25, lz)
+      }
+      if (detail >= 2 && !shop && !dwStyle) {
+        const ax = cx + door.n[0] * 0.55, az = cz + door.n[1] * 0.55
+        // навес над дверью на кронштейнах, бочка или ящик рядом
+        if (rv() < 0.55) ch.solid.box(ax, base + 2.55, az, 1.7, 0.12, 1.1, mixHex(roofCol, st.timber, 0.3), rot)
+        if (gridAt(cx + door.n[0] * 2.1, cz + door.n[1] * 2.1) === 0 && rv() < 0.5) {
+          const sx = cx + Math.cos(rot) * 1.5 + door.n[0] * 0.55, sz = cz + Math.sin(rot) * 1.5 + door.n[1] * 0.55
+          if (rv() < 0.5) ch.solid.cyl(sx, heightAt(sx, sz), sz, 0.36, 0.95, 7, '#6e4a2c')
+          else ch.solid.box(sx, heightAt(sx, sz), sz, 0.8, 0.7, 0.8, '#8a6a42', rot)
+          blockProp(sx, sz, 0.5)
         }
       }
     }
@@ -1892,19 +1844,20 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       // у викингов не трубы, а дымовое отверстие в коньке
       const [cx, cz] = fromUV((u0 + u1) / 2, 0)
       chimneys.push([cx, base + eave + rise + 0.3, cz])
-    } else if (!vik && !orcCamp && !kind && detail >= 1 && cult !== 'elf' && (cult === 'dwarf' || rv() < 0.55) && hw < 7 && hw > 1.6) {
+    } else if (!vik && !orcCamp && !kind && detail >= 1 && cult !== 'elf' && (cult === 'dwarf' || rv() < hs.chimneys) && hw < 7 && hw > 1.6) {
       const cw = cult === 'dwarf' ? 1.15 : 0.6 + rx() * 0.3
       // труба стоит на самой крыше: все четыре угла внутри контура дома (у Г-образных и косых домов
       // прямоугольник шире контура — раньше труба висела над пустотой), основание ниже ската у нижнего угла
-      let cx = 0, cz = 0, v = 0, ok = false
+      let cx = 0, cz = 0, v = 0, cu = 0, ok = false
       for (let t = 0; t < 6 && !ok; t++) {
         const u = u0 + (u1 - u0) * (0.2 + rv() * 0.6)
         v = (rv() - 0.5) * Math.max(0, hw - cw) * 0.8
+        cu = u
         ;[cx, cz] = fromUV(u, v)
         const h = cw * 0.5 + 0.25
         ok = [[-h, -h], [h, -h], [h, h], [-h, h]].every(([a, b]) => pointIn(fromUV(u + a, v + b), r))
       }
-      const y = base + eave + Math.max(-1.5, rise - (Math.abs(v) + cw * 0.5) * pitch) - 0.25
+      const y = base + eave + Math.max(-0.5, res.roofY(cu, Math.abs(v) + cw * 0.5)) - 0.25
       if (ok) {
       // трубы разной высоты, часть — кирпичные, с горшком наверху
       const chH = 1.5 + rx() * 1.2
@@ -1917,7 +1870,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       }
     }
     // слуховые окна на скате — у части домов с простой прямоугольной крышей
-    if (!vik && !kind && !flat && detail >= 1 && r.length === 4 && hw > 2.5 && hw < 7 && u1 - u0 > 6 && pitch > 0.35 && rx() < 0.4) {
+    if (!vik && !kind && gabled && detail >= 1 && r.length === 4 && hw > 2.5 && hw < 7 && u1 - u0 > 6 && pitch > 0.35 && rx() < 0.4) {
       const nd = u1 - u0 > 11 && rx() < 0.5 ? 2 : 1, sgn = rx() < 0.5 ? 1 : -1, rot = Math.atan2(uz, ux)
       for (let k = 0; k < nd; k++) {
         const u = u0 + (u1 - u0) * (nd === 1 ? 0.3 + rx() * 0.4 : k ? 0.7 : 0.3)
@@ -1929,7 +1882,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       }
     }
     // крылечки, эркеры, балконы и боковые пристройки + отличия по расе/роли (убирают вид «одинокой коробки»)
-    if (!vik && !kind && !flat && detail >= 1 && door && rx() < 0.62) {
+    if (!vik && !kind && !flat && detail >= 1 && door && !shop && rx() < 0.18) {
       const dx = (door.a[0] + door.b[0]) / 2, dz = (door.a[1] + door.b[1]) / 2, [nx, nz] = door.n
       const rot = Math.atan2(door.b[1] - door.a[1], door.b[0] - door.a[0])
       const pw = Math.min(2.6, door.len * 0.45), pd = 1.4, ph = Math.min(eave * 0.85, 3.2)
@@ -1945,7 +1898,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const bw = Math.min(3.4, door.len * 0.52), by = base + eave * 0.5
       const bx = dx + nx * 0.65, bz = dz + nz * 0.65
       ch.solid.box(bx, by, bz, bw, 0.16, 1.25, st.timber, rot)
-      ch.solid.box(bx + nx * 0.55, by + 0.16, bz + nz * 0.55, bw, 0.72, 0.1, st.timber, rot)
+      ch.solid.box(bx + nx * 0.55, by + 0.86, bz + nz * 0.55, bw, 0.1, 0.1, st.timber, rot)
+      for (let k = 0; k <= 5; k++) { const t = (k / 5 - 0.5) * (bw - 0.1); ch.solid.box(bx + nx * 0.55 + Math.cos(rot) * t, by + 0.16, bz + nz * 0.55 + Math.sin(rot) * t, 0.07, 0.7, 0.07, st.timber, rot) }
     }
     if (!kind && !flat && detail >= 1 && r.length === 4 && rx() < 0.45) {
       const rot = Math.atan2(uz, ux)
@@ -1977,7 +1931,6 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const at = (along: number, out: number): P2 => [dx + co * along + nx * out, dz + si * along + nz * out]
       const ground = (p: P2): number => heightAt(p[0], p[1])
       const water = hasWater && [4, 7, 10].some((d) => waterAt(dx + nx * d, dz + nz * d) > 0.4)
-      const busy = roadAt(dx + nx * 3, dz + nz * 3) > 0.5
       const kindRoll = rv()
       if (water) {
         // сушилка для сетей, перевёрнутая лодка, бочка с уловом
@@ -1997,7 +1950,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
           ch.solid.box(q[0], y + 0.47, q[1], 2.6, 0.12, 0.8, '#6e4e30', rot)
           ch.solid.cyl(...([q[0] + nx * 1.2, y, q[1] + nz * 1.2] as V3), 0.32, 0.8, 7, '#6e4a2c')
         }
-      } else if (busy && N > 40 && kindRoll < 0.35) {
+      } else if (shop) {
         // лавка: полосатый навес над входом, ящики и корзины с товаром
         const awn = AWNINGS[Math.floor(rv() * AWNINGS.length)], wdt = Math.min(3.6, door.len * 0.8)
         const a0: V3 = [dx - co * wdt / 2 + nx * 0.1, base + 2.7, dz - si * wdt / 2 + nz * 0.1], a1: V3 = [dx + co * wdt / 2 + nx * 0.1, base + 2.7, dz + si * wdt / 2 + nz * 0.1]
@@ -3582,7 +3535,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // сборка кусков в меши
   for (const ch of chunks.values()) {
     for (const m of makeMeshes(ch)) disposable.push(m.geometry)
-    ch.solid.p = ch.solid.c = ch.roof.p = ch.roof.c = ch.roof.uv = ch.glow.p = ch.glow.c = []
+    ch.solid.p = ch.solid.c = ch.solid.f = ch.solid.t = ch.roof.p = ch.roof.c = ch.roof.uv = ch.roof.f = ch.roof.t = ch.glow.p = ch.glow.c = []
   }
 
   // ---------- вода ----------
@@ -3949,8 +3902,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   let lampCheck = 0
   scene.fog = new THREE.Fog('#ffffff', 300, 1500)
   const fog = scene.fog as THREE.Fog
-  fog.near = Math.max(280, radius * 1.1)
-  fog.far = Math.max(1100, radius * 4.2)
+  ;[fog.near, fog.far] = hazeRange(radius)
   waterUni.uNear.value = fog.near
   waterUni.uFar.value = fog.far
 
@@ -4296,23 +4248,13 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     }
   }
 
-  const KEY = {
-    // тёплое солнце и мягкий свет неба, приглушённый пастельный горизонт
-    day: { top: '#5f97c9', hor: '#cfdfdc', sun: '#ffe8c4', sunK: 2.75, hemiK: 1.6, sky: '#f1ecde', gnd: '#74866a' },
-    gold: { top: '#4a5f92', hor: '#e9b594', sun: '#ffa868', sunK: 2.4, hemiK: 1.0, sky: '#dcc0b4', gnd: '#6a5a4a' },
-    night: { top: '#0a1226', hor: '#22344f', sun: '#9db4ff', sunK: 0.95, hemiK: 0.74, sky: '#4a5a98', gnd: '#20263a' }
-  }
-  const lerpKey = (a: typeof KEY.day, b: typeof KEY.day, t: number): typeof KEY.day => ({ top: mixHex(a.top, b.top, t), hor: mixHex(a.hor, b.hor, t), sun: mixHex(a.sun, b.sun, t), sunK: a.sunK + (b.sunK - a.sunK) * t, hemiK: a.hemiK + (b.hemiK - a.hemiK) * t, sky: mixHex(a.sky, b.sky, t), gnd: mixHex(a.gnd, b.gnd, t) })
   let exposure = 1
   const setTime = (hour: number, focus: THREE.Vector3): void => {
     // под горой нет ни дня, ни ночи: свет сверху из зеркальных шахт, тени не бегают
     if (deep) hour = 11.5
-    const ph = ((hour - 6) / 14) * Math.PI
-    const elev = Math.sin(ph) // > 0 — солнце над горизонтом (6:00–20:00)
-    const k = elev > 0.28 ? KEY.day : elev > 0 ? lerpKey(KEY.gold, KEY.day, elev / 0.28) : elev > -0.2 ? lerpKey(KEY.night, KEY.gold, 1 + elev / 0.2) : KEY.night
-    const nightK = smooth(0.16, -0.14, elev)
-    // на закате и ночью кадр чуть светлее, чтобы тени не проваливались
-    exposure = deep ? 1.22 : 1 + 0.1 * smooth(0.3, 0, elev)
+    const { k, elev, nightK, windows, exposure: bright, dir } = skyAt(hour)
+    exposure = deep ? 1.22 : bright
+    facade.uNight.value = windows
     skyUni.uTop.value.set(k.top)
     skyUni.uHor.value.set(k.hor)
     skyUni.uSunCol.value.set(k.sun)
@@ -4325,11 +4267,6 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     hemi.color.set(k.sky)
     hemi.groundColor.set(k.gnd)
     hemi.intensity = k.hemiK * (S.style === 'styria' ? 1 + nightK * 0.7 : 1)
-    // ночью светит луна с другой стороны неба
-    const az = ph * 0.9 + 0.5
-    const up = elev > 0.02 ? Math.max(0.12, elev) : 0.62
-    const flip = elev > 0.02 ? 1 : -1
-    const dir = new THREE.Vector3(Math.cos(az) * flip, up * 1.15, Math.sin(az) * 0.6 * flip + 0.35).normalize()
     skyUni.uSun.value.copy(dir)
     waterUni.uSunDir.value.copy(dir)
     sun.color.set(k.sun)
@@ -4372,6 +4309,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       sun.intensity = 1.2
       glowMat.color.set(new THREE.Color(1.0, 0.72, 0.36).multiplyScalar(1.5))
       glowPts.opacity = 0.8
+      facade.uNight.value = 1
       starMat.opacity = 0
       cloudMat.opacity = 0
       nightNow = 1

@@ -7,6 +7,32 @@ import type { StipendData } from './components/Stipend'
 import type { TideWindowsData } from './components/TideWindows'
 import type { RoadVowData } from './components/RoadVow'
 import type { ReversePrintData } from './components/ReversePrint'
+import type { AditData } from './components/Adit'
+import type { StoresData } from './components/Stores'
+import type { BloodNoteData } from './components/BloodNote'
+import type { SealsData } from './components/Seals'
+import type { PriceBookData } from './components/PriceBook'
+import type { CasketData } from './components/Casket'
+import type { BowlData } from './components/Bowl'
+import type { LocksData } from './components/Locks'
+import type { SailsData } from './components/Sails'
+import type { WoundData } from './components/Wound'
+import type { ChartersData } from './components/Charters'
+import type { MercyData } from './components/Mercy'
+import type { WitnessData } from './components/Witness'
+import type { BladeData } from './components/WarmBlade'
+import type { CauldronsData } from './components/Cauldrons'
+import type { FeastsData } from './components/Feasts'
+import type { CouncilFireData } from './components/CouncilFire'
+import type { CovenantData } from './components/Covenant'
+import type { BorderGrantsData } from './components/BorderGrants'
+import type { BenchesData } from './components/Benches'
+import type { OathStonesData } from './components/OathStones'
+import type { GatesData } from './components/Gates'
+import type { FlotsamData } from './components/Flotsam'
+import type { TourneyData } from './components/Tourney'
+import type { AgeRanksData } from './components/AgeRanks'
+import type { TeethData } from './components/Teeth'
 
 /** Дата мира — целое число дней от 1-го дня 1-го года после смерти последнего дракона (день 0). */
 export type WorldDate = number
@@ -239,6 +265,32 @@ export interface EntryFields {
   tideWindows?: TideWindowsData
   roadVow?: RoadVowData
   reversePrint?: ReversePrintData
+  adit?: AditData
+  quietStores?: StoresData
+  bloodNote?: BloodNoteData
+  seals?: SealsData
+  priceBook?: PriceBookData
+  casket?: CasketData
+  bowl?: BowlData
+  locks?: LocksData
+  sails?: SailsData
+  wound?: WoundData
+  charters?: ChartersData
+  mercy?: MercyData
+  witness?: WitnessData
+  blade?: BladeData
+  cauldrons?: CauldronsData
+  feasts?: FeastsData
+  councilFire?: CouncilFireData
+  covenant?: CovenantData
+  borderGrants?: BorderGrantsData
+  benches?: BenchesData
+  oathStones?: OathStonesData
+  gates?: GatesData
+  flotsam?: FlotsamData
+  tourney?: TourneyData
+  ageRanks?: AgeRanksData
+  teeth?: TeethData
   khutba?: KhutbaData
   consignment?: ConsignmentData
   dryMeasure?: {

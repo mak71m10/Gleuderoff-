@@ -542,7 +542,8 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
   // здания для приложения: [квартал, особое, x,y,x,y…]
   // крупный органический город (меньше 1.5 px на метр): целый пиксель — до 0.4 м сдвига, и дом у дороги
   // наезжает на неё; там пишем с десятой долей пикселя, остальные планы — как раньше, целыми
-  const rd = c.custom === 'city-organic.mjs' && s < 1.5 ? (v) => Math.round(v * 10) / 10 : Math.round
+  const town = f('town')
+  const rd = c.custom === 'city-organic.mjs' && (s < 1.5 || town?.dense) ? (v) => Math.round(v * 10) / 10 : Math.round
   const plan = {
     w: W, h: H,
     districts: districts.map((q) => { const [x, y] = centroid(q.r); return { name: q.name, x: +x.toFixed(1), y: +y.toFixed(1) } }),
@@ -556,6 +557,13 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
         tower: +(vals.towerRadius ?? 7.6).toFixed(1), ...(c.roof ? { roof: c.roof } : {}), droof: districts.map((q) => q.roof ?? null), citadel: citadel ? walls.indexOf(citadel) : -1,
         dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
         walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),
+        // линия стены, ворота и места доминант (docs/города/план-формат.md)
+        ...(town ? {
+          ...(town.dense ? { dense: 1 } : {}),
+          outline: fl(P(flip(town.outline))),
+          gates: town.gates.map((g) => { const [x, y] = T(flip([g.p])[0]); return { x, y, dx: g.dir[0], dy: -g.dir[1], w: +(g.w * s).toFixed(1), main: g.main } }),
+          ...(town.sites ? { sites: town.sites.map(({ r, p, front, L, W, ...q }) => { const [x, y] = T(flip([p])[0]); return { ...q, r: fl(P(flip(r))), x, y, fx: front[0], fy: -front[1], L: +(L * s).toFixed(1), W: +(W * s).toFixed(1) } }) } : {})
+        } : {}),
         // контур суши — для моря в 3D (если суша не на весь кадр, см. scripts/city-earth.mjs)
         earth: fl(earth),
         ...(terrain ? { terrain } : {}),

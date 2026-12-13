@@ -10,5 +10,5 @@ for (const e of w.entries) {
   const id = String(e.id).replace(/^lore-/, '')
   if (!e.base?.image && have.has(id)) { e.base.image = `portraits/${id}.webp`; set.push(id) }
 }
-if (set.length) fs.writeFileSync(F, JSON.stringify(w))
+if (set.length) fs.writeFileSync(F, JSON.stringify(w, null, 1) + '\n')
 console.log(`Прописано портретов: ${set.length}${set.length ? '\n' + set.join(' ') : ''}`)

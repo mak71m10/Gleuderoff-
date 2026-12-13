@@ -3074,6 +3074,7 @@ button.pw-chip:hover { background: var(--panel-2); }
 .ldg { --acc: #c9a45c; } .pld { --acc: #8ab858; } .rsv { --acc: #d0a840; } .rdg { --acc: #5a8ac8; }
 .snt { --acc: #c8a040; } .sil { --acc: #8a9ad8; } .uus { --acc: #e8c860; } .str { --acc: #9a90e0; }
 .bzd { --acc: #c8788a; }
+.ug { --acc: #c8a24a; } .gr { --acc: #b8a8d8; } .of { --acc: #d8704a; }
 .stavka { --acc: #d05a4a; } .ting { --acc: #8ab090; } .brood { --acc: #b8bcc8; } .vault { --acc: #c9a860; }
 .hts { --acc: #8ab0d8; } .urn { --acc: #d8d0b0; } .fleet { --acc: #5aa0c8; } .lan { --acc: #f0b050; }
 .hm { --acc: #c89850; } .thr { --acc: #d8b84a; } .wall { --acc: #c8c0b0; } .cart { --acc: #c8a060; }
@@ -3536,3 +3537,14 @@ button.pw-chip:hover { background: var(--panel-2); }
 .oas-fights li { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 1px solid #3c3424; border-left: 4px solid; border-radius: 10px; background: rgba(255, 255, 255, .03); }
 .vl .oas-customs { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; }
 @media (max-height: 520px) and (orientation: landscape) { .vl .vl-pic svg.oas-svg, .vl .vl-pic svg.vls-svg { max-height: 112vh; } .oas-name { font-size: 13.5px; } }
+
+/* Златайские экраны власти: свой только цвет */
+.zo { --acc: #d9b95a; }
+.fs { --acc: #e8d9a0; }
+.ln { --acc: #e0573c; }
+.gt { --acc: #d98a45; }
+.orb-nz { --acc: #d9b84a; }
+.orb-kz { --acc: #6aa0d0; }
+.orb-ar { --acc: #d0584c; }
+.orb-mo { --acc: #c9964a; }
+.orb-at { --acc: #e0c060; }

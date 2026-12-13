@@ -263,15 +263,14 @@ const SPECS_BY_ID = {
     land: '#b0aa94',
     citadelName: 'Приют Штайнеров',
     px: 1,
-    gen: { walls: 0, citadel: 0, coast: 0, river: 0, plaza: 1, temple: 0 },
+    gen: { walls: 1, citadel: 0, coast: 0, river: 0, plaza: 1, temple: 0 },
+    // город-образец плотной застройки (5260 жителей)
     grow: {
-      type: 'village',
-      layout: 'terrace',
-      houses: 56,
+      dense: true,
+      houses: 330,
       axis: baseGrow?.axis ?? 90,
-      turns: 4,
-      block: 19,
-      stretch: 2.2,
+      roads: 3,
+      stretch: 1.45,
     },
     districts: ['Длинная лежанка', 'Приют обхода', 'Двор Штайнеров', 'Дровяной уступ'],
     landmarks: [

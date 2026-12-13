@@ -1,0 +1,6 @@
+/* Орочьи кланы Эльзы, первая пятёрка: цвет акцента экранов власти */
+.oa-fire { --acc: #e0803a; }
+.oa-cov { --acc: #b98a4e; }
+.oa-grant { --acc: #8fae5a; }
+.oa-bench { --acc: #c2a06a; }
+.oa-oath { --acc: #b9b49f; }

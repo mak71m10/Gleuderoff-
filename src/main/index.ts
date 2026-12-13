@@ -4,7 +4,8 @@ import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
-import { migrateCountryLore } from './countryLoreMigration'
+import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCountry, replaceCountryLore } from './countryLoreMigration'
+import { migrateOldPolish } from './oldPolishMigration'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1211,6 +1212,119 @@ async function migrateWorld(dir: string): Promise<void> {
   if ((user.version ?? 1) < 84) migrateCountryLore(user as WorldData, def as WorldData, {
     stateId: '57ee9bc7-b', prefix: 'dq', authority: 'reversePrint', organ: 'reverse-print',
   })
+  // v85: Кростфорд, Право наследной штольни.
+  if ((user.version ?? 1) < 85) {
+    const kf = user.states?.find((s: Json) => s.id === '6fcd3c36-8')
+    // заглушка из старого мира не должна заслонять новое описание
+    if (kf?.base.description === 'Бывшая часть Империи.') kf.base.description = ''
+    migrateCountryLore(user as WorldData, def as WorldData, {
+      stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
+    })
+  }
+  // v86: Королевство Норонадо, Книга Цен.
+  if ((user.version ?? 1) < 86) {
+    migrateCountryLore(user as WorldData, def as WorldData, {
+      stateId: '60dde72a-6', prefix: 'nr', authority: 'priceBook', organ: 'price-book',
+    })
+    // почти белый цвет на карте не виден — меняем, только если автор не перекрашивал сам
+    const nr = user.states?.find((s: Json) => s.id === '60dde72a-6')
+    const fresh = def.states?.find((s: Json) => s.id === '60dde72a-6')
+    if (nr && fresh && nr.base.color === '#fbf6c7') nr.base.color = fresh.base.color
+  }
+  // v87: Кростфорд переписан (колония имперцев в арабском мире) — прежняя редакция из v85 заменяется. v86 — Норонадо.
+  if ((user.version ?? 1) < 87) replaceCountryLore(user as WorldData, def as WorldData, {
+    stateId: '6fcd3c36-8', prefix: 'kf', authority: 'adit', organ: 'adit',
+  })
+  // v88: Златайское Княжество, ларец за матицей. Народ, боги и общая история златаев допишутся вместе с прочими новыми записями.
+  if ((user.version ?? 1) < 88) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: '33e1ccb0-2', prefix: 'zk', authority: 'casket', organ: 'casket',
+    renamed: [[3733, 'Златоица'], [3598, 'Степоный Брод'], [3639, 'Липный Кут'], [3549, 'Гороный Кут']],
+    areas: [['a-517', 'Курень Златоица'], ['a-518', 'Курень Степоный Брод'], ['a-519', 'Курень Липный Кут']],
+  })
+  // v89: Союз Северных Златайских Полисов, Право свежей раны.
+  if ((user.version ?? 1) < 89) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: '0745991d-c', prefix: 'zs', authority: 'wound', organ: 'wound',
+    renamed: [[3433, 'Степный Брод'], [3441, 'Лугоин'], [3490, 'Остец']],
+    areas: [['a-498', 'Курень Степный Брод'], ['a-500', 'Курень Лугоин'], ['a-499', 'Курень Остец']],
+  })
+  // v90: Дэодэсия, Грамоты открытых дорог.
+  if ((user.version ?? 1) < 90) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: '4df939a3-7', prefix: 'zd', authority: 'charters', organ: 'charters',
+    renamed: [[3579, 'Яворов'], [3597, 'Святиче'], [3646, 'Липица'], [3656, 'Явороиче']],
+    areas: [['a-533', 'Курень Яворов']],
+  })
+  // v91: Орден Порядка, Мера милости.
+  if ((user.version ?? 1) < 91) migrateZlatai(user as WorldData, def as WorldData, {
+    stateId: 'eb52591d-5', prefix: 'zp', authority: 'mercy', organ: 'mercy',
+    renamed: [[3694, 'Дубань']], areas: [['a-556', 'Курень Дубань']],
+  })
+  // v92–v94: златайские государства — Содружество Общин, Лангинат, Гетманщина.
+  if ((user.version ?? 1) < 92) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '654dafce-d', prefix: 'zo', authority: 'witness', organ: 'circle',
+    oldNames: { 3432: 'Лугный Брод', 3463: 'Яроица', 3540: 'Степовка', 3568: 'Белгород' },
+    oldAreas: { 'a-501': 'Курень Яроица', 'a-503': 'Курень Степовка', 'a-502': 'Курень Белгород' },
+  })
+  if ((user.version ?? 1) < 93) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '52c1c684-a', prefix: 'ln', authority: 'blade', organ: 'altar',
+    oldNames: { 3831: 'Белань', 3763: 'Остищ', 3783: 'Яров', 3922: 'Сечиов' },
+    oldAreas: { 'a-574': 'Курень Белань', 'a-576': 'Курень Остищ', 'a-573': 'Курень Яров', 'a-575': 'Курень Сечиов' },
+  })
+  if ((user.version ?? 1) < 94) migrateCountryLore(user as WorldData, def as WorldData, {
+    stateId: '367c0cfb-e', prefix: 'gt', authority: 'cauldrons', organ: 'rada',
+    oldNames: { 3725: 'Красяр', 3636: 'Дононый Кут', 3623: 'Липищ' },
+    oldAreas: { 'a-550': 'Курень Красяр', 'a-551': 'Курень Дононый Кут' },
+    oldPlaceNames: { 'city-krasyar-0': 'Ратуша Красяр', 'city-krasyar-1': 'Храм Красяр' },
+  })
+  // v96: орочьи кланы Эльзы (первая пятёрка) — Хай-рок, Рогтер-зок, Крел-уру, Дрофтарруг, Рифлердер. v97 занята второй пятёркой.
+  if ((user.version ?? 1) < 96) {
+    for (const clan of [
+      { stateId: '4ae55d4e-6', prefix: 'hr', authority: 'councilFire', organ: 'circle' },
+      { stateId: 'c2f938d5-b', prefix: 'rz', authority: 'covenant', organ: 'moot' },
+      { stateId: '1558fb58-1', prefix: 'ku', authority: 'borderGrants', organ: 'mezha' },
+      { stateId: '4fed0a17-7', prefix: 'dr', authority: 'benches', organ: 'lodge' },
+      { stateId: '3e635045-6', prefix: 'rf', authority: 'oathStones', organ: 'oath' },
+    ] as const) migrateCountryLore(user as WorldData, def as WorldData, clan)
+  }
+  // v95: доработка старых стран — Империя (две печати), Аргус (смена королей), Штирия (вексель крови), Мангениум (тихие амбары).
+  if ((user.version ?? 1) < 95) {
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: 'be9b309a-e', ids: ['lore-seals', 'lore-emp-how', 'lore-council-ten'], organs: [{ id: 'lore-seals', field: 'seals' }] })
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: 'd79a323f-c', historyPrefix: 'lore-ag-reign-' })
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: '3d5277e1-a', ids: ['lore-sty-night', 'lore-sty-second-book'], prefixes: ['lore-sty-ev-'], organs: [{ id: 'lore-sty-night', field: 'bloodNote' }] })
+    polishOldCountry(user as WorldData, def as WorldData, { stateId: 'db02c283-8', ids: ['lore-man-koessen', 'lore-man-hertz'], prefixes: ['lore-man-ev-'], organs: [{ id: 'lore-man-council', field: 'quietStores' }] })
+  }
+  // v95: законы и тайны старых стран (Республика, юг, Святая церковь, архиепархии); Святцы приходят общим слиянием записей
+  if ((user.version ?? 1) < 95) migrateOldPolish(user as WorldData, def as WorldData)
+  // v97: орочьи кланы Эльзы, вторая пятёрка — Незерия (ворота замков, людское королевство), Кернуразог (береговой знак), Арк'ран (три круга турнира), Марф-Одр (восьмилетия), Атьмук (зубная казна).
+  for (const clan of [
+    { stateId: '5d173b05-7', prefix: 'nz', authority: 'gates', organ: 'gates', oldNames: { 3866: 'Уграг-Тар', 3998: 'Вугокнак', 3948: 'Таргургнак', 4022: 'Каргош-Ухт', 3876: 'Урзург-Дум', 3882: 'Ногук-Гаш', 3888: 'Болош-Дум', 3902: 'Гашул', 3925: 'Кхарош-Рук', 3927: 'Каргар-Ухт', 3949: 'Угрул-Дум', 3980: 'Шагуз-Тар', 4003: 'Шагаг-Ухт', 4065: 'Ругхагнак', 4067: 'Каргул-Гор', 4068: 'Угрург', 4116: 'Дрогош-Тар' }, oldAreas: { 'a-584': 'Стоянка Уграг-Тар', 'a-585': 'Стоянка Вугокнак' } },
+    { stateId: 'e7f9aef4-4', prefix: 'kz', authority: 'flotsam', organ: 'shore' },
+    { stateId: '881ee8eb-3', prefix: 'ar', authority: 'tourney', organ: 'tourney', oldNames: { 3374: 'Вугук-Ухт', 3295: 'Урзармар', 3297: 'Ногург-Ухт', 3321: 'Гашок-Зок', 3281: 'Хрулмар' }, oldAreas: { 'a-484': 'Стоянка Вугук-Ухт', 'a-486': 'Стоянка Гашок-Зок' } },
+    { stateId: 'c5f4eef5-9', prefix: 'mo', authority: 'ageRanks', organ: 'ranks' },
+    { stateId: 'c65b1039-5', prefix: 'at', authority: 'teeth', organ: 'palata' },
+  ] as Parameters<typeof migrateCountryLore>[2][]) {
+    if ((user.version ?? 1) < 97) migrateCountryLore(user as WorldData, def as WorldData, clan)
+  }
+  // v98: Углук (Большая Миска), Княжества Гротта (три запора), Офир (двадцать парусов) — страны по концептам автора. v96 и v97 — другие сессии.
+  if ((user.version ?? 1) < 98) {
+    for (const stub of ['91b342d4-5', 'a2fe6381-f']) {
+      const st = user.states?.find((s: Json) => s.id === stub)
+      // заглушки из старого мира не должны заслонять новое описание
+      if (st && ['Государство огров и троллей в центре Златайских земель; постоянно враждует со златайцами. Боги Углука — пятеро, верховный — Гурб-Гаш, пятый — Бурдяк.', 'Бывшая часть Империи.'].includes(st.base.description)) st.base.description = ''
+    }
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '91b342d4-5', prefix: 'ug', authority: 'bowl', organ: 'bowl',
+      renamed: [[3497, 'Таргург-Ухт'], [3484, 'Моруз-Тар'], [3529, 'Дрогагнак'], [3541, 'Грош-Ухт']], areas: [['a-516', 'Стоянка Таргург-Ухт']],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: '114cbdfb-d', prefix: 'gr', authority: 'locks', organ: 'locks',
+      renamed: [[3431, 'Вугуз-Тар'], [3383, 'Дрогукнак'], [3395, 'Таргар-Гаш'], [3400, 'Болошмар'], [3406, 'Хрул-Гор'], [3422, 'Шагукнак'], [3439, 'Таргулнак'], [3455, 'Урзаг-Зок'], [3475, 'Кхарул-Зок'], [3478, 'Каргош-Гаш'], [3488, 'Гашук-Гаш'], [3491, 'Урзук-Гор'], [3516, 'Каргург-Тар'], [3528, 'Храг-Гор'], [3304, 'Шагулмар'], [3358, 'Ругхуз-Ухт'], [3370, 'Угрош-Зок'], [3384, 'Каргург-Гаш'], [3548, 'Дрогар-Гаш'], [3553, 'Храгмар'], [3557, 'Гашаг-Тар'], [3606, 'Таргузмар'], [3539, 'Гашар-Ухт'], [3567, 'Таргул'], [3602, 'Ругхаг-Зок'], [3610, 'Ругхул-Рук']],
+      areas: [['a-488', 'Стоянка Вугуз-Тар'], ['a-489', 'Стоянка Каргург-Гаш'], ['a-491', 'Стоянка Гашаг-Тар'], ['a-490', 'Стоянка Таргул']],
+    })
+    replaceConceptCountry(user as WorldData, def as WorldData, {
+      stateId: 'a2fe6381-f', prefix: 'of', authority: 'sails', organ: 'sails',
+      renamed: [[3053, 'Кассарир'], [3236, 'Эль-Лифур'], [3169, 'Касзирур'], [3229, 'Хаззирия']], areas: [['a-467', 'Вилайет Кассарир']],
+    })
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
