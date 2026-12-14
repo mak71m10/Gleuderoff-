@@ -13,6 +13,7 @@ import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
 import { extractTerrainPatch } from './lib/world-terrain.mjs'
 import { applyCustomCountries } from './lib/city-custom-countries.mjs'
+import { applyDense } from './lib/city-profiles.mjs'
 
 const defaultWorld = 'resources/default-world/world.json'
 const WORLD = process.env.CITY_WORLD_INPUT ?? defaultWorld
@@ -34,6 +35,8 @@ if (tvCap && tv680) { tvCap.slug = 'tingvell'; tv680.slug = 'tingvell2' }
 for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
 // авто-города с grow из карты мира (lore/city-grow.mjs) строит тот же органический генератор, а не Watabou
 for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
+// городки, города и порты — плотным городом: размер по населению, манера по культуре
+applyDense(world, CITIES)
 // эталонный спецплан столицы Высокогорного Княжества
 for (const c of CITIES) if (c.slug === 'himmelskrants') c.custom = 'himmelskrants-plan.mjs'
 const stateArg = process.argv.find((arg) => arg.startsWith('--state='))

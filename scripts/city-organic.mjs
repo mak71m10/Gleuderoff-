@@ -912,11 +912,11 @@ function build(c, hint, dens) {
 
 export default function organic(c) {
   const G = c.grow || {}
-  if (G.dense) return denseTown(c) // кварталы и дома стенкой к стенке — scripts/lib/city-dense.mjs
   // тип решает, что city-maps считает цитаделью: у замка — второе кольцо, у святыни — единственное (монастырь)
   const genBy = { castle: { citadel: 1, walls: 1 }, shrine: { citadel: 1, walls: 0 }, village: { citadel: 0, walls: 0 }, cross: { walls: 1 }, hill: { walls: 1 } }[G.type]
   if (genBy) c.gen = { ...(c.gen || {}), ...genBy }
   if (G.walls === 0 && ['road', 'cross', 'river', 'port'].includes(G.type || 'road')) c.gen = { ...(c.gen || {}), walls: 0 }
+  if (G.dense) return denseTown(c) // кварталы и дома стенкой к стенке — scripts/lib/city-dense.mjs
   // плотность подбираем: если внутри стены дома не помещаются (река, цитадель, площадь съели место) — город шире
   let dens = G.density ?? ({ farmsteads: 0.1, glade: 0.2 })[G.layout] ?? 0.33, L = null
   for (let k = 0; k < 6; k++) {

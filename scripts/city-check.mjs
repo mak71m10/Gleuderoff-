@@ -296,7 +296,8 @@ function check(slug) {
     const lms = (plan.landmarks || []).filter((l) => blds[l.b]?.length >= 3)
     for (let i = 0; i < lms.length; i++) for (let j = i + 1; j < lms.length; j++) {
       const a = cents[lms[i].b], b = cents[lms[j].b]
-      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.12 * W) hit('П8', 1, `${lms[i].name} ↔ ${lms[j].name}`)
+      // в плотном городе собор и ратуша законно стоят на одной площади — хватает 40 м между подписями
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < (S.dense ? Math.min(40, 0.12 * W) : 0.12 * W)) hit('П8', 1, `${lms[i].name} ↔ ${lms[j].name}`)
     }
   }
 
