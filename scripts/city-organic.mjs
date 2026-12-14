@@ -30,6 +30,7 @@
 // Проба без правки мира: GROW_TEST='{"slug":{"type":"cross",…}}' node scripts/city-maps.mjs slug (только план и svg).
 // Внутри — метры, ось y вниз; «u» идёт вдоль реки/дороги, «v» поперёк (v>0 — к воде). На выходе — поворот на axis и flip.
 import { monumentKind, MON_SIZE } from '../src/renderer/src/city3dMonuments.ts'
+import { orcSites } from '../src/renderer/src/city3d/orcCampSites.ts'
 import denseTown from './lib/city-dense.mjs'
 
 const hashStr = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0 }
@@ -253,9 +254,10 @@ function build(c, hint, dens) {
 
   // ---- особые места: размеры по 3D-памятникам ----
   const ts = townScale(N + 4)
-  const lms = (c.landmarks || []).filter(([, , rule]) => rule !== 'plaza2' && rule !== 'parade').map(([name, , rule]) => {
+  const lms = (c.landmarks || []).filter(([, , rule]) => !['plaza2', 'parade', 'oath-square'].includes(rule)).map(([name, , rule]) => {
     const kind = monumentKind(name, N)
-    const [L, W] = kind ? MON_SIZE[kind].map((x) => x * ts) : rule === 'temple' ? [28 * ts + 6, 15 * ts + 3] : [17, 12]
+    const span = c.style?.startsWith('orc-camp-') ? orcSites[name]?.span : undefined
+    const [L, W] = span ? span.map((x) => x * ts) : kind ? MON_SIZE[kind].map((x) => x * ts) : rule === 'temple' ? [28 * ts + 6, 15 * ts + 3] : [17, 12]
     return { name, rule: rule || 'center', kind, L, W }
   })
 
@@ -858,7 +860,16 @@ function build(c, hint, dens) {
 
   // ---- вода на выход ----
   const rivers = [], water = [], planks = []
-  if (type === 'river') { const r = []; for (let u = -R * 4; u <= R * 4; u += 10) r.push([u, shoreV(u)]); rivers.push({ r, w: ww }) }
+  if (type === 'river') {
+    const r = []
+    for (let u = -R * 4; u <= R * 4; u += 10) r.push([u, shoreV(u)])
+    rivers.push({ r, w: ww })
+    for (let i = 0; i < (G.pierCount ?? 0); i++) {
+      const u = R * 0.95 * ((i + 0.5) / G.pierCount - 0.5)
+      const shore = shoreV(u) - ww / 2
+      planks.push({ r: [[u, shore - 2], [u, shore + ww * 0.55]], w: 3 })
+    }
+  }
   if (sea) {
     // извилистый берег — только у города; дальше прямой берег до далёких точек: city-maps берёт в рамку
     // ближние вершины воды, и длинный берег вдоль кадра раздувал ширину плана (П8 у Альбананы)
@@ -866,7 +877,14 @@ function build(c, hint, dens) {
     for (let u = -U; u <= U; u += 10) r.push([u, shoreV(u)])
     water.push([[-F, D], ...r, [F, D], [F, D + F], [-F, D + F]])
     if (LAY === 'fishing') for (const u of jetU) planks.push({ r: [[u, shoreV(u) - 4], [u + between2(-2, 2), shoreV(u) + between2(14, 28)]], w: 3 })
-    else for (let u = -R * 0.9 + between(0, 20); u < R * 0.9; u += between(28, 44)) planks.push({ r: [[u, quayV(u) + 3], [u + between(-3, 3), shoreV(u) + between(24, 44)]], w: 4 })
+    else {
+      const addPier = (u) => planks.push({ r: [[u, quayV(u) + 3], [u + between(-3, 3), shoreV(u) + between(24, 44)]], w: 4 })
+      if (G.pierCount) {
+        for (let i = 0; i < G.pierCount; i++) addPier(R * 1.65 * ((i + 0.5) / G.pierCount - 0.5))
+      } else {
+        for (let u = -R * 0.9 + between(0, 20); u < R * 0.9; u += between(28, 44)) addPier(u)
+      }
+    }
     if (G.harborHeadland) {
       const u = -Ru * 0.73, v = shoreV(u)
       planks.push({ r: [[u, quayV(u) + 2], [u + 8, v + R * 0.34], [u + R * 0.55, v + R * 0.43]], w: 10 })

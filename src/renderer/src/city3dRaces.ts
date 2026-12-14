@@ -53,6 +53,7 @@ export const RACES: Race[] = [
   { id: 'goliaths', name: 'Голиафы', entry: 'lore-goliaths', h: 1.26, w: 1.4, skin: ['#f4f4f0', '#ececea'], hair: ['#f4f4f0'], bald: true, cloth: ['#4a4038', '#3a3a3a'], mark: '#ffffff' },
   { id: 'orcs', name: 'Орки', entry: 'lore-orcs', h: 1.03, w: 1.3, skin: ['#6a7a4a', '#5f7050', '#7a8a58'], hair: ['#1a1a14', '#2a2618'], cloth: ['#7a2020', '#a8862e', '#3a3020'], feats: ['tusks', 'earsCat'], mark: '#6fa030' },
   { id: 'ogres', name: 'Огры', entry: 'lore-ogres', h: 1.5, w: 1.6, skin: ['#9a8a60', '#8a7a58'], hair: ['#3a3020'], bald: true, cloth: ['#5a4630', '#4a3a28'], feats: ['tusks'], mark: '#a89a50' },
+  { id: 'trolls', name: 'Тролли', entry: 'lore-trolls', h: 2.8, w: 2.2, skin: ['#827e75', '#6d716a', '#979286'], hair: ['#36332d', '#655c4d'], cloth: ['#685442', '#806747', '#897a68'], feats: ['tusks'], mark: '#989084' },
   { id: 'gremlins', name: 'Гремлины', entry: 'lore-gremlins', h: 0.76, w: 0.85, skin: ['#8a8a8a', '#7a7a80'], hair: ['#7a7a80'], bald: true, cloth: ['#6a5a40', '#4a4a3a'], feats: ['earsBig'], mark: '#909098' },
   { id: 'dragonborn', name: 'Драконорождённые', entry: 'lore-dragonborn', h: 1.16, w: 1.22, skin: ['#b0703a', '#c9a040', '#a84a2a', '#5a8a5a'], hair: ['#8a5a2a'], bald: true, cloth: ['#4a3a30', '#6a2a20'], feats: ['snout', 'horns'], mark: '#e08020' },
   { id: 'lizardfolk', name: 'Людоящеры', entry: 'lore-lizardfolk', h: 1.02, w: 1.02, skin: ['#4f7a3a', '#3f6a4a', '#5f8a3f'], hair: ['#3f6a3a'], bald: true, cloth: ['#5a4a2a', '#4a3a20'], feats: ['snout', 'tailThick'], mark: '#30a070' },
@@ -77,6 +78,8 @@ export interface PopInput {
 type W = Record<string, number>
 const EMPIRE: W = { imperials: 58, gladry: 12, nords: 4, dwarves: 6, gnomes: 5, 'high-elves': 3, 'wood-elves': 2, gremlins: 3, eleons: 1, gordols: 2, roma: 2, dragonborn: 1, tabaxi: 0.6, aarakocra: 0.5, lizardfolk: 0.4, dalorians: 0.6, tsions: 0.5, orcs: 1, ogres: 0.4, skugga: 0.5, 'dark-elves': 0.3, sylva: 0.6, momits: 0.6, yarmoly: 0.8, nargi: 0.6, tieflings: 0.2 }
 const TABLES: Record<string, W> = {
+  grotta: { skugga: 92, 'dark-elves': 8 },
+  'grotta-surface': { skugga: 58, 'dark-elves': 42 },
   // Святая церковь сжигает тифлингов и не терпит тёмных; зато паломники со всех земель
   church: { imperials: 60, gladry: 18, yarmoly: 5, dwarves: 3, gnomes: 2, 'high-elves': 3, eluins: 5, gordols: 1, nargi: 2, momits: 1 },
   // Корона Аргус: Цепной народ всех рас, сребролистые эльфы, горцы-фьяли
@@ -156,6 +159,9 @@ const TABLES: Record<string, W> = {
   buv: { imperials: 58, gladry: 20, yarmoly: 6, dwarves: 4, 'high-elves': 4, eluins: 5, nargi: 3 },
   lup: { imperials: 56, gladry: 22, yarmoly: 6, dwarves: 4, eluins: 6, nargi: 4, 'high-elves': 2 },
   osh: { imperials: 52, gladry: 20, dukulites: 10, yarmoly: 6, eluins: 6, dwarves: 3, nargi: 3 },
+  riflerder: { imperials: 100 },
+  nezeria: { imperials: 100 },
+  ugluk: { trolls: 96, orcs: 3, ogres: 1 },
   // Джака: пустынные нарги, дукулиты, ярмольские лекари и звездочёты, табакси, синти-рома, гулямы
   jaka: { nargi: 58, dukulites: 22, yarmoly: 12, tabaxi: 3, roma: 3, imperials: 2 },
   // Ятаган: горные колонисты-имперцы, дварфийские каменщики и кузнецы, гномьи казначеи и арбалетчики
@@ -174,7 +180,8 @@ const TABLES: Record<string, W> = {
 
 /** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */
 export function populationFor(i: PopInput): { race: Race; weight: number }[] {
-  const base: W = { ...(i.state === 'Республика' ? TABLES.republic : TABLES[i.style] && i.style !== 'empire' ? TABLES[i.style] : TABLES[i.culture] ?? EMPIRE) }
+  const style = i.style.startsWith('orc-camp-') ? 'orcish' : i.style.startsWith('ugluk-') ? 'ugluk' : i.style
+  const base: W = { ...(i.state === 'Республика' ? TABLES.republic : TABLES[style] && style !== 'empire' ? TABLES[style] : TABLES[i.culture] ?? EMPIRE) }
   const up = (id: string, k: number, min = 0): void => { base[id] = Math.max((base[id] ?? 0) * k, min) }
   if (i.forest > 0.2) { up('wood-elves', 3, 2); up('sylva', 3, 0.8); up('gremlins', 0.6) }
   if (i.hills) { up('dwarves', 1.6); up('gnomes', 1.5) }
