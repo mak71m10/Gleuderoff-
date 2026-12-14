@@ -18,7 +18,28 @@ import * as krostford from './city-krostford.mjs'
 import * as noronado from './city-noronado.mjs'
 import { LORA8_STYLES, patchLora8 } from './city-lora8.mjs'
 
-const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado]
+import { ofir, grotta } from './city-ofir-grotta.mjs'
+import { orcCamps } from './city-orc-camps.mjs'
+import { riflerder, nezeria } from './city-riflerder-nezeria.mjs'
+import { campFor, landmarks as uglukLandmarks } from '../city-ugluk-plan.mjs'
+import { uglukNames } from '../../src/renderer/src/city3d/ugluk.ts'
+
+const ugluk = {
+  STATE: 'Углук',
+  preserveMapId: true,
+  specFor(p) {
+    const camp = campFor(p.id)
+    if (!camp) return null
+    return {
+      custom: 'city-ugluk-plan.mjs', style: camp.style, gen: { walls: 0, citadel: 0 },
+      ruins: p.settlement.type === 'ruins', land: '#a29a76',
+      forest: p.settlement.type === 'ruins' ? 0.018 : 0.06,
+      roof: ['#9a7359', '#836e5c', '#9c875f', '#696d58', '#8e6253'],
+      landmarks: camp.sites.map(([key]) => [uglukNames[key], 'landmark', 'center', uglukLandmarks[key]]),
+    }
+  },
+}
+const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado, ofir, grotta, ...orcCamps, riflerder, nezeria, ugluk]
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 
 let cachedMaps = null
@@ -107,7 +128,8 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
           (p.cityMapId && `map-city-${c.slug}` === p.cityMapId) ||
           (c.state === mod.STATE && c.province === p.name)
       )
-      const slug = existingIdx >= 0 ? CITIES[existingIdx].slug : nextSlug(p)
+      const slug = mod.preserveMapId && p.cityMapId ? p.cityMapId.replace(/^map-city-/, '')
+        : existingIdx >= 0 ? CITIES[existingIdx].slug : nextSlug(p)
       usedSlugs.add(slug)
 
       const { grow: autoGrow, why } = growFor(

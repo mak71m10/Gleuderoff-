@@ -76,6 +76,7 @@ export function createLife(o: {
   size: P2
   style: string
   buildings: number
+  abandoned?: boolean
   mobile: boolean
   rnd: () => number
   dot: THREE.Texture
@@ -84,6 +85,9 @@ export function createLife(o: {
   culture?: string
   gov?: string
 }): Life {
+  if (o.abandoned) {
+    return { tick() {}, setMarks() {}, pick: () => null, speak: () => null, census: [], dispose() {} }
+  }
   const { scene, streets, heightAt, gridAt, doors, pois, gates, rnd: R } = o
   const clothes = CLOTHES[o.style] ?? CLOTHES.empire
   const N = o.buildings

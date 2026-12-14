@@ -17,7 +17,7 @@ export interface CityOverrides {
 
 const ERA_BY_STYLE: Record<string, ArchEra> = {
   norse: 'nordic', viking: 'nordic', exile: 'nordic',
-  dwarf: 'dwarven', deep: 'dwarven',
+  dwarf: 'dwarven', deep: 'dwarven', grotta: 'elven', 'grotta-surface': 'elven', ofir: 'maritime',
   gnome: 'gnomish',
   elf: 'elven', silva: 'elven', ondr: 'elven',
   alpine: 'alpine', kranz: 'alpine',
