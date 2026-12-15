@@ -1382,6 +1382,19 @@ async function migrateWorld(dir: string): Promise<void> {
     const armyIds = new Set((user.armies ?? []).map((a: Json) => a.id))
     user.armies = [...(user.armies ?? []), ...structuredClone((def.armies ?? []).filter((a: Json) => String(a.id).startsWith('lore-army-vs-') && !armyIds.has(a.id)))]
   }
+  // v103: династические древа — новые люди и дома (lore-dy-*) добавляются общим хвостом ниже; у старых записей дописываются пустые связи родства и дом страны
+  if ((user.version ?? 1) < 103) {
+    const defById = new Map<string, Json>(def.entries.map((e: Json) => [e.id, e]))
+    for (const e of user.entries) {
+      const d = defById.get(e.id)
+      if (!d || d.kind !== 'character') continue
+      e.base.links ??= {}
+      for (const k of ['father', 'mother', 'spouse', 'spouse2', 'spouse3', 'dynasty']) if (!e.base.links[k] && d.base.links?.[k]) e.base.links[k] = d.base.links[k]
+      if (!e.base.props?.founder && d.base.props?.founder) e.base.props = { ...(e.base.props ?? {}), founder: d.base.props.founder }
+    }
+    const defStates = new Map<string, Json>(def.states.map((s: Json) => [s.id, s]))
+    for (const s of user.states) if (!s.base.dynastyId && defStates.get(s.id)?.base.dynastyId) s.base.dynastyId = defStates.get(s.id)!.base.dynastyId
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
