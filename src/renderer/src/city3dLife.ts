@@ -1,8 +1,11 @@
 import * as THREE from 'three'
+import { hen, quadruped, wheel } from './city3d/livestock'
+import { meetingPlaces, visit, type Stop } from './city3d/market'
 import { Bucket } from './city3d'
 import type { Streets } from './city3dStreets'
 import type { Feat, Race } from './city3dRaces'
-import { createPeople, type Look } from './city3dPeople'
+import { createCitizens, strideFor } from './city3d/citizens'
+import { wardrobe, type Look } from './city3d/wardrobe'
 import { phrase, type Role } from './city3dSpeech'
 
 type P2 = [number, number]
@@ -19,7 +22,8 @@ interface Person {
   scale: number
   path: Float32Array | null
   seg: number
-  along: number
+  laneX: number
+  laneZ: number
   rest: number
   home: P2
   /** Показан ли сейчас: тот, кто вошёл в дом, исчезает до следующего выхода */
@@ -35,6 +39,7 @@ interface Person {
   dx: number
   dz: number
   moving: boolean
+  stop?: Stop
   look: Look | null
 }
 export interface PersonInfo { race: Race; role: string; say: string }
@@ -89,6 +94,7 @@ export function createLife(o: {
     return { tick() {}, setMarks() {}, pick: () => null, speak: () => null, census: [], dispose() {} }
   }
   const { scene, streets, heightAt, gridAt, doors, pois, gates, rnd: R } = o
+  const dress = wardrobe(o.state ?? '', o.style)
   const clothes = CLOTHES[o.style] ?? CLOTHES.empire
   const N = o.buildings
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]
@@ -110,7 +116,7 @@ export function createLife(o: {
   const guaranteed: Race[] = N > 150 ? o.population.map((q) => q.race).slice(0, Math.min(o.population.length, 60)) : o.population.filter((q) => q.weight / total > 0.02).map((q) => q.race)
   const add = (kind: K, x: number, z: number, a: number, race = drawRace()): Person => {
     const small = kind === K.Child
-    const p: Person = { kind, x, z, a, ph: R() * 6.28, speed: (1 + R() * 0.55) * (0.75 + race.h * 0.3), side: (R() - 0.5) * (N > 150 ? 3.6 : 1.7), scale: small ? 0.62 : 0.94 + R() * 0.12, path: null, seg: 0, along: 0, rest: 0, home: [x, z], inside: false, race, slots: [], shown: true, y: 0, wander: false, dx: x, dz: z, moving: false, look: null }
+    const p: Person = { kind, x, z, a, ph: R() * 6.28, speed: (1 + R() * 0.55) * (0.75 + race.h * 0.3), side: (R() - 0.5) * (N > 150 ? 3.6 : 1.7), scale: small ? 0.62 : 0.94 + R() * 0.12, path: null, seg: 0, laneX: 0, laneZ: 0, rest: 0, home: [x, z], inside: false, race, slots: [], shown: true, y: 0, wander: false, dx: x, dz: z, moving: false, look: null }
     if (small) p.speed *= 1.25
     people.push(p)
     return p
@@ -141,7 +147,7 @@ export function createLife(o: {
     }
     p.path = streets.trip(from, to) ?? streets.trip(nearDoor(), nearDoor()) ?? streets.trip(pick(doors), pick(doors))
     p.seg = 0
-    p.along = 0
+    p.laneX = p.laneZ = 0
     if (p.path) { p.x = p.path[0]; p.z = p.path[1] }
   }
   for (let i = 0; i < walkers && doors.length; i++) {
@@ -149,7 +155,12 @@ export function createLife(o: {
     const race = i < guaranteed.length ? guaranteed[i] : drawRace()
     const p = add(r < 0.42 ? K.Man : r < 0.86 ? K.Woman : K.Child, 0, 0, 0, race)
     nextTrip(p)
-    if (!p.path) { people.pop(); continue }
+    if (!p.path) {
+      const d = pick(doors)
+      p.wander = true
+      p.x = d[0]; p.z = d[1]; p.a = R() * 6.283
+      continue
+    }
     if (i % 5 < 3) {
       p.wander = true
       const d = pick(doors)
@@ -183,9 +194,41 @@ export function createLife(o: {
     p.speed = 1.05
   }
 
+  // Часть местных жителей проводит день у воды и лавок. Численность от этого не растёт.
+  const stops = meetingPlaces(pois, o.vendors, (x, z) => gridAt(x, z) === 0 && heightAt(x, z) >= .2)
+  let served = 0
+  for (const p of people) {
+    if (served >= Math.min(stops.length, Math.ceil(walkers * .15))) break
+    if (!p.wander || p.kind === K.Child || p.race.h > 1.4) continue
+    const stop = stops[served++]
+    p.stop = stop
+    p.x = stop.x; p.z = stop.z; p.a = stop.a
+    p.wander = false
+  }
+
+  // Несколько прохожих могут выбрать одну дверь. Разводим их перед первым кадром,
+  // сохраняя места торговцев, покупателей и караула и не меняя случайность города.
+  const occupied = new Set<string>()
+  const cellKey = (x: number, z: number) => Math.round(x) + ':' + Math.round(z)
+  for (const p of people) if (!p.wander) occupied.add(cellKey(p.x, p.z))
+  for (const p of people) if (p.wander) {
+    if (occupied.has(cellKey(p.x, p.z))) {
+      for (let k = 0; k < 18; k++) {
+        const a = p.a + k * 2.4, r = 1.15 + k * .14
+        const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r
+        if (occupied.has(cellKey(x, z)) || gridAt(x, z) !== 0 || heightAt(x, z) < .2) continue
+        p.x = x
+        p.z = z
+        break
+      }
+    }
+    occupied.add(cellKey(p.x, p.z))
+  }
+
   // ---- модели ----
   const inst = (g: THREE.BufferGeometry, n: number, shadow = false): THREE.InstancedMesh => {
     const m = new THREE.InstancedMesh(g, pMat, Math.max(1, n))
+    m.count = n
     m.frustumCulled = false
     m.castShadow = shadow
     scene.add(m)
@@ -235,16 +278,30 @@ export function createLife(o: {
   const FEAT_NAMES = Object.keys(FEAT) as Feat[]
   // у рас с чешуёй, мехом или корой женщины без юбок: своя одежда не прячет ноги
   const skirted = (p: Person): boolean => p.kind === K.Woman && !p.race.feats?.some((f) => f === 'crab' || f === 'snout' || f === 'beak' || f === 'leaves')
-  const women = people.filter(skirted)
-  const legged = people.filter((p) => !skirted(p))
   const guards = people.filter((p) => p.kind === K.Guard)
   const longHaired = people.filter((p) => p.kind === K.Woman && !p.race.bald && !p.race.feats?.includes('crab'))
-  const torso = inst(torsoG, people.length, true), skirt = inst(skirtG, women.length, true), legs = inst(legG, legged.length * 2, true), head = inst(headG, people.length), hair = inst(hairG, people.length), gear = inst(gearG, guards.length, true), longM = inst(longG, longHaired.length)
   const col = new THREE.Color()
-  const hairOf = new Map<Person, string>()
-  const skinOf = new Map<Person, string>()
+
   // особые черты: только у тех, кому положены; бород нет у женщин и детей
-  const featOf = (p: Person): Feat[] => (p.race.feats ?? []).filter((f) => !((f === 'beard' || f === 'beardBig') && p.kind !== K.Man && p.kind !== K.Guard && p.kind !== K.Vendor))
+  const featOf = (p: Person): Feat[] => p.look?.high ? ['wings'] : (p.race.feats ?? []).filter((f) => !((f === 'beard' || f === 'beardBig') && p.kind !== K.Man && p.kind !== K.Guard && p.kind !== K.Vendor))
+  // Рост, народ и сословие не меняются при переключении детализации.
+  people.forEach((p, i) => {
+    const r = p.race
+    const skin = pick(r.skin), hc = pick(r.hair)
+    const role = p.kind === K.Woman ? 'woman' : p.kind === K.Child ? 'child' : p.kind === K.Guard ? 'guard' : p.kind === K.Vendor ? 'vendor' : 'man'
+    const cl = pick(r.cloth ?? clothes)
+    const legs = r.feats?.some(f => ['snout', 'beak', 'crab', 'leaves'].includes(f)) || r.id === 'tabaxi' ? skin : '#3a332c'
+    p.look = dress({ race: r, role, skin, hair: hc, cloth: role === 'guard' ? GUARD[o.style] ?? GUARD.empire : cl, legs, skirt: null, seed: (i * 2654435761) >>> 0 })
+  })
+  for (const p of people) if (skirted(p)) {
+    const color = pick(p.race.cloth ?? clothes)
+    p.look!.skirt ??= color
+  }
+  const robes = people.filter(p => p.look!.skirt)
+  const torso = inst(torsoG, people.length, true), skirt = inst(skirtG, robes.length, true)
+  const legs = inst(legG, (people.length - robes.length) * 2, true)
+  const head = inst(headG, people.length), hair = inst(hairG, people.length)
+  const gear = inst(gearG, guards.length, true), longM = inst(longG, longHaired.length)
   const featCount = new Map<Feat, number>()
   people.forEach((p) => featOf(p).forEach((f) => featCount.set(f, (featCount.get(f) ?? 0) + 1)))
   const featMeshes = new Map<Feat, THREE.InstancedMesh>()
@@ -258,20 +315,11 @@ export function createLife(o: {
   const leg2 = new Map<Person, number>()
   let lIdx = 0
   people.forEach((p, i) => {
-    const r = p.race
-    const skin = pick(r.skin), hc = pick(r.hair)
-    skinOf.set(p, skin)
-    hairOf.set(p, hc)
-    const cl = r.cloth ? pick(r.cloth) : pick(clothes)
-    const c0 = p.kind === K.Guard && !r.feats?.includes('crab') ? GUARD[o.style] ?? GUARD.empire : cl
-    torso.setColorAt(i, col.set(c0))
+    const { skin, hair: hc, cloth, legs: legC, race: r } = p.look!
+    torso.setColorAt(i, col.set(cloth))
     head.setColorAt(i, col.set(skin))
     hair.setColorAt(i, col.set(p.kind === K.Guard ? '#55555c' : r.bald ? skin : hc))
-    // ноги: у чешуйчатых, пушистых и древесных — в цвет кожи
-    const legC = r.feats?.some((f) => f === 'snout' || f === 'beak' || f === 'crab' || f === 'leaves') || r.id === 'tabaxi' ? skin : (r.id === 'orcs' || r.id === 'ogres' || r.id === 'goliaths') ? '#2e2620' : '#3a332c'
-    if (!skirted(p)) { leg2.set(p, lIdx); legs.setColorAt(lIdx++, col.set(legC)); legs.setColorAt(lIdx++, col.set(legC)) }
-    const role = p.kind === K.Woman ? 'woman' : p.kind === K.Child ? 'child' : p.kind === K.Guard ? 'guard' : p.kind === K.Vendor ? 'vendor' : 'man'
-    p.look = { race: r, role, skin, hair: hc, cloth: c0, legs: legC, skirt: null, seed: (i * 2654435761) >>> 0 }
+    if (!p.look!.skirt) { leg2.set(p, lIdx); legs.setColorAt(lIdx++, col.set(legC)); legs.setColorAt(lIdx++, col.set(legC)) }
     p.slots = featOf(p).map((f) => {
       const slot = featUsed.get(f) ?? 0
       featUsed.set(f, slot + 1)
@@ -283,20 +331,19 @@ export function createLife(o: {
       return [featList.indexOf(f), slot] as [number, number]
     })
   })
-  women.forEach((p, i) => {
-    const c = p.race.cloth ? pick(p.race.cloth) : pick(clothes)
-    skirt.setColorAt(i, col.set(c))
-    if (p.look) p.look.skirt = c
-  })
+  robes.forEach((p, i) => skirt.setColorAt(i, col.set(p.look!.skirt!)))
   // самые близкие к камере жители — подробные модели с лицом, причёской и суставами
-  const DETAIL = o.mobile ? 10 : 48
-  const DETAIL_R = o.mobile ? 55 : 95 // до этого расстояния (м) житель — подробная модель, дальше — округлые фигурки
-  const detailed = createPeople(scene, DETAIL)
+  const DETAIL = o.mobile ? 14 : 48
+  const CLOSE = o.mobile ? 4 : 12
+  const DETAIL_R = o.mobile ? 34 : 65 // до этого расстояния (м) житель — подробная модель, дальше — округлые фигурки
+  const detailed = createCitizens(scene, DETAIL)
+  const close = new Set<Person>()
   let near: Person[] = []
   let nearCheck = 0
-  longHaired.forEach((p, i) => longM.setColorAt(i, col.set(hairOf.get(p)!)))
+  const lastFocus = new THREE.Vector3(Infinity, 0, Infinity)
+  longHaired.forEach((p, i) => longM.setColorAt(i, col.set(p.look!.hair)))
   guards.forEach((_, i) => gear.setColorAt(i, col.set('#ffffff')))
-  const skirtIdx = new Map(women.map((p, i) => [p, i]))
+  const skirtIdx = new Map(robes.map((p, i) => [p, i]))
   const longIdx = new Map(longHaired.map((p, i) => [p, i]))
   const gearIdx = new Map(guards.map((p, i) => [p, i]))
 
@@ -305,6 +352,7 @@ export function createLife(o: {
   discG.rotateX(-Math.PI / 2)
   const discMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, fog: false })
   const discs = new THREE.InstancedMesh(discG, discMat, Math.max(1, people.length))
+  discs.count = people.length
   discs.frustumCulled = false
   discs.visible = false
   discs.renderOrder = 5
@@ -316,7 +364,7 @@ export function createLife(o: {
   // ---- повозки ----
   interface Cart { path: Float32Array; seg: number; dir: number; x: number; z: number; a: number; along: number }
   const carts: Cart[] = []
-  if (streets && N > 60) {
+  if (streets && N > 60 && doors.length) {
     const from = gates.length ? gates : doors.slice(0, 6)
     const to = pois.length ? pois : doors
     const count = Math.min(o.mobile ? 2 : 7, Math.floor(N / 60) + 1)
@@ -331,18 +379,15 @@ export function createLife(o: {
     b.box(0, 0.62, -0.5, 1.25, 0.14, 2.1, '#7a5a38')
     for (const sd of [-1, 1]) {
       b.box(sd * 0.62, 0.76, -0.5, 0.07, 0.42, 2.1, '#6a4a2c')
-      for (const f of [-1.2, 0.2]) b.cyl(sd * 0.72, 0.42 + 0, f, 0.42, 0.08, 10, '#4a3522', 0.42)
     }
     b.box(0, 0.8, -0.8, 0.9, 0.42, 0.9, '#c9b57a')
-    // лошадь
-    const h = '#6e4a2c'
-    b.box(0, 0.86, 2, 0.5, 0.56, 1.45, h)
-    for (const u of [-0.18, 0.18]) for (const v of [1.45, 2.55]) b.box(u, 0, v, 0.14, 0.9, 0.14, '#4a3020')
-    b.box(0, 1.3, 2.85, 0.28, 0.72, 0.36, h)
-    b.box(0, 1.82, 3.05, 0.26, 0.28, 0.58, h)
-    b.box(0, 1.2, 1.2, 0.08, 0.5, 0.08, '#2a1e14')
-    b.box(0, 0.8, 0.9, 0.12, 0.1, 1.4, '#4a3522')
+    quadruped(b, true)
   })
+  const wheels = inst(part(wheel).rotateZ(Math.PI / 2), carts.length * 4)
+  const hoof = inst(part(b => {
+    b.cyl(0, -.99, 0, .059, 1, 8, '#674027', .11)
+    b.cyl(0, -1.047, .013, .081, .108, 8, '#352620', .071)
+  }), carts.length * 4)
   const cartM = inst(cartG, carts.length, true)
 
   // ---- животные ----
@@ -363,15 +408,20 @@ export function createLife(o: {
     g++
   }
   const GEO: THREE.BufferGeometry[] = [
-    part((b) => { b.box(0, 0.08, 0, 0.17, 0.17, 0.27, '#ffffff'); b.box(0, 0.2, 0.13, 0.09, 0.12, 0.09, '#ffffff'); b.box(0, 0.24, 0.2, 0.04, 0.03, 0.05, '#d9a23c'); b.box(0, 0.32, 0.13, 0.03, 0.05, 0.07, '#c0392b') }),
-    part((b) => { b.box(0, 0.26, 0, 0.2, 0.22, 0.58, '#ffffff'); b.box(0, 0.42, 0.33, 0.17, 0.17, 0.22, '#ffffff'); for (const u of [-0.07, 0.07]) for (const v of [-0.22, 0.22]) b.box(u, 0, v, 0.05, 0.27, 0.05, '#ffffff'); b.box(0, 0.42, -0.34, 0.04, 0.05, 0.22, '#ffffff') }),
+    part(hen), part(b => quadruped(b, false)),
     part((b) => { b.box(0, 0.38, 0, 0.5, 0.42, 0.85, '#ffffff'); b.box(0, 0.56, 0.5, 0.22, 0.24, 0.28, '#3a332c'); for (const u of [-0.16, 0.16]) for (const v of [-0.28, 0.28]) b.box(u, 0, v, 0.08, 0.4, 0.08, '#3a332c') }),
     part((b) => { b.box(0, 0.68, 0, 0.62, 0.62, 1.5, '#ffffff'); b.box(0, 0.98, 0.9, 0.34, 0.36, 0.42, '#ffffff'); for (const u of [-0.22, 0.22]) for (const v of [-0.52, 0.52]) b.box(u, 0, v, 0.12, 0.7, 0.12, '#3a2c20') })
   ]
+  const paws = inst(part(b => b.cyl(0, -.31, 0, .027, .32, 6, '#eeeeee', .041)), beasts.filter(b => b.type === 1).length * 4)
   const TINT = [['#e8e0d0', '#c9843a', '#3a3a3a', '#a85a30'], ['#6e4a2c', '#3a3028', '#b8a888'], ['#e6e0d2', '#d8d2c4', '#c9c2b2'], ['#7a5a3c', '#d8cdbc', '#3a3028']]
   const bm = GEO.map((g, t) => inst(g, beasts.filter((b) => b.type === t).length, t > 1))
   const byType = GEO.map((_, t) => beasts.filter((b) => b.type === t))
   byType.forEach((list, t) => list.forEach((_, i) => bm[t].setColorAt(i, col.set(pick(TINT[t])))))
+
+  byType[1].forEach((_, i) => {
+    bm[1].getColorAt(i, col)
+    for (let j = 0; j < 4; j++) paws.setColorAt(4 * i + j, col)
+  })
 
   // факелы караула ночью
   const torchGeo = new THREE.BufferGeometry()
@@ -384,6 +434,7 @@ export function createLife(o: {
   disposable.push(torchGeo, torchMat)
 
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Pos = new THREE.Vector3(), Sc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), RX = new THREE.Vector3(1, 0, 0), L = new THREE.Vector3()
+  const axle = new THREE.Matrix4()
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
   const ID = new THREE.Quaternion()
   const groundY = (x: number, z: number): number => heightAt(x, z)
@@ -430,8 +481,9 @@ export function createLife(o: {
       const p = people[i]
       let moving = false
       // ночью по домам: остаётся примерно четверть прохожих, торговцы закрываются; вампиры, наоборот, выходят только ночью
-      const hiddenByNight = p.race.id === 'vampires' ? !out : out && ((p.kind === K.Vendor) || (p.kind !== K.Guard && i % 4 !== 0))
-      if (p.rest > 0) p.rest -= dt
+      const hiddenByNight = p.race.id === 'vampires' ? !out : out && (p.stop || p.kind === K.Vendor || p.kind === K.Child || (p.kind !== K.Guard && i % 4 !== 0))
+      if (p.stop) moving = visit(p, p.stop, dt)
+      else if (p.rest > 0) p.rest -= dt
       else if (p.wander) {
         const st = p.speed * dt, ax = Math.sin(p.a), az = Math.cos(p.a)
         if (gridAt(p.x + ax * 1.6, p.z + az * 1.6) !== 0 || groundY(p.x + ax * 1.6, p.z + az * 1.6) < 0.2) {
@@ -441,7 +493,6 @@ export function createLife(o: {
           if (R() < 0.08) p.rest = 1 + R() * 5
         } else {
           p.x += ax * st; p.z += az * st
-          p.ph += dt * 7.5 * p.speed
           moving = true
           if (R() < dt * 0.25) p.a += (R() - 0.5) * 1.6
           if (R() < dt * 0.04) p.rest = 2 + R() * 7
@@ -471,25 +522,32 @@ export function createLife(o: {
             moving = true
           }
         }
-        if (moving) { p.ph += dt * 7.5 * p.speed; p.inside = false }
+        if (moving) p.inside = false
       }
       const gone = hiddenByNight || (p.inside && p.rest > 0)
       p.shown = !gone
       const si = skirtIdx.get(p), li = longIdx.get(p), gi = gearIdx.get(p), l2 = leg2.get(p)
       if (gone) {
-        torso.setMatrixAt(i, ZERO); head.setMatrixAt(i, ZERO); hair.setMatrixAt(i, ZERO); discs.setMatrixAt(i, ZERO)
-        if (si !== undefined) skirt.setMatrixAt(si, ZERO)
-        if (li !== undefined) longM.setMatrixAt(li, ZERO)
-        if (l2 !== undefined) { legs.setMatrixAt(l2, ZERO); legs.setMatrixAt(l2 + 1, ZERO) }
-        if (gi !== undefined) { gear.setMatrixAt(gi, ZERO); torchPos[gi * 3 + 1] = -99 }
-        for (const [m, s] of p.slots) featMeshes.get(featList[m])!.setMatrixAt(s, ZERO)
+        hideProxy(i, p)
+        if (discs.visible) discs.setMatrixAt(i, ZERO)
+        if (gi !== undefined) torchPos[gi * 3 + 1] = -99
         continue
       }
-      // шаг в сторону от оси улицы, чтобы не ходили гуськом
-      const sa = p.a + 1.5708
-      const x = p.x + (p.path ? Math.sin(sa) * p.side : 0), z = p.z + (p.path ? Math.cos(sa) * p.side : 0)
-      const y = groundY(x, z) + (moving ? Math.abs(Math.sin(p.ph)) * 0.04 : 0)
-      p.y = y
+      // Поперечный сдвиг меняется постепенно, без скачка через улицу на повороте.
+      if (p.path && moving) {
+        const ox = Math.cos(p.a) * p.side - p.laneX, oz = -Math.sin(p.a) * p.side - p.laneZ
+        const k = Math.min(1, dt * .7 / (Math.hypot(ox, oz) || 1))
+        p.laneX += ox * k
+        p.laneZ += oz * k
+      }
+      const x = p.x + p.laneX, z = p.z + p.laneZ
+      if (moving) {
+        // Ограничение отсекает перенос на другую улицу за границей видимости.
+        const metres = Math.min(Math.hypot(x - p.dx, z - p.dz), dt * (p.speed + .7))
+        p.ph = (p.ph + 2 * Math.PI * metres / (strideFor(p.look!) * p.race.h * p.scale)) % (2 * Math.PI)
+      }
+      p.y = groundY(x, z)
+      const y = p.y + (moving ? Math.abs(Math.sin(p.ph)) * 0.04 : 0)
       p.dx = x
       p.dz = z
       p.moving = moving
@@ -509,7 +567,7 @@ export function createLife(o: {
         torchPos[gi * 3 + 2] = z - Math.sin(p.a) * 0.4 * sw
       }
       if (l2 !== undefined) {
-        const swing = moving ? Math.sin(p.ph) * 0.55 : 0
+        const swing = moving ? Math.cos(p.ph) * 0.34 : 0
         for (const sd of [-1, 1]) {
           Q2.setFromAxisAngle(RX, swing * sd)
           Q2.premultiply(Q)
@@ -528,15 +586,23 @@ export function createLife(o: {
     }
     // подробные модели: только когда камера низко, для ближайших к ней видимых жителей
     nearCheck -= dt
-    if (nearCheck <= 0) {
-      nearCheck = 0.25
+    if (nearCheck <= 0 || lastFocus.distanceToSquared(focus) > 16 || (boost >= 2.2 && near.length)) {
+      lastFocus.copy(focus)
+      nearCheck = 0.14
       near = boost < 2.2
         ? people.filter((p) => p.shown && p.look && (p.dx - focus.x) ** 2 + (p.dz - focus.z) ** 2 < DETAIL_R * DETAIL_R).sort((a, b) => (a.dx - focus.x) ** 2 + (a.dz - focus.z) ** 2 - ((b.dx - focus.x) ** 2 + (b.dz - focus.z) ** 2)).slice(0, DETAIL)
         : []
+      const previous = new Set(close)
+      close.clear()
+      for (const p of near) {
+        if (close.size >= CLOSE) break
+        const radius = (previous.has(p) ? 11 : 9) * Math.max(1, p.race.h)
+        if ((p.dx - focus.x) ** 2 + (p.dz - focus.z) ** 2 < radius * radius) close.add(p)
+      }
     }
     const live = near.filter((p) => p.shown)
     for (const p of live) hideProxy(index.get(p)!, p)
-    detailed.show(live.map((p) => ({ key: p, look: p.look!, x: p.dx, y: groundY(p.dx, p.dz), z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
+    detailed.show(live.map((p) => ({ key: p, fine: close.has(p), look: p.look!, x: p.dx, y: p.y, z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
     if (discs.visible) discs.instanceMatrix.needsUpdate = true
     longM.instanceMatrix.needsUpdate = true
     for (const m of featMeshes.values()) m.instanceMatrix.needsUpdate = true
@@ -546,6 +612,7 @@ export function createLife(o: {
 
     carts.forEach((c, i) => {
       let left = 1.5 * dt
+      const start = left
       while (left > 0) {
         const n = c.seg + c.dir * 2
         if (n < 0 || n + 1 >= c.path.length) { c.dir *= -1; break }
@@ -563,8 +630,18 @@ export function createLife(o: {
       Sc.setScalar(body)
       M.compose(Pos, Q, Sc)
       cartM.setMatrixAt(i, M)
+      c.along += start - left
+      for (let j = 0; j < 4; j++) {
+        const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
+        L.set(side * .708, .414, front * .7 - .5).applyMatrix4(M)
+        Q2.setFromAxisAngle(RX, c.along / .414).premultiply(Q)
+        wheels.setMatrixAt(4 * i + j, axle.compose(L, Q2, Sc))
+        L.set(side * .19, 1.045, 2 + front * .549).applyMatrix4(M)
+        Q2.setFromAxisAngle(RX, side * front * .269 * Math.sin(c.along * 4.7)).premultiply(Q)
+        hoof.setMatrixAt(4 * i + j, axle.compose(L, Q2, Sc))
+      }
     })
-    cartM.instanceMatrix.needsUpdate = true
+    for (const m of [cartM, wheels, hoof]) m.instanceMatrix.needsUpdate = true
 
     byType.forEach((list, t) => {
       list.forEach((b, i) => {
@@ -574,7 +651,7 @@ export function createLife(o: {
           const nx = b.x + Math.sin(b.a) * step, nz = b.z + Math.cos(b.a) * step
           const far = Math.hypot(nx - b.home[0], nz - b.home[1]) > (t > 1 ? 22 : 9)
           if (far || gridAt(nx + Math.sin(b.a) * 0.6, nz + Math.cos(b.a) * 0.6) !== 0) b.a += 1 + R() * 2.5
-          else { b.x = nx; b.z = nz }
+          else { b.x = nx; b.z = nz; b.v += step }
           if (R() < dt * 0.5) { b.rest = 1 + R() * (t > 1 ? 14 : 5); b.a += (R() - 0.5) * 2.5 }
         }
         Q.setFromAxisAngle(UP, b.a)
@@ -582,8 +659,15 @@ export function createLife(o: {
         Sc.setScalar(body)
         M.compose(Pos, Q, Sc)
         bm[t].setMatrixAt(i, out && t < 2 ? ZERO : M)
+        if (t === 1) for (let j = 0; j < 4; j++) {
+          const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
+          L.set(side * .076, .31, front * .21).applyMatrix4(M)
+          Q2.setFromAxisAngle(RX, b.rest > 0 ? 0 : side * front * .38 * Math.sin(b.v * 12)).premultiply(Q)
+          paws.setMatrixAt(4 * i + j, out ? ZERO : axle.compose(L, Q2, Sc))
+        }
       })
       bm[t].instanceMatrix.needsUpdate = true
+      if (t === 1) paws.instanceMatrix.needsUpdate = true
     })
   }
 
@@ -628,7 +712,7 @@ export function createLife(o: {
         const tol = Math.max(0.55, h * 0.55)
         if (px * px + py * py + pz * pz < tol * tol) { bt = t; best = p }
       }
-      return best ? { race: best.race, role: ROLE[best.kind], say: sayOf(best, true) } : null
+      return best ? { race: best.race, role: best.look?.calling ?? ROLE[best.kind], say: sayOf(best, true) } : null
     },
     speak: (ro, rd, range, t) => {
       if (t < nextAny) return null
@@ -651,6 +735,7 @@ export function createLife(o: {
     },
     dispose: () => {
       detailed.dispose()
+      scene.remove(...meshes, torchPts)
       meshes.forEach((m) => m.dispose())
       disposable.forEach((d) => d.dispose())
     }
