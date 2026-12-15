@@ -50,7 +50,7 @@ export function applyArmiesDetail(world) {
     if (!entryIds.has(commander)) throw new Error(`${key}: нет командира ${commander}`)
     const color = state.base.color?.toLowerCase() === '#ffffff' ? '#d9d2b0' : state.base.color // белые церковные земли на карте не видны
     return {
-      id: `lore-army-ar-${key}`, name, stateId, mapId: 'world', color,
+      id: `lore-army-vs-${key}`, name, stateId, mapId: 'world', color,
       waypoints: stops.map((pid, index) => {
         const province = provinces.get(pid)
         if (!province?.settlement) throw new Error(`${key}: нет поселения ${pid}`)

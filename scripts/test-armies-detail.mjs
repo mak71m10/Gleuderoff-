@@ -12,7 +12,7 @@ const NEED = ['62f11ff7-3', '941e230e-0', '3e8b9ab5-a', '9c957122-c', 'fb02d39d-
 const entries = new Map(world.entries.map((e) => [e.id, e]))
 for (const id of NEED) {
   const state = world.states.find((s) => s.id === id)
-  const mine = world.armies.filter((a) => a.stateId === id && a.id.startsWith('lore-army-ar-'))
+  const mine = world.armies.filter((a) => a.stateId === id && a.id.startsWith('lore-army-vs-'))
   check(mine.length >= 1, `${state?.base.name ?? id}: нет армий`)
   for (const a of mine) {
     check(a.waypoints.length >= 2, `${a.id}: меньше двух остановок`)
