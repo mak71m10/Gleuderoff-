@@ -285296,7 +285296,10 @@
      "gender": "Мужской"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-lukas",
+     "mother": "lore-dy-kya-lukas-w",
+     "spouse": "lore-dy-kya-gerald-w"
     }
    },
    "history": [],
@@ -357835,10 +357838,14 @@
      "race": "Человек (имперец)",
      "gender": "Мужской",
      "occupation": "Основатель дома",
-     "residence": "Империум"
+     "residence": "Империум",
+     "founder": "Основатель дома"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-dy-kya-bart-f",
+     "mother": "lore-dy-kya-bart-m",
+     "spouse": "lore-ky-margarita"
     },
     "secret": "Барон проиграл не случайно: колода была крапленой, и Маргарита об этом знала."
    },
@@ -357866,7 +357873,10 @@
      "residence": "Империум"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-dy-kya-weddel-f",
+     "mother": "lore-dy-kya-weddel-m",
+     "spouse": "lore-ky-bartolomeo"
     },
     "secret": "Сама подсказала Бартоломею, как выиграть её у отца: лучше купец, чем нищий барон."
    },
@@ -357894,7 +357904,10 @@
      "residence": "Империум"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-bartolomeo",
+     "mother": "lore-ky-margarita",
+     "spouse": "lore-dy-kya-lukas-w"
     }
    },
    "history": [],
@@ -357921,7 +357934,10 @@
      "residence": "Империум"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-kaya-head",
+     "mother": "lore-dy-kya-gerald-w",
+     "spouse": "lore-dy-kya-aur-w"
     },
     "secret": "Тайно занял у Дома Зальтмар через подставного купца, чтобы выкупить доли Лукасовой ветви до Ночи Карт."
    },
@@ -357949,7 +357965,9 @@
      "residence": "Империум"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-aurelian",
+     "mother": "lore-dy-kya-aur-w"
     },
     "secret": "Дед хочет проиграть ей свои Доли в Ночь Карт — нарочно."
    },
@@ -357977,7 +357995,10 @@
      "residence": "Империум"
     },
     "links": {
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "father": "lore-dy-kya-ortwin",
+     "mother": "lore-dy-kya-ortwin-w",
+     "spouse": "lore-dy-kya-matthias-w"
     },
     "secret": "Готов продать голос ветви Аурелиану — или Зальтмарам."
    },
@@ -456621,7 +456642,8 @@
     },
     "links": {
      "father": "lore-ky-matthias",
-     "dynasty": "lore-kaya"
+     "dynasty": "lore-kaya",
+     "mother": "lore-dy-kya-matthias-w"
     },
     "secret": "Тайно сговорилась с Изабеллой не играть друг против друга: две женщины за столом — это три десятка Долей."
    }
@@ -458650,6 +458672,72 @@
     ],
     "props": {
      "seat": "Эрхайм"
+    },
+    "links": {}
+   }
+  },
+  {
+   "id": "lore-kya-weddel",
+   "kind": "dynasty",
+   "from": 349500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Дом фон Веддель",
+    "title": "Обедневшие бароны",
+    "image": "",
+    "summary": "Баронский дом, проигравший дочь в карты.",
+    "body": "Баронский род, потерявший дочь Маргариту в 901 г. за карточным столом; на этом закатился и сам. Сын Конрад дожил век на пенсию от зятя.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "seat": "Веддельсберг"
+    },
+    "links": {}
+   }
+  },
+  {
+   "id": "lore-kya-olbrich",
+   "kind": "dynasty",
+   "from": 399500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Дом Ольбрих",
+    "title": "Мелкие соляные купцы",
+    "image": "",
+    "summary": "Соляные купцы Ольбрих.",
+    "body": "Соляные купцы южного побережья; дочь Рената вышла за Лукаса Каяя, и Ольбрихи стали поставщиками Дома.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "seat": "Ольбрихсхафен"
+    },
+    "links": {}
+   }
+  },
+  {
+   "id": "lore-kya-tirrit",
+   "kind": "dynasty",
+   "from": 424500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Дом из Тиррита",
+    "title": "Торговцы-посредники",
+    "image": "",
+    "summary": "Торговый род Тиррита.",
+    "body": "Посредники на дороге между Империумом и Аргусом; через них пошли первые караваны банка за горы.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "seat": "Тиррит"
     },
     "links": {}
    }
@@ -461789,7 +461877,7 @@
    "history": [],
    "base": {
     "name": "Ортрун Аргус Младшая",
-    "image": "",
+    "image": "portraits/dy-ag-x1-b.webp",
     "title": "Правнучка императора, дочь Адальберта",
     "summary": "Двух лет от роду; по Оговорке Ортрун она могла бы однажды получить голос в Совете Крови.",
     "body": "Двух лет от роду; по Оговорке Ортрун она могла бы однажды получить голос в Совете Крови.",
@@ -461972,7 +462060,7 @@
    "history": [],
    "base": {
     "name": "Эгберт фон Цвингер Младший",
-    "image": "",
+    "image": "portraits/dy-ag-zw-egbert2.webp",
     "title": "Начальник зонгауской хоругви",
     "summary": "Ведёт хоругвь Зонгау и женат на Эдде Эйхдорф; единственный сын маршала, ждёт отцовского жезла.",
     "body": "Ведёт хоругвь Зонгау и женат на Эдде Эйхдорф; единственный сын маршала, ждёт отцовского жезла.",
@@ -478753,6 +478841,748 @@
     "links": {
      "dynasty": "lore-st-unger",
      "father": "lore-sty-felix"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-bart-f",
+   "kind": "character",
+   "from": 414500,
+   "to": 444500,
+   "history": [],
+   "base": {
+    "name": "Якоб Каяя",
+    "image": "",
+    "title": "Солевоз и мелкий торговец",
+    "summary": "Возил соль с побережья в горы на двух волах; от него сыну достался долг и умение торговаться на ходу.",
+    "body": "Возил соль с побережья в горы на двух волах; от него сыну достался долг и умение торговаться на ходу.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Солевоз и мелкий торговец",
+     "look": "grey hair, short beard, simple linen shirt and a leather vest, calm eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "spouse": "lore-dy-kya-bart-m"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-bart-m",
+   "kind": "character",
+   "from": 417000,
+   "to": 449500,
+   "history": [],
+   "base": {
+    "name": "Анна Каяя",
+    "image": "",
+    "title": "Вдова солевоза",
+    "summary": "Пережила мужа и двоих детей из троих; сына учила считать на пальцах, а на счётах лучше его не умела никто.",
+    "body": "Пережила мужа и двоих детей из троих; сына учила считать на пальцах, а на счётах лучше его не умела никто.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Вдова солевоза",
+     "look": "grey-streaked brown hair, hair in a braid, simple linen shirt and a leather vest, stern eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "spouse": "lore-dy-kya-bart-f"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-martin",
+   "kind": "character",
+   "from": 432000,
+   "to": 464500,
+   "history": [],
+   "base": {
+    "name": "Мартин Каяя",
+    "image": "",
+    "title": "Брат основателя, возчик",
+    "summary": "Старший брат Бартоломея; остался возчиком, а младшему не позавидовал: из денег брата ему перепало два вола.",
+    "body": "Старший брат Бартоломея; остался возчиком, а младшему не позавидовал: из денег брата ему перепало два вола.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Брат основателя",
+     "look": "white hair, clean shaven, simple linen shirt and a leather vest, a wry smile",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-dy-kya-bart-f",
+     "mother": "lore-dy-kya-bart-m",
+     "spouse": "lore-dy-kya-martin-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-martin-w",
+   "kind": "character",
+   "from": 433500,
+   "to": 469500,
+   "history": [],
+   "base": {
+    "name": "Грета Каяя",
+    "image": "",
+    "title": "Жена возчика",
+    "summary": "Жена возчика Мартина; вырастила пятерых детей, пережила троих из них и мужа, и всё хозяйство вела сама.",
+    "body": "Жена возчика Мартина; вырастила пятерых детей, пережила троих из них и мужа, и всё хозяйство вела сама.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Жена возчика",
+     "look": "grey-streaked brown hair, hair in a braid, simple linen shirt and a leather vest, a proud look",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "spouse": "lore-dy-kya-martin"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-martin-s",
+   "kind": "character",
+   "from": 447000,
+   "to": 479500,
+   "history": [],
+   "base": {
+    "name": "Кларк Каяя",
+    "image": "",
+    "title": "Племянник основателя, приказчик",
+    "summary": "Работал приказчиком у двоюродного Лукаса; считал, что семья его вычеркнула из записей, и не ошибался.",
+    "body": "Работал приказчиком у двоюродного Лукаса; считал, что семья его вычеркнула из записей, и не ошибался.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Племянник основателя",
+     "look": "grey-streaked brown hair, full beard, fine wool coat with a purse and a ledger, stern eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-dy-kya-martin",
+     "mother": "lore-dy-kya-martin-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-weddel-f",
+   "kind": "character",
+   "from": 424500,
+   "to": 457000,
+   "history": [],
+   "base": {
+    "name": "Ульрих фон Веддель",
+    "image": "",
+    "title": "Барон, проигравший дочь",
+    "summary": "Барон-картёжник; в 901 г. сел играть с купцом, надеясь отыграть заложенные земли, и проиграл дочь Маргариту.",
+    "body": "Барон-картёжник; в 901 г. сел играть с купцом, надеясь отыграть заложенные земли, и проиграл дочь Маргариту.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Барон",
+     "look": "grey hair, short beard, rich velvet coat with a brooch, tired eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-weddel",
+     "spouse": "lore-dy-kya-weddel-m"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-weddel-m",
+   "kind": "character",
+   "from": 427000,
+   "to": 459500,
+   "history": [],
+   "base": {
+    "name": "Гертруда фон Веддель",
+    "image": "",
+    "title": "Баронесса",
+    "summary": "Жена барона Ульриха; в ночь, когда муж проиграл дочь, заперлась в часовне и не вышла до утра.",
+    "body": "Жена барона Ульриха; в ночь, когда муж проиграл дочь, заперлась в часовне и не вышла до утра.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Баронесса",
+     "look": "grey-streaked brown hair, hair in a braid, rich velvet coat with a brooch, a proud look",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-weddel",
+     "spouse": "lore-dy-kya-weddel-f"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-weddel-s",
+   "kind": "character",
+   "from": 441000,
+   "to": 469500,
+   "history": [],
+   "base": {
+    "name": "Конрад фон Веддель",
+    "image": "",
+    "title": "Последний барон Веддельсберга",
+    "summary": "Брат Маргариты; жил на пенсию от зятя, держал замок без людей и садился за карты только один раз в год.",
+    "body": "Брат Маргариты; жил на пенсию от зятя, держал замок без людей и садился за карты только один раз в год.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Последний барон Веддельсберга",
+     "look": "white hair, clean shaven, rich velvet coat with a brooch, a wry smile",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-weddel",
+     "father": "lore-dy-kya-weddel-f",
+     "mother": "lore-dy-kya-weddel-m"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-lukas-w",
+   "kind": "character",
+   "from": 453000,
+   "to": 487000,
+   "history": [],
+   "base": {
+    "name": "Рената Ольбрих",
+    "image": "",
+    "title": "Жена Лукаса Каяя",
+    "summary": "Дочь соляного купца; вышла за шестилетнего хозяина ста Долей, когда он стал взрослым, и всю жизнь считала его убытки.",
+    "body": "Дочь соляного купца; вышла за шестилетнего хозяина ста Долей, когда он стал взрослым, и всю жизнь считала его убытки.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Жена Лукаса Каяя",
+     "look": "silver-grey hair, hair pinned up, fine wool coat with a purse and a ledger, a kind smile",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-olbrich",
+     "spouse": "lore-ky-lukas"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-ortwin",
+   "kind": "character",
+   "from": 462500,
+   "to": 494500,
+   "history": [],
+   "base": {
+    "name": "Ортвин Каяя",
+    "image": "",
+    "title": "Старший сын Лукаса",
+    "summary": "Старший брат Геральда; первым из семьи проиграл Долю брату в Ночь Карт и не стал мстить.",
+    "body": "Старший брат Геральда; первым из семьи проиграл Долю брату в Ночь Карт и не стал мстить. Дом при нём не прирастал и не терял.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Старший сын Лукаса",
+     "look": "white hair, clean shaven, fine wool coat with a purse and a ledger, a wry smile",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-lukas",
+     "mother": "lore-dy-kya-lukas-w",
+     "spouse": "lore-dy-kya-ortwin-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-ortwin-w",
+   "kind": "character",
+   "from": 464500,
+   "to": 492000,
+   "history": [],
+   "base": {
+    "name": "Бригита Каяя",
+    "image": "",
+    "title": "Жена Ортвина",
+    "summary": "Из мелких торговцев Тиррита; родила троих, из них выжили двое, и обоим дала фамилию мужа.",
+    "body": "Из мелких торговцев Тиррита; родила троих, из них выжили двое, и обоим дала фамилию мужа.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Жена Ортвина",
+     "look": "grey-streaked brown hair, hair in a braid, fine wool coat with a purse and a ledger, a proud look",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-tirrit",
+     "spouse": "lore-dy-kya-ortwin"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-ortwin-d",
+   "kind": "character",
+   "from": 475000,
+   "to": 500000,
+   "history": [],
+   "base": {
+    "name": "Берта Каяя",
+    "image": "",
+    "title": "Сестра Матиаса, хозяйка банковской лавки",
+    "summary": "Старшая дочь Ортвина; ведёт лавку при Большом банке и ни разу не села за карточный стол.",
+    "body": "Старшая дочь Ортвина; ведёт лавку при Большом банке и ни разу не села за карточный стол. Дожил до внуков и успел назвать их по именам.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Сестра Матиаса",
+     "look": "grey hair, hair under a plain coif, fine wool coat with a purse and a ledger, calm eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-dy-kya-ortwin",
+     "mother": "lore-dy-kya-ortwin-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-lukas-d",
+   "kind": "character",
+   "from": 467000,
+   "to": 502000,
+   "history": [],
+   "base": {
+    "name": "Ингеборг Каяя",
+    "image": "",
+    "title": "Сестра Геральда",
+    "summary": "Младшая дочь Лукаса; вышла за купца из Тиррита и вернулась вдовой к брату в Империум.",
+    "body": "Младшая дочь Лукаса; вышла за купца из Тиррита и вернулась вдовой к брату в Империум. Не любил говорить о себе, и потому о нём помнят только дела.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Сестра Геральда",
+     "look": "grey-streaked brown hair, hair in a braid, fine wool coat with a purse and a ledger, a proud look",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-lukas",
+     "mother": "lore-dy-kya-lukas-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-matthias-w",
+   "kind": "character",
+   "from": 475000,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Урсула Каяя",
+    "image": "",
+    "title": "Жена Матиаса",
+    "summary": "Жена старшего Лукасовой ветви; держит в доме заложенный перстень мужа и отчёты о долгах.",
+    "body": "Жена старшего Лукасовой ветви; держит в доме заложенный перстень мужа и отчёты о долгах.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Жена Матиаса",
+     "look": "grey-streaked brown hair, hair in a braid, fine wool coat with a purse and a ledger, stern eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-olbrich",
+     "spouse": "lore-ky-matthias"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-matt-s",
+   "kind": "character",
+   "from": 490000,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Ульрих Каяя",
+    "image": "",
+    "title": "Сын Матиаса, картёжник",
+    "summary": "Старший сын Матиаса; в двадцать семь проиграл Доль больше, чем ветвь стоит, и живёт за счёт сестры.",
+    "body": "Старший сын Матиаса; в двадцать семь проиграл Доль больше, чем ветвь стоит, и живёт за счёт сестры.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Сын Матиаса",
+     "look": "chestnut hair, short beard, fine wool coat with a purse and a ledger, calm eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-matthias",
+     "mother": "lore-dy-kya-matthias-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-gerald-w",
+   "kind": "character",
+   "from": 466500,
+   "to": 498500,
+   "history": [],
+   "base": {
+    "name": "Хелена из Тиррита",
+    "image": "",
+    "title": "Жена Геральда Каяя",
+    "summary": "Дочь тирритского посредника; в 1970 г. поставила мужу условие: караваны за горы пойдут через её дядю.",
+    "body": "Дочь тирритского посредника; в 1970 г. поставила мужу условие: караваны за горы пойдут через её дядю. Вышло.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Жена Геральда Каяя",
+     "look": "white hair, long loose hair, fine wool coat with a purse and a ledger, sharp clever eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-tirrit",
+     "spouse": "lore-kaya-head"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-gerald-d",
+   "kind": "character",
+   "from": 478500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Лаура Каяя",
+    "image": "",
+    "title": "Дочь Геральда, жена аргусского барона",
+    "summary": "Выдана за аргусского барона по союзному договору Империума и Короны; пишет отцу о ценах на соль.",
+    "body": "Выдана за аргусского барона по союзному договору Империума и Короны; пишет отцу о ценах на соль.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Дочь Геральда",
+     "look": "silver-grey hair, hair pinned up, rich velvet coat with a brooch, a thoughtful look",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-kaya-head",
+     "mother": "lore-dy-kya-gerald-w",
+     "spouse": "lore-dy-kya-argus-h"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-argus-h",
+   "kind": "character",
+   "from": 477000,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Эркенбальд Аргус",
+    "image": "",
+    "title": "Барон боковой ветви Аргус",
+    "summary": "Младший сын боковой ветви Аргусов; женат на дочери Геральда по союзному договору Империума и Короны.",
+    "body": "Младший сын боковой ветви Аргусов; женат на дочери Геральда по союзному договору Империума и Короны.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Барон боковой ветви Аргус",
+     "look": "grey-streaked brown hair, full beard, rich velvet coat with a brooch, stern eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-house-argus",
+     "spouse": "lore-dy-kya-gerald-d"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-arg-s",
+   "kind": "character",
+   "from": 489500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Тиберий Аргус",
+    "image": "",
+    "title": "Сын Лауры, посол Империума при Короне",
+    "summary": "Внук Геральда и барон из Аргусов; ездит между Империумом и Аргенфельсом с письмами и займами.",
+    "body": "Внук Геральда и барон из Аргусов; ездит между Империумом и Аргенфельсом с письмами и займами.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Сын Лауры",
+     "look": "black hair, short beard, rich velvet coat with a brooch, tired eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-house-argus",
+     "father": "lore-dy-kya-argus-h",
+     "mother": "lore-dy-kya-gerald-d"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-arg-d",
+   "kind": "character",
+   "from": 491500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Гертруда Аргус",
+    "image": "",
+    "title": "Дочь Лауры, невеста",
+    "summary": "Младшая дочь Лауры; обручена с сыном тирритского посредника и учит счёт по отцовским векселям.",
+    "body": "Младшая дочь Лауры; обручена с сыном тирритского посредника и учит счёт по отцовским векселям.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Дочь Лауры",
+     "look": "light brown hair, long loose hair, rich velvet coat with a brooch, sharp clever eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-house-argus",
+     "father": "lore-dy-kya-argus-h",
+     "mother": "lore-dy-kya-gerald-d"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-gordian",
+   "kind": "character",
+   "from": 480000,
+   "to": 501000,
+   "history": [],
+   "base": {
+    "name": "Гордиан Каяя",
+    "image": "",
+    "title": "Младший сын Геральда, погибший в пути",
+    "summary": "Ушёл с караваном за горы и не вернулся; Геральд так и не позволил закрыть его Доли.",
+    "body": "Ушёл с караваном за горы и не вернулся; Геральд так и не позволил закрыть его Доли. Дожил до внуков и успел назвать их по именам.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Младший сын Геральда",
+     "look": "chestnut hair, short beard, fine wool coat with a purse and a ledger, tired eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-kaya-head",
+     "mother": "lore-dy-kya-gerald-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-wilhelmina",
+   "kind": "character",
+   "from": 481500,
+   "to": 481500,
+   "history": [],
+   "base": {
+    "name": "Вильгельмина Каяя",
+    "image": "",
+    "title": "Умершая младенцем",
+    "summary": "Умерла в первый месяц жизни; записана в Книге домов без Доли.",
+    "body": "Умерла в первый месяц жизни; записана в Книге домов без Доли. Не любил говорить о себе, и потому о нём помнят только дела.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Умершая младенцем",
+     "look": "little girl, chestnut hair, simple clothes, a thoughtful look",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-kaya-head",
+     "mother": "lore-dy-kya-gerald-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-aur-w",
+   "kind": "character",
+   "from": 479500,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Беата Каяя",
+    "image": "",
+    "title": "Жена Аурелиана",
+    "summary": "Из мелких торговцев Тиррита; ведёт хозяйство управляющего и никогда не спрашивает про конторы.",
+    "body": "Из мелких торговцев Тиррита; ведёт хозяйство управляющего и никогда не спрашивает про конторы.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Жена Аурелиана",
+     "look": "blond hair, hair under a plain coif, fine wool coat with a purse and a ledger, calm eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kya-tirrit",
+     "spouse": "lore-ky-aurelian"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-aur-s",
+   "kind": "character",
+   "from": 492000,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Тобиас Каяя",
+    "image": "",
+    "title": "Сын Аурелиана, подмастерье в конторе",
+    "summary": "Сын управляющего; учится вести книги в Большом банке и боится кузины Изабеллы.",
+    "body": "Сын управляющего; учится вести книги в Большом банке и боится кузины Изабеллы. Слабостью его были поздние обеды и долгие споры о мерах.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Мужской",
+     "occupation": "Сын Аурелиана",
+     "look": "dark brown hair, short beard, fine wool coat with a purse and a ledger, tired eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-aurelian",
+     "mother": "lore-dy-kya-aur-w"
+    }
+   }
+  },
+  {
+   "id": "lore-dy-kya-aur-d",
+   "kind": "character",
+   "from": 494000,
+   "to": null,
+   "history": [],
+   "base": {
+    "name": "Агата Каяя",
+    "image": "",
+    "title": "Дочь Аурелиана",
+    "summary": "Младшая дочь управляющего; учится считать на счётах деда и играет в карты в пустом кабинете.",
+    "body": "Младшая дочь управляющего; учится считать на счётах деда и играет в карты в пустом кабинете.",
+    "tags": [
+     "Семья Каяя",
+     "родословная"
+    ],
+    "props": {
+     "race": "Человек (имперец)",
+     "gender": "Женский",
+     "occupation": "Дочь Аурелиана",
+     "look": "little girl, dark blonde hair, simple clothes, sharp clever eyes",
+     "residence": "Империум"
+    },
+    "links": {
+     "dynasty": "lore-kaya",
+     "father": "lore-ky-aurelian",
+     "mother": "lore-dy-kya-aur-w"
     }
    }
   },
