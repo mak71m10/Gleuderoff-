@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'fs'
 import books from './lore/books.mjs'
 import history from './lore/books-history.mjs'
 import docs from './lore/books-docs.mjs'
+import techBook from './lore/books-tech.mjs'
 
 const WORLD = 'resources/default-world/world.json'
 const world = JSON.parse(readFileSync(WORLD, 'utf8'))
@@ -17,6 +18,7 @@ const E = (id, kind, name, f = {}) => {
 const lore = () => world.entries.filter((e) => e.id.startsWith('lore-'))
 books({ E, entries: lore(), world })
 history({ E, entries: lore(), world })
+techBook({ E })
 const d = docs({ E, entries: lore(), world })
 console.log('Документы:', JSON.stringify(d))
 writeFileSync(WORLD, JSON.stringify(world, null, 1))

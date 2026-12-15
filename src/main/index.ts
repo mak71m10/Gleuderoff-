@@ -1382,6 +1382,19 @@ async function migrateWorld(dir: string): Promise<void> {
     const armyIds = new Set((user.armies ?? []).map((a: Json) => a.id))
     user.armies = [...(user.armies ?? []), ...structuredClone((def.armies ?? []).filter((a: Json) => String(a.id).startsWith('lore-army-vs-') && !armyIds.has(a.id)))]
   }
+  // v104: технологии — 13 линий (металл, горное дело, осада, земледелие, алхимия), потолок эпохи: пар ≤ 2, порох ≤ 4, мастерские и связи
+  // (docs/технологии/). Если мастер уже менял уровни (log не пуст) — уровни остаются, обновляются описание и новые линии; записи-изобретения идут общим хвостом по id.
+  if ((user.version ?? 1) < 104) {
+    const ds = new Map<string, Json>((def.states ?? []).map((st: Json) => [st.id, st]))
+    for (const st of user.states ?? []) {
+      const d = ds.get(st.id)?.base?.tech
+      if (!d) continue
+      const t = st.base.tech
+      if (!t || !t.log?.length) { st.base.tech = { ...structuredClone(d), log: t?.log ?? [] }; continue }
+      t.note = d.note; t.next = d.next
+      for (const k of ['metal', 'mining', 'siege', 'farm', 'alch']) if (t.levels[k] === undefined) t.levels[k] = d.levels[k]
+    }
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
