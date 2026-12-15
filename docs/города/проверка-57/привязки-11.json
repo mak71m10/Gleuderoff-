@@ -1,0 +1,389 @@
+[
+  {
+    "slug": "santareya",
+    "width": 2048,
+    "height": 1955,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Великий храм Сантареи",
+        "id": "city-santareya-0",
+        "building": 1312,
+        "x": 1144.3,
+        "y": 996.1
+      },
+      {
+        "name": "Подземная библиотека",
+        "id": "city-santareya-1",
+        "building": 1307,
+        "x": 1352,
+        "y": 1188.9
+      },
+      {
+        "name": "Палаццо Курии",
+        "id": "city-santareya-2",
+        "building": 1308,
+        "x": 1037.3,
+        "y": 975.1
+      },
+      {
+        "name": "Дом Святого ордена",
+        "id": "city-santareya-3",
+        "building": 1309,
+        "x": 668.6,
+        "y": 1290.4
+      },
+      {
+        "name": "Госпиталь Ордена Чаши",
+        "id": "city-santareya-4",
+        "building": 1310,
+        "x": 1384.2,
+        "y": 796.8
+      },
+      {
+        "name": "Пристань паломников",
+        "id": "city-santareya-5",
+        "building": 1311,
+        "x": 1099.6,
+        "y": 706.1
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "brasshtadt",
+    "width": 2048,
+    "height": 2384,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Дом губернатора",
+        "id": "city-brasshtadt-0",
+        "building": 439,
+        "x": 1193.3,
+        "y": 1486.7
+      },
+      {
+        "name": "Храм Брасштадт",
+        "id": "city-brasshtadt-2",
+        "building": 440,
+        "x": 1297.3,
+        "y": 1004
+      }
+    ],
+    "extra": [
+      "Ратуша Брасштадт",
+      "Почтовая станция"
+    ]
+  },
+  {
+    "slug": "ostental",
+    "width": 2048,
+    "height": 1156,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Храм Остенталь",
+        "id": "city-ostental-0",
+        "building": 524,
+        "x": 916.5,
+        "y": 636.1
+      },
+      {
+        "name": "Рыночная площадь",
+        "id": "city-ostental-1",
+        "building": 523,
+        "x": 1001.5,
+        "y": 738.3
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "brugard",
+    "width": 2048,
+    "height": 1473,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Оружейные склады Ледяного арсенала",
+        "id": "city-brugard-0",
+        "building": 140,
+        "x": 849.1,
+        "y": 805.4
+      },
+      {
+        "name": "Имперская башня",
+        "id": "city-brugard-1",
+        "building": 141,
+        "x": 1157.5,
+        "y": 938.8
+      },
+      {
+        "name": "Храм Бругард",
+        "id": "city-brugard-2",
+        "building": 143,
+        "x": 1105.7,
+        "y": 641
+      },
+      {
+        "name": "Комендатура полка",
+        "id": "city-brugard-3",
+        "building": 142,
+        "x": 1403.1,
+        "y": 754
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "gunaholm",
+    "width": 2048,
+    "height": 3425,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Длинный дом Хейдэтта",
+        "id": "city-gunaholm-0",
+        "building": 155,
+        "x": 791.7,
+        "y": 2193.5
+      },
+      {
+        "name": "Солёный тинг",
+        "id": "city-gunaholm-1",
+        "building": 156,
+        "x": 1209.2,
+        "y": 1405.2
+      },
+      {
+        "name": "Хоф",
+        "id": "city-gunaholm-2",
+        "building": 157,
+        "x": 1188.1,
+        "y": 1812.1
+      },
+      {
+        "name": "Рыночная площадь",
+        "id": "city-gunaholm-3",
+        "building": 154,
+        "x": 883.8,
+        "y": 1770.8
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "medivolanum",
+    "width": 2048,
+    "height": 3681,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Поле Тишины",
+        "id": "city-medivolanum-0",
+        "building": 372,
+        "x": 1008.5,
+        "y": 1885.5
+      },
+      {
+        "name": "Храм Памяти",
+        "id": "city-medivolanum-1",
+        "building": 374,
+        "x": 1134,
+        "y": 1994.2
+      },
+      {
+        "name": "Храм Медиволанум",
+        "id": "city-medivolanum-2",
+        "building": 373,
+        "x": 1354.5,
+        "y": 1533.3
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "singor",
+    "width": 2048,
+    "height": 2395,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Сонное Хранилище",
+        "id": "city-singor-0",
+        "building": 676,
+        "x": 966,
+        "y": 1144.8
+      },
+      {
+        "name": "Дом Хранителя",
+        "id": "city-singor-1",
+        "building": 677,
+        "x": 1063.8,
+        "y": 1538.1
+      },
+      {
+        "name": "Нотный двор",
+        "id": "city-singor-2",
+        "building": 678,
+        "x": 602,
+        "y": 1003.7
+      },
+      {
+        "name": "Казармы Патруля",
+        "id": "city-singor-3",
+        "building": 675,
+        "x": 1259.5,
+        "y": 1134.9
+      },
+      {
+        "name": "Храм Света",
+        "id": "city-singor-4",
+        "building": 681,
+        "x": 818,
+        "y": 1212.4
+      },
+      {
+        "name": "Ратуша Сингор",
+        "id": "city-singor-5",
+        "building": 679,
+        "x": 763.8,
+        "y": 1492.1
+      },
+      {
+        "name": "Храм Сингор",
+        "id": "city-singor-6",
+        "building": 680,
+        "x": 1292.4,
+        "y": 1472.3
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "drogenmau",
+    "width": 2048,
+    "height": 2002,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Дом союза",
+        "id": "city-drogenmau-0",
+        "building": 587,
+        "x": 1131.8,
+        "y": 709.7
+      },
+      {
+        "name": "Арсенал",
+        "id": "city-drogenmau-1",
+        "building": 585,
+        "x": 708.5,
+        "y": 830.9
+      },
+      {
+        "name": "Храм Дома Света",
+        "id": "city-drogenmau-2",
+        "building": 589,
+        "x": 810.8,
+        "y": 1012.7
+      },
+      {
+        "name": "Ратуша Дрогенмау",
+        "id": "city-drogenmau-3",
+        "building": 586,
+        "x": 1030.6,
+        "y": 1078.9
+      },
+      {
+        "name": "Храм Дрогенмау",
+        "id": "city-drogenmau-4",
+        "building": 588,
+        "x": 789.3,
+        "y": 1348
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "toretstso",
+    "width": 2048,
+    "height": 2952,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Дом Лозы",
+        "id": "city-toretstso-0",
+        "building": 573,
+        "x": 961,
+        "y": 1649.5
+      },
+      {
+        "name": "Контора Каяя",
+        "id": "city-toretstso-1",
+        "building": 574,
+        "x": 758.4,
+        "y": 1310.4
+      },
+      {
+        "name": "Храм Тореццо",
+        "id": "city-toretstso-2",
+        "building": 576,
+        "x": 1030.3,
+        "y": 1195.3
+      },
+      {
+        "name": "Гавань",
+        "id": "city-toretstso-3",
+        "building": 575,
+        "x": 1260.6,
+        "y": 1470.8
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "hormund",
+    "width": 2048,
+    "height": 1428,
+    "registered": false,
+    "matched": [
+      {
+        "name": "Ратуша Хормунд",
+        "building": 360,
+        "x": 1157.4,
+        "y": 571.9
+      },
+      {
+        "name": "Храм Хормунд",
+        "building": 362,
+        "x": 908.6,
+        "y": 498.7
+      }
+    ],
+    "extra": []
+  },
+  {
+    "slug": "tenian",
+    "width": 2048,
+    "height": 2706,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Солёный родник Тенианя",
+        "id": "city-tenian-0",
+        "building": 163,
+        "x": 1113.4,
+        "y": 1408.9
+      },
+      {
+        "name": "Пристань людоящеров",
+        "id": "city-tenian-1",
+        "building": 164,
+        "x": 877.2,
+        "y": 1138.8
+      }
+    ],
+    "extra": []
+  }
+]
