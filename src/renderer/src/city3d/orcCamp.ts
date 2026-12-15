@@ -144,6 +144,48 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
     const a = plaques === 1 ? 0 : L * ((i / (plaques - 1)) - 0.5) * 0.67
     box(a, W * 0.25, high - 1.03, plaques === 1 ? L * 0.29 : 0.52, 0.18, 0.55, st.tower)
   }
+  if (site.province === 3705) {
+    // Большая Ложа. Два ствола за торцами и один за задней стеной.
+    // Ветви тянутся к коньку выше кровли, перед дверью остаётся просвет.
+    const tree = (a: number, b: number, h: number, phase: number): void => {
+      const [tx, , tz] = point(a, b, 0)
+      const ground = ctx.heightAt(tx, tz) - y
+      ctx.blockProp(tx, tz, 1)
+      cylinder(a, b, ground - 0.35, 1.18, 1.8, '#493726', 0.77)
+      cylinder(a, b, ground + 1.4, 0.79, h - ground - 2, '#58402c', 0.42)
+      const ring = (cx: number, cz: number, cy: number, r: number, angle: number): V3 =>
+        point(cx + r * Math.cos(angle), cz + r * Math.sin(angle), cy)
+      const sides = ctx.mobile ? 6 : 9
+      for (let i = 0; i < 5; i++) {
+        const angle = phase + i * Math.PI * 0.4
+        const dx = Math.cos(angle), dz = Math.sin(angle)
+        const reach = 2.8 + 0.6 * Math.sin(3 * angle) + 2.1 * Math.max(0, -(a * dx + b * dz) / Math.hypot(a, b))
+        const cx = a + reach * dx, cz = b + reach * dz
+        const cy = h + Math.sin(2 * angle)
+        const leaves = ['#495c33', '#63753b', '#556838', '#748044', '#506637'][i]
+        const root = point(a + 1.85 * dx, b + 1.85 * dz, ground - 0.08)
+        const heel = point(a + 0.71 * dx, b + 0.71 * dz, ground + 1.9 + 0.5 * dz)
+        solid.tri(root, heel, ring(a, b, ground - 0.15, 1.15, angle - 0.48), '#513b2a')
+        solid.tri(root, ring(a, b, ground - 0.15, 1.15, angle + 0.48), heel, '#453323')
+        const fork = (r: number): V3 => ring(a, b, h - 4.7 + i * 0.34, 0.4, r)
+        const tip = (r: number): V3 => ring(cx, cz, cy, 0.18, r)
+        const low = (r: number): V3 => ring(cx, cz, cy - 1.5, 2.65, r)
+        const rim = (r: number): V3 => ring(cx, cz, cy + 0.5, 3.65 + 0.35 * Math.sin(3 * r + i), r)
+        for (let j = 0; j < sides; j++) {
+          const t = phase + j * 2 * Math.PI / sides, q = phase + (j + 1) * 2 * Math.PI / sides
+          solid.quad(fork(t), tip(t), tip(q), fork(q), '#56412f')
+          // Перекрывающиеся объёмы листвы, светлее сверху.
+          solid.tri(point(cx, cz, cy - 2.1), low(t), low(q), leaves, 0.65)
+          solid.quad(low(t), rim(t), rim(q), low(q), leaves, 0.87)
+          solid.tri(rim(t), point(cx - dx, cz - dz, cy + 2.75), rim(q), leaves, 1.12)
+        }
+      }
+    }
+    const ridge = high + rise
+    tree(-L / 2 - 2.3, -1.2, ridge + 4.5, 0.2)
+    tree(L / 2 + 2.1, 0.6, ridge + 3.7, 0.74)
+    tree(0.7, -W / 2 - 2.3, ridge + 5.9, 1.46)
+  }
   return y + high + rise
 }
 

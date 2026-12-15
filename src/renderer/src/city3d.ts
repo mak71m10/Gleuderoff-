@@ -754,7 +754,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // ---------- сетка занятости: столкновения, выбор здания, места для деревьев ----------
   const cell = Math.max(0.75, Math.max(W, H) / 1800)
   const gw = Math.ceil(W / cell), gh = Math.ceil(H / cell)
-  const grid = new Int32Array(gw * gh) // >0 здание+1, -1 стена, -2 вода, -3 настил
+  const grid = new Int32Array(gw * gh) // >0 здание+1, -1 стена, -2 вода, -3 настил, -4 область моста
   const fillPoly = (r: P2[], v: number): void => {
     let a = 1e9, b = -1e9
     for (const p of r) { a = Math.min(a, p[1]); b = Math.max(b, p[1]) }
@@ -791,15 +791,23 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     }
   }
   if (hasWater) for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (heightAt((i + 0.5) * cell, (j + 0.5) * cell) < -0.2) grid[j * gw + i] = -2
-  planks.forEach((q) => fillLine(q.r, Math.max(q.w, 3), -3))
   // ---------- мосты: профиль настила — концы на берегах, над водой горб не ниже 1.8 м ----------
   type Bridge = { a: P2; ux: number; uz: number; L: number; w: number; ya: number; yb: number; hump: number; d0: number; d1: number }
   const bridgeList: Bridge[] = []
   const deckY = (B: Bridge, d: number): number => { const t = Math.max(0, Math.min(1, d / B.L)); return B.ya + (B.yb - B.ya) * t + B.hump * Math.sin(Math.PI * t) }
   for (const q of bridges) for (let s = 1; s < q.r.length; s++) {
-    const a = q.r[s - 1], b = q.r[s], L = Math.hypot(b[0] - a[0], b[1] - a[1])
-    if (L < 4) continue
-    const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L
+    const start = q.r[s - 1], end = q.r[s], length = Math.hypot(end[0] - start[0], end[1] - start[1])
+    if (length < 4) continue
+    const ux = (end[0] - start[0]) / length, uz = (end[1] - start[1]) / length
+    // На редкой сетке рельефа конец моста может оказаться у самой воды.
+    // Дотягиваем настил до берега в пределах метра, не сдвигая стыки пролётов.
+    const bank = (p: P2, dir: number): P2 => {
+      if (heightAt(...p) >= 0.2) return p
+      const shore: P2 = [p[0] + ux * dir, p[1] + uz * dir]
+      return heightAt(...shore) >= 0.2 ? shore : p
+    }
+    const a = s === 1 ? bank(start, -1) : start, b = s === q.r.length - 1 ? bank(end, 1) : end
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     let d0 = -1, d1 = -1
     for (let d = 0; d <= L; d += 0.5) if (heightAt(a[0] + ux * d, a[1] + uz * d) < -0.2) { if (d0 < 0) d0 = d; d1 = d }
     if (d0 < 0) continue
@@ -813,16 +821,23 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     let best: number | null = null
     for (const B of bridgeList) {
       const px = x - B.a[0], pz = z - B.a[1], d = px * B.ux + pz * B.uz
-      if (d < 0 || d > B.L || Math.abs(-px * B.uz + pz * B.ux) > B.w / 2 - 0.45) continue
+      if (d < -1e-6 || d > B.L + 1e-6 || Math.abs(-px * B.uz + pz * B.ux) > B.w / 2 - 0.45) continue
       const h = deckY(B, d)
       if (best === null || h > best) best = h
     }
     return best
   }
-  bridgeList.forEach((B) => fillLine([B.a, [B.a[0] + B.ux * B.L, B.a[1] + B.uz * B.L]], B.w - 1.2, -3))
+  bridgeList.forEach((B) => fillLine([B.a, [B.a[0] + B.ux * B.L, B.a[1] + B.uz * B.L]], B.w - 1.2, -4))
+  planks.forEach((q) => fillLine(q.r, Math.max(q.w, 3), -3))
   const gridAt = (x: number, z: number): number => {
     const i = Math.floor(x / cell), j = Math.floor(z / cell)
-    return i < 0 || j < 0 || i >= gw || j >= gh ? 0 : grid[j * gw + i]
+    if (i < 0 || j < 0 || i >= gw || j >= gh) return 0
+    const v = grid[j * gw + i]
+    if (v !== -4) return v
+    // У fillLine круглые концы. За границей моста под ногами берег или вода,
+    // иначе «Прогулка» поднимает камеру на высоту причала (DECK).
+    if (bridgeAt(x, z) !== null) return -3
+    return heightAt(x, z) < -0.2 ? -2 : 0
   }
 
   const profile = cityProfile(S.style, S.country || opts.state)
