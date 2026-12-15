@@ -41,7 +41,7 @@ import { RoadView } from './Road'
 import { ParishesView } from './Parishes'
 import type { Entry } from '../types'
 
-const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint'] as const
+const KEYS = ['stavka', 'ting', 'brood', 'vault', 'heights', 'urn', 'fleet', 'lantern', 'razryad', 'threshold', 'wall', 'auction', 'ridge', 'pledge', 'reserve', 'star', 'cart', 'ford', 'willow', 'bans', 'knots', 'smoke', 'ice', 'tower', 'descent', 'ash', 'chalice', 'belt', 'sentence', 'silence', 'ledger', 'keys', 'standing', 'disc', 'bags', 'primer', 'anvil', 'mouths', 'road', 'parishes', 'veils', 'sky', 'threads', 'hoard', 'oases', 'mandate', 'dryMeasure', 'khutba', 'stipend', 'tideWindows', 'roadVow', 'consignment', 'reversePrint', 'adit', 'priceBook', 'casket', 'wound', 'charters', 'mercy', 'witness', 'blade', 'cauldrons', 'quietStores', 'bloodNote', 'seals', 'feasts', 'bowl', 'locks', 'sails', 'heads', 'salvos', 'palette', 'gates', 'flotsam', 'tourney', 'ageRanks', 'teeth', 'councilFire', 'covenant', 'borderGrants', 'benches', 'oathStones', 'weights', 'tribute', 'trails', 'condotta', 'needles', 'touchstone', 'veins', 'egg', 'godord', 'youngest'] as const
 import { VeilsView } from './Veils'
 import { SkyView } from './Sky'
 import { ThreadsView } from './Threads'
@@ -55,6 +55,45 @@ import { TideWindowsView } from './TideWindows'
 import { RoadVowView } from './RoadVow'
 import { ConsignmentView } from './Consignment'
 import { ReversePrintView } from './ReversePrint'
+import { AditView } from './Adit'
+import { StoresView } from './Stores'
+import { BloodNoteView } from './BloodNote'
+import { SealsView } from './Seals'
+import { PriceBookView } from './PriceBook'
+import { CasketView } from './Casket'
+import { WoundView } from './Wound'
+import { ChartersView } from './Charters'
+import { MercyView } from './Mercy'
+import { WitnessView } from './Witness'
+import { BladeView } from './WarmBlade'
+import { CauldronsView } from './Cauldrons'
+import { CouncilFireView } from './CouncilFire'
+import { CovenantView } from './Covenant'
+import { BorderGrantsView } from './BorderGrants'
+import { BenchesView } from './Benches'
+import { OathStonesView } from './OathStones'
+import { TouchstoneView } from './Touchstone'
+import { VeinsView } from './Veins'
+import { EggView } from './Egg'
+import { GodordView } from './Godord'
+import { YoungestView } from './Youngest'
+import { FeastsView } from './Feasts'
+import { GatesView } from './Gates'
+import { FlotsamView } from './Flotsam'
+import { TourneyView } from './Tourney'
+import { AgeRanksView } from './AgeRanks'
+import { TeethView } from './Teeth'
+import { BowlView } from './Bowl'
+import { LocksView } from './Locks'
+import { SailsView } from './Sails'
+import { WeightsView } from './Weights'
+import { TributeView } from './Tribute'
+import { TrailsView } from './Trails'
+import { CondottaView } from './Condotta'
+import { NeedlesView } from './Needles'
+import { HeadsView } from './Heads'
+import { SalvosView } from './Salvos'
+import { PaletteView } from './Palette'
 
 
 /** есть ли у организации свой экран-механика власти */
@@ -116,6 +155,45 @@ export function PowerScreens({ f, organ, onOpen }: { f: Entry['base']; organ: Or
       {f.tideWindows && <TideWindowsView data={f.tideWindows} onOpen={onOpen} />}
       {f.roadVow && <RoadVowView data={f.roadVow} onOpen={onOpen} />}
       {f.reversePrint && <ReversePrintView data={f.reversePrint} onOpen={onOpen} />}
+      {f.adit && <AditView data={f.adit} onOpen={onOpen} />}
+      {f.quietStores && <StoresView data={f.quietStores} onOpen={onOpen} />}
+      {f.bloodNote && <BloodNoteView data={f.bloodNote} onOpen={onOpen} />}
+      {f.seals && <SealsView data={f.seals} onOpen={onOpen} />}
+      {f.priceBook && <PriceBookView data={f.priceBook} onOpen={onOpen} />}
+      {f.casket && <CasketView data={f.casket} onOpen={onOpen} />}
+      {f.wound && <WoundView data={f.wound} onOpen={onOpen} />}
+      {f.charters && <ChartersView data={f.charters} onOpen={onOpen} />}
+      {f.mercy && <MercyView data={f.mercy} onOpen={onOpen} />}
+      {f.witness && <WitnessView data={f.witness} onOpen={onOpen} />}
+      {f.blade && <BladeView data={f.blade} onOpen={onOpen} />}
+      {f.cauldrons && <CauldronsView data={f.cauldrons} onOpen={onOpen} />}
+      {f.feasts && <FeastsView data={f.feasts} onOpen={onOpen} />}
+      {f.councilFire && <CouncilFireView data={f.councilFire} onOpen={onOpen} />}
+      {f.covenant && <CovenantView data={f.covenant} onOpen={onOpen} />}
+      {f.borderGrants && <BorderGrantsView data={f.borderGrants} onOpen={onOpen} />}
+      {f.benches && <BenchesView data={f.benches} onOpen={onOpen} />}
+      {f.oathStones && <OathStonesView data={f.oathStones} onOpen={onOpen} />}
+      {f.touchstone && <TouchstoneView data={f.touchstone} onOpen={onOpen} />}
+      {f.veins && <VeinsView data={f.veins} onOpen={onOpen} />}
+      {f.egg && <EggView data={f.egg} onOpen={onOpen} />}
+      {f.godord && <GodordView data={f.godord} onOpen={onOpen} />}
+      {f.youngest && <YoungestView data={f.youngest} onOpen={onOpen} />}
+      {f.gates && <GatesView data={f.gates} onOpen={onOpen} />}
+      {f.flotsam && <FlotsamView data={f.flotsam} onOpen={onOpen} />}
+      {f.tourney && <TourneyView data={f.tourney} onOpen={onOpen} />}
+      {f.ageRanks && <AgeRanksView data={f.ageRanks} onOpen={onOpen} />}
+      {f.teeth && <TeethView data={f.teeth} onOpen={onOpen} />}
+      {f.bowl && <BowlView data={f.bowl} onOpen={onOpen} />}
+      {f.locks && <LocksView data={f.locks} onOpen={onOpen} />}
+      {f.sails && <SailsView data={f.sails} onOpen={onOpen} />}
+      {f.weights && <WeightsView data={f.weights} onOpen={onOpen} />}
+      {f.tribute && <TributeView data={f.tribute} onOpen={onOpen} />}
+      {f.trails && <TrailsView data={f.trails} onOpen={onOpen} />}
+      {f.condotta && <CondottaView data={f.condotta} onOpen={onOpen} />}
+      {f.needles && <NeedlesView data={f.needles} onOpen={onOpen} />}
+      {f.heads && <HeadsView data={f.heads} onOpen={onOpen} />}
+      {f.salvos && <SalvosView data={f.salvos} onOpen={onOpen} />}
+      {f.palette && <PaletteView data={f.palette} onOpen={onOpen} />}
       {f.consignment && <ConsignmentView data={f.consignment} onOpen={onOpen} />}
     </OrganContext.Provider>
   )

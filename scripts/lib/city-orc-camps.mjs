@@ -49,7 +49,7 @@ function specFor(clan, p, auto, { capital, why }) {
   const sea = /море (-?[\d.]+)°/.exec(why)
   const riverAxis = /река ось (-?[\d.]+)°/.exec(why)
   const axis = coast && sea ? Number(sea[1]) - 90 : river && riverAxis ? Number(riverAxis[1]) : auto.axis
-  const houses = p.id === 4007 ? 168 : cape ? 58 : capital ? (p.id === 3374 ? 55 : 87)
+  const houses = p.id === 4007 ? 405 : cape ? 58 : capital ? (p.id === 3374 ? 55 : 87)
     : port ? 92 : tower ? 28 : temple ? 27 : ruins ? 13 : town ? 55 : 20 + p.id % 10
   const layout = coast ? 'fishing' : roadsideClearings.has(p.id) ? 'street'
     : p.terrain >= 3 && !ruins ? 'terrace' : clan.layout
@@ -65,6 +65,8 @@ function specFor(clan, p, auto, { capital, why }) {
       roadClearance: town || port ? 1.1 : 0.9,
       fields: ruins || coast || tower || temple ? 0 : ['march', 'covenant'].includes(clan.key) ? 3 : 1,
       ...(river ? { water: riverWidths.get(p.id) ?? auto.water ?? 12 } : {}),
+      // Ругхулмар: сохраняем мост и клановую схему при размере прежнего города (350 зданий).
+      ...(p.id === 4007 ? { density: 0.45, houseGap: 0.55 } : {}),
       ...(p.id === 3642 ? { plaza: 33, plazaAngle: -0.5 } : {}),
       ...(p.id === 3420 || p.id === 3556 ? { plaza: 53 } : {}),
       ...(p.id === 3587 ? { pierCount: 5 } : {}),

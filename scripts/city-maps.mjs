@@ -5,7 +5,7 @@ import { bowlRadius, caveMouths, uglukNames, uglukStyles } from '../src/renderer
 // в source-maps/cities/<slug>.json; затем план → наша карта в стиле
 // Gleuderoff (maps/cities/<slug>.webp), контуры зданий для приложения (maps/cities/<slug>.plan.json),
 // карта города в world.maps, примечательные здания — метками на ней. Параметры городов — lore/cities.mjs.
-import { checkPlan } from './city-check.mjs'
+import { checkPlan, densityOf, keepsDensity } from './city-check.mjs'
 import { applyDense } from './lib/city-profiles.mjs'
 import organic from './city-organic.mjs'
 import sharp from 'sharp'
@@ -591,21 +591,29 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
 
 mkdirSync(OUT, { recursive: true })
 // Проверяем план после округления и выбора рамки. Если двор замкнулся или метки
-// слиплись, меняем только начальное зерно и вытянутость, сохраняя страну и тип.
+// слиплись, подбираем новое зерно с теми же страной и типом. У плотных городов
+// дополнительно проверяем число зданий и застройку внутри городского контура.
 function planOrganic(c, terrain) {
+  const file = OUT + '/' + c.slug + '.plan.json'
+  const baseline = c.grow?.dense && existsSync(file) ? densityOf(JSON.parse(readFileSync(file, 'utf8'))) : null
   let first
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < (baseline ? 24 : 6); attempt++) {
     const grow = { ...c.grow }
     if (attempt) {
       grow.seed = (grow.seed ?? '') + '/layout/' + attempt
-      grow.stretch = Math.min(2.4, (grow.stretch ?? 1.65) + attempt * .12)
+      if (baseline) {
+        grow.spreadSites = true
+        // Сохраняем подбор вытянутости и при необходимости добавляем запас домов.
+        grow.houses = Math.max(grow.houses ?? 0, baseline.count) + Math.floor(attempt / 4) * 3
+      } else grow.stretch = Math.min(2.4, (grow.stretch ?? 1.65) + attempt * .12)
     }
     const cfg = { ...c, grow }
     const source = organic(cfg)
     const result = renderCity(cfg, source, terrain)
     const { plan, marks } = result
     plan.landmarks = marks.filter(m => m.b >= 0).map(({ b, name }) => ({ b, name }))
-    const check = checkPlan(c.slug, plan)
+    const enough = !baseline || keepsDensity(baseline, densityOf(plan))
+    const check = enough ? checkPlan(c.slug, plan) : { ok: false, line: c.slug + ' застройка реже сохранённого плана' }
     const candidate = { ...result, source, check }
     if (check.ok || !plan.scene.dense) return candidate
     first ??= candidate

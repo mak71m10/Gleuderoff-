@@ -4,18 +4,18 @@ import { toParts } from '../calendar'
 import { TECH_LINES, POWDER_ATTITUDES, type StateTech, type TechLine } from '../tech'
 
 const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
-const ICON: Record<TechLine, string> = { powder: '💥', gear: '⚙', steam: '♨', print: '✒', money: '⚖', sea: '⚓', med: '⚕', magic: '✦' }
+const ICON: Record<TechLine, string> = { powder: '💥', gear: '⚙', steam: '♨', print: '✒', money: '⚖', sea: '⚓', med: '⚕', magic: '✦', metal: '⚒', mining: '⛏', siege: '🏰', farm: '🌾', alch: '⚗' }
 const EMPTY: StateTech = {
-  levels: { powder: 0, gear: 0, steam: 0, print: 0, money: 0, sea: 0, med: 0, magic: 0 },
+  levels: { powder: 0, gear: 0, steam: 0, print: 0, money: 0, sea: 0, med: 0, magic: 0, metal: 0, mining: 0, siege: 0, farm: 0, alch: 0 },
   attitude: 'неизвестен',
   note: '',
   log: []
 }
 
 /**
- * «Технологии» страны в Век Шестерни: восемь линий 0–5 с описанием уровня, отношение к пороху,
+ * «Технологии» страны в Век Шестерни: тринадцать линий 0–5 с описанием уровня, отношение к пороху,
  * что движет страной и следующий шаг. Мастер поднимает и опускает уровни: каждое изменение
- * ложится в журнал страны с годом и причиной (docs/технологии.md — как игроки развивают мир).
+ * ложится в журнал страны с годом и причиной (docs/технологии/5-распространение.md — как игроки развивают мир).
  */
 export function TechView({ tech, onChange }: { tech?: StateTech; onChange: (t: StateTech) => void }) {
   const master = useStore((s) => s.masterMode)

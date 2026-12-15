@@ -9,10 +9,10 @@ import { allMail, BOX, DIRECTOR, reply, requeue, send, take } from './mail.mjs'
 const CLOUD = {
   groq: { name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: 'GROQ_API_KEY', model: 'llama-3.3-70b-versatile' },
   cerebras: { name: 'Cerebras', url: 'https://api.cerebras.ai/v1/chat/completions', key: 'CEREBRAS_API_KEY', model: 'gpt-oss-120b' },
-  gemini: { name: 'GeminiAPI', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: 'GEMINI_API_KEY', model: 'gemini-2.5-flash' },
+  gemini: { name: 'GeminiAPI', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: 'GEMINI_API_KEY', model: 'gemini-3.5-flash' },
   // FreeLLMAPI — программа автора (порт 31415): сама раздаёт бесплатные модели разных сервисов по одному ключу
   freellm: { name: 'FreeLLM', url: 'http://127.0.0.1:31415/v1/chat/completions', key: 'FREELLMAPI_KEY', model: 'auto' },
-  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'openrouter/free' },
+  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
 }
 const args = process.argv.slice(2)
 const local = args[0] === 'qwen'
@@ -57,19 +57,21 @@ async function ask(text) {
     redirect: 'error',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 3072,
+      model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 8192,
       messages: [
         { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. Помечай допущения и приводи основания из материалов поручения.' },
         { role: 'user', content: text },
       ],
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(240_000),
   })
   if (!response.ok) throw new Error(`${knownErrors[response.status] || `Ошибка ${NAME}`} (HTTP ${response.status}).`)
   const result = await response.json()
   const choice = result.choices?.[0]
   const answer = choice?.message?.content?.trim()
-  if (!answer || choice.finish_reason !== 'stop') throw new Error(`${NAME}: ответ неполный.`)
+  if (!answer) throw new Error(`${NAME}: пустой ответ.`)
+  // длинную таблицу модель может оборвать по лимиту — берём то, что есть, с пометкой
+  if (choice.finish_reason !== 'stop') { if (answer.length < 400) throw new Error(`${NAME}: ответ неполный.`); return answer + '\n\n_Ответ оборван по длине — проверить конец._' }
   return answer
 }
 
@@ -88,7 +90,7 @@ function log(id, text) {
 
 function pending(mail) {
   return mail.filter((m) => m.от === DIRECTOR && m.кому === NAME && m.статус !== 'готово')
-    .sort((a, b) => Number(b.тема === INVITATION) - Number(a.тема === INVITATION) || a.время.localeCompare(b.время) || Number(a.задача) - Number(b.задача))
+    .sort((a, b) => Number(b.тема === INVITATION) - Number(a.тема === INVITATION) || Number(b.приоритет || 0) - Number(a.приоритет || 0) || a.время.localeCompare(b.время) || Number(a.задача) - Number(b.задача))
 }
 
 function accepted(mail) {
@@ -100,12 +102,16 @@ async function dispatch() {
   const lockName = `.${NAME.toLowerCase()}.lock`
   const lock = path.join(BOX, lockName)
   let fd
+  // замок от упавшего процесса снимаем сами
+  if (existsSync(lock)) { const pid = Number(readFileSync(lock, 'utf8')); try { process.kill(pid, 0) } catch { unlinkSync(lock) } }
   try { fd = openSync(lock, 'wx') } catch (error) {
     if (error.code === 'EEXIST') throw new Error(`Очередь уже запущена. Если прежний процесс прерван, проверь файл ${lockName} в папке почты.`)
     throw error
   }
   try {
     writeFileSync(fd, `${process.pid}\n`)
+    // замок наш — значит, письма «в работе» остались от прерванного процесса: вернуть в очередь
+    for (const m of allMail()) if (m.кому === NAME && m.статус === 'в работе') requeue(m.id)
     const mail = allMail()
     const hired = accepted(mail)
     const jobs = pending(mail).filter((m) => hired || m.тема === INVITATION)
@@ -113,23 +119,33 @@ async function dispatch() {
       status('ждёт автора', 'жду решения директора', '', 'Собеседование требует решения директора.')
       return
     }
-    for (const job of jobs) {
-      const briefing = job.body.split(new RegExp(`\\n(?:_${NAME} взял в работу|### Ответ)`))[0].trim()
-      take(job.id, NAME)
-      log(job.id, 'Поручение взято.')
-      status('работает', job.тема.slice(0, 60), job.задача)
-      let answer
-      try { answer = await ask(briefing) } catch (error) {
-        requeue(job.id)
-        log(job.id, error.message)
-        status('ждёт автора', 'очередь на паузе', job.задача, error.message)
-        throw error
+    // несколько писем разом (FREELLM_PARALLEL, по умолчанию 4): бесплатный роутер раздаёт их разным моделям
+    let fails = 0, stop = null
+    const PAR = Number(process.env[NAME.toUpperCase() + '_PARALLEL'] || (local ? 1 : 4))
+    const queue = [...jobs]
+    const one = async () => {
+      for (let job; !stop && (job = queue.shift());) {
+        const briefing = job.body.split(new RegExp(`\n(?:_${NAME} взял в работу|### Ответ)`))[0].trim()
+        take(job.id, NAME)
+        log(job.id, 'Поручение взято.')
+        status('работает', job.тема.slice(0, 60), job.задача)
+        let answer
+        try { answer = await ask(briefing); fails = 0 } catch (error) {
+          requeue(job.id)
+          log(job.id, error.message)
+          // 502/таймаут бесплатной модели: письмо остаётся в ящике; три ошибки подряд или нет ключа — пауза до следующего прогона
+          if (++fails >= 3 || /ключ|Ключ|средств/.test(error.message)) { stop = error; status('ждёт автора', 'очередь на паузе', job.задача, error.message); return }
+          await new Promise((r) => setTimeout(r, 20_000))
+          continue
+        }
+        if (job.тема === INVITATION) send(NAME, DIRECTOR, INTERVIEW, answer, job.задача)
+        reply(job.id, NAME, answer, true)
+        log(job.id, 'Ответ записан в офисную почту.')
+        console.log(`Ответ получен по задаче ${job.задача || job.id}.`)
       }
-      if (job.тема === INVITATION) send(NAME, DIRECTOR, INTERVIEW, answer, job.задача)
-      reply(job.id, NAME, answer, true)
-      log(job.id, 'Ответ записан в офисную почту.')
-      console.log(`Ответ получен по задаче ${job.задача || job.id}.`)
     }
+    await Promise.all(Array.from({ length: PAR }, one))
+    if (stop) throw stop
     if (hired) status('отдыхает', '', '', 'Очередь выполнена.')
     else status('ждёт автора', 'жду решения директора', '', 'Ответ на собеседование в почте директора.')
   } finally {
@@ -140,13 +156,19 @@ async function dispatch() {
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const [mode, file, ...extra] = args
-  const usage = 'Запуск: deepseek.mjs qwen|groq|cerebras|gemini|openrouter queue|dispatch или preview|run <поручение.md>'
+  const usage = 'Запуск: deepseek.mjs qwen|groq|cerebras|gemini|openrouter queue|dispatch|loop или preview|run <поручение.md>'
   try {
     if (extra.length) throw new Error(usage)
     if (mode === 'queue' && !file) {
       for (const job of pending(allMail())) console.log(`${job.задача} · ${job.статус} · ${job.тема}`)
     } else if (mode === 'dispatch' && !file) {
       await dispatch()
+    } else if (mode === 'loop' && !file) {
+      // постоянная смена: очередь раз в 5 минут; ошибки не роняют цикл (диспетчер видит процесс «deepseek.mjs <имя> loop»)
+      for (;;) {
+        try { await dispatch() } catch (error) { console.error(new Date().toISOString().slice(0, 19), error.message) }
+        await new Promise((r) => setTimeout(r, 60_000))
+      }
     } else if (file && (mode === 'preview' || mode === 'run')) {
       const text = readFileSync(file, 'utf8').trim()
       console.log(mode === 'preview' ? text : await ask(text))

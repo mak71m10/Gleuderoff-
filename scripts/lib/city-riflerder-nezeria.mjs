@@ -102,9 +102,11 @@ export const nezeria = {
       grow: {
         type: castle ? 'castle' : ruin ? 'road' : 'village',
         axis: coast ? waterAxis(why, auto.axis, true) : auto.axis,
-        houses: capital ? 264 : p.id === 3998 ? 113 : castle ? 72 : ruin ? 15 : 19 + p.id % 12,
+        // Аламуд зарегистрирован как ugragtar. Сохраняем плотность alamud и двор замка.
+        ...(capital ? { dense: true } : {}),
+        houses: capital ? 410 : p.id === 3998 ? 113 : castle ? 72 : ruin ? 15 : 19 + p.id % 12,
         roads: castle ? 3 : 2, layout: coast ? 'fishing' : castle ? 'terrace' : p.id === 3927 ? 'round' : 'cluster',
-        stretch: coast ? 2.1 : castle ? 1.72 : 1.48,
+        stretch: capital ? 1.6 : coast ? 2.1 : castle ? 1.72 : 1.48,
         density: castle ? 0.28 : ruin ? 0.13 : 0.18,
         walls, outside: capital ? 0.13 : castle ? 0.12 : 0,
         mainWidth: capital ? 7.5 : castle ? 5.9 : 4.5, localWidth: castle ? 3 : 2.7,

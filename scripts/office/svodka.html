@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сводка Gleuderoff</title>
+<style>
+  :root { --bg:#14161a; --card:#1d2026; --line:#2c313a; --text:#e6e6e6; --mute:#8b93a1; --ok:#58c37a; --warn:#e2b54a; --bad:#e0625a; --acc:#7aa7ff; }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, "Segoe UI", sans-serif }
+  header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:baseline; padding:16px 20px; border-bottom:1px solid var(--line) }
+  h1 { font-size:20px; margin:0 } .mute { color:var(--mute) } .big { font-size:28px; font-weight:700 }
+  main { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:14px; padding:14px 20px 30px }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0 }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 10px }
+  .row { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid var(--line) } .row:last-child { border:0 }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:1px }
+  .on { background:var(--ok) } .off { background:var(--bad) } .busy { background:var(--acc) } .idle { background:var(--warn) }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:4px 0 8px } .bar > i { display:block; height:100%; background:var(--acc) }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px } .kpi { background:#181b20; border-radius:8px; padding:8px } .kpi b { display:block; font-size:22px }
+  .imgs { display:grid; grid-template-columns:repeat(5,1fr); gap:6px } .imgs img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:6px; background:#000 }
+  ul { margin:0; padding-left:0; list-style:none } li { padding:3px 0 } .done { color:var(--mute); text-decoration:line-through } .doing { color:var(--acc) }
+  .small { font-size:12px } code { color:var(--acc) } a { color:var(--acc) }
+  .err { color:var(--bad) }
+</style>
+</head>
+<body>
+<header>
+  <h1>Сводка Gleuderoff</h1>
+  <span><span class="big" id="days">—</span> <span class="mute">дней до Нового года</span></span>
+  <span class="mute" id="upd">загрузка…</span>
+</header>
+<main>
+  <section><h2>Мир</h2><div class="kpis" id="world"></div><div id="kinds" style="margin-top:10px"></div></section>
+  <section><h2>Работники</h2><div id="staff"></div><h2 style="margin-top:14px">Сессии Claude</h2><div id="sessions"></div></section>
+  <section><h2>План до старта</h2><div id="plan"></div></section>
+  <section><h2>Портреты и картинки</h2><div id="portraits"></div><div class="imgs" id="imgs"></div></section>
+  <section><h2>Письма по задачам</h2><div id="mail"></div><h2 style="margin-top:14px">Диспетчер</h2><ul class="small" id="disp"></ul></section>
+  <section><h2>Последние коммиты</h2><div id="git"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id)
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const KIND = { character: 'Люди', organization: 'Организации', artifact: 'Предметы', religion: 'Религии', god: 'Боги', people: 'Народы', dynasty: 'Династии', event: 'События', note: 'Заметки' }
+function render(d) {
+  const ny = new Date(new Date().getFullYear() + 1, 0, 1)
+  $('days').textContent = Math.ceil((ny - Date.now()) / 864e5)
+  const w = d.мир || {}
+  $('world').innerHTML = [['Версия мира', w.версия], ['Записей', w.записей], ['Экранов власти', w.экрановВласти]].map(([k, v]) => `<div class="kpi"><span class="mute small">${k}</span><b>${esc(v)}</b></div>`).join('')
+  $('kinds').innerHTML = Object.entries(w.виды || {}).filter(([k]) => KIND[k]).map(([k, v]) => {
+    const p = v.всего ? Math.round(100 * v.сКартинкой / v.всего) : 0
+    return `<div class="small"><div class="row" style="border:0;padding:0"><span>${KIND[k]}</span><span class="mute">${v.сКартинкой} из ${v.всего} с картинкой</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`
+  }).join('')
+  const st = (d.диспетчер || {}).работники || {}
+  const ago = (m) => m == null ? '—' : m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' дн'
+  const q = d.запас
+  const stock = q && q.всего ? `<div class="small" style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><span>Сверка карточек людей (запас)</span><span class="mute">${q.людей} из ${q.всего}</span></div><div class="bar"><i style="width:${Math.round(100 * q.людей / q.всего)}%;background:var(--ok)"></i></div></div>` : ''
+  $('staff').innerHTML = stock + (d.работа || []).map((v) => {
+    const s = st[v.имя] || {}, busy = v.сейчас.length > 0
+    const state = v.вСети === false ? ['off', 'не в сети: ' + v.почему] : busy ? ['busy', 'работает'] : v.очередь ? ['idle', 'есть очередь, не взял'] : ['idle', 'простаивает ' + ago(v.простой)]
+    const now = v.сейчас.map((m) => `<li class="doing">▸ ${esc(m.тема)} <span class="mute">· задача ${esc(m.задача || '—')}</span>${m.шаг ? `<br><span class="mute">${esc(m.шаг.slice(0, 140))}</span>` : ''}</li>`).join('')
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row" style="border:0;padding:0"><span><span class="dot ${state[0]}"></span><b>${esc(v.имя)}</b> <span class="mute small">${esc(s.роль || '')}</span></span><span class="small ${state[0] === 'off' || /простаивает/.test(state[1]) ? 'err' : 'mute'}">${esc(state[1])}</span></div>
+      <div class="kpis small" style="grid-template-columns:repeat(5,1fr);margin:6px 0"><div class="kpi"><span class="mute">в работе</span><b>${v.сейчас.length}</b></div><div class="kpi"><span class="mute">очередь</span><b>${v.очередь}</b></div><div class="kpi"><span class="mute">сегодня</span><b>${v.сегодня}</b></div><div class="kpi"><span class="mute">за сутки</span><b>${v.заСутки}</b></div><div class="kpi"><span class="mute">всего</span><b>${v.всего}</b></div></div>
+      <ul class="small">${now}${v.последнее ? `<li class="mute">✓ последнее: ${esc(v.последнее.тема)} · ${ago(Math.round((Date.now() - new Date(v.последнее.когда)) / 60000))} назад</li>` : ''}</ul></div>`
+  }).join('') || '<span class="mute">нет данных</span>'
+  $('sessions').innerHTML = (d.сессии || []).map((s) => `<div class="row small"><span><span class="dot ${s.state === 'work' ? 'busy' : s.state === 'idle' ? 'idle' : 'off'}"></span>${esc(s.name)}</span><span class="mute">${esc((s.doing || '').slice(0, 50))}</span></div>`).join('')
+  $('plan').innerHTML = (d.план || []).map((p) => {
+    const done = p.items.filter((i) => i.done).length
+    return `<div style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><b>${esc(p.title)}</b><span class="mute small">${done}/${p.items.length}</span></div><div class="bar"><i style="width:${p.items.length ? 100 * done / p.items.length : 0}%;background:var(--ok)"></i></div><ul class="small">${p.items.map((i) => `<li class="${i.done ? 'done' : i.doing ? 'doing' : ''}">${i.done ? '✓' : i.doing ? '▸' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`
+  }).join('')
+  const pr = d.портреты || {}
+  $('portraits').innerHTML = `<div class="kpis" style="margin-bottom:10px"><div class="kpi"><span class="mute small">Файлов</span><b>${pr.файлов ?? '—'}</b></div><div class="kpi"><span class="mute small">За час</span><b>${pr.заЧас ?? '—'}</b></div><div class="kpi"><span class="mute small">За сутки</span><b>${pr.заСутки ?? '—'}</b></div></div>`
+  $('imgs').innerHTML = (pr.последние || []).map((i) => `<img src="${i.url}" title="${esc(i.name)} · ${i.min} мин назад" loading="lazy">`).join('')
+  $('mail').innerHTML = Object.entries(d.письма || {}).sort((a, b) => b[0].localeCompare(a[0], 'ru', { numeric: true })).map(([t, c]) => `<div class="row small"><span>Задача ${esc(t)}</span><span class="mute">новых ${c.новое || 0} · в работе ${c['в работе'] || 0} · ждут ${c.ждёт || 0}</span></div>`).join('') || '<span class="mute">открытых писем нет</span>'
+  const disp = d.диспетчер || {}
+  $('disp').innerHTML = [...(disp.ждут || []).map((m) => `<li>⏳ ${esc(m.кому)}: ${esc(m.тема)}</li>`), ...(disp.история || []).slice(0, 10).map((h) => `<li class="mute">${esc(h)}</li>`)].join('') || '<li class="mute">пока ничего</li>'
+  $('git').innerHTML = (d.коммиты || []).map((c) => `<div class="row small"><span><code>${esc(c.h)}</code> ${esc(c.s)}</span><span class="mute" style="white-space:nowrap">${esc(c.when)}</span></div>`).join('')
+  $('upd').textContent = 'обновлено ' + new Date(d.время).toLocaleTimeString('ru-RU') + ' · само раз в 20 с'
+}
+async function tick() {
+  try { const r = await fetch('/svodka.json', { cache: 'no-store' }); render(await r.json()) }
+  catch (e) { $('upd').innerHTML = '<span class="err">офис не отвечает — сервер выключен?</span>' }
+}
+tick(); setInterval(tick, 20000)
+</script>
+</body>
+</html>

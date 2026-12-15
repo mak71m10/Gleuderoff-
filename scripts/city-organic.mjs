@@ -917,7 +917,7 @@ export default function organic(c) {
   // Авторские мысы, храм на площади и плац у форта согласованы с ручными 3D-модулями.
   const special = c.style?.startsWith('orc-camp-') || c.ruins || initial.dense === false ||
     initial.paradeFort || initial.imperialFrontage || initial.harborHeadland || initial.churchSquare
-  if (!special) {
+  if (!special && !initial.dense) {
     const layout = settlement(c)
     if (initial.type !== 'village' || layout.scale !== 'village') {
       return denseTown(c)
@@ -936,6 +936,7 @@ export default function organic(c) {
   const genBy = { castle: { citadel: 1, walls: 1 }, shrine: { citadel: 1, walls: 0 }, village: { citadel: 0, walls: 0 }, cross: { walls: 1 }, hill: { walls: 1 } }[G.type]
   if (genBy) c.gen = { ...(c.gen || {}), ...genBy }
   if (G.walls === 0 && ['road', 'cross', 'river', 'port'].includes(G.type || 'road')) c.gen = { ...(c.gen || {}), walls: 0 }
+  if (G.dense) return denseTown(c)
   // плотность подбираем: если внутри стены дома не помещаются (река, цитадель, площадь съели место) — город шире
   let dens = G.density ?? ({ farmsteads: 0.1, glade: 0.2 })[G.layout] ?? 0.33, L = null
   for (let k = 0; k < 6; k++) {
