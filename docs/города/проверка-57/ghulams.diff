@@ -1,0 +1,20 @@
+diff --git a/src/renderer/src/city3d/jaka.ts b/src/renderer/src/city3d/jaka.ts
+index 88350e47..ef09f82c 100644
+--- a/src/renderer/src/city3d/jaka.ts
++++ b/src/renderer/src/city3d/jaka.ts
+@@ -980,3 +980,7 @@ function buildGhulamBarracks(ctx: CityCustomCtx, m: CustomMonInfo): number {
+
+-  const bRad = 3.1 * ts
++  // В плотном квартале участок бывает всего 16×11 м. Стенка башни
++  // должна оставаться в пределах отступа 1,5 м вокруг монумента (city3d.ts).
++  const corner = 0.46
++  const inset = (0.5 - corner) * Math.min(L, W)
++  const bRad = Math.min(3.1 * ts, inset + 1.5)
+   const bH = wallH + 2.2 * ts
+@@ -984,4 +988,4 @@ function buildGhulamBarracks(ctx: CityCustomCtx, m: CustomMonInfo): number {
+     for (const sz of [-1, 1]) {
+-      const bu = sx * (L * 0.46)
+-      const bv = sz * (W * 0.46)
++      const bu = sx * (L * corner)
++      const bv = sz * (W * corner)
+       loc.cyl(bu, bv, deck, bRad, bH, 8, PAL.basalt)
