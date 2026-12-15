@@ -1,6 +1,6 @@
 // Книги мира как настоящие книги: оформление каждой книги (обложка, бумага, буквицы, шрифты) и иллюстрации.
 // Иллюстрации рисует scripts/book-art.mjs по подсказкам ниже — в resources/default-world/books/<файл>.
-import type { Entry } from './types'
+import type { Entry, WorldData, WorldState } from './types'
 
 export interface BookIllustration {
   /** перед каким заголовком (часть текста) — или 'title' для фронтисписа */
@@ -31,11 +31,11 @@ export const BOOK_THEMES: Record<string, BookTheme> = {
     key: 'textbook', kind: 'Общеимперский учебник', imprint: 'Хауссер · Имперская типография · для школ и академий Империи',
     cover: ['#6b1418', '#3a0b0d'], coverInk: '#e2c27a', emblem: 'dragon', ornament: '❦',
     illustrations: [
-      { at: 'Глава I', file: 'history-1.webp', caption: 'Дварфы Империи гор и норды Севера.', prompt: 'dwarves in heavy armor and tall northmen meeting in snowy mountains, banners, fortress' },
+      { at: 'Глава I:', file: 'history-1.webp', caption: 'Дварфы Империи гор и норды Севера.', prompt: 'dwarves in heavy armor and tall northmen meeting in snowy mountains, banners, fortress' },
       { at: 'Северная бойня', file: 'history-2.webp', caption: 'Северная бойня у крепости Ул-гхайм.', prompt: 'dwarf army storming an orc fortress in a snowy valley, battle, smoke' },
       { at: 'Джакаста I', file: 'history-3.webp', caption: 'Джакаста I над горящей столицей пустынь.', prompt: 'desert king standing on top of a great dark cathedral above a burning desert city at night' },
-      { at: 'Глава III', file: 'history-4.webp', caption: 'Огненный Дракон у стен.', prompt: 'medieval army with dragon banners besieging a burning walled city at night' },
-      { at: 'Глава IV', file: 'history-5.webp', caption: 'Верховный совет в Хауссере.', prompt: 'great medieval council hall with hundreds of nobles and generals on tiered benches' }
+      { at: 'Глава III:', file: 'history-4.webp', caption: 'Огненный Дракон у стен.', prompt: 'medieval army with dragon banners besieging a burning walled city at night' },
+      { at: 'Глава IV:', file: 'history-5.webp', caption: 'Верховный совет в Хауссере.', prompt: 'great medieval council hall with hundreds of nobles and generals on tiered benches' }
     ]
   },
   'lore-book-monstargs': {
@@ -143,45 +143,135 @@ Object.assign(BOOK_THEMES, {
   }
 } satisfies Record<string, BookTheme>)
 
+// ---------- виды документов ----------
+export type DocKind = 'book' | 'textbook' | 'codex' | 'chronicle' | 'prayer' | 'decree' | 'letter' | 'treaty'
+
+export const DOC_LABEL: Record<DocKind, string> = {
+  book: 'Книга', textbook: 'Учебник', codex: 'Кодекс законов', chronicle: 'Летопись', prayer: 'Молитвенник', decree: 'Грамота / указ', letter: 'Письмо', treaty: 'Договор'
+}
+/** Какое слово на кнопке «Открыть …» */
+export const DOC_OPEN: Record<DocKind, string> = {
+  book: 'Открыть книгу', textbook: 'Открыть учебник', codex: 'Открыть кодекс', chronicle: 'Открыть летопись', prayer: 'Открыть молитвенник', decree: 'Развернуть грамоту', letter: 'Прочесть письмо', treaty: 'Развернуть договор'
+}
+const KINDS_OK = new Set<string>(Object.keys(DOC_LABEL))
+/** Вид документа записи: поле props.doc (учебник, кодекс, грамота, письмо, договор, летопись, молитвенник); без него — обычная книга. */
+export const docKind = (e: Entry): DocKind => {
+  const k = e.base.props?.doc
+  return k && KINDS_OK.has(k) ? (k as DocKind) : 'book'
+}
+/** Листы без перелистывания: один свиток или лист */
+export const isSheet = (k: DocKind): boolean => k === 'decree' || k === 'letter' || k === 'treaty'
+
 const DEFAULT_THEME: BookTheme = {
   key: 'manuscript', kind: 'Рукопись', imprint: '', cover: ['#4a3420', '#24180c'], coverInk: '#e2c27a', emblem: 'book', ornament: '❧', illustrations: []
 }
+const KIND_THEME: Record<Exclude<DocKind, 'book' | 'decree' | 'letter' | 'treaty'>, Partial<BookTheme>> = {
+  textbook: { key: 'textbook', kind: 'Учебник истории', imprint: 'Хауссер · Имперская типография · для школ и академий', cover: ['#6b1418', '#3a0b0d'], coverInk: '#e2c27a', emblem: 'book', ornament: '❦' },
+  codex: { key: 'law', kind: 'Кодекс законов', imprint: 'Список с подлинника · заверено хранителем печати', cover: ['#26354f', '#121a28'], coverInk: '#dcdde4', emblem: 'crown', ornament: '§' },
+  chronicle: { key: 'chronicle', kind: 'Летопись', imprint: 'Писано по годам, как было', cover: ['#2a1a14', '#120a06'], coverInk: '#d9a45c', emblem: 'dragon', ornament: '✠' },
+  prayer: { key: 'holy', kind: 'Молитвенник', imprint: 'Для чтения в храме и дома', cover: ['#efe6cf', '#cdbb8e'], coverInk: '#8a6a1f', emblem: 'sun-eye', ornament: '☩' }
+}
+const shade = (hex: string, k: number): string => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (!m) return hex
+  const n = parseInt(m[1], 16)
+  const c = (v: number): string => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0')
+  return `#${c(n >> 16)}${c((n >> 8) & 255)}${c(n & 255)}`
+}
 
-export const bookTheme = (e: Entry): BookTheme => BOOK_THEMES[e.id] ?? DEFAULT_THEME
+export const bookTheme = (e: Entry): BookTheme => {
+  const fixed = BOOK_THEMES[e.id]
+  if (fixed) return fixed
+  const k = docKind(e)
+  const base = k === 'book' || k === 'decree' || k === 'letter' || k === 'treaty' ? DEFAULT_THEME : { ...DEFAULT_THEME, ...KIND_THEME[k] }
+  const color = e.base.props?.color
+  const t: BookTheme = { ...base }
+  if (color && /^#[0-9a-f]{6}$/i.test(color)) {
+    t.cover = [shade(color, 0.62), shade(color, 0.3)]
+    t.coverInk = '#ecd9a4'
+  }
+  if (e.base.props?.kindLabel) t.kind = e.base.props.kindLabel
+  if (e.base.props?.imprint) t.imprint = e.base.props.imprint
+  return t
+}
 export const BOOK_ART_STYLE = ART
 
 // ---------- markdown → блоки страниц ----------
 export interface BookBlock {
-  kind: 'h1' | 'h2' | 'p' | 'ul' | 'ol' | 'img' | 'quote'
+  kind: 'h1' | 'h2' | 'h3' | 'p' | 'ul' | 'ol' | 'img' | 'quote' | 'table' | 'aside' | 'arms' | 'orn' | 'sig'
   html: string
   /** абзац, который продолжается со следующей страницы */
   text?: string
+  /** свой класс абзаца (статьи кодекса) */
+  cls?: string
+  /** строки списка или таблицы — их можно разнести по страницам */
+  items?: string[]
+  head?: string
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 export const inlineMd = (s: string): string =>
   esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/\*(.+?)\*/g, '<i>$1</i>')
-    .replace(/\[\[(.+?)\]\]/g, '<span class="bk-link" data-name="$1">$1</span>')
+    .replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g, '$1<i>$2</i>')
+    .replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (_m, n: string, t?: string) => `<span class="bk-link" data-name="${n}">${t ?? n}</span>`)
 
-export function toBlocks(body: string, theme: BookTheme, assetUrl: (p: string) => string): BookBlock[] {
+const ARTICLE = /^(Статья|Ст\.|§)\s*[\dIVXLC]+[.:)]?/
+
+export interface BlockCtx {
+  assetUrl: (p: string) => string
+  /** гербы стран по названиям — готовая разметка плашки */
+  arms?: (names: string[]) => string
+  codex?: boolean
+}
+
+const tableHtml = (head: string, rows: string[]): string => `<table class="bk-table">${head ? `<thead>${head}</thead>` : ''}<tbody>${rows.join('')}</tbody></table>`
+const cells = (line: string, tag: 'td' | 'th'): string =>
+  `<tr>${line.replace(/^\||\|$/g, '').split('|').map((c) => `<${tag}>${inlineMd(c.trim())}</${tag}>`).join('')}</tr>`
+
+/** Подпись иллюстрации привязана к заголовку: «Глава I» не должна цепляться к «Глава II». */
+const headingHas = (heading: string, at: string): boolean => {
+  const i = heading.indexOf(at)
+  if (i < 0) return false
+  const before = heading[i - 1]
+  const after = heading[i + at.length]
+  const wordCh = /[A-Za-zА-Яа-яЁё0-9]/
+  return !(before && wordCh.test(before)) && !(after && wordCh.test(after) && /[IVXА-Яа-я0-9]/.test(after) && /[IVX0-9]$/.test(at))
+}
+
+export function toBlocks(body: string, theme: BookTheme, ctx: BlockCtx): BookBlock[] {
   const out: BookBlock[] = []
   const illus = (heading: string): void => {
     for (const il of theme.illustrations)
-      if (il.at !== 'title' && heading.includes(il.at))
-        out.push({ kind: 'img', html: `<figure class="bk-figure"><img src="${assetUrl(`books/${il.file}`)}" alt=""><figcaption>${esc(il.caption)}</figcaption></figure>` })
+      if (il.at !== 'title' && headingHas(heading, il.at))
+        out.push({ kind: 'img', html: `<figure class="bk-figure"><img src="${ctx.assetUrl(`books/${il.file}`)}" alt=""><figcaption>${esc(il.caption)}</figcaption></figure>` })
   }
   let list: { kind: 'ul' | 'ol'; items: string[] } | null = null
+  let table: { head: string; rows: string[] } | null = null
   const flush = (): void => {
-    if (list) out.push({ kind: list.kind, html: `<${list.kind}>${list.items.map((i) => `<li>${inlineMd(i)}</li>`).join('')}</${list.kind}>` })
+    if (list) out.push({ kind: list.kind, html: '', items: list.items.map((i) => `<li>${inlineMd(i)}</li>`), head: list.kind })
     list = null
+    if (table) out.push({ kind: 'table', html: '', head: table.head, items: table.rows })
+    table = null
   }
-  for (const raw of body.split('\n')) {
-    const t = raw.trim()
-    const ul = /^[-*] (.*)/.exec(t)
-    const ol = /^\d+\. (.*)/.exec(t)
+  const lines = body.replace(/\r/g, '').split('\n')
+  for (let n = 0; n < lines.length; n++) {
+    const t = lines[n].trim()
+    if (t.startsWith('|')) {
+      if (list) flush()
+      if (/^\|[\s:|-]+\|?$/.test(t)) continue
+      if (!table) {
+        const sep = /^\|[\s:|-]+\|?$/.test((lines[n + 1] ?? '').trim())
+        table = { head: sep ? cells(t, 'th') : '', rows: [] }
+        if (sep) continue
+      }
+      table.rows.push(cells(t, 'td'))
+      continue
+    }
+    const ul = /^[-*•] (.*)/.exec(t)
+    const ol = /^\d+[.)] (.*)/.exec(t)
     if (ul || ol) {
+      if (table) flush()
       const kind = ul ? 'ul' : 'ol'
       if (list && list.kind !== kind) flush()
       list ??= { kind, items: [] }
@@ -193,13 +283,62 @@ export function toBlocks(body: string, theme: BookTheme, assetUrl: (p: string) =
     if (t.startsWith('# ')) {
       out.push({ kind: 'h1', html: `<h1>${inlineMd(t.slice(2))}</h1>` })
       illus(t.slice(2))
-    } else if (t.startsWith('## ') || t.startsWith('### ')) {
+    } else if (t.startsWith('#### ')) out.push({ kind: 'h3', html: `<h3>${inlineMd(t.slice(5))}</h3>` })
+    else if (t.startsWith('## ') || t.startsWith('### ')) {
       const h = t.replace(/^#+ /, '')
       out.push({ kind: 'h2', html: `<h2>${inlineMd(h)}</h2>` })
       illus(h)
     } else if (t.startsWith('> ')) out.push({ kind: 'quote', html: `<blockquote>${inlineMd(t.slice(2))}</blockquote>` })
-    else out.push({ kind: 'p', html: '', text: t })
+    else if (t.startsWith('::: ')) {
+      // врезка: «::: Это интересно | текст»
+      const [title, ...rest] = t.slice(4).split('|')
+      out.push({ kind: 'aside', html: `<aside class="bk-aside"><b>${inlineMd(title.trim())}</b>${rest.length ? `<span>${inlineMd(rest.join('|').trim())}</span>` : ''}</aside>` })
+    } else if (t.startsWith('@arms ')) {
+      const names = t.slice(6).split(',').map((x) => x.trim()).filter(Boolean)
+      const html = ctx.arms?.(names)
+      if (html) out.push({ kind: 'arms', html })
+    } else if (/^(\*{3,}|-{3,}|_{3,})$/.test(t)) out.push({ kind: 'orn', html: `<div class="bk-divider">${esc(theme.ornament)}</div>` })
+    else if (t.startsWith('~ ')) {
+      const [who, role] = t.slice(2).split('|')
+      out.push({ kind: 'sig', html: `<div class="bk-sig"><i>${inlineMd(who.trim())}</i>${role ? `<span>${inlineMd(role.trim())}</span>` : ''}</div>` })
+    } else if (ctx.codex && ARTICLE.test(t)) {
+      const m = /^((?:Статья|Ст\.|§)\s*[\dIVXLC]+[.:)]?)\s*(.*)$/.exec(t)!
+      out.push({ kind: 'p', html: '', text: `**${m[1]}** ${m[2]}`, cls: 'bk-art' })
+    } else out.push({ kind: 'p', html: '', text: t })
   }
   flush()
   return out
+}
+
+/** Блоки как есть, одним куском — для листов (указ, письмо, договор) без разбивки на страницы. */
+export function blocksHtml(blocks: BookBlock[]): string {
+  let first = true
+  return blocks
+    .map((b) => {
+      if (b.kind === 'p') {
+        const c = b.cls ?? (first ? 'doc-initial' : '')
+        first = false
+        return `<p class="${c}">${inlineMd(b.text ?? '')}</p>`
+      }
+      if (b.kind === 'ul' || b.kind === 'ol') return `<${b.kind}>${(b.items ?? []).join('')}</${b.kind}>`
+      if (b.kind === 'table') return tableHtml(b.head ?? '', b.items ?? [])
+      return b.html
+    })
+    .join('')
+}
+
+export { tableHtml }
+
+/** Что открывать по ссылке [[Имя]] в тексте: точное имя, затем похожее по началу (падежи: «Орамею» → «Орамей»). Запись важнее государства. */
+export function findLinkTarget(world: WorldData, raw: string): { entry?: Entry; state?: WorldState } {
+  const name = raw.toLowerCase()
+  const stem = name.slice(0, Math.max(4, name.length - 2))
+  const exactE = world.entries.find((x) => x.base.name.toLowerCase() === name)
+  if (exactE) return { entry: exactE }
+  const exactS = world.states.find((x) => x.base.name.toLowerCase() === name)
+  if (exactS) return { state: exactS }
+  const softE = world.entries.find((x) => x.base.name.toLowerCase().startsWith(stem))
+  if (softE) return { entry: softE }
+  const softS = world.states.find((x) => x.base.name.toLowerCase().startsWith(stem))
+  return softS ? { state: softS } : {}
 }
