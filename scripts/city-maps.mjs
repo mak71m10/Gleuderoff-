@@ -462,6 +462,16 @@ function renderCity(c, J, terrain = null) {
     }
     // свой генератор (city-organic) сам говорит, какое здание под это место
     const fx = f('landmarks')?.items?.find((x) => x.name === name)
+    if (rule === 'plaza-house' && fx && squares.length) {
+      // Ближайший жилой дом с учётом разноса меток П8. Саму площадь и застройку не меняем.
+      const square = centroid(squares[0])
+      const others = f('landmarks').items.filter((x) => x !== fx).map((x) => info[x.b]).filter(Boolean)
+      // Два пикселя запаса на округление контуров обоих домов в plan.json.
+      const houses = info.filter((b) => !b.special && !used.has(b.i) &&
+        others.every((o) => dist(b.c, o.c) >= W * 0.12 + 2))
+      houses.sort((a, b) => dist(a.c, square) - dist(b.c, square))
+      if (houses.length) fx.b = houses[0].i
+    }
     const b = fx && info[fx.b] && !used.has(fx.b) ? info[fx.b] : pick(rule)
     if (!b) continue
     used.add(b.i)

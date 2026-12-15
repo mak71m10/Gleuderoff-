@@ -14,7 +14,7 @@ const riflerderSites = {
   3919: [
     mark(oathStonesName, 'landmark', 'oath-square', 'На площади Присяги стоят камни горцев Морика, поречан Натора, мернеров и пастухов Серых холмов. Весной 1010 года камень горцев раскололся.'),
     mark('Дворец Норцев', 'castle', 'citadel', 'Королевский двор примыкает к площади Присяги.'),
-    mark('Мастерская Браннока', 'landmark', 'center', 'Канцлер перебирает здесь указы и донесения о камнях.'),
+    mark('Мастерская Браннока', 'landmark', 'plaza-house', 'Канцлер перебирает здесь указы и донесения о камнях.'),
   ],
   3950: [mark('Плёс Венны Речной', 'landmark', 'river', 'Послов принимают на плоту посреди плёса.')],
   3997: [mark('Башня Высокого Перевала', 'tower', 'citadel', 'Горцы держат здесь караул и берут пошлину с торговцев.')],
@@ -60,7 +60,8 @@ export const riflerder = {
         fields: farm || id === 4091 ? 3 : 0,
         ...(river ? { water: capital ? 15 : id === 3950 ? 21 : id === 3855 ? 13 : 7 } : {}),
         ...(id === 3855 ? { pierCount: 3 } : {}),
-        ...(capital ? { plaza: 48, citadelAngle: -1.3, plazaAngle: -0.5 } : {}),
+        // Сохраняем план с площадью Присяги и координатами четырёх камней.
+        ...(capital ? { dense: false, plaza: 48, citadelAngle: -1.3, plazaAngle: -0.5 } : {}),
       },
       gen: { walls, coast: Number(coast), citadel: Number(capital || pass || shrine), temple: Number(shrine), greens: !pass },
       citadelName: capital ? 'Дворец Норцев' : pass ? 'Перевальная застава' : 'Обитель Утра',

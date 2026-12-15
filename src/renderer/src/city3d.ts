@@ -1322,6 +1322,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const monOut: MonOut = { smoke: [], beacon: [] }
   const extraSmoke: V3[] = []
   const glows: number[] = []
+  const sunGlints: number[] = []
   const extraClimbs: { ax: number; az: number; bx: number; bz: number; w: number; ya: number; yb: number }[] = []
   const chimneys: [number, number, number][] = []
   // кабачок: вывеска на столбе (в Церкви Тьмы и Пустоши — без вывесок), столы и лавки
@@ -1343,7 +1344,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const customCtx: CityCustomCtx = {
     seedName, style: S.style, st, W, H, k, center, radius, detail, mobile: opts.mobile, hasWater, DECK: 1.5, N,
     blds, squares, dists, waters, rivers, roads, bridges: bridgeList, walls: wallLines, marks,
-    heightAt, gridAt, fillPoly, fillLine, blockProp, chunkAt, smokeSrc: extraSmoke, glows,
+    heightAt, gridAt, fillPoly, fillLine, blockProp, chunkAt, smokeSrc: extraSmoke, glows, sunGlints,
     addClimb: (ax, az, bx, bz, w, ya, yb) => extraClimbs.push({ ax, az, bx, bz, w, ya, yb }),
     rng, hashOf, mixHex, centerOf, areaOf, pointIn, obbOf,
   }
@@ -3074,6 +3075,16 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const glowPts = new THREE.PointsMaterial({ map: dot, color: '#ffb864', size: 5.5, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false })
   scene.add(new THREE.Points(glowGeo, glowPts))
   disposable.push(dot, glowGeo, glowPts)
+  // Отражённое солнце видно издалека, но оно не зажигается ночью вместе с фонарями.
+  let glintMat: THREE.PointsMaterial | undefined
+  if (sunGlints.length) {
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(sunGlints, 3))
+    glintMat = new THREE.PointsMaterial({ map: dot, color: '#ffac62', size: 14, sizeAttenuation: false, transparent: true,
+      opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
+    scene.add(new THREE.Points(geo, glintMat))
+    disposable.push(geo, glintMat)
+  }
 
   // сборка кусков в меши
   for (const ch of chunks.values()) {
@@ -3831,6 +3842,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const glow = hs.front === 'leaf' ? new THREE.Color(.56,1,.74) : hs.front === 'gallery' ? new THREE.Color(1,.43,.14) : new THREE.Color(1,.72,.36)
     glowMat.color.set('#39464f').lerp(glow.multiplyScalar(1.5), nightK * 0.95 + smooth(0.3, 0.05, elev) * 0.2)
     glowPts.opacity = nightK * 0.8
+    if (glintMat) glintMat.opacity = smooth(0, 0.3, elev)
     starMat.opacity = nightK
     cloudMat.color.set(k.hor).lerp(new THREE.Color('#ffffff'), 0.65 * (1 - nightK))
     cloudMat.opacity = 0.62 - nightK * 0.46

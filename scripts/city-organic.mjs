@@ -416,6 +416,8 @@ function build(c, hint, dens) {
       case 'shore': return sea ? [Ru * 0.68, quayV(Ru * 0.68) - l.W / 2 - 6] : polar(rWall(Math.PI / 2 - 0.55) - l.W - 14, Math.PI / 2 - 0.55)
       case 'gate': return lerp(gates[0].p, O, 0.3)
       case 'edge': return polar(rWall(-2.2) * 0.78, -2.2)
+      // Сохраняем прежний двор в застройке. Дом у площади выбираем в рамке готового плана (П8).
+      case 'plaza-house':
       case 'center': return hint || [0, 0]
       // второе место с правилом plaza (Малая Ива у эльфов) — у площади, а не на ней
       case 'plaza': return pc

@@ -76,6 +76,7 @@ export interface CityCustomCtx {
   chunkAt: (x: number, z: number) => ChunkLike
   smokeSrc: V3[]
   glows: number[]
+  sunGlints: number[]
   addClimb: (ax: number, az: number, bx: number, bz: number, w: number, ya: number, yb: number) => void
   rng: (seed: number) => () => number
   hashOf: (s: string) => number

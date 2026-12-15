@@ -23,7 +23,7 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
   if (!keep && !mirror) return null
 
   const { x, y, z, rot, L, W } = m
-  const { solid, glow } = ctx.chunkAt(x, z)
+  const { solid } = ctx.chunkAt(x, z)
   const u = Math.cos(rot), v = Math.sin(rot)
   const point = (a: number, b: number, h: number): V3 => [x + a * u - b * v, y + h, z + a * v + b * u]
   const box = (a: number, b: number, h: number, l: number, w: number, rise: number, color: string): void => {
@@ -53,11 +53,30 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
     box(0, 0, 2, l * 0.82, w * 0.82, 16, stone)
     for (const a of [-0.28, 0.28]) box(a * l, w * 0.417, 10, 0.5, 0.15, 2.2, dark)
     battlements(0, 0, 18, l, w)
-    box(0, 0, 18.3, 0.65, 0.65, 2.3, ctx.st.timber)
-    box(0, 0, 20.25, 2.05, 0.45, 2.05, '#9e7447')
-    box(0, 0.25, 20.42, 1.71, 0.14, 1.7, '#c6e0d9')
-    glow.box(...point(0, 0.36, 20.65), 1.3, 1.25, 0.1, '#e8d5a2', rot)
-    return y + 22.3
+    // Зеркало Мустафы в рост ладони. Издалека его выдаёт солнечный блик.
+    const front = w / 2 - 1.15 // между зубцами со стороны площади
+    solid.cyl(...point(0, front, 18.35), 0.42, 0.25, 8, dark)
+    solid.cyl(...point(0, front, 18.6), 0.14, 1.38, 8, ctx.st.timber, 0.07)
+    solid.cyl(...point(0, front, 19.94), 0.1, 0.08, 8, '#975027')
+    const h = 20.11
+    const rim = (i: number, b: number): V3 => {
+      const angle = Math.PI * i / 8
+      return point(0.075 * Math.cos(angle), front + b, h + 0.09 * Math.sin(angle))
+    }
+    for (let i = 0; i < 16; i++) {
+      solid.quad(rim(i, -0.01), rim(i + 1, -0.01), rim(i + 1, 0.01), rim(i, 0.01), '#a4522b')
+    }
+    // Диагональные полосы отражения между симметричными точками обода.
+    const copper = ['#914024', '#bc5b31', '#dc7943', '#f89752', '#ffe8ad', '#ffbc73', '#e88a4e', '#b65630']
+    for (const b of [-0.01, 0.01]) {
+      for (let i = -2; i < 6; i++) {
+        const a = rim(i, b), d = rim(11 - i, b)
+        if (i < 5) solid.tri(a, rim(i + 1, b), d, copper[i + 2])
+        if (i > -2) solid.tri(a, d, rim(12 - i, b), copper[i + 2])
+      }
+    }
+    ctx.sunGlints.push(...rim(2, 0.012))
+    return y + h + 0.09
   }
 
   const { height, towers } = keep!
