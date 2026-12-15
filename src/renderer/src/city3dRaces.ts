@@ -54,6 +54,7 @@ export const RACES: Race[] = [
   { id: 'orcs', name: 'Орки', entry: 'lore-orcs', h: 1.03, w: 1.3, skin: ['#6a7a4a', '#5f7050', '#7a8a58'], hair: ['#1a1a14', '#2a2618'], cloth: ['#7a2020', '#a8862e', '#3a3020'], feats: ['tusks', 'earsCat'], mark: '#6fa030' },
   { id: 'ogres', name: 'Огры', entry: 'lore-ogres', h: 1.5, w: 1.6, skin: ['#9a8a60', '#8a7a58'], hair: ['#3a3020'], bald: true, cloth: ['#5a4630', '#4a3a28'], feats: ['tusks'], mark: '#a89a50' },
   { id: 'trolls', name: 'Тролли', entry: 'lore-trolls', h: 2.8, w: 2.2, skin: ['#827e75', '#6d716a', '#979286'], hair: ['#36332d', '#655c4d'], cloth: ['#685442', '#806747', '#897a68'], feats: ['tusks'], mark: '#989084' },
+  { id: 'goblins', name: 'Гоблины', entry: '', h: .63, w: .79, skin: ['#819450', '#738545', '#767b42'], hair: ['#382c1e'], bald: true, cloth: ['#5b402e', '#594232'], feats: ['earsBig'], mark: '#869542' },
   { id: 'gremlins', name: 'Гремлины', entry: 'lore-gremlins', h: 0.76, w: 0.85, skin: ['#8a8a8a', '#7a7a80'], hair: ['#7a7a80'], bald: true, cloth: ['#6a5a40', '#4a4a3a'], feats: ['earsBig'], mark: '#909098' },
   { id: 'dragonborn', name: 'Драконорождённые', entry: 'lore-dragonborn', h: 1.16, w: 1.22, skin: ['#b0703a', '#c9a040', '#a84a2a', '#5a8a5a'], hair: ['#8a5a2a'], bald: true, cloth: ['#4a3a30', '#6a2a20'], feats: ['snout', 'horns'], mark: '#e08020' },
   { id: 'lizardfolk', name: 'Людоящеры', entry: 'lore-lizardfolk', h: 1.02, w: 1.02, skin: ['#4f7a3a', '#3f6a4a', '#5f8a3f'], hair: ['#3f6a3a'], bald: true, cloth: ['#5a4a2a', '#4a3a20'], feats: ['snout', 'tailThick'], mark: '#30a070' },
@@ -144,7 +145,7 @@ const TABLES: Record<string, W> = {
   elven: { 'high-elves': 35, 'wood-elves': 35, sylva: 12, gremlins: 8, imperials: 4, eleons: 4 },
   eluin: { eluins: 80, imperials: 12, 'high-elves': 5, gnomes: 3 },
   eleon: { eleons: 80, 'high-elves': 8, imperials: 8, gnomes: 2, nords: 2 },
-  orcish: { orcs: 75, ogres: 8, gremlins: 8, goliaths: 4, tsions: 5 },
+  orcish: { goblins: 3, orcs: 72, ogres: 8, gremlins: 8, goliaths: 4, tsions: 5 },
   dark: { 'dark-elves': 40, reig: 15, demons: 5, dukulites: 15, vampires: 8, skugga: 10, tieflings: 7 },
   desert: { yarmoly: 40, nargi: 30, tabaxi: 10, dragonborn: 8, lizardfolk: 4, roma: 8 },
   dctm: { yarmoly: 46, tieflings: 24, orcs: 10, lizardfolk: 10, nargi: 6, dwarves: 4 },
@@ -169,7 +170,7 @@ const TABLES: Record<string, W> = {
   // Ноксворд: имперцы и гладры речных канцелярий, гномы и дварфы мастерских, ярмолы и вольные возчики
   noks: { imperials: 64, gladry: 16, gnomes: 8, dwarves: 7, yarmoly: 3, roma: 2 },
   // Орда Красного Клыка: пустынные орки, огры, гремлины, горные голиафы и ционы
-  orda: { orcs: 68, ogres: 11, gremlins: 10, goliaths: 4, tsions: 4, imperials: 3 },
+  orda: { goblins: 3, orcs: 65, ogres: 11, gremlins: 10, goliaths: 4, tsions: 4, imperials: 3 },
   // Одзукава: островной народ ютов (моряки, часовые механики, мастера лака, немного гномов и дварфов на стапелях)
   odzukava: { imperials: 62, gladry: 14, yarmoly: 10, gnomes: 8, dwarves: 4, roma: 2 },
   // Горы Века: долинные горцы и пастухи, перевальные проводники, дварфы и голиафы высокогорья
@@ -180,7 +181,8 @@ const TABLES: Record<string, W> = {
 
 /** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */
 export function populationFor(i: PopInput): { race: Race; weight: number }[] {
-  const style = i.style.startsWith('orc-camp-') ? 'orcish' : i.style.startsWith('ugluk-') ? 'ugluk' : i.style
+  if (i.style.startsWith('orc-camp-')) return [{ race: RACE_BY_ID.get('orcs')!, weight: 100 }]
+  const style = i.style.startsWith('ugluk-') ? 'ugluk' : i.style
   const base: W = { ...(i.state === 'Республика' ? TABLES.republic : TABLES[style] && style !== 'empire' ? TABLES[style] : TABLES[i.culture] ?? EMPIRE) }
   const up = (id: string, k: number, min = 0): void => { base[id] = Math.max((base[id] ?? 0) * k, min) }
   if (i.forest > 0.2) { up('wood-elves', 3, 2); up('sylva', 3, 0.8); up('gremlins', 0.6) }
