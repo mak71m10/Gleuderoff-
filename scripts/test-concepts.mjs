@@ -71,7 +71,7 @@ for (const spec of SPECS) {
     assert.ok(stops.every((s, i) => s && (!i || s.neighbors.includes(stops[i - 1].id))), `${name}: ${march.id}`)
   }
 }
-assert.equal(total, result.entries)
+assert.ok(total >= result.entries, `записей ${total} < ${result.entries}`) // династии (v103) добавляют дома под тем же префиксом
 
 // провинции, владельцы и рельеф не тронуты
 assert.deepEqual(world.provinces.map(({ owners, settlement: s }) => [owners, s?.x, s?.y]), original.provinces.map(({ owners, settlement: s }) => [owners, s?.x, s?.y]))

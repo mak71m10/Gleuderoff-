@@ -83,7 +83,7 @@ for (const spec of SPECS) {
   }
   assert.equal(organ.records.at(-1).date, world.calendar.present, name)
 }
-assert.equal(total, result.entries)
+assert.ok(total >= result.entries, `записей ${total} < ${result.entries}`) // династии (v103) добавляют дома под тем же префиксом
 
 // провинции и владельцы не тронуты
 assert.deepEqual(world.provinces.map(({ owners, settlement: s }) => [owners, s?.x, s?.y]), original.provinces.map(({ owners, settlement: s }) => [owners, s?.x, s?.y]))

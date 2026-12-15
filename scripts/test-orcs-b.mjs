@@ -39,8 +39,8 @@ for (const spec of SPECS) {
   assert.ok(people.filter((p) => p.base.secret).length >= people.length / 2, name + ': тайны')
   for (const p of people) assert.ok(p.base.props.race && p.base.props.gender && p.base.props.occupation && p.base.summary, p.id)
   assert.ok(people.some((p) => p.base.props.gender === 'Женский'), name + ': есть женщины')
-  assert.equal(records.filter((e) => e.kind === 'dynasty').length, spec.houses.length)
-  for (const house of records.filter((e) => e.kind === 'dynasty')) assert.ok(people.some((p) => p.base.links.dynasty === house.id), house.id)
+  assert.ok(records.filter((e) => e.kind === 'dynasty').length >= spec.houses.length) // v103 добавляет дома
+  for (const house of records.filter((e) => e.kind === 'dynasty')) assert.ok([...entries.values()].some((p) => p.kind === 'character' && p.base.links?.dynasty === house.id), house.id)
   for (const child of people) {
     for (const parentId of [child.base.links.father, child.base.links.mother].filter(Boolean)) {
       const parent = entries.get(parentId)
