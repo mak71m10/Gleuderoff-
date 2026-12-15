@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildCity, type CityPlace, type CityPlan, type CityWorld } from '../city3d'
+import { weatherNames, type Weather } from '../city3d/weather'
 import { buildProceduralCity, DEFAULT_LAYERS, type CityDiagnostics, type LayerToggles, type ProceduralCityHandle } from '../city3d/index'
 import type { PersonInfo } from '../city3dLife'
 import { useStore } from '../store'
@@ -43,6 +44,14 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
   const [status, setStatus] = useState<string | null>('Строю поселение…')
   const [mini, setMini] = useState<{ w: number; h: number } | null>(null)
   const mobile = window.matchMedia('(pointer: coarse)').matches
+
+  const [weather, setWeather] = useState<Weather>('clear')
+  const [effects, setEffects] = useState(!mobile)
+  const display = useRef({ weather, effects })
+  useEffect(() => {
+    display.current = { weather, effects }
+    state.current.needShadow = true
+  }, [weather, effects])
 
   const setHour = (h: number): void => {
     state.current.hour = h
@@ -112,9 +121,8 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
         const cam = new THREE.PerspectiveCamera(58, 1, 0.25, 12000)
         const r = city.radius
         const aim = new THREE.Vector3(city.center[0], city.heightAt(city.center[0], city.center[1]), city.center[1])
-        const camX = aim.x + r * 0.65, camZ = aim.z + r * 0.95
-        const camY = Math.max(aim.y + Math.max(32, r * 0.68), city.heightAt(camX, camZ) + 45)
-        cam.position.set(camX, camY, camZ)
+        cam.aspect = el.clientWidth / Math.max(1, el.clientHeight)
+        city.opening(cam, aim)
         const orbit = new OrbitControls(cam, renderer.domElement)
         orbit.target.copy(aim)
         orbit.enableDamping = true
@@ -135,15 +143,9 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           const [x, z] = city.spawn()
           walk.y = city.heightAt(x, z)
           cam.position.set(x, walk.y + eye, z)
-          // смотреть туда, где дальше всего видно: вдоль улицы, а не в стену
-          let far = -1
-          for (let i = 0; i < 24; i++) {
-            const a = (i / 24) * Math.PI * 2
-            let d = 1
-            while (d < 90 && city.walkable(x + Math.sin(a) * d, z + Math.cos(a) * d)) d += 1
-            if (d > far) { far = d; walk.yaw = a + Math.PI }
-          }
-          walk.pitch = -0.04
+          city.streetView(cam)
+          walk.pitch = cam.rotation.x
+          walk.yaw = cam.rotation.y
           state.current.needShadow = true
         }
         const leaveWalk = (): void => {
@@ -256,6 +258,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
 
         const focus = new THREE.Vector3()
         const lastShadow = new THREE.Vector3(1e9, 0, 0)
+        let tourSpeed = 0
         let lastHourShadow = -1
         let lastT = performance.now()
         let uiTick = 0
@@ -272,9 +275,10 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
             st.hour = (st.hour + dt * 0.25) % 24
           }
           if (st.mode === 'orbit') {
-            orbit.autoRotate = st.tour
-            orbit.autoRotateSpeed = 0.7
-            orbit.update()
+            tourSpeed = THREE.MathUtils.damp(tourSpeed, st.tour ? .68 : 0, 3.2, dt)
+            orbit.autoRotate = tourSpeed > .001
+            orbit.autoRotateSpeed = tourSpeed
+            orbit.update(dt)
           } else {
             const turn = dt * 1.5
             if (keys.has('ArrowLeft')) walk.yaw += turn
@@ -325,7 +329,9 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           const placeMoved = focus.distanceTo(lastShadow) > (st.mode === 'walk' ? 45 : 1e8)
           if (city.takeDirty()) st.needShadow = true
           if (st.needShadow || hourMoved || placeMoved) {
-            city.setTime(st.hour, focus)
+            const { weather, effects } = display.current
+            renderer.toneMapping = effects ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
+            city.setTime(st.hour, focus, weather, effects)
             renderer.toneMappingExposure = city.exposure()
             lastHourShadow = st.hour
             lastShadow.copy(focus)
@@ -385,7 +391,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           }
           if (!st.flow) uiTick++
         }
-        city.setTime(state.current.hour, aim)
+        city.setTime(state.current.hour, aim, display.current.weather, display.current.effects)
         renderer.toneMappingExposure = city.exposure()
         city.setLabels(labels)
         setStatus(null)
@@ -448,6 +454,13 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
             <span>{clock(hour)}</span>
             <input type="range" min={0} max={23.9} step={0.1} value={hour} onChange={(e) => setHour(Number(e.target.value))} aria-label="Время суток" />
           </label>
+          {!!worldRef.current?.weather.length && (
+            <button title="Сменить погоду" onClick={() => {
+              const list = worldRef.current!.weather
+              setWeather(list[(list.indexOf(weather) + 1) % list.length])
+            }}>{weatherNames[worldRef.current.weather.includes(weather) ? weather : 'clear']}</button>
+          )}
+          <button aria-pressed={effects} title="Цветокоррекция и мягкие тени у стен" className={effects ? 'on' : ''} onClick={() => setEffects(!effects)}>Эффекты</button>
           <button className={flow ? 'on' : ''} onClick={() => setFlow(!flow)}>{flow ? 'Пауза' : 'Время идёт'}</button>
           {mode === 'orbit' && <button className={tour ? 'on' : ''} onClick={() => setTour(!tour)}>Облёт</button>}
           {mode === 'walk' && <button className={fly ? 'on' : ''} onClick={() => setFly(!fly)}>{fly ? 'Приземлиться' : 'Полёт'}</button>}
