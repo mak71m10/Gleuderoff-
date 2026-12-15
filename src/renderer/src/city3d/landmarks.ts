@@ -1,8 +1,9 @@
-/// <reference types="vite/client" />
 import * as THREE from 'three'
 import type { Bucket, PlanScene } from '../city3d'
 import type { P2, V3 } from './customCtx'
 import { monumentKind, type MonKind, type MonStyle } from '../city3dMonuments'
+import { WALL, ROOF } from './atlas'
+import countries from '../../../../docs/города/стили-стран.json'
 import { resolveArchProfile } from './styles'
 
 export type LandmarkKind = 'cathedral' | 'hall' | 'castle' | 'market' | 'belltower'
@@ -30,9 +31,7 @@ interface LandmarkRenderer {
 }
 
 interface Profile { мощение?: string; городская_стена?: string; доминанты?: string[] }
-const countries = Object.values(import.meta.glob('../../../../docs/города/стили-стран.json', { eager: true, import: 'default' }))[0] as Record<string, Profile & { страна: string }> | undefined
-const atlas = Object.values(import.meta.glob('./atlas.ts', { eager: true }))[0] as { WALL: Record<string, number>; ROOF: Record<string, number> } | undefined
-const profiles = new Map(Object.values(countries ?? {}).map(entry => [entry.страна.toLowerCase(), entry]))
+const profiles = new Map(Object.values(countries).map(entry => [entry.страна.toLowerCase(), entry]))
 const fallback: Record<string, string> = { empire: 'Империя', veka: 'Горы Века', dzan: 'Дзань Цинь', jaka: 'Джака', garef: 'Княжества Гарефорда' }
 export function cityProfile(style: string, state = ''): Profile {
   return profiles.get(state.trim().toLowerCase()) ?? profiles.get(fallback[style]?.toLowerCase()) ?? {}
@@ -133,8 +132,7 @@ function squareLandmark(
 // Координаты атласа в метрах вдоль грани, включая косые скаты и
 // барабаны. Мелкие накладки не требуют отдельных материалов и мешей.
 function masonry(bucket: Bucket, layer: number) {
-  const { p, f, t } = bucket as Bucket & { f?: number[]; t?: number[] }
-  if (!f || !t) return
+  const { p, f, t } = bucket
   const a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3()
   for (let i = 0; i < p.length; i += 9) {
     a.fromArray(p, i)
@@ -504,8 +502,7 @@ export function buildLandmark(m: Landmark, env: LandmarkRenderer): number | null
       if (close) opening(0, 1.31, w * (pagoda ? 0.47 : 0.51), w * 0.25, 2.25, gothic)
     }
 
-    if (close && atlas) {
-      const { WALL, ROOF } = atlas
+    if (close) {
       masonry(solid, wood ? WALL.logs : alpine ? WALL.plaster : WALL.ashlar)
       masonry(roof, wood ? ROOF.shingle : gothic ? ROOF.slate : pagoda ? ROOF.pantile : ROOF.tile)
     }

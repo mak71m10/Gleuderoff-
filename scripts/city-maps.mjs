@@ -5,6 +5,9 @@ import { bowlRadius, caveMouths, uglukNames, uglukStyles } from '../src/renderer
 // в source-maps/cities/<slug>.json; затем план → наша карта в стиле
 // Gleuderoff (maps/cities/<slug>.webp), контуры зданий для приложения (maps/cities/<slug>.plan.json),
 // карта города в world.maps, примечательные здания — метками на ней. Параметры городов — lore/cities.mjs.
+import { checkPlan } from './city-check.mjs'
+import { applyDense } from './lib/city-profiles.mjs'
+import organic from './city-organic.mjs'
 import sharp from 'sharp'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
@@ -34,6 +37,7 @@ if (tvCap && tv680) { tvCap.slug = 'tingvell'; tv680.slug = 'tingvell2' }
 for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
 // авто-города с grow из карты мира (lore/city-grow.mjs) строит тот же органический генератор, а не Watabou
 for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
+applyDense(world, CITIES)
 // эталонный спецплан столицы Высокогорного Княжества
 for (const c of CITIES) if (c.slug === 'himmelskrants') c.custom = 'himmelskrants-plan.mjs'
 const stateArg = process.argv.find((arg) => arg.startsWith('--state='))
@@ -542,7 +546,8 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
   // здания для приложения: [квартал, особое, x,y,x,y…]
   // крупный органический город (меньше 1.5 px на метр): целый пиксель — до 0.4 м сдвига, и дом у дороги
   // наезжает на неё; там пишем с десятой долей пикселя, остальные планы — как раньше, целыми
-  const rd = c.custom === 'city-organic.mjs' && s < 1.5 ? (v) => Math.round(v * 10) / 10 : Math.round
+  const town = f('town')
+  const rd = c.custom === 'city-organic.mjs' && (s < 1.5 || town?.dense) ? (v) => Math.round(v * 10) / 10 : Math.round
   const plan = {
     w: W, h: H,
     districts: districts.map((q) => { const [x, y] = centroid(q.r); return { name: q.name, x: +x.toFixed(1), y: +y.toFixed(1) } }),
@@ -556,6 +561,13 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
         tower: +(vals.towerRadius ?? 7.6).toFixed(1), ...(c.roof ? { roof: c.roof } : {}), droof: districts.map((q) => q.roof ?? null), citadel: citadel ? walls.indexOf(citadel) : -1,
         dist: districts.map((q) => fl(q.r)), water: water.map(fl), fields: fields.map(fl), greens: greens.map(fl), squares: squares.map(fl),
         walls: walls.map(line), roads: roads.map(line), rivers: rivers.map(line), planks: planks.map(line), bridges: bridges.map(line),
+        // линия стены, ворота и места доминант (docs/города/план-формат.md)
+        ...(town ? {
+          ...(town.dense ? { dense: 1, scale: town.scale, pattern: town.pattern, lots: town.lots, country: c.state } : {}),
+          outline: fl(P(flip(town.outline))),
+          gates: town.gates.map((g) => { const [x, y] = T(flip([g.p])[0]); return { x, y, dx: g.dir[0], dy: -g.dir[1], w: +(g.w * s).toFixed(1), main: g.main } }),
+          ...(town.sites ? { sites: town.sites.map(({ r, p, front, L, W, ...q }) => { const [x, y] = T(flip([p])[0]); return { ...q, r: fl(P(flip(r))), x, y, fx: front[0], fy: -front[1], L: +(L * s).toFixed(1), W: +(W * s).toFixed(1) } }) } : {})
+        } : {}),
         // контур суши — для моря в 3D (если суша не на весь кадр, см. scripts/city-earth.mjs)
         earth: fl(earth),
         ...(terrain ? { terrain } : {}),
@@ -568,6 +580,44 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
 }
 
 mkdirSync(OUT, { recursive: true })
+// Проверяем план после округления и выбора рамки. Если двор замкнулся или метки
+// слиплись, меняем только начальное зерно и вытянутость, сохраняя страну и тип.
+function planOrganic(c, terrain) {
+  let first
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const grow = { ...c.grow }
+    if (attempt) {
+      grow.seed = (grow.seed ?? '') + '/layout/' + attempt
+      grow.stretch = Math.min(2.4, (grow.stretch ?? 1.65) + attempt * .12)
+    }
+    const cfg = { ...c, grow }
+    const source = organic(cfg)
+    const result = renderCity(cfg, source, terrain)
+    const { plan, marks } = result
+    plan.landmarks = marks.filter(m => m.b >= 0).map(({ b, name }) => ({ b, name }))
+    const check = checkPlan(c.slug, plan)
+    const candidate = { ...result, source, check }
+    if (check.ok || !plan.scene.dense) return candidate
+    first ??= candidate
+  }
+  return first
+}
+
+// Проверка без перезаписи исходников, растров, планов и мира.
+// node scripts/city-maps.mjs --check-organic [slug …] [--state=…]
+if (process.argv[2] === '--check-organic') {
+  const want = process.argv.slice(3).filter(a => a !== stateArg)
+  const cities = selected.filter(c => c.custom === 'city-organic.mjs' && (!want.length || want.includes(c.slug)))
+  let ok = 0
+  for (const c of cities) {
+    const { check } = planOrganic(c, null)
+    console.log(check.line)
+    if (check.ok) ok++
+  }
+  console.log('Проверено органических планов', ok, 'из', cities.length)
+  process.exit(cities.length && ok === cities.length && want.every(slug => cities.some(c => c.slug === slug)) ? 0 : 1)
+}
+
 const made = []
 const toRender = []
 // Без аргументов — все города; --state=Имя или slug … ограничивают выборку; force обновляет картинку.
@@ -579,10 +629,15 @@ for (const c of selected) {
   const anc = anchor(c)
   const terrain = anc ? await extractTerrainPatch(anc.x, anc.y, worldMap.width) : null
   // свой план вместо генератора Watabou (Хауссер): собирается скриптом из c.custom при каждом запуске
+  let generatedPlan
   if (c.custom) {
     if (!anc) { console.log(`${c.name}: нет места на карте — пропущен`); continue }
     const sea = c.custom === 'city-organic.mjs' ? undefined : c.sea ?? (await seaOf(anc.x, anc.y))
-    const J = (await import(`./${c.custom}`)).default(c, sea, terrain)
+    if (c.custom === 'city-organic.mjs') {
+      generatedPlan = planOrganic(c, terrain)
+      if (!generatedPlan.check.ok) throw Error(generatedPlan.check.line)
+    }
+    const J = generatedPlan?.source ?? (await import(`./${c.custom}`)).default(c, sea, terrain)
     const old = existsSync(src) ? readFileSync(src, 'utf8') : ''
     if (JSON.stringify(J) !== old) writeFileSync(src, JSON.stringify(J))
   }
@@ -590,7 +645,7 @@ for (const c of selected) {
     console.log(`${c.name}: нет плана ${src} — сначала сгенерируйте (urls)`)
     continue
   }
-  const { svg, plan, H, marks } = renderCity(c, JSON.parse(readFileSync(src, 'utf8')), terrain)
+  const { svg, plan, H, marks } = generatedPlan ?? renderCity(c, JSON.parse(readFileSync(src, 'utf8')), terrain)
   writeFileSync(`source-maps/cities/${c.slug}.svg`, svg)
   // картинку перерисовываем, только если план новее неё (или просили явно)
   const img = `${OUT}/${c.slug}.webp`

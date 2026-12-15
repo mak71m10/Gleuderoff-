@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { WALL } from './atlas'
 import type { Bucket, PlanScene } from '../city3d'
 import type { P2, V3, StylePalette } from './customCtx'
 
@@ -322,11 +323,9 @@ export function buildWalls({
   // Плитка кладки та же, что на каменном цоколе дома. Развёртка
   // идёт вдоль прясла, поэтому ряды совпадают на границах секций.
   const curtain = (s: Bucket, a: V3, b: V3, c: V3, d: V3, start: number, end: number, col: string) => {
-    const textured = s as Bucket & { triF?: (a: V3, b: V3, c: V3, col: string, light: number[], uv: number[], tint: number[]) => void }
-    if (!textured.triF) return s.quad(a,b,c,d,col)
-    const uv = (p: V3, u: number) => [u / 3, p[1] / 3, 2 /* WALL.ashlar */, 1]
-    textured.triF(a,b,c,col,[0.65,0.65,1],[...uv(a,start),...uv(b,end),...uv(c,end)],[0,0,0])
-    textured.triF(a,c,d,col,[0.65,1,1],[...uv(a,start),...uv(c,end),...uv(d,start)],[0,0,0])
+    const uv = (p: V3, u: number) => [u / 3, p[1] / 3, WALL.ashlar, 1]
+    s.triF(a,b,c,col,[0.65,0.65,1],[...uv(a,start),...uv(b,end),...uv(c,end)],[0,0,0])
+    s.triF(a,c,d,col,[0.65,1,1],[...uv(a,start),...uv(c,end),...uv(d,start)],[0,0,0])
   }
   // ---------- ворота со створками: открываются днём и при подходе, закрываются ночью; тап по воротам — вручную ----------
   // Данные берём из плана как есть: точка ворот — пересечение стены с дорогой/мостом; ширину проезда и сторону «наружу» считаем здесь.

@@ -31,6 +31,7 @@
 // Внутри — метры, ось y вниз; «u» идёт вдоль реки/дороги, «v» поперёк (v>0 — к воде). На выходе — поворот на axis и flip.
 import { monumentKind, MON_SIZE } from '../src/renderer/src/city3dMonuments.ts'
 import { orcSites } from '../src/renderer/src/city3d/orcCampSites.ts'
+import denseTown, { settlement } from './lib/city-dense.mjs'
 
 const hashStr = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0 }
 const rnd = (seed) => () => ((seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9) >>> 0), seed / 4294967296)
@@ -910,6 +911,24 @@ function build(c, hint, dens) {
 }
 
 export default function organic(c) {
+  const initial = c.grow || {}
+  // Авторские мысы, храм на площади и плац у форта согласованы с ручными 3D-модулями.
+  const special = c.style?.startsWith('orc-camp-') || c.ruins || initial.dense === false ||
+    initial.paradeFort || initial.imperialFrontage || initial.harborHeadland || initial.churchSquare
+  if (!special) {
+    const layout = settlement(c)
+    if (initial.type !== 'village' || layout.scale !== 'village') {
+      return denseTown(c)
+    }
+    // Для малых поселений оставляем сельские схемы хуторов, полян и рыбацких дворов.
+    const layoutName = initial.layout && initial.layout !== 'street' ? initial.layout
+      : ({ rings: 'round', terrace: 'terrace', shore: 'street' })[layout.pattern] ?? 'street'
+    c = { ...c, grow: { ...initial, layout: layoutName, houseGap: initial.houseGap ?? (layout.lots === 'yards' ? 2.8 : 1.25),
+      fields: initial.fields ?? 8, pattern: layout.pattern, scale: layout.scale, lots: layout.lots } }
+    if (c.gen?.temple && !c.landmarks?.some(([, , rule]) => rule === 'temple') && !['glade', 'farmsteads'].includes(layoutName)) {
+      c.landmarks = [...(c.landmarks ?? []), ['', 'landmark', 'temple']]
+    }
+  }
   const G = c.grow || {}
   // тип решает, что city-maps считает цитаделью: у замка — второе кольцо, у святыни — единственное (монастырь)
   const genBy = { castle: { citadel: 1, walls: 1 }, shrine: { citadel: 1, walls: 0 }, village: { citadel: 0, walls: 0 }, cross: { walls: 1 }, hill: { walls: 1 } }[G.type]
@@ -976,10 +995,19 @@ export default function organic(c) {
   const E = L.R * 8
   console.log(`  ${c.slug}: органика ${G.type}, домов ${N} (за стеной ${Math.round((L.outN / Math.max(1, N)) * 100)}%), R ${L.R.toFixed(0)} м${L.log.length ? ' — ' + L.log.join('; ') : ''}`)
   const dn = c.districts || []
+  // линия стены и ворота для walls.ts — docs/города/план-формат.md
+  const town = G.scale === 'village' && G.type === 'village' ? {
+    type: 'Feature', id: 'town', dense: 1, scale: G.scale, pattern: G.pattern, lots: G.lots, outline: T(L.wall), gates: [],
+    sites: tem.map((s, i) => ({ kind: 'cathedral', b: N + i, r: T(L.prisms[i]), p: T([s.c])[0], front: T([[0,1]])[0], L: s.L - 6, W: s.W - 3 }))
+  } : L.open || L.noWall ? null : {
+    type: 'Feature', id: 'town', walls: 1, outline: T(L.wall),
+    gates: L.mains.filter((m) => m.gate).map((m) => ({ p: T([m.gate.p])[0], dir: T([m.gate.dir])[0], w: m.w, main: m.gate.main ? 1 : 0 }))
+  }
   return {
     type: 'FeatureCollection',
     features: [
       { type: 'Feature', id: 'values', ...(c.provId != null ? { provId: c.provId } : {}), roadWidth: 5, towerRadius: 7, wallThickness: 8, riverWidth: L.ww || 18, generator: 'gleuderoff-organic', ...(L.frontage ? { frontage: L.frontage } : {}) },
+      ...(town ? [town] : []),
       { type: 'Polygon', id: 'earth', coordinates: [ring(T([[-E, -E], [E, -E], [E, E], [-E, E]]))] },
       { type: 'GeometryCollection', id: 'roads', geometries: lines([...L.mains, ...L.lanes, ...L.streets]) },
       { type: 'GeometryCollection', id: 'walls', geometries: (L.open ? [L.cit] : L.noWall ? [L.cit] : [L.wall, L.cit]).filter(Boolean).map((w, i) => ({ type: 'Polygon', width: i || L.open ? 6 : 8, coordinates: [ring(T(w))] })) },

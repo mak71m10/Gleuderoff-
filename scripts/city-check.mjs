@@ -6,17 +6,17 @@
 //   node scripts/city-check.mjs -v erin            — плюс до 3 примеров на правило (координаты в метрах)
 import { readFileSync, readdirSync, existsSync } from 'fs'
 
-process.removeAllListeners('warning')
+import { pathToFileURL } from 'node:url'
+const cli = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url
+if (cli) process.removeAllListeners('warning')
 const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
 const { orcSites } = await import('../src/renderer/src/city3d/orcCampSites.ts')
 const { uglukStyles, customMonSize: uglukMonSize } = await import('../src/renderer/src/city3d/ugluk.ts')
 
-const DIR = 'resources/default-world/maps/cities'
+const DIR = process.env.CITY_PLAN_DIR || 'resources/default-world/maps/cities'
 const args = process.argv.slice(2)
 const verbose = args.includes('-v')
-let slugs = args.filter((a) => !a.startsWith('-'))
-if (slugs.includes('all')) slugs = readdirSync(DIR).filter((f) => f.endsWith('.plan.json')).map((f) => f.slice(0, -10)).sort()
-if (!slugs.length) { console.log('нужны slug’и городов или all'); process.exit(1) }
+
 
 // ---------- геометрия (как в city3d.ts) ----------
 const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
@@ -65,13 +65,11 @@ const rectCorners = (m) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => 
 // метки нарушений; Б — номер беды из руководства
 const TAG = { П1: 'П1(Б2)', П2: 'П2', П3: 'П3(Б3)', П4: 'П4(Б1)', П5: 'П5', П6: 'П6', П7: 'П7(Б5)', П8: 'П8(Б6)', П9: 'П9', П10: 'П10', П11: 'П11' }
 
-function check(slug) {
-  const file = `${DIR}/${slug}.plan.json`
-  if (!existsSync(file)) return { line: `${slug} нет плана` }
-  const plan = JSON.parse(readFileSync(file, 'utf8')), S = plan.scene || {}
+export function checkPlan(slug, plan) {
+  const S = plan.scene || {}
   const areas = plan.buildings.map((b) => Math.abs(areaOf(ringOf(b, 1, 2)))).sort((a, b) => a - b)
   const med = areas[areas.length >> 1] || 300
-  const k = Math.max(0.6, Math.min(Math.sqrt(med / 62), 12))
+  const k = S.metric && S.s > 0 ? S.s : Math.max(0.6, Math.min(Math.sqrt(med / 62), 12)) // как pixelsPerMeter в city3d.ts
   const W = plan.w / k, H = plan.h / k
   const lines = (arr) => (arr || []).map((q) => ({ r: ringOf(q.r, k), w: q.w / k }))
   const roads = lines(S.roads), rivers = lines(S.rivers), planks = lines(S.planks), walls = lines(S.walls)
@@ -131,7 +129,9 @@ function check(slug) {
           for (let i = Math.max(0, Math.floor((x0 - 0.2) / c1)); i <= Math.min(g1w - 1, Math.floor((x1 + 0.2) / c1)); i++) {
             const p = [(i + 0.5) * c1, (j + 0.5) * c1]
             let inn = pointIn(p, r)
-            if (!inn) for (let e = 0; e < r.length && !inn; e++) inn = segDist(p, r[e], r[(e + 1) % r.length]) < 0.2
+            // плотная застройка (scene.dense): общие стены — норма, нарушение только настоящее наложение глубже 0.25 м
+            if (S.dense) { for (let e = 0; e < r.length && inn; e++) inn = segDist(p, r[e], r[(e + 1) % r.length]) > 0.25 }
+            else if (!inn) for (let e = 0; e < r.length && !inn; e++) inn = segDist(p, r[e], r[(e + 1) % r.length]) < 0.2
             if (!inn) continue
             const o = own[j * g1w + i] - 1
             if (o >= 0 && o !== bi) {
@@ -157,6 +157,12 @@ function check(slug) {
   for (const lm of plan.landmarks || []) {
     const r = blds[lm.b]
     if (!r || r.length < 3) continue
+    // В planLandmarks площадка из плана имеет приоритет над MON_SIZE.
+    const site = S.sites?.find(s => s.b === lm.b)
+    if (site?.L > 0 && site.W > 0) {
+      mons.push({ m: { cx: site.x / k, cz: site.y / k, ux: site.fy, uz: -site.fx, L: site.L / k, W: site.W / k }, b: lm.b })
+      continue
+    }
     const kind = monumentKind(lm.name, N)
     const span = S.style?.startsWith('orc-camp-') ? orcSites[lm.name]?.span
       : Object.hasOwn(uglukStyles, S.style) ? uglukMonSize(lm.name) : undefined
@@ -294,7 +300,8 @@ function check(slug) {
     const lms = (plan.landmarks || []).filter((l) => blds[l.b]?.length >= 3)
     for (let i = 0; i < lms.length; i++) for (let j = i + 1; j < lms.length; j++) {
       const a = cents[lms[i].b], b = cents[lms[j].b]
-      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.12 * W) hit('П8', 1, `${lms[i].name} ↔ ${lms[j].name}`)
+      // В плотном городе собор и ратуша стоят на одной площади. Порог принят в «Плотной улице».
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < (S.dense ? Math.min(40, 0.12 * W) : 0.12 * W)) hit('П8', 1, `${lms[i].name} ↔ ${lms[j].name}`)
     }
   }
 
@@ -347,12 +354,21 @@ function check(slug) {
   return { line, ok: !keys.length, more }
 }
 
-let okN = 0
-for (const s of slugs) {
-  let res
-  try { res = check(s) } catch (e) { res = { line: `${s} ошибка: ${e.message}` } }
-  console.log(res.line)
-  for (const m of res.more || []) console.log(m)
-  if (res.ok) okN++
+if (cli) {
+  let slugs = args.filter(a => !a.startsWith('-'))
+  if (slugs.includes('all')) slugs = readdirSync(DIR).filter(f => f.endsWith('.plan.json')).map(f => f.slice(0, -10)).sort()
+  if (!slugs.length) { console.log('нужны slug’и городов или all'); process.exit(1) }
+  let okN = 0
+  for (const slug of slugs) {
+    const file = DIR + '/' + slug + '.plan.json'
+    try {
+      if (!existsSync(file)) throw Error('нет плана')
+      const res = checkPlan(slug, JSON.parse(readFileSync(file, 'utf8')))
+      console.log(res.line)
+      for (const m of res.more) console.log(m)
+      if (res.ok) okN++
+    } catch (e) { console.error(slug, e.message) }
+  }
+  if (slugs.length > 1) console.log('итого: ок', okN, 'из', slugs.length)
+  if (okN !== slugs.length) process.exitCode = 1
 }
-if (slugs.length > 1) console.log(`итого: ок ${okN} из ${slugs.length}`)
