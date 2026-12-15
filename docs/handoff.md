@@ -1193,3 +1193,6 @@ she-agata she-bartolomeo she-ascanio she-fabrizio she-giustina she-ottone she-ot
 - **FreeLLM:** `deepseek.mjs freellm loop` — постоянный цикл; 502 больше не останавливает очередь (письмо остаётся, берётся следующее; пауза после 3 ошибок подряд); шапка «приоритет: 1» поднимает письмо в очереди.
 - **Цепочка городов:** 9 писем FreeLLM (регионы) → Codex сводит `docs/города/руководство-3d.md` (261208171817-директор-codex) → задача 46 движок (…-codex-2) → задача 47 города Дзань Цинь → Кростфорд → Норонадо (письма Gemini, диспетчер отдаёт Codex, пока Gemini без квоты до 15.12).
 - Слиты задачи 39 (powerGuides.ts — пояснения теперь там, не в HOW PowerFrame) и 40-движок от Codex (252bd16f).
+
+## 2026-12-15 (Claude Sonnet, «Экономика, армии, дыры») — мир v105; ветка claude/econ-army-audit-934035
+Аудит экономики и армий 94 государств и дыр мира. Подробно — `docs/дыры-мира.md`. Скрипты `scripts/econ-detail.mjs` и `scripts/holes-detail.mjs` (в `rebuild-world.sh` после `armies-detail`), тест `scripts/test-econ.mjs`, миграция v105. Не сделано: 289 описаний поселений Ноксворда/Джаки/Орды/Ятагана (FreeLLM), описания зданий городов. `world.json` не коммичен — пересобрать.
