@@ -1377,6 +1377,11 @@ async function migrateWorld(dir: string): Promise<void> {
       replaceConceptCountry(user as WorldData, def as WorldData, { ...secret, renamed: [], areas: [] })
     }
   }
+  // v102: армии 19 стран без войск (lore-army-ar-*); новые люди Каяя, Обливиума, Ла Роше и Рейха добавляются общим хвостом ниже (по id)
+  if ((user.version ?? 1) < 102) {
+    const armyIds = new Set((user.armies ?? []).map((a: Json) => a.id))
+    user.armies = [...(user.armies ?? []), ...structuredClone((def.armies ?? []).filter((a: Json) => String(a.id).startsWith('lore-army-ar-') && !armyIds.has(a.id)))]
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
