@@ -1382,6 +1382,35 @@ async function migrateWorld(dir: string): Promise<void> {
     const armyIds = new Set((user.armies ?? []).map((a: Json) => a.id))
     user.armies = [...(user.armies ?? []), ...structuredClone((def.armies ?? []).filter((a: Json) => String(a.id).startsWith('lore-army-vs-') && !armyIds.has(a.id)))]
   }
+  // v105: аудит экономики и армий — орочьи заготовки Рифлердера, Незерии и Гротта заменены целиком; у прочих стран только реестр и текст войска,
+  // пустые тексты казны и флота, долги; Пустошь Наллы получает столицу и девиз; новые связи и теги. Ход игры (казна, приказы) не затирается. v103–v104 — другие сессии
+  if ((user.version ?? 1) < 105) {
+    const byName = new Map<string, Json>((def.states ?? []).filter((s: Json) => !s.to).map((s: Json) => [s.base.name, s]))
+    for (const us of user.states ?? []) {
+      const ds = us.to ? undefined : byName.get(us.base.name)
+      if (!ds) continue
+      if (['Рифлердер', 'Незерия', 'Княжества Гротта'].includes(us.base.name)) {
+        us.base.econ = structuredClone(ds.base.econ)
+        us.base.military = structuredClone(ds.base.military)
+        continue
+      }
+      if (us.base.name === 'Углук' && us.base.econ?.coin) us.base.econ.coin = structuredClone(ds.base.econ.coin)
+      const dm = ds.base.military?.companies ?? []
+      const um = us.base.military?.companies ?? []
+      if (um.length === dm.length && um.every((c: Json, i: number) => c.id === dm[i].id)) { um.forEach((c: Json, i: number) => (c.men = dm[i].men)); us.base.army = ds.base.army }
+      for (const k of ['treasury', 'navy']) if (!String(us.base[k] ?? '').trim()) us.base[k] = ds.base[k]
+      for (const d of ds.base.econ?.debts ?? []) if (us.base.econ && !us.base.econ.debts?.some((x: Json) => x.to === d.to)) (us.base.econ.debts ??= []).push(structuredClone(d))
+      if (us.base.name === 'Пустошь Наллы') { us.base.capitalId ||= ds.base.capitalId; us.base.motto ||= ds.base.motto }
+    }
+    const placeIds = new Set((user.places ?? []).map((p: Json) => p.id))
+    user.places = [...(user.places ?? []), ...structuredClone((def.places ?? []).filter((p: Json) => p.id === 'lore-pn-capital' && !placeIds.has(p.id)))]
+    const relIds = new Set((user.relations ?? []).map((r: Json) => r.id))
+    user.relations = [...(user.relations ?? []), ...structuredClone((def.relations ?? []).filter((r: Json) => String(r.id).startsWith('lore-ec-r-') && !relIds.has(r.id)))]
+    const defArmies = new Map((def.armies ?? []).map((a: Json) => [a.id, a]))
+    for (const a of user.armies ?? []) { const da = defArmies.get(a.id) as Json | undefined; if (da && da.name !== a.name && da.name.startsWith(a.name + ' — ')) a.name = da.name }
+    const defTags = new Map((def.entries ?? []).map((e: Json) => [e.id, e.base?.tags]))
+    for (const e of user.entries ?? []) { const dt = defTags.get(e.id) as string[] | undefined; if (dt && e.base?.tags) for (const tag of dt) if (!e.base.tags.includes(tag)) e.base.tags.push(tag) }
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
