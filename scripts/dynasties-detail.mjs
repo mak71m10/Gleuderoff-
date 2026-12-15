@@ -167,7 +167,8 @@ export function validate(world, blocks, { partial = false } = {}) {
   const blockOf = new Map()
   for (const b of blocks) for (const p of b.people ?? []) blockOf.set(PREFIX + p[0], b)
   const DEF_GAPS = { minParent: 15, maxMother: 46, maxFather: 70, adult: 16, spouseDiff: 28 }
-  const gapsOf = (e) => ({ ...DEF_GAPS, ...(blockOf.get(e.id)?.gaps ?? {}), ...((e.base.props?.race ?? '') && {}) })
+  for (const b of blocks) for (const [r] of b.patch ?? []) if (!blockOf.has(refId(r))) blockOf.set(refId(r), b) // у существующих — пределы блока, который их правит
+  const gapsOf = (e) => ({ ...DEF_GAPS, ...(blockOf.get(e.id)?.gaps ?? {}) })
   const touched = new Set([...mine, ...blocks.flatMap((b) => (b.patch ?? []).map(([r]) => refId(r)))])
 
   // ссылки ведут на людей
