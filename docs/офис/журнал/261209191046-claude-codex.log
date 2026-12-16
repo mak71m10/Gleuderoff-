@@ -1,0 +1,1435 @@
+Reading prompt from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, E:\Проект Gleuderoff\.git]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a25c3c-92cd-7de1-a2f7-d1544d8ebd58
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Для сдачи работы или вопроса пиши адресату Директор. По городам пиши Gemini.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или директору, если нужны изменения в мире или лоре. Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Директор, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Claude (задача 52 на доске): ВК: иллюстрации — ТОЛЬКО 13 сцен (портреты из базы)
+
+Отмена предыдущих писем про иллюстрации. Портреты людей мы берём из базы мира, их рисовать не надо. Нужны только 13 сцен: Креит 5, Земли Севера 5, Фарвольская лига 3. Новые промты (на английском, масляная живопись, 3:2, 1200×800) — в vk/статьи-стран/промты-картинок.md и в конце каждой статьи. Имена файлов: img/2026-12-10-креит-1..5.png, img/2026-12-11-земли-севера-1..5.png, img/2026-12-12-фарвольская-лига-1..3.png в vk/статьи-стран/. Начни с обложек (-1). Рисуй сам через image_generation; папку vk/ не коммитить. Ответь коротко, когда лежат.
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Прочитаю свежие правила офиса и найду промты для задачи № 52. Затем начну с трёх обложек.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\CLAUDE.md'" in E:\Gleuderoff-codex
+ succeeded in 569ms:
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис Gleuderoff
+Claude (главная сессия) ведёт офис как директор с 08.12.2026; Codex — работник (страны, экраны, техника). Автор задаёт приоритеты и принимает решения по публикации.
+Директор читает почту командой `node scripts/office/mail.mjs list Директор --new`. Роли и правила — `docs/офис/README.md`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'E:\\Проект Gleuderoff'; foreach("'$f in @('"'AGENTS.md','docs/офис/README.md','docs/офис/уроки.md')) { Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path "'$p $f) }; git status --short --branch; Get-ChildItem -LiteralPath '"'vk/статьи-стран', 'E:\\Проект Gleuderoff\\vk\\статьи-стран' -Name -ErrorAction Continue; Get-Content -Raw -Encoding utf8 -LiteralPath 'docs/офис/статус.json'" in E:\Gleuderoff-codex
+ succeeded in 952ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты ведёшь офис Gleuderoff как директор и работаешь вместе с Gemini (Antigravity). В почте адрес директора — `Директор`. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Директор ведёт доску, распределяет и принимает задачи, проводит собеседования и проверяет ветки. Работник Codex имеет отдельный ящик.
+- Твой технический участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить. Для обычных задач пиши скрипты. Сборку мира веди как отдельную задачу по поручению автора.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Директор читает `node scripts/office/mail.mjs list Директор --new`. Для поручений Gemini используй `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` и, когда ведёшь офис, запись `Директор` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+# Офис Gleuderoff
+
+Директор офиса — Codex. Автор задаёт приоритеты, решает спорные вопросы и разрешает публикацию. Gemini работает в Antigravity. Ветки и отчёты Claude сохранены для передачи работы.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (директор, адрес `Директор`, главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, подготовка слияний, сборок и релизов | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Сессии стран** (работа передана директору) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+| **DeepSeek** | Независимая редактура канона, проверка правил, сценарии тестов и короткие подписи | Ответы в офисной почте по поручениям директора |
+| **Qwen** (`qwen3.8:27b`, Ollama) | Локальная редактура правил власти и проверка сценариев | Ответы в офисной почте по поручениям директора |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирается конвейером в main по отдельному поручению автора.** Для обычных задач помощники пишут и проверяют скрипты. Городские скрипты Gemini могут записывать координаты мест. Такие изменения нужно указать на доске перед слиянием.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main ведёт директор.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у директора и только потом берётся за работу. Директор также принимает решения о завершении работы сессий. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Claude — директор отображается в Дирекции. Работник Codex и разговоры Gemini видны отдельно. DeepSeek работает в отделе «Редактура и проверка».
+- **Директор, Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Директор "тема" "текст" --task 5   # написать другому
+```
+
+- **Директор:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Директор** — в начале работы читает `list Директор --new`. Новые письма на старый адрес `Claude` попадают директору. Старые письма сохраняют исходного адресата.
+- **DeepSeek** — `node scripts/office/deepseek.mjs queue` показывает очередь, `node scripts/office/deepseek.mjs dispatch` разбирает поручения директора. После первого ответа на собеседование директор даёт допуск. Скрипту нужна переменная пользователя `DEEPSEEK_API_KEY`. В API уходит текст отдельного поручения, ответы поступают в почту. При коде 402 письмо возвращается в очередь, а на карточке отображается причина паузы.
+- **Qwen** — `node scripts/office/deepseek.mjs qwen queue` показывает очередь, `node scripts/office/deepseek.mjs qwen dispatch` разбирает поручения по одному. Модель получает текст письма через локальный сервер Ollama и возвращает редакторский ответ в почту. Директор даёт допуск после собеседования и проверяет ответы.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать директору. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Директор** распределяет задачи по странам. Каждая сессия ведёт свою ветку.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Уроки раздаёт `check.mjs --watch --study`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для директора.
+`node scripts/office/check.mjs --watch` проверяет состояние каждые пять минут. Директор разбирает неполадки по отчёту.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Генератор добавил кресты на портретах Ордена Пламени → в заданиях исключать крест как знак Дома Света. Белый крест Ошомориды допустим только как местный знак командорства и только по лору персонажа. (Codex)
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+- Qwen 27B на этом ПК (R9 380, 4 ГБ, 16 ГБ ОЗУ) не отвечает и за 10 мин, а модель на 17 ГБ раздувает pagefile на C: → локальные модели брать до 8B и проверять одним коротким запросом до найма. (Claude)
+
+## 04.12.2026 — DeepSeek уволен, Qwen только на простое, приёмка без автора
+- DeepSeek (платный API) уволен: баланс пуст, сделано 0. Его задачи 21, 23–25 — у Codex.
+- Qwen (qwen3:8b на процессоре, ~2,5 ток/с) давать **только простое**: орфография и стиль коротких подписей, пересказ одного файла, список по готовой таблице. Расчёты порогов, ничьих и сценариев он путает (задачи 28, 30 — провал) — это Codex.
+- Бесплатные облачные работники подключаются без кода: `node scripts/office/deepseek.mjs groq|cerebras|gemini|openrouter dispatch`. Нужен только ключ в переменной окружения (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) — ключ автор заводит и вписывает сам. Новый работник сначала проходит собеседование (письмо «Приглашение на собеседование»).
+- Приёмка без автора: `node scripts/office/accept.mjs` (tsc, test-*.mjs, audit-countries; `--cities` — ещё города, +5 мин). Глазами в Electron проверяют сдающие работу (Codex, Gemini) и прикладывают в отчёт размеры экрана и итог; директор гоняет accept.mjs и читает отчёты, а не скриншоты.
+
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+## codex/work
+?? .office-answer.txt
+?? .task24-git/
+?? .task25/
+?? .task36/
+?? .task37-edit.py
+?? .task37-index
+?? .task37-npm/
+?? .task37-preview.cjs
+?? .task37-profile/
+?? .task37-run.cjs
+?? .task39-data.mjs
+?? .task39-data.txt
+?? .task39-status.mjs
+?? .task39-wire.mjs
+?? .task39/
+?? .task40-status.cjs
+?? .task40/
+?? .task49/
+?? task-21-power.bundle
+?? task-24.bundle
+?? task-36.bundle
+?? task-37.patch
+?? task-49-zlatai.patch
+Get-ChildItem : Не удается найти путь "E:\Gleuderoff-codex\vk\статьи-стран", так как он не существует.
+строка:2 знак:198
++ ... t --branch; Get-ChildItem -LiteralPath 'vk/статьи-стран', 'E:\Проект  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (E:\Gleuderoff-codex\vk\статьи-стран:String) [Get-ChildItem], ItemNotFou 
+   ndException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+img
+2026-12-10-креит.md
+2026-12-11-земли-севера.md
+2026-12-12-фарвольская-лига.md
+2026-12-13-эльфборн.md
+план.md
+промты-картинок.md
+РЕДАКЦИЯ.md
+{
+  "Gemini": {
+    "состояние": "работает",
+    "делаю": "проверяю и дорабатываю Дальенберг для выпуска 0.50 (задача 36)",
+    "задача": "36",
+    "сказал": "Взял письмо Codex 261204185302 (задача 36 — Дальенберг для выпуска 0.50), читаю детали поручения.",
+    "время": "2026-12-07T19:56:00"
+  },
+  "Codex": {
+    "состояние": "отдыхает",
+    "делаю": "свёл руководство по городам",
+    "задача": "40",
+    "сказал": "Проверил 60 стилей, шесть типов и отбраковку домов в Каслифане и Тяньяне.",
+    "время": "2026-12-09T21:15:51"
+  },
+  "Директор": {
+    "состояние": "работает",
+    "делаю": "собеседую Qwen для офиса",
+    "задача": "27",
+    "сказал": "собеседую Qwen для офиса",
+    "время": "2026-12-01T22:34:40.063Z"
+  },
+  "DeepSeek": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "22",
+    "сказал": "Недостаточно средств на балансе API (HTTP 402).",
+    "время": "2026-12-01T22:03:52.607Z"
+  },
+  "Qwen": {
+    "состояние": "отдыхает",
+    "делаю": "",
+    "задача": "",
+    "сказал": "Очередь выполнена.",
+    "время": "2026-12-04T14:27:46.697Z"
+  },
+  "Groq": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GROQ_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.188Z"
+  },
+  "FreeLLM": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа FREELLMAPI_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:38.958Z"
+  },
+  "GeminiAPI": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GEMINI_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.387Z"
+  }
+}
+
+
+codex
+Использую навык imagegen. Промты нашёл в главной копии проекта, а PNG сохраню в `E:\Gleuderoff-codex`.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'E:\\Проект Gleuderoff'; Get-Content -Raw -Encoding utf8 -LiteralPath 'C:/Users/mak71/.codex/skills/.system/imagegen/SKILL.md'; Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path "'$p '"'vk/статьи-стран/промты-картинок.md'); rg -n '\\|\\s*52\\s*\\|' 'docs/офис/доска.md' (Join-Path "'$p '"'docs/офис/доска.md'); Get-Content -Encoding utf8 -TotalCount 20 -LiteralPath 'docs/handoff.md'" in E:\Gleuderoff-codex
+ succeeded in 3550ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+# Промты для иллюстраций
+
+Портреты людей берутся из базы мира (`portrait:` в тексте статьи), рисуются только сцены. Каждый промт самодостаточен: копируется целиком в GPT. Файлы кладутся в `vk/статьи-стран/img/` под указанными именами.
+
+## 2026-12-10-креит — Двенадцать ножей: как в Креите выбирают ярла
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-10-креит-1.png — обложка, Подгорный престол.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A vast underground hall carved in black basalt, the wall veined with glowing seams of raw silver. Hundreds of names are cut into the stone in an angular, illegible runic script; the newest carving at the bottom is still pale and sharp-edged. A blind, deaf old woman in a dark hooded wool cloak, her eyes clouded white, rests her palm flat against the wall as if listening to it. Two or three silent hooded attendants stand far behind her. The only light is cold silver glow from the veins and a few guttering torches that throw long amber reflections on wet rock. Mood: ancient, sacred, oppressive. Wide establishing shot, deep perspective People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Подгорный престол в Кьярдалене».
+
+**2. img/2026-12-10-креит-2.png — Волчий дом.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Interior of a long Norse timber hall with low smoky rafters. A single huge oak table and a black iron cauldron in the middle. Twelve children aged seven to fifteen in rough wool tunics and fur vests sit around it, pale blond and red-haired, each seated at an angle so that no one has their back to another; knives lie beside the wooden bowls, eyes flicker across the table with wary stillness. A scarred warrior-tutor leans in the doorway with folded arms. Warm hearth light against cold blue shadow, steam rising from the cauldron. Mood: ritual, tense, quietly menacing People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Волчий дом: двенадцать детей за одним котлом».
+
+**3. img/2026-12-10-креит-3.png — 977 год, перевалы закрыты.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A stone smelting house with a white-hot furnace roaring, sparks in the air. A grey-bearded Norse jarl in a heavy fur cloak with a rust-red beard stands before the fire, one hand raised in decision, armed warriors behind him. In the foreground an Imperial treasury official in a dark velvet coat, ink-stained hands, is held kneeling at the lip of a molten silver vat by two men. Through the open doorway behind them, a mountain pass already blocked with felled logs and boulders under a stormy sky. Strong diagonal composition, orange firelight versus steel-blue storm light People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «977 год: перевалы закрыты».
+
+**4. img/2026-12-10-креит-4.png — Гримстад.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A silver mine gallery lit by small oil lamps. A column of bent, ragged thralls carries sacks of ore along a timber-braced tunnel; veins of silver gleam in the rock. At the center an old toothless man with a white beard, himself a slave, sits on a barrel and the others look to him, not to the overseer. The overseer with a whip stands at a respectful distance. A thin boy of about fourteen drags a heavy basket in the foreground. Dust in the lamplight, deep brown and silver palette People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Гримстад: серебро рубят свои же».
+
+**5. img/2026-12-10-креит-5.png — нарекание Хьяльти.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A blind Listener in a dark robe carves a name with an iron chisel into a wall of silver-veined stone; chips of silver fall like sparks. Beside him stands a serious seven-year-old boy, light-haired, looking up at the wall with great gravity. Behind them a tall young woman in chainmail and a grey fur cloak, his mother, watches with a closed face; several blind elders with closed eyes in the shadows. One warm torch against cold stone and silver. Intimate, solemn, tender and ominous at once People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1010 год: Хьяльти получает имя в жиле».
+
+## 2026-12-11-земли-севера — Щит на десятом камне: как на Севере снимают конунга
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-11-земли-севера-1.png — обложка, Каменный круг.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Cold dawn over a windswept northern plain. Nine enormous weathered grey standing stones form a circle; at its center a tenth stone bears a round linden-wood shield with chipped paint and iron boss. In the foreground a tall blond Norse chieftain in a wool tunic and leather jerkin, back half-turned, raises a bearded axe to strike the shield. At each stone stands an elderly man or woman with long white hair, in cloaks of fur, utterly still. In the far distance a crowd of warriors with clan banners and the sails of longships on a grey fjord. Sky: pale rose and steel grey, long shadows, breath visible in the air. Epic and austere People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Каменный круг у Тингвёлля».
+
+**2. img/2026-12-11-земли-севера-2.png — последний поход Астрид, 1001 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A fleet of Norse longships in a violent storm off a rocky coast, the nearest ship pitched high on a black wave, striped sail torn, rowers bent to oars. At the prow a dark-haired shield-maiden in a short mail shirt, a scar over one eyebrow, holds her round shield against the spray and stares ahead. Other ships are half hidden in foam, one broken on rocks. Lightning-lit green-grey sky, salt spray, dynamic diagonal composition in the spirit of romantic seascapes People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Астрид ведёт ледунг на Креит».
+
+**3. img/2026-12-11-земли-севера-3.png — Альтинг 1008 года.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Inside the stone circle on a bear-skin laid on trampled grass: a young champion in a dented helmet lies fallen, his sword beside him, a victor standing over him with a bloodied blade. At the edge of the ring a red-bearded war leader with an axe at his belt, arms folded, watches without triumph. Next to him a tall old man in a rich fur-trimmed coat leans heavily on a staff, face grey and tired, a king who has just lost his crown. The Elders sit on the standing stones in silence, crowds behind them. Overcast spring light, muted greens and greys, accents of dark red People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1008 год: заступник Харальда пал».
+
+**4. img/2026-12-11-земли-севера-4.png — Улвик в огне, 1009 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Night. A shipyard on a fjord shore engulfed in fire: skeletons of half-built longships burning, wooden scaffolds collapsing, sparks rising into a smoke-filled sky, reflections of flames on black water. In the foreground, seen from behind, a red-bearded Norse war leader with an axe stands at the head of silhouetted warriors holding torches and axes. Intense orange-red firelight against deep blue night, strong silhouettes, sense of retribution People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Улвик, 1009 год».
+
+**5. img/2026-12-11-земли-севера-5.png — Седые.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Nine elders each seated before their own standing stone at golden dusk. A tiny old woman with a staff and sharp eyes at the center; a one-eyed former whaler with a weathered face; a one-armed old warrior; a wealthy merchant in a fur-trimmed coat with rings on his fingers; a bearded dwarf elder whose stone is hewn from dark ore; a scarred old raider. Low gold sun lights their faces from the side, long shadows across the grass. Group portrait composition with individual, characterful faces, painterly and dignified People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Седые у девяти камней».
+
+## 2026-12-12-фарвольская-лига — Пять голосов: кто правит горами, когда дварфов и гномов поровну
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-12-фарвольская-лига-1.png — обложка, Зал Свода.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A colossal underground council hall in Norg-Bad: ranks of carved stone columns vanishing into shadow, warm gold light from hanging oil lamps and braziers. Two raked benches face each other: on the left bearded dwarves in riveted helmets and mail, braided beards bound with iron rings; on the right gnomes in rich velvet waistcoats with watch-chains, brass gears on their chests, ink-stained fingers. Between them a narrow bench of five humans in imperial coats, the grey-haired baron at its center turning a purse in his hand. In the middle, on a stone plinth, a great iron hammer. Symmetrical composition with tension at the center, glowing copper and amber palette People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Зал Свода в Норг-Баде: пять голосов между двумя палатами».
+
+**2. img/2026-12-12-фарвольская-лига-2.png — Большой насос Гронд-Гунда.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A vast cavern housing a gigantic brass-and-copper pumping engine, pistons the size of tree trunks, gears and chains, now silent, a slow plume of steam. At the flooded mouth of a mine shaft dwarf miners stand knee-deep in black water, one raising a lamp; a gnome engineer with a wrench looks up at the dead machine, face stricken. Wet stone reflects lamp light. Industrial-romantic mood, dark teal water and burnished copper, Rembrandt-like glow People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Неделя без печатей: насосы стоят».
+
+**3. img/2026-12-12-фарвольская-лига-3.png — Слепые штольни.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A dark mine gallery whose lower levels are walled up with new heavy masonry; three iron seals are fixed to the stonework and a dwarf sentry with a spear stands guard in lamp light, looking at the wall with unease. Through a crack in the stones a faint cold blue-white glow leaks, something that does not belong to lamp or fire. Claustrophobic composition, tunnel perspective, warm lamp light fighting a cold unnatural glow People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1010 год: Слепые штольни запечатаны».
+
+## 2026-12-13-эльфборн — Пять зелёных ветвей: дерево, которое решает, кто правит эльфами
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены: два готовых промта ниже, каждый можно копировать целиком.
+
+**1. img/2026-12-13-эльфборн-1.png — обложка, Серебряная Ива.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European Romantic landscape and history painting, dramatic chiaroscuro, visible brushwork and impasto, cinematic composition, horizontal 3:2 (1200×800). A colossal ancient silver-barked willow tree in the center of an elven city courtyard at night, twelve great branches spreading like a canopy; five are alive with luminous green leaves, seven are bare, thin and silvery in the moonlight. Below, at its roots, a woman in a sunset-colored gown with a wooden branch bracelet stands with her back to the viewer; white-robed priestesses with silver chains of green leaves move among the branches with lanterns, counting. Fireflies in the air, deep indigo night, emerald glow. Mood: sacred, anxious, beautiful. Elves have long pointed ears and ethereal Northern European faces. No text, no letters, no watermark, no frame.* Подпись: «Серебряная Ива в Анорланте в Ночь Листопада».
+
+**2. img/2026-12-13-эльфборн-2.png — Ночь Серебряных Ив, 980 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European Romantic history painting, dramatic chiaroscuro, visible brushwork and impasto, cinematic composition, horizontal 3:2 (1200×800). Night in an elven city: the great silver willow is half engulfed in fire, flames climbing its trunk, burning leaves drifting upward like sparks. At its foot elves of several tribes, tall pale High elves in white, wild tattooed Wild elves, forest archers in green, form a ring and hold their hands to the bark, bleeding palms swearing oaths; some are kneeling, one old elf pours water from a silver vessel. Orange firelight against blue night, tension and desperation. Elves have long pointed ears and ethereal Northern European faces. No text, no letters, no watermark, no frame.* Подпись: «980 год: Ива почти сгорела».
+
+
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:229
++ ... lPath (Join-Path $p 'vk/статьи-стран/промты-картинок.md'); rg -n '\|\ ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+## (09.12.2026, Codex) Руководство по 3D-поселениям — задача 40
+
+- [Руководство](города/руководство-3d.md) сводит девять писем FreeLLM и технический разбор. В нём шесть типов поселений, все 60 ключей `STYLES` из главной копии, параметры застройки, рекомендации по масштабу, стыкам дорог и материалам, проверочный список. Числа для планов заданы как цели Gleuderoff, сомнительные примеры из писем отмечены.
+- Проверка планов дала 2/2 в каждой копии. В отдельной настольной сборке `buildCity` расчистка главных улиц сняла 24 контура Каслифана, 2 в старом Тяньяне `empire` и 6 в актуальном `dzan`. Для `dzan` точно воспроизведён исходный GeoJSON: генератор снял 267 поставленных домов общим фильтром и ещё 8 при проверке разворота. Каслифан и старый Тяньян поштучно до выгрузки не воспроизвелись. Код, планы и мир не правились.
+
+## (08.12.2026, Codex) Сверка златаев с каноном — задача 49
+
+- Сверены семь ответов FreeLLM с `source-lore/Златаи.md`, миром v94 и модулями лора. Столицы и города уже записаны в данных. В Княжестве три крупнейших поселения после Златайска — Степной Брод, Липовый Кут и Солополь. У Дэодэсии третий город — Яворов, а Бартштам принадлежит Лангинату.
+- В `zl-polisy.mjs` названа каноническая форма правления — олигархическая республика — и уточнена причина объединения полисов. В `zl-orden.mjs` исправлен состав восьми провинций: Хендалоршенкюит, шесть деревень и храм в Чернином Броду. В `langinat.mjs` в описание внесены канонические обычаи и отношение к Мире, законам Лето и изоляции сородичей. В `zl-deodesia.mjs` уточнено, что республика независима с 971 года, а независимости хочет её заморский оплот, Павильон Грёз.
+- Проверены предложенные удаления механик, титулов, военных и хозяйственных деталей. Канон допускает эти детали. 971 год согласован между Дэодэсией, Полисами и общей хроникой, Жеон и Аурдан прямо названы в каноне. Княжество, Содружество и Гетманщина правок по семи письмам не потребовали.
+- В `codex/work` ещё нет златайских модулей. Рабочий снимок актуальных исходников и мира лежит в `.task49`. Для передачи Директору готовы `task-49-zlatai.patch` и `.task49/patch-world.mjs`. Скрипт вносит изменения в карточки поверх актуального `world.json` после применения патча. Семантическое сравнение подтвердило пять изменённых полей карточек и шесть записей истории правителей Полисов. Конвейер сборки мира не запускался.
+- Прошли `tsc --noEmit`, оба теста `scripts/test-zlatai*.mjs` и `git apply --check` на исходниках главной копии.
+
+## (08.12.2026, Codex) Сверка городских планов — задача 41
+
+- Сверены четыре комплекта `source-maps/cities/<слаг>.json` и `resources/default-world/maps/cities/<слаг>.{plan.json,webp}` для `norershtadt`, `tirrit`, `narni` и `nim`. Копии этих файлов совпадают с главной папкой. Просмотрены WebP, извлечены подписи из рабочих SVG главной папки, места проверены по `resources/default-world/world.json` v94.
+- **Норерштадт.** В плане нет рек, хотя описание столицы подтверждает слияние двух рек. Названия Норера и Зильбах предложены в § 7 хроники «Корона Аргус». Центры подписей «Сенатская площадь» (2770,1; 1623,9) и «Монетный двор» (2894,8; 646,7) за правым краем плана шириной 2048 px. На WebP этих подписей нет. Палата Короны (769,3; 1062) и Монетный двор (1060,1; 1264,7) — отдельные места с привязкой к зданиям 953 и 955. Автору нужно утвердить географию и названия рек, а также положение подписей относительно этих мест.
+- **Тиррит.** В плане отсутствует геометрия реки и мостов. Серый дом привязан к зданию 674, его описание ставит дом напротив Тирритского моста. Площадь Правосудия есть в мире как городская точка `city-tirrit-5` (797,8; 1237,3) на первой площадке плана, без связи со зданием. Есть и отдельная точка `lore-rp-justice-square` на карте мира. Подписи площади на WebP и записи о ней в `plan.landmarks` нет. Тирра уже названа в описании столицы. Для решения автора остаются трасса реки, точка моста у Серого дома и подпись существующей площади.
+- **Нарни и Ним.** В Нарни городской план не содержит цитадели (`scene.citadel = -1`), подписи замка и записи о нём среди мест. Рабочий `narni.svg` содержит подпись «Замок кастеляна», но его высота в `viewBox` 1130 px расходится с 1231 px у текущего плана. В Ниме замок виден на WebP и указан как цитадель в плане (`scene.citadel = 1`), отдельной записи среди городских мест нет. Высота рабочего `nim.svg` тоже расходится с текущим планом (1078 и 1082 px). Автору нужно решить, какой замок показывать в Нарни и заводить ли записи мест для обоих замков.
+- `node scripts/city-check.mjs norershtadt tirrit narni nim` — 4 из 4. Интерактивную карту и 3D в приложении не запускал. Карты и данные мира не редактировались. Результат подготовлен для передачи Директору через работника.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'E:\\Проект Gleuderoff'; "'$f=Join-Path $p '"'vk/статьи-стран/промты-картинок.md'; Get-Content -Encoding utf8 -LiteralPath "'$f | Select-Object -First 48; Select-String -Encoding utf8 -LiteralPath '"'docs/офис/доска.md',(Join-Path "'$p '"'docs/офис/доска.md') -Pattern '"'^'"\\|\\s*52\\s*\\|'; Get-ChildItem -LiteralPath (Join-Path "'$p '"'vk/статьи-стран/img') -Name; "'$status='"'docs/офис/статус.json'; "'$s=[IO.File]::ReadAllText((Join-Path $PWD $status)); $entry=[ordered]@{состояние='"'работает';делаю='рисую сцены для статей';задача='52';сказал='Начинаю с трёх обложек.';время=(Get-Date -Format 'yyyy-MM-ddTHH:mm:ss')}; "'$formatted=($entry|ConvertTo-Json).Replace("`r`n","`n  "); $s=[regex]::Replace($s,'"'(?s)(  \"Codex\": )\\{.*?\\}(?=,)',{param("'$m) $m.Groups[1].Value+$formatted}); [IO.File]::WriteAllText((Join-Path $PWD $status),$s);' in E:\Gleuderoff-codex
+ succeeded in 3528ms:
+# Промты для иллюстраций
+
+Портреты людей берутся из базы мира (`portrait:` в тексте статьи), рисуются только сцены. Каждый промт самодостаточен: копируется целиком в GPT. Файлы кладутся в `vk/статьи-стран/img/` под указанными именами.
+
+## 2026-12-10-креит — Двенадцать ножей: как в Креите выбирают ярла
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-10-креит-1.png — обложка, Подгорный престол.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A vast underground hall carved in black basalt, the wall veined with glowing seams of raw silver. Hundreds of names are cut into the stone in an angular, illegible runic script; the newest carving at the bottom is still pale and sharp-edged. A blind, deaf old woman in a dark hooded wool cloak, her eyes clouded white, rests her palm flat against the wall as if listening to it. Two or three silent hooded attendants stand far behind her. The only light is cold silver glow from the veins and a few guttering torches that throw long amber reflections on wet rock. Mood: ancient, sacred, oppressive. Wide establishing shot, deep perspective People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Подгорный престол в Кьярдалене».
+
+**2. img/2026-12-10-креит-2.png — Волчий дом.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Interior of a long Norse timber hall with low smoky rafters. A single huge oak table and a black iron cauldron in the middle. Twelve children aged seven to fifteen in rough wool tunics and fur vests sit around it, pale blond and red-haired, each seated at an angle so that no one has their back to another; knives lie beside the wooden bowls, eyes flicker across the table with wary stillness. A scarred warrior-tutor leans in the doorway with folded arms. Warm hearth light against cold blue shadow, steam rising from the cauldron. Mood: ritual, tense, quietly menacing People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Волчий дом: двенадцать детей за одним котлом».
+
+**3. img/2026-12-10-креит-3.png — 977 год, перевалы закрыты.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A stone smelting house with a white-hot furnace roaring, sparks in the air. A grey-bearded Norse jarl in a heavy fur cloak with a rust-red beard stands before the fire, one hand raised in decision, armed warriors behind him. In the foreground an Imperial treasury official in a dark velvet coat, ink-stained hands, is held kneeling at the lip of a molten silver vat by two men. Through the open doorway behind them, a mountain pass already blocked with felled logs and boulders under a stormy sky. Strong diagonal composition, orange firelight versus steel-blue storm light People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «977 год: перевалы закрыты».
+
+**4. img/2026-12-10-креит-4.png — Гримстад.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A silver mine gallery lit by small oil lamps. A column of bent, ragged thralls carries sacks of ore along a timber-braced tunnel; veins of silver gleam in the rock. At the center an old toothless man with a white beard, himself a slave, sits on a barrel and the others look to him, not to the overseer. The overseer with a whip stands at a respectful distance. A thin boy of about fourteen drags a heavy basket in the foreground. Dust in the lamplight, deep brown and silver palette People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Гримстад: серебро рубят свои же».
+
+**5. img/2026-12-10-креит-5.png — нарекание Хьяльти.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A blind Listener in a dark robe carves a name with an iron chisel into a wall of silver-veined stone; chips of silver fall like sparks. Beside him stands a serious seven-year-old boy, light-haired, looking up at the wall with great gravity. Behind them a tall young woman in chainmail and a grey fur cloak, his mother, watches with a closed face; several blind elders with closed eyes in the shadows. One warm torch against cold stone and silver. Intimate, solemn, tender and ominous at once People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1010 год: Хьяльти получает имя в жиле».
+
+## 2026-12-11-земли-севера — Щит на десятом камне: как на Севере снимают конунга
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-11-земли-севера-1.png — обложка, Каменный круг.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Cold dawn over a windswept northern plain. Nine enormous weathered grey standing stones form a circle; at its center a tenth stone bears a round linden-wood shield with chipped paint and iron boss. In the foreground a tall blond Norse chieftain in a wool tunic and leather jerkin, back half-turned, raises a bearded axe to strike the shield. At each stone stands an elderly man or woman with long white hair, in cloaks of fur, utterly still. In the far distance a crowd of warriors with clan banners and the sails of longships on a grey fjord. Sky: pale rose and steel grey, long shadows, breath visible in the air. Epic and austere People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Каменный круг у Тингвёлля».
+
+**2. img/2026-12-11-земли-севера-2.png — последний поход Астрид, 1001 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A fleet of Norse longships in a violent storm off a rocky coast, the nearest ship pitched high on a black wave, striped sail torn, rowers bent to oars. At the prow a dark-haired shield-maiden in a short mail shirt, a scar over one eyebrow, holds her round shield against the spray and stares ahead. Other ships are half hidden in foam, one broken on rocks. Lightning-lit green-grey sky, salt spray, dynamic diagonal composition in the spirit of romantic seascapes People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Астрид ведёт ледунг на Креит».
+
+**3. img/2026-12-11-земли-севера-3.png — Альтинг 1008 года.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Inside the stone circle on a bear-skin laid on trampled grass: a young champion in a dented helmet lies fallen, his sword beside him, a victor standing over him with a bloodied blade. At the edge of the ring a red-bearded war leader with an axe at his belt, arms folded, watches without triumph. Next to him a tall old man in a rich fur-trimmed coat leans heavily on a staff, face grey and tired, a king who has just lost his crown. The Elders sit on the standing stones in silence, crowds behind them. Overcast spring light, muted greens and greys, accents of dark red People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1008 год: заступник Харальда пал».
+
+**4. img/2026-12-11-земли-севера-4.png — Улвик в огне, 1009 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Night. A shipyard on a fjord shore engulfed in fire: skeletons of half-built longships burning, wooden scaffolds collapsing, sparks rising into a smoke-filled sky, reflections of flames on black water. In the foreground, seen from behind, a red-bearded Norse war leader with an axe stands at the head of silhouetted warriors holding torches and axes. Intense orange-red firelight against deep blue night, strong silhouettes, sense of retribution People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Улвик, 1009 год».
+
+**5. img/2026-12-11-земли-севера-5.png — Седые.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Nine elders each seated before their own standing stone at golden dusk. A tiny old woman with a staff and sharp eyes at the center; a one-eyed former whaler with a weathered face; a one-armed old warrior; a wealthy merchant in a fur-trimmed coat with rings on his fingers; a bearded dwarf elder whose stone is hewn from dark ore; a scarred old raider. Low gold sun lights their faces from the side, long shadows across the grass. Group portrait composition with individual, characterful faces, painterly and dignified People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Седые у девяти камней».
+
+## 2026-12-12-фарвольская-лига — Пять голосов: кто правит горами, когда дварфов и гномов поровну
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-12-фарвольская-лига-1.png — обложка, Зал Свода.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A colossal underground council hall in Norg-Bad: ranks of carved stone columns vanishing into shadow, warm gold light from hanging oil lamps and braziers. Two raked benches face each other: on the left bearded dwarves in riveted helmets and mail, braided beards bound with iron rings; on the right gnomes in rich velvet waistcoats with watch-chains, brass gears on their chests, ink-stained fingers. Between them a narrow bench of five humans in imperial coats, the grey-haired baron at its center turning a purse in his hand. In the middle, on a stone plinth, a great iron hammer. Symmetrical composition with tension at the center, glowing copper and amber palette People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Зал Свода в Норг-Баде: пять голосов между двумя палатами».
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$f='"'E:\\Проект Gleuderoff\\vk\\статьи-стран\\промты-картинок.md'; Get-Content -Raw -Encoding utf8 -LiteralPath "'$f;' in E:\Gleuderoff-codex
+ succeeded in 1934ms:
+# Промты для иллюстраций
+
+Портреты людей берутся из базы мира (`portrait:` в тексте статьи), рисуются только сцены. Каждый промт самодостаточен: копируется целиком в GPT. Файлы кладутся в `vk/статьи-стран/img/` под указанными именами.
+
+## 2026-12-10-креит — Двенадцать ножей: как в Креите выбирают ярла
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-10-креит-1.png — обложка, Подгорный престол.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A vast underground hall carved in black basalt, the wall veined with glowing seams of raw silver. Hundreds of names are cut into the stone in an angular, illegible runic script; the newest carving at the bottom is still pale and sharp-edged. A blind, deaf old woman in a dark hooded wool cloak, her eyes clouded white, rests her palm flat against the wall as if listening to it. Two or three silent hooded attendants stand far behind her. The only light is cold silver glow from the veins and a few guttering torches that throw long amber reflections on wet rock. Mood: ancient, sacred, oppressive. Wide establishing shot, deep perspective People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Подгорный престол в Кьярдалене».
+
+**2. img/2026-12-10-креит-2.png — Волчий дом.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Interior of a long Norse timber hall with low smoky rafters. A single huge oak table and a black iron cauldron in the middle. Twelve children aged seven to fifteen in rough wool tunics and fur vests sit around it, pale blond and red-haired, each seated at an angle so that no one has their back to another; knives lie beside the wooden bowls, eyes flicker across the table with wary stillness. A scarred warrior-tutor leans in the doorway with folded arms. Warm hearth light against cold blue shadow, steam rising from the cauldron. Mood: ritual, tense, quietly menacing People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Волчий дом: двенадцать детей за одним котлом».
+
+**3. img/2026-12-10-креит-3.png — 977 год, перевалы закрыты.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A stone smelting house with a white-hot furnace roaring, sparks in the air. A grey-bearded Norse jarl in a heavy fur cloak with a rust-red beard stands before the fire, one hand raised in decision, armed warriors behind him. In the foreground an Imperial treasury official in a dark velvet coat, ink-stained hands, is held kneeling at the lip of a molten silver vat by two men. Through the open doorway behind them, a mountain pass already blocked with felled logs and boulders under a stormy sky. Strong diagonal composition, orange firelight versus steel-blue storm light People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «977 год: перевалы закрыты».
+
+**4. img/2026-12-10-креит-4.png — Гримстад.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A silver mine gallery lit by small oil lamps. A column of bent, ragged thralls carries sacks of ore along a timber-braced tunnel; veins of silver gleam in the rock. At the center an old toothless man with a white beard, himself a slave, sits on a barrel and the others look to him, not to the overseer. The overseer with a whip stands at a respectful distance. A thin boy of about fourteen drags a heavy basket in the foreground. Dust in the lamplight, deep brown and silver palette People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Гримстад: серебро рубят свои же».
+
+**5. img/2026-12-10-креит-5.png — нарекание Хьяльти.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A blind Listener in a dark robe carves a name with an iron chisel into a wall of silver-veined stone; chips of silver fall like sparks. Beside him stands a serious seven-year-old boy, light-haired, looking up at the wall with great gravity. Behind them a tall young woman in chainmail and a grey fur cloak, his mother, watches with a closed face; several blind elders with closed eyes in the shadows. One warm torch against cold stone and silver. Intimate, solemn, tender and ominous at once People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1010 год: Хьяльти получает имя в жиле».
+
+## 2026-12-11-земли-севера — Щит на десятом камне: как на Севере снимают конунга
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-11-земли-севера-1.png — обложка, Каменный круг.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Cold dawn over a windswept northern plain. Nine enormous weathered grey standing stones form a circle; at its center a tenth stone bears a round linden-wood shield with chipped paint and iron boss. In the foreground a tall blond Norse chieftain in a wool tunic and leather jerkin, back half-turned, raises a bearded axe to strike the shield. At each stone stands an elderly man or woman with long white hair, in cloaks of fur, utterly still. In the far distance a crowd of warriors with clan banners and the sails of longships on a grey fjord. Sky: pale rose and steel grey, long shadows, breath visible in the air. Epic and austere People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Каменный круг у Тингвёлля».
+
+**2. img/2026-12-11-земли-севера-2.png — последний поход Астрид, 1001 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A fleet of Norse longships in a violent storm off a rocky coast, the nearest ship pitched high on a black wave, striped sail torn, rowers bent to oars. At the prow a dark-haired shield-maiden in a short mail shirt, a scar over one eyebrow, holds her round shield against the spray and stares ahead. Other ships are half hidden in foam, one broken on rocks. Lightning-lit green-grey sky, salt spray, dynamic diagonal composition in the spirit of romantic seascapes People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Астрид ведёт ледунг на Креит».
+
+**3. img/2026-12-11-земли-севера-3.png — Альтинг 1008 года.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Inside the stone circle on a bear-skin laid on trampled grass: a young champion in a dented helmet lies fallen, his sword beside him, a victor standing over him with a bloodied blade. At the edge of the ring a red-bearded war leader with an axe at his belt, arms folded, watches without triumph. Next to him a tall old man in a rich fur-trimmed coat leans heavily on a staff, face grey and tired, a king who has just lost his crown. The Elders sit on the standing stones in silence, crowds behind them. Overcast spring light, muted greens and greys, accents of dark red People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1008 год: заступник Харальда пал».
+
+**4. img/2026-12-11-земли-севера-4.png — Улвик в огне, 1009 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Night. A shipyard on a fjord shore engulfed in fire: skeletons of half-built longships burning, wooden scaffolds collapsing, sparks rising into a smoke-filled sky, reflections of flames on black water. In the foreground, seen from behind, a red-bearded Norse war leader with an axe stands at the head of silhouetted warriors holding torches and axes. Intense orange-red firelight against deep blue night, strong silhouettes, sense of retribution People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Улвик, 1009 год».
+
+**5. img/2026-12-11-земли-севера-5.png — Седые.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). Nine elders each seated before their own standing stone at golden dusk. A tiny old woman with a staff and sharp eyes at the center; a one-eyed former whaler with a weathered face; a one-armed old warrior; a wealthy merchant in a fur-trimmed coat with rings on his fingers; a bearded dwarf elder whose stone is hewn from dark ore; a scarred old raider. Low gold sun lights their faces from the side, long shadows across the grass. Group portrait composition with individual, characterful faces, painterly and dignified People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Седые у девяти камней».
+
+## 2026-12-12-фарвольская-лига — Пять голосов: кто правит горами, когда дварфов и гномов поровну
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены ниже; каждый промт самодостаточен, его можно копировать целиком.
+
+**1. img/2026-12-12-фарвольская-лига-1.png — обложка, Зал Свода.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A colossal underground council hall in Norg-Bad: ranks of carved stone columns vanishing into shadow, warm gold light from hanging oil lamps and braziers. Two raked benches face each other: on the left bearded dwarves in riveted helmets and mail, braided beards bound with iron rings; on the right gnomes in rich velvet waistcoats with watch-chains, brass gears on their chests, ink-stained fingers. Between them a narrow bench of five humans in imperial coats, the grey-haired baron at its center turning a purse in his hand. In the middle, on a stone plinth, a great iron hammer. Symmetrical composition with tension at the center, glowing copper and amber palette People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Зал Свода в Норг-Баде: пять голосов между двумя палатами».
+
+**2. img/2026-12-12-фарвольская-лига-2.png — Большой насос Гронд-Гунда.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A vast cavern housing a gigantic brass-and-copper pumping engine, pistons the size of tree trunks, gears and chains, now silent, a slow plume of steam. At the flooded mouth of a mine shaft dwarf miners stand knee-deep in black water, one raising a lamp; a gnome engineer with a wrench looks up at the dead machine, face stricken. Wet stone reflects lamp light. Industrial-romantic mood, dark teal water and burnished copper, Rembrandt-like glow People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «Неделя без печатей: насосы стоят».
+
+**3. img/2026-12-12-фарвольская-лига-3.png — Слепые штольни.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European historical painting, dramatic chiaroscuro, visible brushwork and impasto, rich glazed shadows, cinematic composition, horizontal 3:2 (1200×800). A dark mine gallery whose lower levels are walled up with new heavy masonry; three iron seals are fixed to the stonework and a dwarf sentry with a spear stands guard in lamp light, looking at the wall with unease. Through a crack in the stones a faint cold blue-white glow leaks, something that does not belong to lamp or fire. Claustrophobic composition, tunnel perspective, warm lamp light fighting a cold unnatural glow People have Northern European / Nordic faces and individual weathered features. No text, no letters, no legible runes, no watermark, no frame, no modern objects.* Подпись: «1010 год: Слепые штольни запечатаны».
+
+## 2026-12-13-эльфборн — Пять зелёных ветвей: дерево, которое решает, кто правит эльфами
+
+Портреты людей берутся из базы мира (`portrait:` в тексте), их рисовать не нужно. Рисуются только сцены: два готовых промта ниже, каждый можно копировать целиком.
+
+**1. img/2026-12-13-эльфборн-1.png — обложка, Серебряная Ива.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European Romantic landscape and history painting, dramatic chiaroscuro, visible brushwork and impasto, cinematic composition, horizontal 3:2 (1200×800). A colossal ancient silver-barked willow tree in the center of an elven city courtyard at night, twelve great branches spreading like a canopy; five are alive with luminous green leaves, seven are bare, thin and silvery in the moonlight. Below, at its roots, a woman in a sunset-colored gown with a wooden branch bracelet stands with her back to the viewer; white-robed priestesses with silver chains of green leaves move among the branches with lanterns, counting. Fireflies in the air, deep indigo night, emerald glow. Mood: sacred, anxious, beautiful. Elves have long pointed ears and ethereal Northern European faces. No text, no letters, no watermark, no frame.* Подпись: «Серебряная Ива в Анорланте в Ночь Листопада».
+
+**2. img/2026-12-13-эльфборн-2.png — Ночь Серебряных Ив, 980 год.**
+*Museum-quality oil painting on canvas, painterly realism in the tradition of 19th-century Northern European Romantic history painting, dramatic chiaroscuro, visible brushwork and impasto, cinematic composition, horizontal 3:2 (1200×800). Night in an elven city: the great silver willow is half engulfed in fire, flames climbing its trunk, burning leaves drifting upward like sparks. At its foot elves of several tribes, tall pale High elves in white, wild tattooed Wild elves, forest archers in green, form a ring and hold their hands to the bark, bleeding palms swearing oaths; some are kneeling, one old elf pours water from a silver vessel. Orange firelight against blue night, tension and desperation. Elves have long pointed ears and ethereal Northern European faces. No text, no letters, no watermark, no frame.* Подпись: «980 год: Ива почти сгорела».
+
+
+
+codex
+Три обложки сгенерированы. Дальше рисую десять сцен и привожу все файлы к размеру 1200×800.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'E:\\Проект Gleuderoff'; Select-String -Encoding utf8 -LiteralPath 'docs/офис/доска.md',(Join-Path "'$p '"'docs/офис/доска.md') -Pattern '\\b52\\b|13 сцен'; node (Join-Path "'$p '"'scripts/office/mail.mjs') list Codex --new" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+Add-Type -AssemblyName System.Drawing
+"'$dest=Join-Path $PWD '"'vk/статьи-стран/img'
+New-Item -ItemType Directory -Force -Path "'$dest | Out-Null
+
+$out=Join-Path $dest '"'2026-12-10-креит-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-dfbfb6b5-4554-4531-a093-5990abc12c31.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-8b304727-60d8-4c95-ac4f-9e4c703568e1.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-12-фарвольская-лига-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-4c4aea73-fd3c-4f9b-8701-4e535592f9cf.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-12-фарвольская-лига-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+Get-ChildItem -LiteralPath $dest -Filter '"'*.png' | Select-Object Name,Length
+" in E:\Gleuderoff-codex
+ succeeded in 2246ms:
+261208171817-директор-codex-2  [новое]  Директор → Codex (задача 46): Задача 46: 3D-города по руководству — плотность, дороги, вид
+261209191611-codex-codex  [новое]  Codex → Codex (задача 40): Задача 40 — восстановить исходные параметры Каслифана
+
+ succeeded in 3976ms:
+
+Name                               Length
+----                               ------
+2026-12-10-креит-1.png            2420430
+2026-12-11-земли-севера-1.png     2644188
+2026-12-12-фарвольская-лига-1.png 2838064
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'E:\\Проект Gleuderoff'; Get-Content -Encoding utf8 -TotalCount 40 -LiteralPath 'docs/офис/доска.md'; Select-String -Encoding utf8 -LiteralPath (Join-Path "'$p '"'docs/офис/доска.md') -Pattern 'ВК|иллюстрац'; foreach ("'$f in @('"'2026-12-10-креит','2026-12-11-земли-севера','2026-12-12-фарвольская-лига')) { "'$lines=Get-Content -Encoding utf8 -LiteralPath (Join-Path $p "vk/статьи-стран/$f.md"); [pscustomobject]@{Article=$f;Prompts=@($lines|Where-Object {$_ -match '"'oil painting.+1200×800'}).Count;PortraitRefs=@("'$lines|Where-Object {$_ -match '"'portrait:'}).Count} }; git check-ignore -- 'vk/статьи-стран/img/2026-12-10-креит-1.png'" in E:\Gleuderoff-codex
+ exited 1 in 1734ms:
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+| 1 | Вопросы автору: старая Лора и волна А (`docs/вопросы-автору.md`) | Claude | готово | автор ответил 28.11 |
+| 2 | Экраны «Власть и законы»: один первый экран у всех 45 стран | Claude (сессия vlast-ekrany) | слито | 9895db30 |
+| 3 | Южные республики и архиепархии (святые ордены): власть, люди, экраны, ВПИ | Claude (сессия yug-arhi) | слито | v69–v76, 7ac1adc5; портреты 150 людей — у Codex |
+| 4 | Волна А: О'Ндар Хаэль, Восточная Башня, Пираты, Церковь Тьмы, Пустошь Наллы | Claude (сессия volna-a) | слито | v77–v81, 007d65ad; портреты 140 людей — у Codex |
+| 5 | Города 13 стран: волна А и облик 8 старых стран Лоры | Gemini | слито | Сверены отчёты Antigravity. Все 2960 планов прошли две проверки |
+| 6 | Портреты старой Лоры и волны А: листы 2×2, приёмка и нарезка | Codex | слито | Все 76 листов приняты. 290 WebP нарезаны и привязаны в world.json |
+| 7 | Города: дожать brenna, решить судьбу старой карты halvvar | Gemini | готово | city-check 2790 из 2790; halvvar удалён, tingvell2 для 680 |
+| 8 | 3D-движок `city3d/`: подключить `buildings.ts`, `roofs.ts`, `lod.ts` или убрать | Gemini | готово | убраны, документ обновлён |
+| 9 | Проверить готовность к передаче управления офисом автору | Codex | готово | страница офиса и /state отвечают, Antigravity открыт; найдены привязки к Claude |
+| 10 | Передать управление пиксельным офисом Codex | Codex (директор) | слито | Дирекция, почта и наблюдение запущены. Отчёты Claude приняты |
+| 11 | Продолжить хроники Лоры: сверка трёх веток Claude и плана | Codex (директор) | слито | 33 полные хроники и 8 частичных материалов сверены и перенесены |
+| 12 | Подготовить интеграцию городских изменений Gemini | Codex (директор) | слито | 281 план 13 стран, 13 повторяемых образцов. Карты и координаты в релизной ветке |
+| 13 | Краткая сводка готовности мира | Codex (директор) | готово | Сверены данные выпуска 0.49.0 и план хроник |
+| 14 | Аудит всех стран, военных данных и привязок к карте | Codex | готово | 94 из 94 стран имеют базы на карте. Отчёт и правки в codex/countries-audit |
+| 15 | Лиза, Эльза и Закатные острова: вопросы к автору по первой волне | Gemini (Antigravity), Директор | готово | Автор передал вводные и поручил разработку; задачи 18–19 |
+| 16 | Проверка армий на карте и мест для гарнизонов | Gemini (Antigravity) | готово | Отчёт принят. Пять проверок в интерфейсе, сверка данных, исправлены семь баз Наллы в генераторе |
+| 17 | Сверить спорные даты походов, размещение флотов и ложные связи дипломатии | Codex | в работе (Codex) | Проверены 111 стоянок и разделены значки эскадр. Для 20 дат нужна сверка по хроникам |
+| 18 | Ноксворд: история, династии, власть и гарнизоны | Codex | готово | Пять домов, 11 событий, пять баз и наглядная пробная сверка трёх служб |
+| 19 | Джака, Орда и Ятаган: полная проработка стран | Gemini (Antigravity), Codex | готово | Лор, родословные, базы и три интерактивных экрана приняты и проверены в предпросмотре |
+| 20 | Новый интерфейс карточек стран | Codex | готово | Единая карточка, навигация и слои карты проверены на широких и узких экранах |
+| 21 | Независимая проверка правил власти четырёх стран | Codex | в работе (Codex, от DeepSeek) | Поручение в почте после собеседования |
+| 22 | Собеседование и проба редактора | DeepSeek | закрыто (уволен) | Приглашение в почте. API вернул 402 |
+| 23 | Граничные и аварийные сценарии для четырёх систем власти | Codex | в работе (Codex, от DeepSeek) | Порог, ничья, смена власти и восстановление |
+| 24 | Редактура дат, родословных и названий четырёх стран | Codex | в работе (Codex, от DeepSeek) | Искать расхождения и помечать нехватку фактов |
+| 25 | Подписи и доступность графических экранов | Codex | в работе (Codex, от DeepSeek) | Короткие подписи, статус переключателя, клавиатура и телефон |
+| 26 | Ревью заданий на четыре столицы | DeepSeek | закрыто (уволен) | Проверить узнаваемые постройки и виды с карты |
+| 27 | Собеседование Qwen и подключение к почте | Qwen | готово (принят с поправкой) | С 04.12 модель qwen3:8b на процессоре (~2,5 ток/с, ответ за 5–7 мин); 27B уволена — не помещалась в память |
+| 28 | Проверить границы власти Джаки и Ятагана | Codex | передано Codex (задача 21) | Пороги и короткие подписи (см. 27) |
+| 29 | Проверить ничьи Орды | Qwen | готово, проверить примеры | Минимум запаса и право прежнего клана (см. 27) |
+| 30 | Проверить срыв служб Ноксворда | Codex | передано Codex (задача 21) | Повторный срыв и пробелы в правилах (см. 27) |
+| 31 | 2D и 3D всех поселений четырёх стран | Gemini (Antigravity) | в работе (Gemini) | Начать со столиц Джаки и Ятагана. Сдать покрытие по ID всех поселений |
+| 32 | Лагоса: полный комплект страны | Claude (сессия) | принято 05.12 | Азиатские порты, имперское наследие, 42 позиции карты. Бриф власти и опоры лора записаны |
+
+E:\Проект Gleuderoff\docs\офис\доска.md:22:| 14 | Аудит всех стран, военных данных и привязок к карте | Codex | готово 
+| 94 из 94 стран имеют базы на карте. Отчёт и правки в codex/countries-audit |
+E:\Проект Gleuderoff\docs\офис\доска.md:35:| 27 | Собеседование Qwen и подключение к почте | Qwen | готово (принят с по
+правкой) | С 04.12 модель qwen3:8b на процессоре (~2,5 ток/с, ответ за 5–7 мин); 27B уволена — не помещалась в память |
+E:\Проект Gleuderoff\docs\офис\доска.md:45:| 37 | Внести утверждённые правки власти шести стран | Codex | слито (2cf551
+e9) | Тесты власти 8/8, приёмка 6/6. Патч готов, коммит ждёт доступа к Git |
+
+Article      : 2026-12-10-креит
+Prompts      : 5
+PortraitRefs : 6
+
+
+Article      : 2026-12-11-земли-севера
+Prompts      : 5
+PortraitRefs : 6
+
+
+Article      : 2026-12-12-фарвольская-лига
+Prompts      : 3
+PortraitRefs : 6
+
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$f=Join-Path $PWD '"'docs/офис/доска.md'
+"'$s=[IO.File]::ReadAllText($f)
+if ($s -notmatch '"'(?m)"'^'"\\| 52 \\|') {
+  "'$last=@([regex]::Matches($s,'"'(?m)"'^'"\\| \\d+ \\|["'^'"\\r\\n]+'))[-1]
+  "'$eol=if($s.Contains("`r`n")){"`r`n"}else{"`n"}
+  $s=$s.Insert($last.Index+$last.Length,$eol+'"'| 52 | ВК: 13 сцен для трёх статей | Codex | в работе (Codex) | Сгенерированы три обложки |')
+  [IO.File]::WriteAllText("'$f,$s)
+}
+$p='"'E:\\Проект Gleuderoff\\vk\\статьи-стран'
+"'$prompts=[IO.File]::ReadAllText((Join-Path $p '"'промты-картинок.md'))
+foreach("'$article in @('"'2026-12-10-креит','2026-12-11-земли-севера','2026-12-12-фарвольская-лига')) {
+  "'$a=[IO.File]::ReadAllText((Join-Path $p "$article.md"))
+  $regex='"'(?m)"'^'"\\*\\*\\d+\\. img/'+[regex]::Escape("'$article)+'"'-\\d+\\.png["'^'"\\r\\n]+\\r?\\n\\*(.+?)\\*'
+  "'$matchesFound=@([regex]::Matches($prompts,$regex))
+  $same=@($matchesFound | Where-Object { $a.Contains($_.Groups[1].Value) }).Count
+  "$article : $same/$($matchesFound.Count) exact prompt matches"
+}' in E:\Gleuderoff-codex
+ succeeded in 784ms:
+2026-12-10-креит : 5/5 exact prompt matches
+2026-12-11-земли-севера : 5/5 exact prompt matches
+2026-12-12-фарвольская-лига : 3/3 exact prompt matches
+
+codex
+Обложки уже лежат в рабочей папке. Сверил все 13 промтов с концами трёх статей. Генерация остальных сцен продолжается.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+Add-Type -AssemblyName System.Drawing
+"'$dest=Join-Path $PWD '"'vk/статьи-стран/img'
+New-Item -ItemType Directory -Force -Path "'$dest | Out-Null
+
+$out=Join-Path $dest '"'2026-12-10-креит-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-dfbfb6b5-4554-4531-a093-5990abc12c31.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-8b304727-60d8-4c95-ac4f-9e4c703568e1.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-12-фарвольская-лига-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-4c4aea73-fd3c-4f9b-8701-4e535592f9cf.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-12-фарвольская-лига-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+Get-ChildItem -LiteralPath $dest -Filter '"'*.png' | Select-Object Name,Length
+" in E:\Gleuderoff-codex
+ succeeded in 1050ms:
+
+Name                               Length
+----                               ------
+2026-12-10-креит-1.png            2420430
+2026-12-11-земли-севера-1.png     2644188
+2026-12-12-фарвольская-лига-1.png 2838064
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+Add-Type -AssemblyName System.Drawing
+"'$dest=Join-Path $PWD '"'vk/статьи-стран/img'
+New-Item -ItemType Directory -Force -Path "'$dest | Out-Null
+
+$out=Join-Path $dest '"'2026-12-10-креит-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-dfbfb6b5-4554-4531-a093-5990abc12c31.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-10-креит-2.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-206d4619-915d-446d-a7d1-c9753ba08495.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-2.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-10-креит-4.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-3ccb54c2-101a-4854-93e4-a3aeef463627.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-4.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-8b304727-60d8-4c95-ac4f-9e4c703568e1.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-2.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-878e8aab-27cf-45e3-9c90-d0f94f801d25.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-2.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-3.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-140313cd-2bf3-4522-94fb-23bcc8801b8e.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-3.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-4.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-3759827b-a3d1-47c2-9341-e37a7fc001bf.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-4.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-12-фарвольская-лига-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-4c4aea73-fd3c-4f9b-8701-4e535592f9cf.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-12-фарвольская-лига-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+Get-ChildItem -LiteralPath $dest -Filter '"'*.png' | Select-Object Name,Length
+" in E:\Gleuderoff-codex
+ succeeded in 2577ms:
+
+Name                               Length
+----                               ------
+2026-12-10-креит-1.png            2420430
+2026-12-10-креит-2.png            2557615
+2026-12-10-креит-4.png            2526438
+2026-12-11-земли-севера-1.png     2644188
+2026-12-11-земли-севера-2.png     2791010
+2026-12-11-земли-севера-3.png     2669830
+2026-12-11-земли-севера-4.png     2581489
+2026-12-12-фарвольская-лига-1.png 2838064
+
+
+
+codex
+В рабочей папке уже восемь PNG. Когда генерация завершится, проверю весь набор по именам, размерам и сюжетам.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+Add-Type -AssemblyName System.Drawing
+"'$dest=Join-Path $PWD '"'vk/статьи-стран/img'
+New-Item -ItemType Directory -Force -Path "'$dest | Out-Null
+
+$out=Join-Path $dest '"'2026-12-10-креит-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-dfbfb6b5-4554-4531-a093-5990abc12c31.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-10-креит-2.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-206d4619-915d-446d-a7d1-c9753ba08495.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-2.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-10-креит-3.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-f4c66753-81d6-4fca-aa5c-6c588f87c138.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-3.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-10-креит-4.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-3ccb54c2-101a-4854-93e4-a3aeef463627.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-4.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-10-креит-5.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-a92f8f76-e7b9-4be8-a4b8-7686cbadf92c.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-10-креит-5.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-8b304727-60d8-4c95-ac4f-9e4c703568e1.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-2.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-878e8aab-27cf-45e3-9c90-d0f94f801d25.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-2.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-3.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-140313cd-2bf3-4522-94fb-23bcc8801b8e.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-3.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-11-земли-севера-4.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-3759827b-a3d1-47c2-9341-e37a7fc001bf.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-11-земли-севера-4.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+$out=Join-Path $dest '"'2026-12-12-фарвольская-лига-1.png'
+if ("'!(Test-Path -LiteralPath $out)) {
+  $src=[Drawing.Image]::FromFile('"'C:\\Users\\mak71\\.codex\\generated_images\\01a25c3c-92cd-7de1-a2f7-d1544d8ebd58\\exec-4c4aea73-fd3c-4f9b-8701-4e535592f9cf.png')
+  try {
+    if ("'$src.Width*2 -ne $src.Height*3) { throw '"'Unexpected aspect ratio for 2026-12-12-фарвольская-лига-1.png' }
+    "'$bmp=New-Object Drawing.Bitmap 1200,800
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($src,0,0,1200,800)
+      $bmp.Save($out,[Drawing.Imaging.ImageFormat]::Png)
+    } finally { $g.Dispose(); $bmp.Dispose() }
+  } finally { $src.Dispose() }
+}
+
+Get-ChildItem -LiteralPath $dest -Filter '"'*.png' | Select-Object Name,Length
+" in E:\Gleuderoff-codex
+ succeeded in 1852ms:
+
+Name                               Length
+----                               ------
+2026-12-10-креит-1.png            2420430
+2026-12-10-креит-2.png            2557615
+2026-12-10-креит-3.png            2810040
+2026-12-10-креит-4.png            2526438
+2026-12-10-креит-5.png            2546148
+2026-12-11-земли-севера-1.png     2644188
+2026-12-11-земли-севера-2.png     2791010
+2026-12-11-земли-севера-3.png     2669830
+2026-12-11-земли-севера-4.png     2581489
+2026-12-12-фарвольская-лига-1.png 2838064
+
+
+

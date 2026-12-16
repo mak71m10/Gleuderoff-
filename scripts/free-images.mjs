@@ -29,7 +29,7 @@ const H = { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }
 const w = JSON.parse(fs.readFileSync('resources/default-world/world.json', 'utf8'))
 const file = (e) => DIR + String(e.id).replace(/^lore-/, '') + '.webp'
 const todo = w.entries
-  .filter((e) => (ids.length ? ids.includes(e.id) : kinds.includes(e.kind) && !e.base?.image && !fs.existsSync(file(e))))
+  .filter((e) => (ids.length ? ids.includes(e.id) && !(process.env.SKIP_DONE && fs.existsSync(file(e))) : kinds.includes(e.kind) && !e.base?.image && !fs.existsSync(file(e))))
   .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind))
   .filter((e, i) => i % pn === pi)
   .slice(0, limit)
@@ -80,6 +80,11 @@ function sdRace(e) {
 }
 async function prompt(e) {
   const b = e.base, p = b.props || {}
+  // FAST_PROMPT=1: облик уже описан по-английски в props.look — без чат-модели (экономит 20–30 с на портрет)
+  if (process.env.FAST_PROMPT && e.kind === 'character' && p.look) {
+    const rank = /корол|княз|импер|герцог|граф|маркграф|правит|king|queen|prince/i.test(String(b.title || '')) ? 'noble ruler in rich garments, ' : /монах|аббат|жрец|епископ|клир/i.test(String(b.title || '')) ? 'cleric in plain robes, ' : ''
+    return `${who(e)} ${rank}${String(p.look).slice(0, 400)}. ${STYLE.character} ${NEG}`
+  }
   const facts = [`Name: ${b.name}`, b.title && `Title: ${b.title}`, b.summary && `Summary: ${b.summary}`, Object.entries(p).map(([k, v]) => `${k}: ${v}`).join('; '), (b.tags || []).length && `Country/tags: ${b.tags.join(', ')}`].filter(Boolean).join('\n')
   const t = await chat(`Write one English image prompt (max 70 words, one paragraph, no quotes, no names) for a fantasy world picture of this ${e.kind}. Describe only what is visible: ${e.kind === 'character' ? 'age, gender, hair, face, clothing, pose, one telling detail' : 'shape, materials, colours, setting'}. Data (Russian):\n${facts}\nNever mention writing, signs, letters, labels or banners with words. Reply with the prompt only.`)
   const lead = e.kind === 'character' ? who(e) + ' ' : ''

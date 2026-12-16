@@ -648,7 +648,9 @@ for (const c of selected) {
   const terrain = anc ? await extractTerrainPatch(anc.x, anc.y, worldMap.width) : null
   // свой план вместо генератора Watabou (Хауссер): собирается скриптом из c.custom при каждом запуске
   let generatedPlan
-  if (c.custom) {
+  // RELINK=1: план и картинка уже есть — только вписать в мир, свой план не пересобирать
+  const relink = process.env.RELINK === '1' && existsSync(src) && existsSync(`${OUT}/${c.slug}.webp`)
+  if (c.custom && !relink) {
     if (!anc) { console.log(`${c.name}: нет места на карте — пропущен`); continue }
     const sea = c.custom === 'city-organic.mjs' ? undefined : c.sea ?? (await seaOf(anc.x, anc.y))
     if (c.custom === 'city-organic.mjs') {

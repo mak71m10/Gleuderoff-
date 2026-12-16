@@ -1,0 +1,1885 @@
+Reading prompt from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, E:\Проект Gleuderoff\.git]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a27b31-75fb-73d1-bf06-f3bb45a574e7
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Для сдачи работы или вопроса пиши адресату Директор. По городам пиши Gemini.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или директору, если нужны изменения в мире или лоре. Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Директор, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Директор (задача 57 на доске): №57: city-check all — 11 провалов после слияния
+
+После приёма №57 в main (a637c88f) city-check all: ок 3741 из 3752. Провалы: brasshtadt П6×1;brugard П8(Б6)×2;drogenmau П6×3;gunaholm П8(Б6)×1;hormund П8(Б6)×1;medivolanum П6×2;ostental П6×1;santareya П6×1;singor П6×2;tenian П6×1;toretstso П6×1; Почини до задачи 62 (это быстро), прогони city-check all снова, коммить.
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Сначала прочитаю свежие правила и сверю `codex/work` с принятым изменением. Затем воспроизведу провалы, исправлю их и повторю полную проверку перед коммитом.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content -LiteralPath \""'$main'"\\CLAUDE.md\" -Encoding UTF8 -Raw" in E:\Gleuderoff-codex
+ succeeded in 456ms:
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис Gleuderoff
+Claude (главная сессия) ведёт офис как директор с 08.12.2026; Codex — работник (страны, экраны, техника). Автор задаёт приоритеты и принимает решения по публикации.
+Директор читает почту командой `node scripts/office/mail.mjs list Директор --new`. Роли и правила — `docs/офис/README.md`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content -LiteralPath \""'$main'"\\AGENTS.md\",\""'$main'"\\docs\\офис\\README.md\",\""'$main'"\\docs\\офис\\уроки.md\" -Encoding UTF8 -Raw; Get-Content -LiteralPath docs\\офис\\статус.json -Encoding UTF8 -Raw; git status --short --branch; git log -3 --oneline" in E:\Gleuderoff-codex
+ succeeded in 875ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты ведёшь офис Gleuderoff как директор и работаешь вместе с Gemini (Antigravity). В почте адрес директора — `Директор`. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Директор ведёт доску, распределяет и принимает задачи, проводит собеседования и проверяет ветки. Работник Codex имеет отдельный ящик.
+- Твой технический участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить. Для обычных задач пиши скрипты. Сборку мира веди как отдельную задачу по поручению автора.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Директор читает `node scripts/office/mail.mjs list Директор --new`. Для поручений Gemini используй `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` и, когда ведёшь офис, запись `Директор` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+# Офис Gleuderoff
+
+Директор офиса — Codex. Автор задаёт приоритеты, решает спорные вопросы и разрешает публикацию. Gemini работает в Antigravity. Ветки и отчёты Claude сохранены для передачи работы.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (директор, адрес `Директор`, главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, подготовка слияний, сборок и релизов | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Сессии стран** (работа передана директору) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+| **DeepSeek** | Независимая редактура канона, проверка правил, сценарии тестов и короткие подписи | Ответы в офисной почте по поручениям директора |
+| **Qwen** (`qwen3.8:27b`, Ollama) | Локальная редактура правил власти и проверка сценариев | Ответы в офисной почте по поручениям директора |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирается конвейером в main по отдельному поручению автора.** Для обычных задач помощники пишут и проверяют скрипты. Городские скрипты Gemini могут записывать координаты мест. Такие изменения нужно указать на доске перед слиянием.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main ведёт директор.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у директора и только потом берётся за работу. Директор также принимает решения о завершении работы сессий. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Claude — директор отображается в Дирекции. Работник Codex и разговоры Gemini видны отдельно. DeepSeek работает в отделе «Редактура и проверка».
+- **Директор, Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Директор "тема" "текст" --task 5   # написать другому
+```
+
+- **Директор:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Директор** — в начале работы читает `list Директор --new`. Новые письма на старый адрес `Claude` попадают директору. Старые письма сохраняют исходного адресата.
+- **DeepSeek** — `node scripts/office/deepseek.mjs queue` показывает очередь, `node scripts/office/deepseek.mjs dispatch` разбирает поручения директора. После первого ответа на собеседование директор даёт допуск. Скрипту нужна переменная пользователя `DEEPSEEK_API_KEY`. В API уходит текст отдельного поручения, ответы поступают в почту. При коде 402 письмо возвращается в очередь, а на карточке отображается причина паузы.
+- **Qwen** — `node scripts/office/deepseek.mjs qwen queue` показывает очередь, `node scripts/office/deepseek.mjs qwen dispatch` разбирает поручения по одному. Модель получает текст письма через локальный сервер Ollama и возвращает редакторский ответ в почту. Директор даёт допуск после собеседования и проверяет ответы.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать директору. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Директор** распределяет задачи по странам. Каждая сессия ведёт свою ветку.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Уроки раздаёт `check.mjs --watch --study`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для директора.
+`node scripts/office/check.mjs --watch` проверяет состояние каждые пять минут. Директор разбирает неполадки по отчёту.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Прямоугольник доминанты может не включать выступающие башни. Сверяй их контуры с контурами стен соседей после отсева домов в 3D. У казарм Каслифана три пересечения до 45 см. (Codex)
+
+- Режим `NO_WORLD=1` сохраняет рамку уже привязанной карты. После изменения планировки при регистрации заново отрисовывай WebP с `force` и сверяй пропорции плана, растра и карты. (Codex)
+
+- Генератор добавил кресты на портретах Ордена Пламени → в заданиях исключать крест как знак Дома Света. Белый крест Ошомориды допустим только как местный знак командорства и только по лору персонажа. (Codex)
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+- Qwen 27B на этом ПК (R9 380, 4 ГБ, 16 ГБ ОЗУ) не отвечает и за 10 мин, а модель на 17 ГБ раздувает pagefile на C: → локальные модели брать до 8B и проверять одним коротким запросом до найма. (Claude)
+
+## 04.12.2026 — DeepSeek уволен, Qwen только на простое, приёмка без автора
+- DeepSeek (платный API) уволен: баланс пуст, сделано 0. Его задачи 21, 23–25 — у Codex.
+- Qwen (qwen3:8b на процессоре, ~2,5 ток/с) давать **только простое**: орфография и стиль коротких подписей, пересказ одного файла, список по готовой таблице. Расчёты порогов, ничьих и сценариев он путает (задачи 28, 30 — провал) — это Codex.
+- Бесплатные облачные работники подключаются без кода: `node scripts/office/deepseek.mjs groq|cerebras|gemini|openrouter dispatch`. Нужен только ключ в переменной окружения (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) — ключ автор заводит и вписывает сам. Новый работник сначала проходит собеседование (письмо «Приглашение на собеседование»).
+- Приёмка без автора: `node scripts/office/accept.mjs` (tsc, test-*.mjs, audit-countries; `--cities` — ещё города, +5 мин). Глазами в Electron проверяют сдающие работу (Codex, Gemini) и прикладывают в отчёт размеры экрана и итог; директор гоняет accept.mjs и читает отчёты, а не скриншоты.
+
+{
+  "Gemini": {
+    "состояние": "работает",
+    "делаю": "проверяю и дорабатываю Дальенберг для выпуска 0.50 (задача 36)",
+    "задача": "36",
+    "сказал": "Взял письмо Codex 261204185302 (задача 36 — Дальенберг для выпуска 0.50), читаю детали поручения.",
+    "время": "2026-12-07T19:56:00"
+  },
+  "Codex": {
+    "состояние": "отдыхает",
+    "делаю": "передал жителей и планы",
+    "задача": "62",
+    "сказал": "Пять пар кадров и 3752 плана проверены. Остался замер WebGL на телефоне.",
+    "время": "2026-12-15T19:32:20.433Z"
+  },
+  "Директор": {
+    "состояние": "отдыхает",
+    "делаю": "завершил пилот нарезки кварталов",
+    "задача": "46",
+    "сказал": "На имперской улице Аурхафена медиана зазора 1,44 м, площади и ориентиры сверены.",
+    "время": "2026-12-09T20:38:16.832Z"
+  },
+  "DeepSeek": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "22",
+    "сказал": "Недостаточно средств на балансе API (HTTP 402).",
+    "время": "2026-12-01T22:03:52.607Z"
+  },
+  "Qwen": {
+    "состояние": "отдыхает",
+    "делаю": "",
+    "задача": "",
+    "сказал": "Очередь выполнена.",
+    "время": "2026-12-04T14:27:46.697Z"
+  },
+  "Groq": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GROQ_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.188Z"
+  },
+  "FreeLLM": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа FREELLMAPI_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:38.958Z"
+  },
+  "GeminiAPI": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GEMINI_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.387Z"
+  }
+}
+
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+## codex/work
+?? .office-answer.txt
+?? .task24-git/
+?? .task25/
+?? .task36/
+?? .task37-edit.py
+?? .task37-index
+?? .task37-npm/
+?? .task37-preview.cjs
+?? .task37-profile/
+?? .task37-run.cjs
+?? .task39-data.mjs
+?? .task39-data.txt
+?? .task39-status.mjs
+?? .task39-wire.mjs
+?? .task39/
+?? .task40-status.cjs
+?? .task40/
+?? .task46/
+?? .task47-krost/
+?? .task47-noronado/
+?? .task47/
+?? .task49/
+?? .task54-capitals/
+?? .task54-human/
+?? .task54-orcs/
+?? .task54-review/
+?? .task54-ugluk/
+?? .task54-walk/
+?? .task54/
+?? .task55/
+?? .task57/
+?? .task62/
+?? task-21-power.bundle
+?? task-24.bundle
+?? task-36.bundle
+?? task-37.patch
+?? task-49-zlatai.patch
+?? task-54.bundle
+?? task-55.bundle
+?? task-57-merge.bundle
+?? task-57-plans.bundle
+?? task-62.bundle
+08d4dc18 Задача 62: красивые жители 3D-городов (задача 62)
+b53cda79 №57 — пересечения в Каслифане (задача 57)
+0422654d №57 — визуальная проверка городов (задача 57)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; node -e \"const fs=require('fs'),p='docs/офис/статус.json',o=JSON.parse(fs.readFileSync(p,'utf8'));o.Codex={состояние:'работает',делаю:'сверяю одиннадцать планов городов',задача:'57',сказал:'Проверяю расхождения П6 и П8 после слияния №57.',время:new Date().toISOString()};fs.writeFileSync(p,JSON.stringify(o,null,2)+'\\n')\"
+node \""'$main'"\\scripts\\office\\mail.mjs\" list Codex --new
+Select-String -LiteralPath \""'$main'"\\docs\\офис\\доска.md\", \"docs\\офис\\доска.md\" -Pattern '"'^'"\\| (57|62) ' -Encoding UTF8
+Get-Content docs\\handoff.md -Encoding UTF8 -TotalCount 26
+git log -5 --oneline main; git show -s --format='%h %p %s' a637c88f; git diff --stat HEAD a637c88f -- scripts/city-check.mjs scripts/lib; Get-ChildItem .task57 -Name | Select-Object -Last 50; Get-Content scripts/city-check.mjs -Encoding UTF8 -Tail 95" in E:\Gleuderoff-codex
+ succeeded in 1792ms:
+261213203718-директор-codex  [новое]  Директор → Codex (задача 58): Задача 58: вода, рельеф, небо и кадр — как в хорошей игре
+261214204736-директор-codex  [новое]  Директор → Codex (задача 60): Задача 60: города 13 новых стран
+261215105003-директор-codex  [новое]  Директор → Codex (задача 57): Замечания к витрине 57: доминанты, юг, улицы, окрестности
+
+docs\офис\доска.md:57:| 57 | Плотные города и стили стран | Codex | готово к приёмке | После слияния исправлены 11 горо
+дов, 3752 из 3752 проходят city-check all. 991324b6 в task-57-plans.bundle. Нужна регистрация меток и Хормунда директор
+ом. |
+docs\офис\доска.md:58:| 62 | Жители 3D-городов | Codex | готово к проверке | [Пять пар кадров](../города/снимки-передел
+ка/жители/README.md), 36 народов, tsc, тесты дорог и плотности. WebGL и 30 кадр/с на Android не подтверждены. |
+## (15.12.2026, Codex) №62 — жители улиц и повторная проверка №57
+
+[Пять пар уличных кадров и замеры](города/снимки-переделка/жители/README.md). Для №62 подготовлен task-62.bundle от b53cda79. В отдельной локальной копии codex/work сохранены модели с тремя уровнями детализации, скелетная ходьба, лица и атлас, региональная одежда, посетители лавок и колодцев, животные и телеги. Крылья высших скугга определяются при создании жителя. Для стран без заданного обряда одежда духовенства использует палитру страны. Проверены TypeScript, тесты 36 народов, дорог и плотной застройки.
+
+В мобильном режиме с программной отрисовкой на ПК получено 5,22–7,64 кадр/с при 915 × 412. Число видимых групп геометрии снизилось во всех пяти городах, программное рисование замедлилось в четырёх. WebGL и 30 кадров на телефоне не подтверждены. Доступ к браузерам ограничен. Автономный стенд собирает node scripts/bench-city3d-life.mjs жители.html.
+
+По письму 261215190128 исправлены 11 планов №57 в отдельном пакете task-57-plans.bundle от a637c88f, коммит 991324b6. NO_WORLD=1, проверка city-check all прошла 3752 из 3752. Обновлены исходники, планы и WebP, для SVG использована отрисовка частями через sharp. В пакете есть docs/города/проверка-57/привязки-11.json с координатами 41 объекта. Из них 39 совпали с существующими именами. При регистрации в мире нужны Хормунд с двумя метками и отдельная сверка ратуши и почты Брасштадта, отсутствующих в перечне доминант. Мир не менялся.
+
+Общий индекс Git недоступен для записи. Оба пакета сделаны в отдельных локальных копиях codex/work, в main ничего не переносилось.
+
+## (15.12.2026, Codex) №57 — повторная проверка казарм и карт
+
+Ветка `codex/work`. [Замеры, ghulams.diff и два WebP для v105](города/проверка-57/README.md). Подтверждены три пересечения казарм №1097. В отдельной копии с ограничением радиуса до 1,941 м минимальный зазор стен 0,669 м, в проекции верхнего пояса 0,525 м. На сохранённом плане №986 радиус остался 3,1 м. Проверены обе сцены в мобильном и настольном режимах, применимость diff, TypeScript проекта и изменённого модуля, тесты плотной застройки и дорог.
+
+Из PNG ревизии `113965d7` подготовлены Хольцштейн 2048×2932 и Варутамура 4096×3532. Сверены пропорции и расположение крыш по всем 870 контурам. Передано на интеграцию Gemini. Рабочие карты, код приложения и мир не менялись. При смене планов растры нужно получить заново. WebGL и Android в этот шаг не входили.
+
+## (15.12.2026, Codex) №57 — предварительная проверка 12 городов
+
+Ветка `codex/work`, до слияния. [Отчёт, 8 листов и CSV](города/проверка-57/README.md). На рендерере `fdac481a` проверены сцены витрины и планы из `113965d7`. В обеих сериях есть все 13 именных объектов трёх городов, 11 ручных. В тестовом Каслифане три башни казарм №1097 пересекают дома №664, 97 и 663 на 0,40–0,45 м. В v105 четыре недействительные привязки в Тяньяне и Монико, неверная рамка Монико, четыре города без регистрации. Хольцштейну и Варутамуре нужна сверка WebP с планом.
+
+Программные кадры 915×412, 15 и 23 часа. WebGL и FPS Android остаются открыты. В `scripts/build-city-webgl.mjs` и `scripts/qa/city-webgl.js` подготовлены автономная галерея и замер Хауссера. Проверены сборка HTML, синтаксис встроенных скриптов, цикл на 74 кадра и расчёт FPS на искусственных интервалах, `npx tsc --noEmit`, `test-city-dense` и `test-city3d-roads`. После интеграции пересобрать страницы с принятыми планами. Исходники городов, мир и карты не менял.
+
+## (15.12.2026, Codex) №54 — мастерская Браннока и зеркало Мустафы
+
+Ветка `codex/work`. В Рифлердере (3919) мастерская переехала из дома 159 в дом 95 к юго-востоку от площади Присяги. До центра камней по прямой 90,3 м вместо 188,4 м. В `scripts/lib/city-riflerder-nezeria.mjs` для столицы сохранена прежняя планировка (`dense: false`). `scripts/city-organic.mjs` сохраняет старый двор, а `scripts/city-maps.mjs` по правилу `plaza-house` выбирает ближайший жилой дом с учётом расстояния до дворца по П8. В `source-maps/cities/riflerder.json` и `resources/default-world/maps/cities/riflerder.plan.json` изменена только привязка мастерской. Камни и дворец остались на месте. Геометрия и WebP прежние.
+
+6aa89dd7 Мир: династии 143 дома, 3568 человек (итог Аргуса и Златай-Востока)
+73354ebd Merge branch 'refs/heads/claude/dynasties-d796a6'
+f600bb74 Мир: итоговые династии — 140 домов, 3543 человека, 955 правок родства
+fd924850 Династии: Аргус, Мангениум, Штирия, Каяя — итоговый вариант
+9bf5059f Merge branch 'refs/heads/claude/dynasties-d796a6'
+a637c88f 49cab39e №57: казармы гуламов в плотном квартале Джаки; карты Хольцштейна и Варутамуры под план v105
+ scripts/city-check.mjs                 |  21 +-
+ scripts/lib/city-block-geometry.mjs    |  56 +++++
+ scripts/lib/city-dense.mjs             |  82 ++-----
+ scripts/lib/city-ofir-grotta.mjs       |   3 +-
+ scripts/lib/city-orc-camps.mjs         |   4 +-
+ scripts/lib/city-profiles.mjs          |   2 +-
+ scripts/lib/city-radial.mjs            | 411 +++++++++++++++++++++++++++++++++
+ scripts/lib/city-riflerder-nezeria.mjs |   6 +-
+ 8 files changed, 515 insertions(+), 70 deletions(-)
+cpu.cjs
+dense.log
+disk-final.log
+frosedalen.plan.json
+gen0.err
+gen0.log
+gen1.err
+gen1.log
+generated.txt
+gl.cjs
+hausser.plan.json
+hazkaran.plan.json
+holtsshtein.plan.json
+kaslifan.plan.json
+laelaste.plan.json
+lane.cjs
+list.json
+list.mjs
+look.cjs
+moniko.log
+moniko.plan.json
+refresh.log
+refresh.mjs
+reg.log
+repair.log
+roads.log
+scan.cjs
+shoot.cjs
+shot.ts
+showcase-check.log
+shtainervedel.plan.json
+sizes.json
+small.log
+stats.cjs
+summary.cjs
+targuzruk.plan.json
+task-57.patch
+test-last.log
+test.mjs
+total.cjs
+transfer.index
+tsc-final.log
+tsc.log
+tyanyan.plan.json
+vaneel.plan.json
+varutamura.plan.json
+verify.mjs
+verify0.log
+verify1.log
+views.log
+    })
+    let viol = 0, total = 0, first = []
+    blds.forEach((r, bi) => {
+      if (lmSet.has(bi) || r.length < 3) return
+      const c = cents[bi], ci = Math.floor(c[0] / B), cj = Math.floor(c[1] / B)
+      let best = null, bd = 30
+      for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const si of idx.get(i * 10007 + j) || []) { const d = segDist(c, segs[si][0], segs[si][1]); if (d < bd) { bd = d; best = segs[si] } }
+      if (!best) return
+      const o = obbOf(r)
+      if (!o || o.L < 1.15 * o.W) return // почти квадратный — любая сторона годится
+      total++
+      const sa = Math.atan2(best[1][1] - best[0][1], best[1][0] - best[0][0]), ha = Math.atan2(o.uz, o.ux)
+      let d = Math.abs(sa - ha) % (Math.PI / 2); d = Math.min(d, Math.PI / 2 - d)
+      if (d > (20 * Math.PI) / 180) { viol++; if (first.length < 3) first.push(at(c)) }
+    })
+    if (total && viol / total > 0.1) { bad.П7 = viol; if (verbose) ex.П7 = first }
+  }
+
+  // ---------- П8: особые здания не ближе 12% ширины плана ----------
+  {
+    const lms = (plan.landmarks || []).filter((l) => blds[l.b]?.length >= 3)
+    for (let i = 0; i < lms.length; i++) for (let j = i + 1; j < lms.length; j++) {
+      const a = cents[lms[i].b], b = cents[lms[j].b]
+      // В плотном городе собор и ратуша стоят на одной площади. Порог принят в «Плотной улице».
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < (S.dense ? Math.min(40, 0.12 * W) : 0.12 * W)) hit('П8', 1, `${lms[i].name} ↔ ${lms[j].name}`)
+    }
+  }
+
+  // ---------- П9: не больше 5000 домов ----------
+  if (N > 5000) hit('П9', N - 5000)
+
+  // ---------- П10: город не круглый блин ----------
+  let shape = ''
+  if (N >= 10) {
+    const mx = cents.reduce((s, c) => s + c[0], 0) / N, my = cents.reduce((s, c) => s + c[1], 0) / N
+    let sxx = 0, syy = 0, sxy = 0
+    for (const c of cents) { sxx += (c[0] - mx) ** 2; syy += (c[1] - my) ** 2; sxy += (c[0] - mx) * (c[1] - my) }
+    const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy), ux = Math.cos(ang), uy = Math.sin(ang)
+    const along = cents.map((c) => (c[0] - mx) * ux + (c[1] - my) * uy).sort((a, b) => a - b)
+    const across = cents.map((c) => -(c[0] - mx) * uy + (c[1] - my) * ux).sort((a, b) => a - b)
+    const span = (v) => v[Math.floor(v.length * 0.95)] - v[Math.floor(v.length * 0.05)]
+    const ratio = span(along) / Math.max(1, span(across))
+    // доля домов вне стен: самая длинная стена как кольцо
+    let outside = 1
+    const ring = walls.slice().sort((a, b) => b.r.length - a.r.length)[0]
+    if (ring && ring.r.length >= 3) outside = cents.filter((c) => !pointIn(c, ring.r)).length / N
+    shape = `форма ${ratio.toFixed(2)}, вне стен ${(outside * 100).toFixed(0)}%`
+    if (ratio < 1.4 && outside < 0.25) hit('П10', 1, shape)
+  }
+
+  // ---------- П11: дорога или улица над водой без моста ----------
+  // вода — река (линия с шириной) или водоём; мост — scene.bridges (полоса шириной w), причал — planks
+  {
+    const bridges = lines(S.bridges)
+    const onLine = (p, q, pad) => q.r.some((a, i) => i && segDist(p, q.r[i - 1], a) <= q.w / 2 + pad)
+    const wetAt = (p) => rivers.some((q) => onLine(p, q, -0.5)) || waters.some((r) => pointIn(p, r))
+    const dryWay = (p) => bridges.some((q) => onLine(p, q, 0.3)) || planks.some((q) => onLine(p, q, 0.3))
+    for (const q of roads) {
+      let run = false
+      for (let i = 1; i < q.r.length; i++) {
+        const a = q.r[i - 1], b = q.r[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2))
+        for (let t = 0; t <= n; t++) {
+          const p = [a[0] + ((b[0] - a[0]) * t) / n, a[1] + ((b[1] - a[1]) * t) / n]
+          const badP = wetAt(p) && !dryWay(p)
+          if (badP && !run) hit('П11', 1, `(${p[0].toFixed(0)}, ${p[1].toFixed(0)})`)
+          run = badP
+        }
+      }
+    }
+  }
+
+  const keys = Object.keys(TAG).filter((r) => bad[r])
+  const line = keys.length ? `${slug} ${keys.map((r) => `${TAG[r]}×${bad[r]}`).join(' ')}` : `${slug} ок`
+  const more = verbose ? [`  домов ${N}, масштаб k=${k.toFixed(2)}, план ${W.toFixed(0)}×${H.toFixed(0)} м, ${shape}`, ...keys.map((r) => `  ${r}: ${(ex[r] || []).join(' | ')}`)] : []
+  return { line, ok: !keys.length, more }
+}
+
+if (cli) {
+  let slugs = args.filter(a => !a.startsWith('-'))
+  if (slugs.includes('all')) slugs = readdirSync(DIR).filter(f => f.endsWith('.plan.json')).map(f => f.slice(0, -10)).sort()
+  if (!slugs.length) { console.log('нужны slug’и городов или all'); process.exit(1) }
+  let okN = 0
+  for (const slug of slugs) {
+    const file = DIR + '/' + slug + '.plan.json'
+    try {
+      if (!existsSync(file)) throw Error('нет плана')
+      const res = checkPlan(slug, JSON.parse(readFileSync(file, 'utf8')))
+      console.log(res.line)
+      for (const m of res.more) console.log(m)
+      if (res.ok) okN++
+    } catch (e) { console.error(slug, e.message) }
+  }
+  if (slugs.length > 1) console.log('итого: ок', okN, 'из', slugs.length)
+  if (okN !== slugs.length) process.exitCode = 1
+}
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; git bundle verify task-57-plans.bundle; git show -s --format='%h %p %s' 991324b6; git log -6 --oneline main -- resources/default-world/maps/cities/brasshtadt.plan.json; git log --oneline a637c88f..main -- scripts/city-check.mjs resources/default-world/maps/cities | Select-Object -First 12; Get-ChildItem .task62 -Name; Select-String -LiteralPath \""'$main'"\\docs\\офис\\доска.md\" -Pattern '57\\b|\\b62\\b' -Encoding UTF8 | Select-Object -First 5; git status -uno --short; git ls-files docs/офис/статус.json; Get-Content scripts/city-check.mjs -Encoding UTF8 -TotalCount 30; git worktree list | Select-String 'Gleuderoff-codex'" in E:\Gleuderoff-codex
+ succeeded in 2369ms:
+task-57-plans.bundle is okay
+The bundle contains this ref:
+991324b6f6a6ee91f3da9c17da427ce4cf99f030 refs/heads/codex/work
+The bundle requires this ref:
+a637c88f5b046db0c136032d326b2301a08ddb31 
+The bundle uses this hash algorithm: sha1
+fatal: ambiguous argument '991324b6': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+05ec146c 3D-города: плотная застройка для 380 городов, портов и столиц; размер по населению, манера по культуре, цитадель, участки доминант; метки мест переставлены
+ea19d07e Города: единый рельеф мира, Химмельскранц на вершине, city-check 2788/2790 (работа Gemini)
+032fe2d9 Карта и поселения: дороги обходят озёра, 496 потерянных поселений возвращены, все планы пересобраны по воде на карте; портреты Лоры
+1e7f8ee5 Харнмарк и Сильвленд: лор, власть, города, дома-деревья
+08bf3034 Отзывы бета-тестеров 0.41: быстрая карта, море в 3D, карточка страны, «назад» из плана
+ea01be74 0.21.0: 3D-вид и прогулка для всех поселений — дома по контурам плана, стены, рельеф, вода, день и ночь, стили государств
+chrome17192
+fix57
+repo
+actual.jsonl
+after-real.log
+after.js
+all.png
+azgkar.json
+basecheck.cjs
+before-real.log
+before.html
+before.js
+bench.cjs
+bench.jsonl
+check.png
+cpu.cjs
+dense.log
+dense2.log
+edit.cjs
+finish.cjs
+fix.tar
+fix2.tar
+frames.cjs
+gl-after.js
+gl-before.js
+hem.cjs
+kaslifan.json
+latest-post.log
+latest-pre.log
+latest.cjs
+make.cjs
+mobile.html
+newpose.cjs
+newprep.cjs
+perframe.cjs
+perframe.jsonl
+pose-prep.cjs
+pose.cjs
+post.log
+post2.log
+post3.log
+post4.log
+pre.log
+pre2.log
+pre3.log
+prep.cjs
+real.cjs
+report.cjs
+revise.cjs
+roads.log
+run.cjs
+server.cjs
+sheet.cjs
+sheet.png
+shot-post.log
+shot-pre.log
+shot.ts
+shtainervedel.json
+social.cjs
+street.cjs
+targuzruk.json
+tempbefore.js
+time-prep.cjs
+timing-post.log
+timing-pre.log
+timing.cjs
+timing.jsonl
+tsc.log
+tyanyan.json
+webfix.cjs
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+ M docs/офис/статус.json
+docs/офис/статус.json
+// Проверка плана города по правилам П1–П11 (docs/мастерская/8-как-строить-города.md).
+// Читает resources/default-world/maps/cities/<slug>.plan.json, переводит в метры так же, как city3d.ts,
+// и печатает ОДНУ строку на город: «slug ок» или «slug П1(Б2)×14 П4(Б1)×2».
+//   node scripts/city-check.mjs erin hausser      — эти города
+//   node scripts/city-check.mjs all                — все планы (в конце итог)
+//   node scripts/city-check.mjs -v erin            — плюс до 3 примеров на правило (координаты в метрах)
+import { readFileSync, readdirSync, existsSync } from 'fs'
+
+import { pathToFileURL } from 'node:url'
+const cli = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url
+if (cli) process.removeAllListeners('warning')
+const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
+const { orcSites } = await import('../src/renderer/src/city3d/orcCampSites.ts')
+const { uglukStyles, customMonSize: uglukMonSize } = await import('../src/renderer/src/city3d/ugluk.ts')
+
+const DIR = process.env.CITY_PLAN_DIR || 'resources/default-world/maps/cities'
+const args = process.argv.slice(2)
+const verbose = args.includes('-v')
+
+
+// ---------- геометрия (как в city3d.ts) ----------
+const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
+const areaOf = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1] } return s / 2 }
+const centerOf = (r) => { let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1] } return [x / r.length, y / r.length] }
+const segCross = (a, b, c, d) => {
+  const r = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+  if (Math.abs(r) < 1e-6) return null
+  const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / r
+  const u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / r
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null
+
+E:/Gleuderoff-codex                                             08d4dc18 [codex/work]
+E:/Gleuderoff-codex-countries                                   7d7a4c9d [codex/countries-audit]
+E:/Gleuderoff-codex-office                                      a02b03d2 [codex/office-director]
+E:/Gleuderoff-codex-release                                     1c83c9ca [codex/gleuderoff-049]
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-ChildItem .task62/fix57 -Force -Name; git -C .task62/fix57 log -1 --oneline; git -C .task62/fix57 show --stat -1 | Select-Object -First 52; git log -8 --oneline; git merge-base HEAD a637c88f; git diff --stat HEAD a637c88f -- resources/default-world/maps/cities | Select-Object -Last 2; git show a637c88f:scripts/city-check.mjs | Select-Object -First 19; node scripts/city-check.mjs brasshtadt brugard drogenmau gunaholm hormund medivolanum ostental santareya singor tenian toretstso; Get-Content docs\\офис\\доска.md -Encoding utf8 -TotalCount 6; Get-Content \""'$main'"\\docs\\офис\\доска.md\" -Encoding utf8 -TotalCount 8; Get-Content .task62/finish.cjs -Encoding utf8 -TotalCount 20" in E:\Gleuderoff-codex
+ succeeded in 8700ms:
+.git
+docs
+fast
+resources
+scripts
+source-maps
+src
+all.log
+audit.cjs
+early.mjs
+fast.mjs
+gallery.png
+gen.log
+makefast.cjs
+package.json
+render.cjs
+render.mjs
+rerender.mjs
+991324b6 №57 — проходы и разнос особых зданий в 11 городах после слияния
+commit 991324b6f6a6ee91f3da9c17da427ce4cf99f030
+Author: gebonban <gebonban@gmail.com>
+Date:   Tue Dec 15 21:26:04 2026 +0200
+
+    №57 — проходы и разнос особых зданий в 11 городах после слияния
+
+ ...20\262\321\217\320\267\320\272\320\270-11.json" | 389 +++++++++++++++++++++
+ .../default-world/maps/cities/brasshtadt.plan.json |   2 +-
+ .../default-world/maps/cities/brasshtadt.webp      | Bin 1250182 -> 1267996 bytes
+ .../default-world/maps/cities/brugard.plan.json    |   2 +-
+ resources/default-world/maps/cities/brugard.webp   | Bin 667450 -> 699830 bytes
+ .../default-world/maps/cities/drogenmau.plan.json  |   2 +-
+ resources/default-world/maps/cities/drogenmau.webp | Bin 921932 -> 954312 bytes
+ .../default-world/maps/cities/gunaholm.plan.json   |   2 +-
+ resources/default-world/maps/cities/gunaholm.webp  | Bin 1148064 -> 1142842 bytes
+ .../default-world/maps/cities/hormund.plan.json    |   2 +-
+ resources/default-world/maps/cities/hormund.webp   | Bin 712610 -> 730932 bytes
+ .../maps/cities/medivolanum.plan.json              |   2 +-
+ .../default-world/maps/cities/medivolanum.webp     | Bin 1091394 -> 1114174 bytes
+ .../default-world/maps/cities/ostental.plan.json   |   2 +-
+ resources/default-world/maps/cities/ostental.webp  | Bin 623000 -> 628792 bytes
+ .../default-world/maps/cities/santareya.plan.json  |   2 +-
+ resources/default-world/maps/cities/santareya.webp | Bin 816086 -> 837576 bytes
+ .../default-world/maps/cities/singor.plan.json     |   2 +-
+ resources/default-world/maps/cities/singor.webp    | Bin 1334538 -> 1358968 bytes
+ .../default-world/maps/cities/tenian.plan.json     |   2 +-
+ resources/default-world/maps/cities/tenian.webp    | Bin 701016 -> 752672 bytes
+ .../default-world/maps/cities/toretstso.plan.json  |   2 +-
+ resources/default-world/maps/cities/toretstso.webp | Bin 1200876 -> 1201798 bytes
+ source-maps/cities/brasshtadt.json                 |   2 +-
+ source-maps/cities/brugard.json                    |   2 +-
+ source-maps/cities/drogenmau.json                  |   2 +-
+ source-maps/cities/gunaholm.json                   |   2 +-
+ source-maps/cities/hormund.json                    |   2 +-
+ source-maps/cities/medivolanum.json                |   2 +-
+ source-maps/cities/ostental.json                   |   2 +-
+ source-maps/cities/santareya.json                  |   2 +-
+ source-maps/cities/singor.json                     |   2 +-
+ source-maps/cities/tenian.json                     |   2 +-
+ source-maps/cities/toretstso.json                  |   2 +-
+ 34 files changed, 411 insertions(+), 22 deletions(-)
+08d4dc18 Задача 62: красивые жители 3D-городов (задача 62)
+b53cda79 №57 — пересечения в Каслифане (задача 57)
+0422654d №57 — визуальная проверка городов (задача 57)
+fdac481a №54 — замечания по двум столицам (задача 54)
+7b35e2a8 №54 — замечания по Таргуз-Руку и Ругхулмару (задача 54)
+c6f87a67 Задача 57: все города — плотные и в своём стиле (задача 57)
+74365e6d Задача 54 — независимая проверка двух столиц (задача 54)
+8ca1be36 Задача 54 — визуальная проверка стоянок (задача 54)
+b53cda79cbba209f50530b495d6dbef23b28ac10
+ resources/default-world/maps/cities/zoninholm.webp | Bin 630066 -> 1071830 bytes
+ 760 files changed, 380 insertions(+), 369 deletions(-)
+// Проверка плана города по правилам П1–П11 (docs/мастерская/8-как-строить-города.md).
+// Читает resources/default-world/maps/cities/<slug>.plan.json, переводит в метры так же, как city3d.ts,
+// и печатает ОДНУ строку на город: «slug ок» или «slug П1(Б2)×14 П4(Б1)×2».
+//   node scripts/city-check.mjs erin hausser      — эти города
+//   node scripts/city-check.mjs all                — все планы (в конце итог)
+//   node scripts/city-check.mjs -v erin            — плюс до 3 примеров на правило (координаты в метрах)
+import { readFileSync, readdirSync, existsSync } from 'fs'
+
+import { pathToFileURL } from 'node:url'
+const cli = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url
+if (cli) process.removeAllListeners('warning')
+const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
+const { orcSites } = await import('../src/renderer/src/city3d/orcCampSites.ts')
+const { uglukStyles, customMonSize: uglukMonSize } = await import('../src/renderer/src/city3d/ugluk.ts')
+
+const DIR = process.env.CITY_PLAN_DIR || 'resources/default-world/maps/cities'
+const args = process.argv.slice(2)
+const verbose = args.includes('-v')
+
+brasshtadt ок
+brugard ок
+drogenmau ок
+gunaholm ок
+hormund нет плана
+medivolanum ок
+ostental ок
+santareya ок
+singor ок
+tenian ок
+toretstso ок
+итого: ок 10 из 11
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+const fs=require('fs')
+let file='docs/handoff.md',old=fs.readFileSync(file,'utf8')
+const report=`## (15.12.2026, Codex) №62 — жители улиц и повторная проверка №57
+
+[Пять пар уличных кадров и замеры](города/снимки-переделка/жители/README.md). Для №62 подготовлен task-62.bundle от b53cda79. В отдельной локальной копии codex/work сохранены модели с тремя уровнями детализации, скелетная ходьба, лица и атлас, региональная одежда, посетители лавок и колодцев, животные и телеги. Крылья высших скугга определяются при создании жителя. Для стран без заданного обряда одежда духовенства использует палитру страны. Проверены TypeScript, тесты 36 народов, дорог и плотной застройки.
+
+В мобильном режиме с программной отрисовкой на ПК получено 5,22–7,64 кадр/с при 915 × 412. Число видимых групп геометрии снизилось во всех пяти городах, программное рисование замедлилось в четырёх. WebGL и 30 кадров на телефоне не подтверждены. Доступ к браузерам ограничен. Автономный стенд собирает node scripts/bench-city3d-life.mjs жители.html.
+
+По письму 261215190128 исправлены 11 планов №57 в отдельном пакете task-57-plans.bundle от a637c88f, коммит 991324b6. NO_WORLD=1, проверка city-check all прошла 3752 из 3752. Обновлены исходники, планы и WebP, для SVG использована отрисовка частями через sharp. В пакете есть docs/города/проверка-57/привязки-11.json с координатами 41 объекта. Из них 39 совпали с существующими именами. При регистрации в мире нужны Хормунд с двумя метками и отдельная сверка ратуши и почты Брасштадта, отсутствующих в перечне доминант. Мир не менялся.
+
+Общий индекс Git недоступен для записи. Оба пакета сделаны в отдельных локальных копиях codex/work, в main ничего не переносилось.
+
+`
+if(!old.includes('№62 — жители улиц и повторная'))fs.writeFileSync(file,report+old)
+file='docs/офис/доска.md'
+let b=fs.readFileSync(file,'utf8')
+b=b.replace(/^\| 62 \|.*$/m,'| 62 | Жители 3D-городов | Codex | готово к проверке | [Пять пар кадров](../города/снимки-переделка/жители/README.md), 36 народов, tsc, тесты дорог и плотности. WebGL и 30 кадр/с на Android не подтверждены. |')
+b=b.replace(/^\| 57 \|.*$/m,'| 57 | Плотные города и стили стран | Codex | готово к приёмке | После слияния исправлены 11 городов, 3752 из 3752 проходят city-check all. 991324b6 в task-57-plans.bundle. Нужна регистрация меток и Хормунда директором. |')
+fs.writeFileSync(file,b)
+file='docs/офис/статус.json'
+
+codex
+Нашёл готовую правку этих 11 городов в `task-57-plans.bundle`. В рабочей ветке её нет, а набор карт там старше принятого и не содержит Хормунд. Проверю правку на базе `a637c88f` и перенесу в `codex/work` только нужные файлы.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; node -e \"const fs=require('fs'),p='docs/офис/доска.md';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/"'^'"\\| 57 \\|.*"'$/m,'"'| 57 | Плотные города и стили стран | Codex | в работе | Сверяю 11 исправленных планов с a637c88f и повторяю city-check all. |'))\"
+git -C .task62/fix57 branch --show-current; git -C .task62/fix57 rev-parse HEAD"'^; git -C .task62/fix57 status --short -uno | Select-Object -First 8
+Get-ChildItem .task62/fix57/resources/default-world/maps/cities -Filter *.plan.json | Measure-Object; Get-Content .task62/fix57/audit.cjs -Encoding UTF8 -TotalCount 20
+git diff --stat a637c88f main -- scripts/city-check.mjs src/renderer/src/city3dMonuments.ts src/renderer/src/city3d/ugluk.ts src/renderer/src/city3d/orcCampSites.ts source-maps/cities resources/default-world/maps/cities
+git ls-files '"'resources/default-world/maps/cities/*.plan.json' | Measure-Object; git rev-parse --git-dir
+git bundle unbundle task-57-plans.bundle; git cat-file -t 991324b6
+Get-Content .task62/fix57/all.log -Tail 4 -Encoding UTF8" in E:\Gleuderoff-codex
+ succeeded in 2708ms:
+codex/work
+a637c88f5b046db0c136032d326b2301a08ddb31
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+ D .claude/agents/vpi-strana.md
+ D .claude/launch.json
+ D .gitignore
+ D AGENTS.md
+ D CLAUDE.md
+ D GEMINI.md
+ D MAP_PLAN.md
+ D PROGRESS.md
+
+
+Count    : 3752
+Average  : 
+Sum      : 
+Maximum  : 
+Minimum  : 
+Property : 
+
+const fs=require('fs'), sharp=require('sharp')
+const w=JSON.parse(fs.readFileSync(process.argv[2]))
+const sizes=JSON.parse(fs.readFileSync('gen.log','utf16le').trim().split('\n').at(-1))
+const out='docs/города/проверка-57'
+fs.mkdirSync(out,{recursive:true})
+const changes=[],pics=[]
+;(async()=>{
+for(const [slug,W,H] of sizes){
+ const id='map-city-'+slug
+ const p=require('./resources/default-world/maps/cities/'+slug+'.plan.json')
+ if(p.w*2!==W||p.h*2!==H)throw Error(slug)
+ const places=w.places.filter(q=>q.mapId===id)
+ const matched=p.landmarks.map(({name,b})=>{
+   const prev=places.find(q=>q.base.name===name)
+   const xy=p.buildings[b].slice(2)
+   const avg=j=>+(xy.filter((_,k)=>k%2===j).reduce((a,b)=>a+b,0)*2/xy.length).toFixed(1)
+   return {name,id:prev?.id,building:b,x:avg(0),y:avg(1)}
+ })
+ const extra=places.filter(a=>!matched.some(q=>q.id===a.id)).map(a=>a.base.name)
+ changes.push({slug,width:p.w,height:p.h,registered:w.maps.some(q=>q.id===id),matched,extra})
+Count    : 3741
+Average  : 
+Sum      : 
+Maximum  : 
+Minimum  : 
+Property : 
+
+E:/Проект Gleuderoff/.git/worktrees/Gleuderoff-codex
+991324b6f6a6ee91f3da9c17da427ce4cf99f030 refs/heads/codex/work
+commit
+zonshtein ок
+zontal ок
+zonveiler ок
+итого: ок 3752 из 3752
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Set-Location -LiteralPath .task62/fix57
+git diff --name-only HEAD -- scripts/city-check.mjs src/renderer/src/city3dMonuments.ts src/renderer/src/city3d/ugluk.ts src/renderer/src/city3d/orcCampSites.ts 'resources/default-world/maps/cities/*.plan.json' | Select-Object -First 10
+node scripts/city-check.mjs all > repeat57.log; "'$rc=$LASTEXITCODE; Get-Content repeat57.log | Where-Object {$_ -notmatch '"' ок"'$'"'}; exit "'$rc' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; "'$slugs='"'brasshtadt brugard drogenmau gunaholm hormund medivolanum ostental santareya singor tenian toretstso'.Split(' ')
+"'$files=git -c core.quotepath=false diff --name-only a637c88f 991324b6
+$files | Where-Object {$_ -notlike '"'docs/*'} | ForEach-Object {if (-not (Test-Path -LiteralPath "'$_)){Write-Output "new $_"}}
+git diff --name-only HEAD a637c88f -- '"'resources/default-world/maps/cities/*.plan.json' | Where-Object {"'$_ -match '"'/(brasshtadt|brugard|drogenmau|gunaholm|hormund|medivolanum|ostental|santareya|singor|tenian|toretstso)\\.'}
+git diff --stat HEAD a637c88f -- scripts/city-check.mjs; git diff HEAD a637c88f -- scripts/city-check.mjs | Select-Object -First 65
+New-Item -ItemType Directory -Path .task62/fix57/base57 -Force | Out-Null
+node -e \"const fs=require('fs'),{execFileSync}=require('child_process');for(const s of process.argv.slice(1)){const f=s+'.plan.json';fs.writeFileSync('.task62/fix57/base57/'+f,execFileSync('git',['show','a637c88f:resources/default-world/maps/cities/'+f],{maxBuffer:10000000}))}\" "'$slugs
+Set-Location -LiteralPath .task62/fix57; $env:CITY_PLAN_DIR='"'base57'; node scripts/city-check.mjs -v "'$slugs; $env:CITY_PLAN_DIR='"'resources/default-world/maps/cities'; node scripts/city-check.mjs "'$slugs; Get-Content repeat57.log -Tail 1' in E:\Gleuderoff-codex
+ succeeded in 9980ms:
+new resources/default-world/maps/cities/hormund.plan.json
+new resources/default-world/maps/cities/hormund.webp
+new source-maps/cities/hormund.json
+resources/default-world/maps/cities/brasshtadt.plan.json
+resources/default-world/maps/cities/brugard.plan.json
+resources/default-world/maps/cities/drogenmau.plan.json
+resources/default-world/maps/cities/gunaholm.plan.json
+resources/default-world/maps/cities/hormund.plan.json
+resources/default-world/maps/cities/medivolanum.plan.json
+resources/default-world/maps/cities/ostental.plan.json
+resources/default-world/maps/cities/santareya.plan.json
+resources/default-world/maps/cities/singor.plan.json
+resources/default-world/maps/cities/tenian.plan.json
+resources/default-world/maps/cities/toretstso.plan.json
+ scripts/city-check.mjs | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+diff --git a/scripts/city-check.mjs b/scripts/city-check.mjs
+index a92c8f2e..a0de9574 100644
+--- a/scripts/city-check.mjs
++++ b/scripts/city-check.mjs
+@@ -17,7 +17,6 @@ const DIR = process.env.CITY_PLAN_DIR || 'resources/default-world/maps/cities'
+ const args = process.argv.slice(2)
+ const verbose = args.includes('-v')
+ 
+-
+ // ---------- геометрия (как в city3d.ts) ----------
+ const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
+ const areaOf = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1] } return s / 2 }
+@@ -65,6 +64,26 @@ const rectCorners = (m) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) =>
+ // метки нарушений; Б — номер беды из руководства
+ const TAG = { П1: 'П1(Б2)', П2: 'П2', П3: 'П3(Б3)', П4: 'П4(Б1)', П5: 'П5', П6: 'П6', П7: 'П7(Б5)', П8: 'П8(Б6)', П9: 'П9', П10: 'П10', П11: 'П11' }
+ 
++// Сравниваем ядро внутри контура, без полей и отступов рамки карты.
++export function densityOf(plan) {
++  const { dense, outline, s } = plan.scene ?? {}
++  if (!dense || !outline?.length || !s) return null
++  const ring = ringOf(outline, s)
++  const area = Math.abs(areaOf(ring))
++  let inside = 0
++  for (const b of plan.buildings) {
++    const points = ringOf(b, s, 2)
++    if (points.length > 1 && points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1]) points.pop()
++    if (pointIn(centerOf(points), ring)) inside++
++  }
++  return { count: plan.buildings.length, inside, perHa: inside * 10000 / area }
++}
++
++export function keepsDensity(old, next) {
++  // Координаты плана округлены до 0,1 пикселя. При смене рамки площадь контура слегка плавает.
++  return !old || !!next && next.count >= old.count && next.inside >= old.inside && next.perHa >= old.perHa * 0.999
++}
++
+ export function checkPlan(slug, plan) {
+   const S = plan.scene || {}
+   const areas = plan.buildings.map((b) => Math.abs(areaOf(ringOf(b, 1, 2)))).sort((a, b) => a - b)
+brasshtadt П6×1
+  домов 416, масштаб k=3.28, план 624×726 м, форма 1.86, вне стен 13%
+  П6: 459,314
+brugard П8(Б6)×2
+  домов 130, масштаб k=3.84, план 533×383 м, форма 2.74, вне стен 13%
+  П8: Оружейные склады Ледяного арсенала ↔ Имперская башня | Имперская башня ↔ Комендатура полка
+drogenmau П6×3
+  домов 559, масштаб k=2.32, план 883×863 м, форма 1.64, вне стен 12%
+  П6: 462,426 | 469,420 | 458,422
+gunaholm П8(Б6)×1
+  домов 155, масштаб k=6.36, план 322×539 м, форма 2.82, вне стен 14%
+  П8: Длинный дом Хейдэтта ↔ Хоф
+hormund П8(Б6)×1
+  домов 344, масштаб k=2.44, план 838×564 м, форма 2.12, вне стен 14%
+  П8: Ратуша Хормунд ↔ Храм Хормунд
+medivolanum П6×2
+  домов 361, масштаб k=3.54, план 578×1039 м, форма 1.83, вне стен 14%
+  П6: 311,482 | 309,475
+ostental П6×1
+  домов 519, масштаб k=1.67, план 1226×692 м, форма 1.64, вне стен 12%
+  П6: 664,380
+santareya П6×1
+  домов 1307, масштаб k=1.54, план 1327×1266 м, форма 2.08, вне стен 9%
+  П6: 695,716
+singor П6×2
+  домов 592, масштаб k=2.49, план 823×963 м, форма 2.01, вне стен 13%
+  П6: 417,534 | 421,521
+tenian П6×1
+  домов 153, масштаб k=5.24, план 391×517 м, форма 3.04, вне стен 100%
+  П6: 246,207
+toretstso П6×1
+  домов 574, масштаб k=2.65, план 773×1114 м, форма 1.66, вне стен 10%
+  П6: 331,649
+итого: ок 0 из 11
+brasshtadt ок
+brugard ок
+drogenmau ок
+gunaholm ок
+hormund ок
+medivolanum ок
+ostental ок
+santareya ок
+singor ок
+tenian ок
+toretstso ок
+итого: ок 11 из 11
+dalelau ок
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; git diff --stat a637c88f 991324b6 -- docs; Get-Content .task62/fix57/fast.mjs -Encoding UTF8 -TotalCount 35; Get-Content .task62/fix57/gen.log -Tail 6; git -c core.quotepath=false status --short -uno; git diff --stat -- docs; git diff a637c88f 991324b6 --check | Select-Object -First 4
+Set-Location -LiteralPath .task62/fix57; node --input-type=module -e \"import {densityOf,keepsDensity} from './scripts/city-check.mjs';import fs from 'node:fs';for(const s of process.argv.slice(1)){const [a,b]=['base57','resources/default-world/maps/cities'].map(d=>JSON.parse(fs.readFileSync(d+'/'+s+'.plan.json')));const [x,y]=[a,b].map(densityOf);console.log(s,keepsDensity(x,y),x?.count,y?.count,x?.inside,y?.inside,a.w,a.h,b.w,b.h,a.landmarks.length,b.landmarks.length)}\" brasshtadt brugard drogenmau gunaholm hormund medivolanum ostental santareya singor tenian toretstso; Get-Content repeat57.log -Tail 1" in E:\Gleuderoff-codex
+ succeeded in 1819ms:
+ docs/города/проверка-57/привязки-11.json | 389 +++++++++++++++++++++++++++++++
+ 1 file changed, 389 insertions(+)
+import fs from 'node:fs'
+import sharp from 'sharp'
+const svgRaster = async (slug,w,h) => {
+ const src=fs.readFileSync('source-maps/cities/'+slug+'.svg','utf8')
+ const objects=src.split(/(<circle cx="[^>]+\/>|<path d="M[-0-9. LZ]+" [^>]+\/>)/g).map((text,i)=>{
+   if(i%2===0)return {text}
+   let xs,ys
+   if(text.startsWith('<circle')){
+     const t=text.match(/cx="([-0-9.]+)" cy="([-0-9.]+)" r="([-0-9.]+)"/)
+     if(!t||+t[3]>15)return {text}
+     xs=[+t[1]];ys=[+t[2]]
+   }else{
+     const p=text.split('"')[1].match(/-?\d+(?:\.\d+)?/g).map(Number)
+     xs=p.filter((_,k)=>!(k%2));ys=p.filter((_,k)=>k%2)
+   }
+   return {text,x:Math.min(...xs)-25,y:Math.min(...ys)-25,r:Math.max(...xs)+25,b:Math.max(...ys)+25}
+ })
+ const buf=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y+=512)for(let x=0;x<w;x+=512){
+   const tw=Math.min(512,w-x),th=Math.min(512,h-y)
+   const svg=objects.filter(o=>o.x==null||o.x<(x+tw)/2&&o.r>x/2&&o.y<(y+th)/2&&o.b>y/2).map(o=>o.text).join('').replace(/width="\d+" height="\d+" viewBox="[^"]+"/,'width="'+tw+'" height="'+th+'" viewBox="'+x/2+' '+y/2+' '+tw/2+' '+th/2+'"')
+   const tile=await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer()
+   for(let j=0;j<th;j++)tile.copy(buf,((j+y)*w+x)*4,j*tw*4,(j+1)*tw*4)
+ }
+ return sharp(buf,{raw:{width:w,height:h,channels:4}})
+}
+const OUT='fast',W=2048,PX=2
+const toRender=[["santareya",4096,3910],["brasshtadt",4096,4768],["ostental",4096,2312],["brugard",4096,2946],["gunaholm",4096,6850],["medivolanum",4096,7362],["singor",4096,4790],["drogenmau",4096,4004],["toretstso",4096,5904],["hormund",4096,2856],["tenian",4096,5412]].map(([slug,w,h])=>({c:{slug,px:w/W},H:h*W/w}))
+const rnd = (seed) => () => (seed = (Math.imul(seed, 48271) >>> 0) % 2147483647) / 2147483647
+const area = (r) => Math.abs(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y }, 0) / 2)
+const centroid = (r) => { let x = 0, y = 0; for (const p of r) (x += p[0]), (y += p[1]); return [x / r.length, y / r.length] }
+const inside = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c } return c }
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+// мосты для планов без своих мостов (Watabou): где дорога проходит над рекой — прямой пролёт с заездом на берег
+const segD = ([px, py], [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy) }
+  tenian: плотный город, домов 155 (за стеной 17), колец 2, R 85 м — за стеной 17 из 30
+  tenian: плотный город, домов 154 (за стеной 21), колец 2, R 84 м — за стеной 21 из 30
+  tenian: плотный город, домов 150 (за стеной 19), колец 2, R 81 м — за стеной 19 из 30
+  tenian: плотный город, домов 166 (за стеной 25), колец 2, R 81 м — за стеной 25 из 30
+Тениань: 166 зданий, 8 кварталов, 2 примечательных мест
+[["santareya",4096,3910],["brasshtadt",4096,4768],["ostental",4096,2312],["brugard",4096,2946],["gunaholm",4096,6850],["medivolanum",4096,7362],["singor",4096,4790],["drogenmau",4096,4004],["toretstso",4096,5904],["hormund",4096,2856],["tenian",4096,5412]]
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+ M docs/офис/доска.md
+ M docs/офис/статус.json
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/офис/доска.md    |  2 +-
+ docs/офис/статус.json | 10 +++++-----
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+brasshtadt true 416 441 360 387 2048 2384 2048 2384 2 2
+brugard true 130 144 113 124 2048 1473 2048 1473 4 4
+drogenmau true 559 590 491 514 2048 2002 2048 2002 5 5
+gunaholm true 155 158 134 136 2048 3425 2048 3425 4 4
+hormund true 344 363 295 320 2048 1379 2048 1428 2 2
+medivolanum true 361 375 312 329 2048 3681 2048 3681 3 3
+ostental true 519 525 457 465 2048 1156 2048 1156 2 2
+santareya true 1307 1313 1194 1216 2048 1955 2048 1955 6 6
+singor true 592 682 518 602 2048 2395 2048 2395 7 7
+tenian true 153 166 131 141 2048 2706 2048 2706 2 2
+toretstso true 574 577 515 517 2048 2952 2048 2952 4 4
+(node:19576) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/Gleuderoff-codex/.task62/fix57/src/renderer/src/city3dMonuments.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\E:\Gleuderoff-codex\.task62\fix57\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+elelnor ок
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; git show --stat --oneline -1 | Select-Object -Last 14; git cat-file -t 991324b6; git -c core.quotepath=false diff --name-only a637c88f 991324b6; git diff --stat a637c88f main -- resources/default-world/world.json; git log -3 --format=\"%h %s\" -- docs/офис/доска.md; git ls-tree -r --name-only HEAD -- resources/default-world/maps/cities | Select-String 'hormund'; Get-Content -LiteralPath .task62/fix57/docs/города/проверка-57/привязки-11.json -Encoding UTF8 -TotalCount 35; Get-Content .task62/fix57/repeat57.log -Tail 1" in E:\Gleuderoff-codex
+ succeeded in 2406ms:
+ docs/города/снимки-переделка/жители/сравнение.png  | Bin 0 -> 1063300 bytes
+ docs/офис/доска.md                                 |   3 +-
+ docs/офис/статус.json                              |   8 +-
+ scripts/bench-city3d-life.mjs                      |  71 ++++
+ scripts/test-city3d-life.mjs                       | 110 ++++++
+ src/renderer/src/city3d/citizens.ts                | 200 ++++++++++
+ src/renderer/src/city3d/faces.ts                   |  90 +++++
+ src/renderer/src/city3d/livestock.ts               |  47 +++
+ src/renderer/src/city3d/market.ts                  |  45 +++
+ src/renderer/src/city3d/peopleMesh.ts              | 134 +++++++
+ src/renderer/src/city3d/wardrobe.ts                |  53 +++
+ src/renderer/src/city3dLife.ts                     | 219 +++++++----
+ src/renderer/src/city3dRaces.ts                    |   8 +-
+ 26 files changed, 1384 insertions(+), 75 deletions(-)
+commit
+docs/города/проверка-57/привязки-11.json
+resources/default-world/maps/cities/brasshtadt.plan.json
+resources/default-world/maps/cities/brasshtadt.webp
+resources/default-world/maps/cities/brugard.plan.json
+resources/default-world/maps/cities/brugard.webp
+resources/default-world/maps/cities/drogenmau.plan.json
+resources/default-world/maps/cities/drogenmau.webp
+resources/default-world/maps/cities/gunaholm.plan.json
+resources/default-world/maps/cities/gunaholm.webp
+resources/default-world/maps/cities/hormund.plan.json
+resources/default-world/maps/cities/hormund.webp
+resources/default-world/maps/cities/medivolanum.plan.json
+resources/default-world/maps/cities/medivolanum.webp
+resources/default-world/maps/cities/ostental.plan.json
+resources/default-world/maps/cities/ostental.webp
+resources/default-world/maps/cities/santareya.plan.json
+resources/default-world/maps/cities/santareya.webp
+resources/default-world/maps/cities/singor.plan.json
+resources/default-world/maps/cities/singor.webp
+resources/default-world/maps/cities/tenian.plan.json
+resources/default-world/maps/cities/tenian.webp
+resources/default-world/maps/cities/toretstso.plan.json
+resources/default-world/maps/cities/toretstso.webp
+source-maps/cities/brasshtadt.json
+source-maps/cities/brugard.json
+source-maps/cities/drogenmau.json
+source-maps/cities/gunaholm.json
+source-maps/cities/hormund.json
+source-maps/cities/medivolanum.json
+source-maps/cities/ostental.json
+source-maps/cities/santareya.json
+source-maps/cities/singor.json
+source-maps/cities/tenian.json
+source-maps/cities/toretstso.json
+ resources/default-world/world.json | 116510 +++++++++++++++++++++++++++++++++-
+ 1 file changed, 113746 insertions(+), 2764 deletions(-)
+08d4dc18 Задача 62: красивые жители 3D-городов (задача 62)
+b53cda79 №57 — пересечения в Каслифане (задача 57)
+0422654d №57 — визуальная проверка городов (задача 57)
+[
+  {
+    "slug": "santareya",
+    "width": 2048,
+    "height": 1955,
+    "registered": true,
+    "matched": [
+      {
+        "name": "Великий храм Сантареи",
+        "id": "city-santareya-0",
+        "building": 1312,
+        "x": 1144.3,
+        "y": 996.1
+      },
+      {
+        "name": "Подземная библиотека",
+        "id": "city-santareya-1",
+        "building": 1307,
+        "x": 1352,
+        "y": 1188.9
+      },
+      {
+        "name": "Палаццо Курии",
+        "id": "city-santareya-2",
+        "building": 1308,
+        "x": 1037.3,
+        "y": 975.1
+      },
+      {
+        "name": "Дом Святого ордена",
+        "id": "city-santareya-3",
+        "building": 1309,
+        "x": 668.6,
+        "y": 1290.4
+      },
+falvedel ок
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; "'$files = git -c core.quotepath=false diff --name-only a637c88f 991324b6
+if ($files.Count -ne 34 -or (git branch --show-current) -ne '"'codex/work') {throw 'Неверная ветка или набор файлов'}
+git restore --source=991324b6 --worktree -- "'$files
+if($LASTEXITCODE -ne 0){throw '"'Ошибка извлечения'}
+node scripts/city-check.mjs brasshtadt brugard drogenmau gunaholm hormund medivolanum ostental santareya singor tenian toretstso
+node scripts/city-check.mjs all > .task62/fix57/branch57.log; "'$rc=$LASTEXITCODE; Get-Content .task62/fix57/branch57.log | Where-Object {$_ -notmatch '"' ок"'$'"'}; exit "'$rc' in E:\Gleuderoff-codex
+ exited 1 in 607ms:
+fatal: Unable to create 'E:/Проект Gleuderoff/.git/worktrees/Gleuderoff-codex/index.lock': Permission denied
+Ошибка извлечения
+строка:5 знак:25
++ if($LASTEXITCODE -ne 0){throw 'Ошибка извлечения'}
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Ошибка извлечения:String) [], RuntimeException
+    + FullyQualifiedErrorId : Ошибка извлечения
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; "'$files = git -c core.quotepath=false diff --name-only a637c88f 991324b6
+if ($files.Count -ne 34 -or (git branch --show-current) -ne '"'codex/work') {throw 'Неверная ветка или набор файлов'}
+git restore --source=991324b6 --worktree -- "'$files' in E:\Gleuderoff-codex
+2026-12-15T19:35:25.544600Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-15T19:35:25.563034Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; "'$files = git -c core.quotepath=false diff --name-only a637c88f 991324b6
+if ($files.Count -ne 34 -or (git branch --show-current) -ne '"'codex/work') {throw 'Неверная ветка или набор файлов'}
+node -e \"const fs=require('fs'),{execFileSync}=require('child_process');for(const f of process.argv.slice(1)){const data=execFileSync('git',['show','991324b6:'+f],{maxBuffer:10000000});fs.writeFileSync(f,data)}\" "'$files
+if($LASTEXITCODE -ne 0){throw '"'Ошибка извлечения'}
+node scripts/city-check.mjs brasshtadt brugard drogenmau gunaholm hormund medivolanum ostental santareya singor tenian toretstso
+node scripts/city-check.mjs all > .task62/fix57/branch57.log; "'$rc=$LASTEXITCODE; Get-Content .task62/fix57/branch57.log | Where-Object {$_ -notmatch '"' ок"'$'"'}; exit "'$rc' in E:\Gleuderoff-codex
+codex
+На `a637c88f` воспроизвелись все 12 нарушений П6 и 4 нарушения П8. После правки 11 городов проходят проверку, плотность застройки сохранена. Запустил полные прогоны на обоих наборах карт. Git не смог создать `index.lock`, поэтому отдельно проверю, как передать коммит через работника.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content .task62/fix57/repeat57.log -Tail 1; Get-Content .task62/fix57/branch57.log -Tail 1; Select-String -LiteralPath \""'$main'"\\scripts\\office\\worker.mjs\" -Encoding UTF8 -Pattern 'commit|git.*add|codex/work|bundle' -Context 2,3; git -C .task62/repo log -1 --oneline; git -C .task62/repo branch --show-current; git rev-parse --git-common-dir; git status --short -uno | Select-Object -Last 4; npx tsc --noEmit" in E:\Gleuderoff-codex
+ exited 1 in 2690ms:
+ibnid ок
+annalante ок
+
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:45:  if (fs.existsSync(WT)) return
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:46:  console.log('Создаю копию проекта:', WT)
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:47:  execSync(`git worktree add "${WT}" -b ${who}/work`, { cwd: ROOT, 
+stdio: 'inherit' })
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:48:}
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:49:
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:50:function command(prompt, outFile) {
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:52:    // задание идёт через стандартный ввод: в Windows длинная строк
+а в аргументах режется на слова
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:53:    // --add-dir: git-каталог копии лежит в главной папке (.git/wor
+ktrees) — без него песочница не даёт коммитить
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:54:    return ['codex', ['exec', '-m', 'gpt-6.3-astra', '-c', 'model_r
+easoning_effort=high', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', `"${WT}"`, '--add-dir', `"${path.
+join(ROOT, '.git')}"`, '-o', `"${outFile}"`], prompt]
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:55:  }
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:56:  if (!process.env.GEMINI_API_KEY) throw new Error('Нет GEMINI_API_
+KEY: Gemini CLI на личном аккаунте больше не работает')
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:57:  return ['gemini', ['-p', '" "', '--approval-mode', 'auto_edit', '
+-o', 'text'], prompt]
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:127:    }
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:128:    // песочница Codex не может писать .git (index.lock) — коммит 
+делает работник, он вне песочницы
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:129:    let committed = ''
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:130:    if (who === 'codex' && code === 0) {
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:131:      try {
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:132:        execSync('git add -A -- . ":!*.bundle" ":!*.patch" ":!.*-g
+it" ":!.*-preview" ":!.task*"', { cwd: WT, stdio: 'ignore' })
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:133:        execSync(`git commit -q -m "${(m.тема || 'Задача Codex').r
+eplace(/["`$\\]/g, '')}${m.задача ? ` (задача ${m.задача})` : ''}"`, { cwd: WT, stdio: 'ignore' })
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:134:        committed = `\n\n_Работник закоммитил в ${who}/work: ${exe
+cSync('git rev-parse --short HEAD', { cwd: WT, encoding: 'utf8' }).trim()}_`
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:135:      } catch { /* нечего коммитить */ }
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:136:    }
+> E:\Проект Gleuderoff\scripts\office\worker.mjs:137:    reply(m.id, NAME, (code === 0 ? answer : `Не получилось (код $
+{code}).\n\n${answer}`) + committed, true)
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:138:    // письма, которые нейросеть попросила отправить: «ПИСЬМО <ком
+у>: <тема> | <текст>»
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:139:    for (const [, to, subj, text] of answer.matchAll(/^ПИСЬМО\s+(Д
+иректор|Claude|Gemini|Codex|Автор):\s*(.+?)\s*\|\s*(.+)$/gm)) {
+  E:\Проект Gleuderoff\scripts\office\worker.mjs:140:      const r = spawnSync(process.execPath, [path.join(ROOT, 'scri
+pts/office/mail.mjs'), 'send', NAME, to, subj, text, ...(m.задача ? ['--task', m.задача] : [])], { encoding: 'utf8' })
+4793c6ad №62 — пять пар уличных кадров и замеры, передача исправлений №57
+codex/work
+E:/Проект Gleuderoff/.git
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+ M source-maps/cities/santareya.json
+ M source-maps/cities/singor.json
+ M source-maps/cities/tenian.json
+ M source-maps/cities/toretstso.json
+node:internal/modules/cjs/loader:1520
+  throw err;
+  ^
+
+Error: Cannot find module 'C:\Users\mak71\AppData\Roaming\npm\node_modules\npm\bin\npx-cli.js'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)
+    at Module._load (node:internal/modules/cjs/loader:1294:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.19.0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Command npx* -All | Select-Object Name,Source; Test-Path node_modules/typescript/bin/tsc; Get-ChildItem .task37-npm -Name | Select-Object -First 6; Get-Content .task62/fix57/repeat57.log -Tail 1; Get-Content .task62/fix57/branch57.log -Tail 1; git diff --stat -- docs; git status --short --untracked-files=normal -- docs/города/проверка-57 resources/default-world/maps/cities source-maps/cities | Measure-Object; git show main:resources/default-world/world.json | Measure-Object -Line; if (Test-Path 'C:\\Program Files\\nodejs\\npx.cmd') {& 'C:\\Program Files\\nodejs\\npx.cmd' tsc --noEmit} else {node node_modules/typescript/bin/tsc --noEmit}" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content E:\\node\\npx.cmd -TotalCount 50; Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Group-Object PSPath | Select-Object Name,Count; Get-Content .task62/fix57/early.mjs -TotalCount 12 -Encoding UTF8; node -e \"const fs=require('fs'),p=JSON.parse(fs.readFileSync('resources/default-world/maps/cities/tenian.plan.json')),s=JSON.parse(fs.readFileSync('source-maps/cities/tenian.json'));console.log(Object.keys(s),Object.keys(p),p.landmarks[0]);const a=JSON.parse(fs.readFileSync('docs/города/проверка-57/привязки-11.json')); console.log(a.filter(x=>x.extra.length||"'!x.registered))"' in E:\Gleuderoff-codex
+ succeeded in 2534ms:
+:: Created by npm, please don't edit manually.
+@ECHO OFF
+
+SETLOCAL
+
+SET "NODE_EXE=%~dp0\node.exe"
+IF NOT EXIST "%NODE_EXE%" (
+  SET "NODE_EXE=node"
+)
+
+SET "NPM_PREFIX_JS=%~dp0\node_modules\npm\bin\npm-prefix.js"
+SET "NPX_CLI_JS=%~dp0\node_modules\npm\bin\npx-cli.js"
+FOR /F "delims=" %%F IN ('CALL "%NODE_EXE%" "%NPM_PREFIX_JS%"') DO (
+  SET "NPM_PREFIX_NPX_CLI_JS=%%F\node_modules\npm\bin\npx-cli.js"
+)
+IF EXIST "%NPM_PREFIX_NPX_CLI_JS%" (
+  SET "NPX_CLI_JS=%NPM_PREFIX_NPX_CLI_JS%"
+)
+
+"%NODE_EXE%" "%NPX_CLI_JS%" %*
+
+[ 'type', 'features' ] [ 'w', 'h', 'districts', 'buildings', 'scene', 'landmarks' ] { b: 163, name: 'Солёный родник Тенианя' }
+[
+  {
+    slug: 'brasshtadt',
+    width: 2048,
+    height: 2384,
+    registered: true,
+    matched: [ [Object], [Object] ],
+    extra: [ 'Ратуша Брасштадт', 'Почтовая станция' ]
+  },
+  {
+    slug: 'hormund',
+    width: 2048,
+    height: 1428,
+    registered: false,
+    matched: [ [Object], [Object] ],
+    extra: []
+  }
+]
+Name                                           Count
+----                                           -----
+E:\Gleuderoff-codex\.task62\fix57\repeat57.log  1714
+E:\Gleuderoff-codex\.task62\fix57\branch57.log   316
+import fs from 'node:fs'
+import sharp from 'sharp'
+const svgRaster = async (slug,w,h) => {
+ const src=fs.readFileSync('source-maps/cities/'+slug+'.svg','utf8')
+ const objects=src.split(/(<circle cx="[^>]+\/>|<path d="M[-0-9. LZ]+" [^>]+\/>)/g).map((text,i)=>{
+   if(i%2===0)return {text}
+   let xs,ys
+   if(text.startsWith('<circle')){
+     const t=text.match(/cx="([-0-9.]+)" cy="([-0-9.]+)" r="([-0-9.]+)"/)
+     if(!t||+t[3]>15)return {text}
+     xs=[+t[1]];ys=[+t[2]]
+   }else{
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; node -e \"const fs=require('fs'),{execFileSync}=require('child_process');const w=JSON.parse(execFileSync('git',['show','main:resources/default-world/world.json'],{maxBuffer:200000000}));const a=require('./docs/города/проверка-57/привязки-11.json');for(const {slug,matched} of a){const mid='map-city-'+slug, map=w.maps.find(v=>v.id===mid),places=w.places.filter(p=>p.mapId===mid);const n=matched.filter(m=>places.some(p=>p.id===m.id&&p.base.name===m.name)); console.log(slug,map?.width,map?.height,n.length,matched.length,places.filter(p=>"'!matched.some(m=>m.id===p.id)).map(p=>p.base.name));if(slug==='"'tenian'){console.log(Object.keys(map||{}),Object.keys(places[0]||{}))}}\" 
+Get-Content .task62/fix57/repeat57.log -Tail 1; Get-Content .task62/fix57/branch57.log -Tail 1; Test-Path E:\\node\\node_modules\\npm\\bin\\npx-cli.js; Get-Content -LiteralPath docs\\офис\\доска.md -Encoding UTF8 | Select-String '\\| 57 \\|'" in E:\Gleuderoff-codex
+ succeeded in 2998ms:
+santareya 2048 1955 6 6 []
+brasshtadt 2048 2384 2 2 [ 'Ратуша Брасштадт', 'Почтовая станция' ]
+ostental 2048 1156 2 2 []
+brugard 2048 1473 4 4 []
+gunaholm 2048 3425 4 4 []
+medivolanum 2048 3681 3 3 []
+singor 2048 2395 7 7 []
+drogenmau 2048 2002 5 5 []
+toretstso 2048 2952 4 4 []
+hormund undefined undefined 0 2 []
+tenian 2048 2706 2 2 []
+[
+  'id',    'name',
+  'kind',  'image',
+  'width', 'height',
+  'plan'
+] [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+]
+lodgard ок
+drogul ок
+True
+
+| 57 | Плотные города и стили стран | Codex | в работе | Сверяю 11 исправленных планов с a637c88f и повторяю city-check
+ all. |
+
+
+
+ succeeded in 64500ms:
+
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/офис/доска.md    |  2 +-
+ docs/офис/статус.json | 10 +++++-----
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+Name    Source         
+----    ------         
+npx.ps1 E:\node\npx.ps1
+npx.cmd E:\node\npx.cmd
+True
+_logs
+_update-notifier-last-checked
+kelintal ок
+balfiera ок
+                       
+                       
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Process node,git,powershell -ErrorAction SilentlyContinue | Select-Object ProcessName,Id,CPU,StartTime | Sort-Object StartTime -Descending | Select-Object -First 14; git -c core.quotepath=false status --short -- docs/города/проверка-57 resources/default-world/maps/cities source-maps/cities | Measure-Object; Get-Content .task62/fix57/repeat57.log -Tail 1; Get-Content .task62/fix57/branch57.log -Tail 1; node -e \"const fs=require('fs');const s=require('./source-maps/cities/tenian.json');console.log(s.features.map(f=>[f.id, f.geometry?.type, f.coordinates?.length]))\"" in E:\Gleuderoff-codex
+ succeeded in 1991ms:
+
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+[
+  [ 'values', undefined, undefined ],
+  [ 'town', undefined, undefined ],
+  [ 'earth', undefined, 1 ],
+  [ 'roads', undefined, undefined ],
+  [ 'walls', undefined, undefined ],
+  [ 'rivers', undefined, undefined ],
+  [ 'planks', undefined, undefined ],
+  [ 'bridges', undefined, undefined ],
+  [ 'buildings', undefined, 165 ],
+  [ 'prisms', undefined, 1 ],
+  [ 'squares', undefined, 1 ],
+  [ 'greens', undefined, 10 ],
+  [ 'fields', undefined, 14 ],
+  [ 'trees', undefined, 0 ],
+  [ 'districts', undefined, undefined ],
+  [ 'water', undefined, 1 ],
+  [ 'landmarks', undefined, undefined ]
+]
+ProcessName    Id        CPU StartTime          
+-----------    --        --- ---------          
+powershell  16520    0.96875 15.12.2026 21:37:14
+node        14312    74.9375 15.12.2026 21:35:42
+powershell   1988    0.71875 15.12.2026 21:35:34
+node        19636   132.9375 15.12.2026 21:34:17
+powershell  14944    1.03125 15.12.2026 21:34:16
+node        13140   1.859375 15.12.2026 21:08:15
+node        19548   8.984375 15.12.2026 21:08:15
+node        18728 124.015625 15.12.2026 10:58:00
+node        18104 133.828125 15.12.2026 10:58:00
+node        11688 122.859375 15.12.2026 10:57:59
+node        16796    2.15625 15.12.2026 10:57:59
+node        10096  97.453125 15.12.2026 10:57:58
+node        17596 251.015625 15.12.2026 10:57:58
+node        15676                               
+                                                
+moninola ок
+erendum ок
+
+
+
+codex
+Проверил привязки по текущему `main`. Для 39 объектов нашлись совпадения по имени и идентификатору. Карту Хормунда с двумя метками ещё нужно зарегистрировать, а в Брасштадте отдельно сверить ратушу и почту. Передам это Директору, `world.json` не меняю.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; "'$env:npm_config_cache="$PWD'"\\.task37-npm\"; node E:\\node\\node_modules\\npm\\bin\\npx-cli.js tsc --noEmit; exit "'$LASTEXITCODE' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; @'
+const fs = require('node:fs'), {execFileSync} = require('node:child_process'), assert = require('node:assert/strict')
+const sharp = require('sharp')
+const git = (...args) => execFileSync('git',args,{maxBuffer:200000000})
+const world = JSON.parse(git('show','main:resources/default-world/world.json'))
+const info = JSON.parse(fs.readFileSync('docs/города/проверка-57/привязки-11.json'))
+const files=git('-c','core.quotepath=false','diff','--name-only','a637c88f','991324b6').toString().trim().split('\\n')
+assert.equal(files.length,34)
+for(const f of files) assert(fs.readFileSync(f).equals(git('show','991324b6:'+f)),f)
+console.log('Identical files',files.length)
+;(async()=>{
+let oldCount=0,count=0, matched=0, moved=0
+for(const entry of info){
+ const {slug:s,width,height}=entry
+ const root='resources/default-world/maps/cities/'+s
+ const old=JSON.parse(fs.readFileSync(__dirname+'/base57/'+s+'.plan.json'))
+ const plan=JSON.parse(fs.readFileSync(root+'.plan.json'))
+ const src=JSON.parse(fs.readFileSync('source-maps/cities/'+s+'.json'))
+ const raster=await sharp(root+'.webp',{failOn:'warning'}).resize(128).toBuffer({resolveWithObject:true})
+ const meta=await sharp(root+'.webp').metadata()
+ assert.equal(meta.width,2*plan.w);assert.equal(meta.height,2*plan.h)
+ assert.equal(plan.w,width);assert.equal(plan.h,height)
+ assert.deepEqual(old.landmarks.map(x=>x.name).sort(),plan.landmarks.map(x=>x.name).sort())
+ const buildings=src.features.filter(f=>['buildings','prisms'].includes(f.id)).reduce((a,f)=>a+f.coordinates.length,0)
+ assert.equal(plan.buildings.length, buildings,s)
+ oldCount+=old.buildings.length;count+=plan.buildings.length
+ for(const {b,name} of plan.landmarks){
+  const m=entry.matched.find(x=>x.building===b&&x.name===name)
+  assert(m)
+  const xy=plan.buildings[b].slice(2)
+  const avg=j=>+(xy.filter((_,k)=>k%2===j).reduce((a,b)=>a+b,0)*2/xy.length).toFixed(1)
+  assert.equal(avg(0),m.x);assert.equal(avg(1),m.y)
+  if(m.id){
+   const q=world.places.find(x=>x.id===m.id&&x.mapId==='map-city-'+s&&x.base.name===m.name)
+   assert(q);matched++
+   if(q.building"'!==m.building||q.x!==m.x||q.y!==m.y)moved++
+  }
+ }
+ console.log(s,meta.width,meta.height,buildings,plan.landmarks.length)
+}
+console.log({oldCount,count,matched,moved})
+})()
+'"'@ | Set-Content -LiteralPath .task62/fix57/verify-recheck.cjs -Encoding UTF8
+node .task62/fix57/verify-recheck.cjs
+Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Group-Object PSPath | Select-Object Name,Count
+Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Where-Object {"'$_ -notmatch '"' ок"'$'"'} | Select-Object -First 12" in E:\Gleuderoff-codex
+ succeeded in 12439ms:
+Identical files 34
+santareya 4096 3910 1313 6
+brasshtadt 4096 4768 441 2
+ostental 4096 2312 525 2
+brugard 4096 2946 144 4
+gunaholm 4096 6850 158 4
+medivolanum 4096 7362 375 3
+singor 4096 4790 682 7
+drogenmau 4096 4004 590 5
+toretstso 4096 5904 577 4
+hormund 4096 2856 363 2
+tenian 4096 5412 166 2
+{ oldCount: 5110, count: 5334, matched: 39, moved: 39 }
+
+Name                                           Count
+----                                           -----
+E:\Gleuderoff-codex\.task62\fix57\repeat57.log  2581
+E:\Gleuderoff-codex\.task62\fix57\branch57.log  1056
+
+
+
+ succeeded in 52382ms:
+npm notice
+npm notice New major version of npm available! 11.17.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; git diff --name-status --diff-filter=A HEAD a637c88f -- 'resources/default-world/maps/cities/*.plan.json'; git diff --stat a637c88f 991324b6 -- 'resources/default-world/maps/cities/*.plan.json' | Select-Object -Last 1; git diff --stat main 991324b6 -- source-maps/cities resources/default-world/maps/cities | Select-Object -Last 1; git -c core.quotepath=false status --short --untracked-files=normal -- . ':"'!*.bundle'"' ':"'!*.patch'"' ':"'!.*-git'"' ':"'!.*-preview'"' ':"'!.task*'"'; Get-Content .task62/fix57/repeat57.log -Tail 1; Get-Content .task62/fix57/branch57.log -Tail 1; git -C .task62/fix57 diff --exit-code 991324b6 -- 'resources/default-world/maps/cities/*.plan.json' scripts/city-check.mjs src/renderer/src/city3dMonuments.ts src/renderer/src/city3d/ugluk.ts src/renderer/src/city3d/orcCampSites.ts --stat" in E:\Gleuderoff-codex
+ succeeded in 1431ms:
+A	resources/default-world/maps/cities/alamud.plan.json
+A	resources/default-world/maps/cities/dahtenbao.plan.json
+A	resources/default-world/maps/cities/hendalorshenkyuit.plan.json
+A	resources/default-world/maps/cities/hormund.plan.json
+A	resources/default-world/maps/cities/huvudstad.plan.json
+A	resources/default-world/maps/cities/motadum.plan.json
+A	resources/default-world/maps/cities/rozagrad.plan.json
+A	resources/default-world/maps/cities/talinvald.plan.json
+A	resources/default-world/maps/cities/yutesiya.plan.json
+A	resources/default-world/maps/cities/zhalan.plan.json
+A	resources/default-world/maps/cities/zlataisk.plan.json
+ 11 files changed, 11 insertions(+), 11 deletions(-)
+ 33 files changed, 22 insertions(+), 22 deletions(-)
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+ M docs/офис/доска.md
+ M docs/офис/статус.json
+ M resources/default-world/maps/cities/brasshtadt.plan.json
+ M resources/default-world/maps/cities/brasshtadt.webp
+ M resources/default-world/maps/cities/brugard.plan.json
+ M resources/default-world/maps/cities/brugard.webp
+ M resources/default-world/maps/cities/drogenmau.plan.json
+ M resources/default-world/maps/cities/drogenmau.webp
+ M resources/default-world/maps/cities/gunaholm.plan.json
+ M resources/default-world/maps/cities/gunaholm.webp
+ M resources/default-world/maps/cities/medivolanum.plan.json
+ M resources/default-world/maps/cities/medivolanum.webp
+ M resources/default-world/maps/cities/ostental.plan.json
+ M resources/default-world/maps/cities/ostental.webp
+ M resources/default-world/maps/cities/santareya.plan.json
+ M resources/default-world/maps/cities/santareya.webp
+ M resources/default-world/maps/cities/singor.plan.json
+ M resources/default-world/maps/cities/singor.webp
+ M resources/default-world/maps/cities/tenian.plan.json
+ M resources/default-world/maps/cities/tenian.webp
+ M resources/default-world/maps/cities/toretstso.plan.json
+ M resources/default-world/maps/cities/toretstso.webp
+ M source-maps/cities/brasshtadt.json
+ M source-maps/cities/brugard.json
+ M source-maps/cities/drogenmau.json
+ M source-maps/cities/gunaholm.json
+ M source-maps/cities/medivolanum.json
+ M source-maps/cities/ostental.json
+ M source-maps/cities/santareya.json
+ M source-maps/cities/singor.json
+ M source-maps/cities/tenian.json
+ M source-maps/cities/toretstso.json
+?? .office-answer.txt
+?? docs/города/проверка-57/привязки-11.json
+?? resources/default-world/maps/cities/hormund.plan.json
+?? resources/default-world/maps/cities/hormund.webp
+?? source-maps/cities/hormund.json
+sigrvar ок
+hehe ок
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content -LiteralPath \""'$main'"\\scripts\\office\\worker.mjs\" -Encoding UTF8 | Select-Object -Skip 99 -First 38; Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Group-Object PSPath | Select-Object Name,Count; git diff --stat -- docs/офис/статус.json; Get-Content -LiteralPath scripts/city-check.mjs -Encoding UTF8 | Select-String 'П6:' -Context 0,5; git rev-parse --short main; git branch --contains 991324b6" in E:\Gleuderoff-codex
+ succeeded in 1004ms:
+  try { await work() } finally { busy = false }
+}
+// лимит подписки: письмо возвращается в ящик, работник ждёт до времени, которое назвала нейросеть
+let pausedUntil = 0
+function limitUntil(text) {
+  if (!/usage limit|rate limit|limit reached/i.test(text)) return 0
+  const m = text.match(/try again at ([^\n]+?)\.?\s*$/im)
+  const t = m ? Date.parse(m[1].replace(/(\d+)(st|nd|rd|th)/, '$1')) : NaN
+  return Number.isFinite(t) ? t + 60_000 : Date.now() + 60 * 60_000
+}
+async function work() {
+  if (Date.now() < pausedUntil) return
+  const mine = allMail().filter((m) => m.кому === NAME && m.статус === 'новое')
+  for (const m of mine) {
+    console.log(`\n=== ${m.id}: ${m.тема}`)
+    take(m.id, NAME)
+    status({ состояние: 'работает', делаю: m.тема.slice(0, 40), задача: m.задача || '', сказал: '' })
+    const { code, answer, log } = await run(m)
+    const until = code !== 0 ? limitUntil(answer + '\n' + log) : 0
+    if (until) {
+      pausedUntil = until
+      const file = path.join(ROOT, 'docs/офис/почта', m.id + '.md')
+      const when = new Date(until).toLocaleString('ru-RU')
+      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^статус:.*$/m, 'статус: новое') + `\n_${NAME} упёрся в лимит подписки, письмо вернулось в ящик; продолжу после ${when}_\n`)
+      status({ состояние: 'отдыхает', делаю: '', сказал: `лимит подписки до ${when}` })
+      console.log(`Лимит подписки: жду до ${when}`)
+      return
+    }
+    // песочница Codex не может писать .git (index.lock) — коммит делает работник, он вне песочницы
+    let committed = ''
+    if (who === 'codex' && code === 0) {
+      try {
+        execSync('git add -A -- . ":!*.bundle" ":!*.patch" ":!.*-git" ":!.*-preview" ":!.task*"', { cwd: WT, stdio: 'ignore' })
+        execSync(`git commit -q -m "${(m.тема || 'Задача Codex').replace(/["`$\\]/g, '')}${m.задача ? ` (задача ${m.задача})` : ''}"`, { cwd: WT, stdio: 'ignore' })
+        committed = `\n\n_Работник закоммитил в ${who}/work: ${execSync('git rev-parse --short HEAD', { cwd: WT, encoding: 'utf8' }).trim()}_`
+      } catch { /* нечего коммитить */ }
+    }
+    reply(m.id, NAME, (code === 0 ? answer : `Не получилось (код ${code}).\n\n${answer}`) + committed, true)
+
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/офис/статус.json | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+6aa89dd7
+Name                                           Count
+----                                           -----
+E:\Gleuderoff-codex\.task62\fix57\repeat57.log  2982
+E:\Gleuderoff-codex\.task62\fix57\branch57.log  1395
+                                                    
+                                                    
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Select-String -Path scripts/city-check.mjs -Pattern 'П6' -Encoding UTF8 -Context 1,3; Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Where-Object {"'$_ -notmatch '"' ок"'$'"'} | Select-Object -First 12; git -c core.quotepath=false diff -- docs/офис/статус.json; Get-Content \""'$main'"\\scripts\\office\\worker.mjs\" -Encoding UTF8 | Select-String 'outFile|unlink'" in E:\Gleuderoff-codex
+ succeeded in 1433ms:
+
+  scripts\city-check.mjs:65:// метки нарушений; Б — номер беды из руководства
+> scripts\city-check.mjs:66:const TAG = { П1: 'П1(Б2)', П2: 'П2', П3: 'П3(Б3)', П4: 'П4(Б1)', П5: 'П5', П6: 'П6', П7: '
+П7(Б5)', П8: 'П8(Б6)', П9: 'П9', П10: 'П10', П11: 'П11' }
+  scripts\city-check.mjs:67:
+  scripts\city-check.mjs:68:export function checkPlan(slug, plan) {
+  scripts\city-check.mjs:69:  const S = plan.scene || {}
+  scripts\city-check.mjs:228:
+> scripts\city-check.mjs:229:  // ---------- П6: к каждому дому есть проход с улицы ----------
+  scripts\city-check.mjs:230:  {
+  scripts\city-check.mjs:231:    const c6 = Math.max(0.8, cell), g6w = Math.ceil(W / c6) + 1, g6h = Math.ceil(H / c6) +
+ 1
+  scripts\city-check.mjs:232:    const occ = new Int32Array(g6w * g6h) // >0 дом+1, -1 стена/вода
+  scripts\city-check.mjs:267:      }
+> scripts\city-check.mjs:268:      if (!ok) hit('П6', 1, at(c))
+  scripts\city-check.mjs:269:    })
+  scripts\city-check.mjs:270:  }
+  scripts\city-check.mjs:271:
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+diff --git a/docs/офис/статус.json b/docs/офис/статус.json
+index 18ad173a..39c19b15 100644
+--- a/docs/офис/статус.json
++++ b/docs/офис/статус.json
+@@ -7,11 +7,11 @@
+     "время": "2026-12-07T19:56:00"
+   },
+   "Codex": {
+-    "состояние": "отдыхает",
+-    "делаю": "передал жителей и планы",
+-    "задача": "62",
+-    "сказал": "Пять пар кадров и 3752 плана проверены. Остался замер WebGL на телефоне.",
+-    "время": "2026-12-15T19:32:20.433Z"
++    "состояние": "работает",
++    "делаю": "сверяю одиннадцать планов городов",
++    "задача": "57",
++    "сказал": "Проверяю расхождения П6 и П8 после слияния №57.",
++    "время": "2026-12-15T19:33:21.881Z"
+   },
+   "Директор": {
+     "состояние": "отдыхает",
+function command(prompt, outFile) {
+    return ['codex', ['exec', '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort=high', '--sandbox', 'workspace-write
+', '--skip-git-repo-check', '-C', `"${WT}"`, '--add-dir', `"${path.join(ROOT, '.git')}"`, '-o', `"${outFile}"`], prompt
+]
+
+
+
+codex
+Все 34 файла совпадают с коммитом `991324b6`. Проверил размеры и чтение WebP, число зданий в исходниках и планах, названия и координаты 41 объекта. TypeScript прошёл. Жду итогов двух полных прогонов.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Group-Object PSPath | Select-Object Name,Count; Get-Content .task62/fix57/repeat57.log -Tail 2; Get-Content .task62/fix57/branch57.log -Tail 2; Get-Content .task62/fix57/repeat57.log, .task62/fix57/branch57.log | Where-Object {"'$_ -notmatch '"' ок"'$'"'} | Select-Object -First 12; git -C .task62/fix57 rev-parse --short HEAD" in E:\Gleuderoff-codex
+ succeeded in 365267ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+итого: ок 3752 из 3752
+
+ succeeded in 7581ms:
+
+991324b6
+Name                                           Count
+----                                           -----
+E:\Gleuderoff-codex\.task62\fix57\repeat57.log  3753
+E:\Gleuderoff-codex\.task62\fix57\branch57.log  1939
+zonveiler ок
+итого: ок 3752 из 3752
+luchariko ок
+luchinella ок
+итого: ок 3752 из 3752
+
+
+
+codex
+На базе `a637c88f` с исправлениями полный `city-check all` завершился без ошибок — **3752 из 3752**. В `codex/work` ещё идёт отдельный прогон по 3742 планам. Разница в десять карт связана с городами, которых в этой ветке ещё нет.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; Get-Content \""'$main'"\\scripts\\office\\worker.mjs\" -Encoding UTF8 | Select-Object -Skip 58 -First 38; Get-Content .task62/fix57/branch57.log -Tail 1; git -c core.quotepath=false status --short -- .office-answer.txt; git ls-files .office-answer.txt; git -C .task62/fix57 log -1 --format=\"%h %d %s\"; git -c core.quotepath=false diff --check" in E:\Gleuderoff-codex
+ succeeded in 2797ms:
+
+function run(m) {
+  return new Promise((resolve) => {
+    const out = path.join(WT, '.office-answer.txt')
+    const prompt = [
+      `Ты — ${NAME} в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): ${path.join(ROOT, who === 'codex' ? 'AGENTS.md' : 'GEMINI.md')}, ${path.join(ROOT, 'CLAUDE.md')} и ${path.join(ROOT, 'docs', 'офис', 'README.md')}.`,
+      `Почта офиса: node "${path.join(ROOT, 'scripts', 'office', 'mail.mjs')}" (send/list/read). Для сдачи работы или вопроса пиши адресату Директор. По городам пиши Gemini.`,
+      'Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или директору, если нужны изменения в мире или лоре. Просьбы о помощи от других выполняй, если это твой участок.',
+      'Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Директор, Codex или Автор).',
+      `Работай только в этой папке (${WT}). Коммить только в свою ветку ${who}/work, в main не сливай и не пушь.`,
+      `Поручение от ${m.от}${m.задача ? ` (задача ${m.задача} на доске)` : ''}: ${m.тема}`,
+      m.body.trim(),
+      'В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.'
+    ].join('\n\n')
+    const [bin, args, stdin] = command(prompt, out)
+    let log = ''
+    // журнал письма: всё, что пишет нейросеть, видно в карточке работника в офисе
+    const jdir = path.join(ROOT, 'docs/офис/журнал'); fs.mkdirSync(jdir, { recursive: true })
+    const journal = fs.createWriteStream(path.join(jdir, m.id + '.log'), { flags: 'a' })
+    // Codex запускаем напрямую через node (без cmd.exe): через оболочку Windows конец ввода не доходит и codex ждёт вечно
+    const codexJs = path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@openai', 'codex', 'bin', 'codex.js')
+    const direct = bin === 'codex' && fs.existsSync(codexJs)
+    const p = direct
+      ? spawn(process.execPath, [codexJs, ...args.map((a) => a.replace(/^"(.*)"$/, '$1'))], { cwd: WT, env: process.env })
+      : spawn(bin, args, { cwd: WT, shell: process.platform === 'win32', env: process.env })
+    p.stdin.end(stdin)
+    p.stdout.on('data', (d) => { log += d; journal.write(d); process.stdout.write(d) })
+    p.stderr.on('data', (d) => { log += d; journal.write(d) })
+    p.on('close', () => journal.end())
+    p.on('close', (code) => {
+      let answer = ''
+      try { answer = fs.readFileSync(out, 'utf8'); fs.rmSync(out) } catch { answer = log.slice(-4000) }
+      resolve({ code, answer: answer.trim() || '(пустой ответ)', log })
+    })
+  })
+}
+
+let busy = false
+mitelgard ок
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+?? .office-answer.txt
+991324b6  (HEAD -> codex/work) №57 — проходы и разнос особых зданий в 11 городах после слияния
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; @'
+const fs=require('node:fs')
+const p='docs/handoff.md',old=fs.readFileSync(p,'utf8')
+const head='## (15.12.2026, Codex) №57 — проверка 11 городов после слияния'
+const report=head+"'`
+
+На a637c88f воспроизведены 12 нарушений П6 в восьми городах и 4 нарушения П8 в трёх. В рабочую копию codex/work перенесены 11 исходников, 11 планов, 11 WebP и [привязки 41 объекта](города/проверка-57/привязки-11.json). Все 34 файла побайтно совпали с коммитом 991324b6 из task-57-plans.bundle. Для переноса на принятую базу достаточно одного коммита 991324b6 с родителем a637c88f. Повторно накладывать те же карты из рабочей ветки не нужно.
+
+На принятой базе с исправлениями повторный запуск node scripts/city-check.mjs all завершился успешно, 3752 из 3752. Правила проверки сохранены. Во всех 11 городах прошла проверка keepsDensity, число зданий выросло с 5110 до 5334. Проверены размеры и декодирование WebP, число зданий в исходниках и планах, имена и центры доминант, TypeScript без генерации файлов.
+
+Директору при регистрации в мире нужно обновить 39 привязок, добавить карту Хормунда и две метки, сверить ратушу и почтовую станцию Брасштадта. Их нет среди доминант плана. Проверено по 6aa89dd7. Мир не менялся.
+
+`
+if(!old.startsWith(head))fs.writeFileSync(p,report+old)
+'"'@ | Set-Content -LiteralPath .task62/fix57/handoff-recheck.cjs -Encoding UTF8
+node .task62/fix57/handoff-recheck.cjs
+Get-Content .task62/fix57/branch57.log -Tail 1; (Get-Content .task62/fix57/branch57.log).Count; git diff --stat -- docs/handoff.md; git diff --check -- docs/handoff.md; node \""'$main'"\\scripts\\office\\mail.mjs\" list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 3310ms:
+neielshtadt ок
+2230
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+ docs/handoff.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+261213203718-директор-codex  [новое]  Директор → Codex (задача 58): Задача 58: вода, рельеф, небо и кадр — как в хорошей игре
+261214204736-директор-codex  [новое]  Директор → Codex (задача 60): Задача 60: города 13 новых стран
+261215105003-директор-codex  [новое]  Директор → Codex (задача 57): Замечания к витрине 57: доминанты, юг, улицы, окрестности
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; "'$lines=Get-Content .task62/fix57/branch57.log; $lines.Count; $lines[-1]; $lines | Where-Object {$_ -notmatch '"' ок"'$'"'} | Select-Object -First 10; git diff --shortstat; git diff --cached --shortstat; git branch --show-current; git rev-parse --short HEAD" in E:\Gleuderoff-codex
+ succeeded in 13177ms:
+3214
+uglukish ок
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ 33 files changed, 34 insertions(+), 26 deletions(-)
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+codex/work
+08d4dc18
+
+codex
+В рабочей ветке проверены 3214 планов без ошибок. В отчёте указал, какой коммит можно принять отдельно от №62, и перечислил привязки для обновления в мире.
+ succeeded in 550998ms:
+brasshtadt ок
+brugard ок
+drogenmau ок
+gunaholm ок
+hormund ок
+medivolanum ок
+ostental ок
+santareya ок
+singor ок
+tenian ок
+toretstso ок
+итого: ок 11 из 11
+итого: ок 3742 из 3742
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $main = '"'E:\\Проект Gleuderoff'; node -e \"const fs=require('fs'),p='docs/офис/доска.md',h='docs/handoff.md';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/"'^'"\\| 57 \\|.*"'$/m,'"'| 57 | Плотные города и стили стран | Codex | готово | П6 и П8 исправлены в 11 городах. city-check all прошёл на базе a637c88f с 991324b6 (3752/3752) и в codex/work (3742/3742). Директору переданы привязки и Хормунд. |'));fs.writeFileSync(h,fs.readFileSync(h,'utf8').replace('3752 из 3752. Правила проверки сохранены.', '3752 из 3752. В рабочей ветке прошли все 3742 плана. В ней отсутствуют десять других карт из принятой базы. Правила проверки сохранены.'))\"
+node -e \"const fs=require('fs'),p='docs/офис/статус.json',o=JSON.parse(fs.readFileSync(p,'utf8'));o.Codex={состояние:'отдыхает',делаю:'проверил одиннадцать исправленных городов',задача:'57',сказал:'Все 3752 плана проходят проверку. В рабочей ветке прошли все 3742.',время:new Date().toISOString()};fs.writeFileSync(p,JSON.stringify(o,null,2)+'\\n')\"
+git diff --check; git -c core.quotepath=false status --short -- . ':"'!*.bundle'"' ':"'!*.patch'"' ':"'!.*-git'"' ':"'!.*-preview'"' ':"'!.task*'"' ':"'!.office-answer.txt'"' | Measure-Object; Get-Content docs/handoff.md -Encoding UTF8 -TotalCount 7; git bundle verify task-57-plans.bundle; node \""'$main'"\\scripts\\office\\mail.mjs\" list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 4354ms:
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+
+
+Count    : 37
+Average  : 
+Sum      : 
+Maximum  : 
+Minimum  : 
+Property : 
+
+## (15.12.2026, Codex) №57 — проверка 11 городов после слияния
+
+На a637c88f воспроизведены 12 нарушений П6 в восьми городах и 4 нарушения П8 в трёх. В рабочую копию codex/work перенесены 11 исходников, 11 планов, 11 WebP и [привязки 41 объекта](города/проверка-57/привязки-11.json). Все 34 файла побайтно совпали с коммитом 991324b6 из task-57-plans.bundle. Для переноса на принятую базу достаточно одного коммита 991324b6 с родителем a637c88f. Повторно накладывать те же карты из рабочей ветки не нужно.
+
+На принятой базе с исправлениями повторный запуск node scripts/city-check.mjs all завершился успешно, 3752 из 3752. В рабочей ветке прошли все 3742 плана. В ней отсутствуют десять других карт из принятой базы. Правила проверки сохранены. Во всех 11 городах прошла проверка keepsDensity, число зданий выросло с 5110 до 5334. Проверены размеры и декодирование WebP, число зданий в исходниках и планах, имена и центры доминант, TypeScript без генерации файлов.
+
+Директору при регистрации в мире нужно обновить 39 привязок, добавить карту Хормунда и две метки, сверить ратушу и почтовую станцию Брасштадта. Их нет среди доминант плана. Проверено по 6aa89dd7. Мир не менялся.
+task-57-plans.bundle is okay
+The bundle contains this ref:
+991324b6f6a6ee91f3da9c17da427ce4cf99f030 refs/heads/codex/work
+The bundle requires this ref:
+a637c88f5b046db0c136032d326b2301a08ddb31 
+The bundle uses this hash algorithm: sha1
+261213203718-директор-codex  [новое]  Директор → Codex (задача 58): Задача 58: вода, рельеф, небо и кадр — как в хорошей игре
+261214204736-директор-codex  [новое]  Директор → Codex (задача 60): Задача 60: города 13 новых стран
+261215105003-директор-codex  [новое]  Директор → Codex (задача 57): Замечания к витрине 57: доминанты, юг, улицы, окрестности
+
+
+
+codex
+**№57 готова. Все 11 городов исправлены.**
+
+- `city-check all` — **3752/3752** на принятой базе, 3742/3742 в рабочей ветке.
+- TypeScript и проверка плотности прошли.
+- Обновлены 11 исходников, 11 планов, 11 WebP, привязки и офисные отчёты.
+
+Готовый коммит `991324b6` находится в `task-57-plans.bundle`. Прямую запись в индекс Git заблокировала песочница. Коммит рабочей ветки выполнит работник.
+
+`world.json` не менял. Слияния и пуша не было.
+
+ПИСЬМО Директор: №57 исправлена — 3752/3752 | Для приёмки используй коммит 991324b6 из task-57-plans.bundle от a637c88f. Повторный city-check all прошёл полностью. В docs/города/проверка-57/привязки-11.json подготовлены координаты. Нужно обновить 39 привязок, зарегистрировать Хормунд с двумя метками и сверить ратушу и почту Брасштадта.
+tokens used
+53 092
+**№57 готова. Все 11 городов исправлены.**
+
+- `city-check all` — **3752/3752** на принятой базе, 3742/3742 в рабочей ветке.
+- TypeScript и проверка плотности прошли.
+- Обновлены 11 исходников, 11 планов, 11 WebP, привязки и офисные отчёты.
+
+Готовый коммит `991324b6` находится в `task-57-plans.bundle`. Прямую запись в индекс Git заблокировала песочница. Коммит рабочей ветки выполнит работник.
+
+`world.json` не менял. Слияния и пуша не было.
+
+ПИСЬМО Директор: №57 исправлена — 3752/3752 | Для приёмки используй коммит 991324b6 из task-57-plans.bundle от a637c88f. Повторный city-check all прошёл полностью. В docs/города/проверка-57/привязки-11.json подготовлены координаты. Нужно обновить 39 привязок, зарегистрировать Хормунд с двумя метками и сверить ратушу и почту Брасштадта.

@@ -1,0 +1,2372 @@
+[00:20:06] Диспетчер: Gemini не в сети — передано Codex
+Reading prompt from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, E:\Проект Gleuderoff\.git]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a25d59-8746-7e21-9631-a79f08a3b2e3
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Для сдачи работы или вопроса пиши адресату Директор. По городам пиши Gemini.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или директору, если нужны изменения в мире или лоре. Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Директор, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Codex (задача 46 на доске): Задача 46 — участок для продолжения пилота Аурхафена
+
+Проверен отрезок улицы №360 за примыканием №376 в сторону площади. Расстановку привязали к точкам на главной улице в 305 и 312 м от ворот. Два дома с дворами 4,5 м прошли city-check. Четыре из пяти длинных разрывов связаны с поперечными улицами, самый длинный занят существующими домами. Координаты и замеры в отчёте задачи 46.
+
+_Диспетчер, 2026-12-10T00:20:06: Gemini не в сети (нет до 2026-12-15 18:00 — бесплатная квота Antigravity) — письмо передано Codex._
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Прочитаю свежие правила офиса и сверю поручение с доской и отчётом по задаче 46.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\CLAUDE.md'" in E:\Gleuderoff-codex
+ succeeded in 933ms:
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис Gleuderoff
+Claude (главная сессия) ведёт офис как директор с 08.12.2026; Codex — работник (страны, экраны, техника). Автор задаёт приоритеты и принимает решения по публикации.
+Директор читает почту командой `node scripts/office/mail.mjs list Директор --new`. Роли и правила — `docs/офис/README.md`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short --branch
+rg -n 'Задача 46|Аурхафен|\"Codex\"' docs/офис docs/handoff.md
+rg --files | rg 'aurh|aurch|46|city-check'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\AGENTS.md','E:\\Проект Gleuderoff\\docs\\офис\\README.md'" in E:\Gleuderoff-codex
+ succeeded in 497ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты ведёшь офис Gleuderoff как директор и работаешь вместе с Gemini (Antigravity). В почте адрес директора — `Директор`. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Директор ведёт доску, распределяет и принимает задачи, проводит собеседования и проверяет ветки. Работник Codex имеет отдельный ящик.
+- Твой технический участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить. Для обычных задач пиши скрипты. Сборку мира веди как отдельную задачу по поручению автора.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Директор читает `node scripts/office/mail.mjs list Директор --new`. Для поручений Gemini используй `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` и, когда ведёшь офис, запись `Директор` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+# Офис Gleuderoff
+
+Директор офиса — Codex. Автор задаёт приоритеты, решает спорные вопросы и разрешает публикацию. Gemini работает в Antigravity. Ветки и отчёты Claude сохранены для передачи работы.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (директор, адрес `Директор`, главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, подготовка слияний, сборок и релизов | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Сессии стран** (работа передана директору) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+| **DeepSeek** | Независимая редактура канона, проверка правил, сценарии тестов и короткие подписи | Ответы в офисной почте по поручениям директора |
+| **Qwen** (`qwen3.8:27b`, Ollama) | Локальная редактура правил власти и проверка сценариев | Ответы в офисной почте по поручениям директора |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирается конвейером в main по отдельному поручению автора.** Для обычных задач помощники пишут и проверяют скрипты. Городские скрипты Gemini могут записывать координаты мест. Такие изменения нужно указать на доске перед слиянием.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main ведёт директор.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у директора и только потом берётся за работу. Директор также принимает решения о завершении работы сессий. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Claude — директор отображается в Дирекции. Работник Codex и разговоры Gemini видны отдельно. DeepSeek работает в отделе «Редактура и проверка».
+- **Директор, Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Директор "тема" "текст" --task 5   # написать другому
+```
+
+- **Директор:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Директор** — в начале работы читает `list Директор --new`. Новые письма на старый адрес `Claude` попадают директору. Старые письма сохраняют исходного адресата.
+- **DeepSeek** — `node scripts/office/deepseek.mjs queue` показывает очередь, `node scripts/office/deepseek.mjs dispatch` разбирает поручения директора. После первого ответа на собеседование директор даёт допуск. Скрипту нужна переменная пользователя `DEEPSEEK_API_KEY`. В API уходит текст отдельного поручения, ответы поступают в почту. При коде 402 письмо возвращается в очередь, а на карточке отображается причина паузы.
+- **Qwen** — `node scripts/office/deepseek.mjs qwen queue` показывает очередь, `node scripts/office/deepseek.mjs qwen dispatch` разбирает поручения по одному. Модель получает текст письма через локальный сервер Ollama и возвращает редакторский ответ в почту. Директор даёт допуск после собеседования и проверяет ответы.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать директору. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Директор** распределяет задачи по странам. Каждая сессия ведёт свою ветку.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Уроки раздаёт `check.mjs --watch --study`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для директора.
+`node scripts/office/check.mjs --watch` проверяет состояние каждые пять минут. Директор разбирает неполадки по отчёту.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+
+ exited 1 in 4174ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+## codex/work
+?? .office-answer.txt
+?? .task24-git/
+?? .task25/
+?? .task36/
+?? .task37-edit.py
+?? .task37-index
+?? .task37-npm/
+?? .task37-preview.cjs
+?? .task37-profile/
+?? .task37-run.cjs
+?? .task39-data.mjs
+?? .task39-data.txt
+?? .task39-status.mjs
+?? .task39-wire.mjs
+?? .task39/
+?? .task40-status.cjs
+?? .task40/
+?? .task46/
+?? .task47-krost/
+?? .task47-noronado/
+?? .task47/
+?? .task49/
+?? task-21-power.bundle
+?? task-24.bundle
+?? task-36.bundle
+?? task-37.patch
+?? task-49-zlatai.patch
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:3 знак:1
++ rg -n 'Задача 46|Аурхафен|"Codex"' docs/офис docs/handoff.md
++ ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:4 знак:1
++ rg --files | rg 'aurh|aurch|46|city-check'
++ ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md' -Tail 35
+Select-String -Encoding utf8 -LiteralPath 'docs/офис/доска.md','docs/handoff.md','E:\\Проект Gleuderoff\\docs\\офис\\доска.md' -Pattern '46|Аурхафен' | Select-Object -First 45
+Get-ChildItem -Force .task46
+Get-Content -Raw -Encoding utf8 -LiteralPath 'docs/офис/статус.json'" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Генератор добавил кресты на портретах Ордена Пламени → в заданиях исключать крест как знак Дома Света. Белый крест Ошомориды допустим только как местный знак командорства и только по лору персонажа. (Codex)
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+- Qwen 27B на этом ПК (R9 380, 4 ГБ, 16 ГБ ОЗУ) не отвечает и за 10 мин, а модель на 17 ГБ раздувает pagefile на C: → локальные модели брать до 8B и проверять одним коротким запросом до найма. (Claude)
+
+## 04.12.2026 — DeepSeek уволен, Qwen только на простое, приёмка без автора
+- DeepSeek (платный API) уволен: баланс пуст, сделано 0. Его задачи 21, 23–25 — у Codex.
+- Qwen (qwen3:8b на процессоре, ~2,5 ток/с) давать **только простое**: орфография и стиль коротких подписей, пересказ одного файла, список по готовой таблице. Расчёты порогов, ничьих и сценариев он путает (задачи 28, 30 — провал) — это Codex.
+- Бесплатные облачные работники подключаются без кода: `node scripts/office/deepseek.mjs groq|cerebras|gemini|openrouter dispatch`. Нужен только ключ в переменной окружения (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) — ключ автор заводит и вписывает сам. Новый работник сначала проходит собеседование (письмо «Приглашение на собеседование»).
+- Приёмка без автора: `node scripts/office/accept.mjs` (tsc, test-*.mjs, audit-countries; `--cities` — ещё города, +5 мин). Глазами в Electron проверяют сдающие работу (Codex, Gemini) и прикладывают в отчёт размеры экрана и итог; директор гоняет accept.mjs и читает отчёты, а не скриншоты.
+
+docs\офис\доска.md:41:| 33 | Одзукава: полный комплект страны | Codex | принято (Claude, 04.12) | Служба двух башен, 46
+ записей, 24 поселения, 16 портретов. Городские планы — задача 35 |
+docs\офис\доска.md:50:| 46 | 3D-города: плотность, дороги и облик | Codex | проверка соседнего квартала готова | [Замер
+ы и причины разрывов](../города/замеры-3d-задача-46.md). Пилот Аурхафена: медиана 1,44 м, P90 12,40 м. У площади провер
+ены два дома с дворами 4,5 м, шаг до пилота 24,35–24,94 м, city-check пройден. Расширение нарезки и Android открыты. |
+docs\офис\доска.md:51:| 47 | Города — Дзань Цинь, Кростфорд и Норонадо | Codex | готово к приёмке | Дзань Цинь 58/58. К
+ростфорд 46/46 планов и сцен, [четыре кадра](../города/снимки-кростфорд). Привязка v98 передана Директору. Сверены [357
+ привязок шести стран](../города/привязки-шести-стран-v95.json) к v95 и v98. Норонадо 39/39 планов и сцен, [четыре кадр
+а Монико](../города/снимки-норонадо). Регистрация v98 передана Директору. |
+docs\handoff.md:9:| Фасады | 179 → 464 | 1136 → 1438 | 37 → 23 |
+docs\handoff.md:18:## (10.12.2026, Codex) Соседний квартал Аурхафена — задача 46
+docs\handoff.md:21:- Из пяти разрывов пилота длиннее 10 м четыре связаны с поперечными улицами. Максимальные 31,38 м пр
+иходятся на существующие дома. Координаты и причины по каждому разрыву в [замерах](города/замеры-3d-задача-46.md#аурхаф
+ен--соседний-квартал-у-площади).
+docs\handoff.md:51:- Собраны все 46 поселений по данным мира v98. Эшфельд, Зонерау, Линбрук, Эринхайм, Ротрит и Брукерв
+альд получили медину, сук или караван-сарай и мечеть. У шести городов и шести крепостных посадов есть прямой проезд к и
+мперскому форту, плац и административный либо гарнизонный корпус. В деревнях сохранён масштаб общего двора, у рыбацких 
+поселений — спуски к берегу и мостки. Обитель Тирбурга оформлена как святыня Дома Света.
+docs\handoff.md:52:- Профиль и ориентиры — `scripts/lib/city-krostford.mjs`. Форт с плацем и узкие улицы строит `script
+s/city-organic.mjs`. Модели канцелярий, суков и рыбацких навесов добавлены в `src/renderer/src/city3d/jaka.ts`. В `sour
+ce-maps/cities/` — 46 исходных GeoJSON, в `resources/default-world/maps/cities/` — 46 планов и 46 WebP.
+docs\handoff.md:53:- Проверены 46/46 через `city-check`, 46/46 через сборку сцен в Electron, TypeScript и тест дорог. В
+ [четырёх кадрах 1280×800](города/снимки-кростфорд) показаны планы и 3D Эшфельда и Ротрита. Android и ручная прогулка п
+о остальным поселениям не проверялись.
+docs\handoff.md:54:- Привязка проверена в отдельном файле v98. Скрипт обновил 46 ссылок из провинций, ссылку столицы, 4
+6 карт и 76 ориентиров. Остальные данные совпали с входным файлом. Для повторной регистрации можно выполнить в PowerShe
+ll:
+docs\handoff.md:64:## (09.12.2026, Codex) Нарезка имперского ряда Аурхафена — задача 46
+docs\handoff.md:66:- В `scripts/city-organic.mjs` добавлена нарезка уличного фронта на наделы. Генератор ищет пригодные
+ отрезки, подбирает число и ширину фасадов в диапазоне 5,5–9 м, резервирует по 4,5 м под двор за каждым домом и записыв
+ает причины, по которым отдельные места пропущены. При тесном повороте пробует более узкие фасады или сдвигает ряд. `im
+perialFrontage: -1` в `scripts/lore/cities.mjs` включает пилот на одной стороне главной улицы Аурхафена от ворот до пло
+щади.
+docs\handoff.md:74:- В рабочую ветку перенесён комплект Gemini из `3384f728` с сохранением правок 3D из задачи 46. Геом
+етрия и палитра `dzan` лежат в `src/renderer/src/city3d/dzan.ts`, параметры поселений в `scripts/lib/city-dzan.mjs`. В 
+столице есть Двор двусторонней печати, в Сянине Суд обратного листа, в Фэнлине причалы Береговой стражи, в Циншане обит
+ель Дома Света.
+docs\handoff.md:81:- Воспроизведён `source-maps/cities/kaslifan.json` побайтно (SHA-256 `617ca55ed10d9980afb071bfb8bb16
+a98994446c8d63b73fa70289c956487cf4`). Главная и рабочая копии GeoJSON совпадают. Полный воспроизводящий снимок — `88639
+6d7`, генератор `scripts/city-organic.mjs`, вход `specFor({id: 3061}, {}, {slug: 'kaslifan'})` из `scripts/lib/city-jak
+a.mjs`. К объекту спецификации добавляются `slug: 'kaslifan'` и `gen: {}`. Параметры `grow` — `type: 'castle', houses: 
+1080, outside: 0.27, axis: 320, roads: 3, stretch: 1.48, templeAngle: -0.95, plazaAngle: 0.22`. Имена и правила ориенти
+ров и районов берутся из той же спецификации. `grow.seed` не задан, исходное значение для хеша — строка `kaslifan`. Нач
+альная плотность 0,33, выбранная генератором 0,175561. С этим входом геометрию также воспроизводят `ea19d07e`, `ca03389
+b`, `679a062b` и текущий генератор. Снимок `032fe2d9` дал 970 контуров в слое зданий вместо 435. Точная историческая ко
+манда запуска не установлена.
+docs\handoff.md:82:- Из заданных 788 домов внутри стен и 292 в посаде первоначально поставлено 779 и 223. Перед сериали
+зацией общий фильтр снял 549 домов (544 из-за зазора до дороги, 5 из-за площади или рынка), проверка после доворота к б
+лижайшей улице — ещё 22. Из 544 снятий по дороге в 465 случаях нарушался отступ и от улицы самого ряда. Поздний порог з
+азора до края дороги — 1,65 м против 0,4 м при первичной проверке. В выгрузке осталось 359 обычных домов внутри и 72 в 
+посаде, четыре контура ориентиров в слое `buildings` и отдельный контур собора в `prisms`.
+docs\handoff.md:85:## (09.12.2026, Codex) Плотность, дороги и материалы 3D — задача 46
+docs\handoff.md:89:- Восемь кадров 1280×800 в [снимках после](города/снимки-3d-после). [Замеры до и после](города/замер
+ы-3d-задача-46.md) для Штайнерведеля, Каслифана, Тяньяна и Хольцштейна. Физический Android не проверен. Прошли TypeScri
+pt, тесты сценариев, тест дороги и полный city-check. Съёмка 2D и 3D всех четырёх поселений прошла в Electron без ошибо
+к консоли через локальную сборку.
+docs\handoff.md:107:- **Норерштадт.** В плане нет рек, хотя описание столицы подтверждает слияние двух рек. Названия Но
+рера и Зильбах предложены в § 7 хроники «Корона Аргус». Центры подписей «Сенатская площадь» (2770,1; 1623,9) и «Монетны
+й двор» (2894,8; 646,7) за правым краем плана шириной 2048 px. На WebP этих подписей нет. Палата Короны (769,3; 1062) и
+ Монетный двор (1060,1; 1264,7) — отдельные места с привязкой к зданиям 953 и 955. Автору нужно утвердить географию и н
+азвания рек, а также положение подписей относительно этих мест.
+docs\handoff.md:204:- Сводка мира обновлена: `docs/мир-сейчас.md` (46 стран готовы полностью, 49 экранов власти).
+docs\handoff.md:248:- Подготовлены 46 записей Кодекса (16 персонажей с портретами, пять домов, 17 событий, шесть органи
+заций и два артефакта). Добавлены описания 24 поселений, семь мест на карте и два исторических маршрута. Три сотни разм
+ещены по портам, три сторожевых судна — в Варутамуре.
+docs\handoff.md:334:- Итог: +197 записей (Джака 57, Ятаган 54, Ноксворд 46, Орда 40), ни одна запись не пропала, экраны
+ `mandate`, `dryMeasure`, `khutba`, `stipend` привязаны. `audit-countries.mjs` замечаний к экранам не нашёл. Остались т
+олько старые замечания о датах походов, это задача 17.
+docs\handoff.md:381:- По данным мира v81 из `origin/main` на стартовую дату существуют и имеют территории 94 страны из 
+146 записей. У каждой есть сухопутные подразделения и хотя бы одна сухопутная база. В Electron проверено появление баз 
+для всех 94 стран при их выборе. На стартовую дату исторические походы не отображаются по датам маршрутов.
+docs\handoff.md:386:- У Antigravity подтверждены показ баз выбранной страны, действие переключателя, четыре похода 1010
+ года на дате 504655 и несоответствие баз Наллы лору. Для отдельной сверки в задаче 17 отмечены даты 20 записей походов
+, стоянки флотов и торговые эскадры с военным значком.
+docs\handoff.md:391:По данным релиза 0.49.0: 146 записей о государствах, 4176 провинций и 2960 планов поселений. У 45 с
+тран есть экран «Власть и законы». В плане отмечены 36 готовых хроник. Лиза, Эльза и Закатные острова ждут подробной пр
+оработки.
+docs\handoff.md:723:- Мир мастера: `OneDrive\Documents\Gleuderoff\worlds\gleuderoff\world.json` — пока v61 (нужно откры
+ть 0.46+, тогда станет 66).
+docs\handoff.md:752:## 0.46.0 (23.11.2026): приказы во времени, свои рода войск всей Лоры, только мастер
+docs\handoff.md:758:  (не больше числа городов): Креит — 46 мест, Штирия и Мангениум — 18, Лирия и Темерия — 9. У 10 ст
+ран без войска (Дресфент, Анастар, Офир…) — хотя бы один полк.
+docs\handoff.md:897:- Не влит: коммит `736a469f` в `claude/strany-2-ab6dc0` (армии Харнмарка, 49 портретов, вычитка Сил
+ьвленда).
+docs\handoff.md:932:Слиты все потоки: города (goroda, 5450e048 — все 162 города проработанных стран на city-organic), к
+онёк крыши, лестницы изнутри стен, bagi, mehaniki, skorost, grafika, strany-2. `world.json` слит по id записей (maps 24
+80, places 4177, states 146, provinces 4176). tsc чистый, strip-draft — 0.
+E:\Проект Gleuderoff\docs\офис\доска.md:41:| 33 | Одзукава: полный комплект страны | Codex | принято (Claude, 04.12) | 
+Служба двух башен, 46 записей, 24 поселения, 16 портретов. Городские планы — задача 35 |
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\after
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : after
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : after
+FullName          : E:\Gleuderoff-codex\.task46\after
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:46:18
+CreationTimeUtc   : 09.12.2026 19:46:18
+LastAccessTime    : 10.12.2026 01:43:30
+LastAccessTimeUtc : 09.12.2026 23:43:30
+LastWriteTime     : 09.12.2026 21:48:37
+LastWriteTimeUtc  : 09.12.2026 19:48:37
+Attributes        : Directory
+Mode              : d-----
+BaseName          : after
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\app-final
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : app-final
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : app-final
+FullName          : E:\Gleuderoff-codex\.task46\app-final
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:57:07
+CreationTimeUtc   : 09.12.2026 19:57:07
+LastAccessTime    : 10.12.2026 01:41:16
+LastAccessTimeUtc : 09.12.2026 23:41:16
+LastWriteTime     : 09.12.2026 21:58:17
+LastWriteTimeUtc  : 09.12.2026 19:58:17
+Attributes        : Directory
+Mode              : d-----
+BaseName          : app-final
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\bundle
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : bundle
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : bundle
+FullName          : E:\Gleuderoff-codex\.task46\bundle
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:55:21
+CreationTimeUtc   : 09.12.2026 19:55:21
+LastAccessTime    : 10.12.2026 01:38:40
+LastAccessTimeUtc : 09.12.2026 23:38:40
+LastWriteTime     : 09.12.2026 21:55:21
+LastWriteTimeUtc  : 09.12.2026 19:55:21
+Attributes        : Directory
+Mode              : d-----
+BaseName          : bundle
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\city-test
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : city-test
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : city-test
+FullName          : E:\Gleuderoff-codex\.task46\city-test
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:59:10
+CreationTimeUtc   : 09.12.2026 19:59:10
+LastAccessTime    : 10.12.2026 01:40:14
+LastAccessTimeUtc : 09.12.2026 23:40:14
+LastWriteTime     : 09.12.2026 22:04:41
+LastWriteTimeUtc  : 09.12.2026 20:04:41
+Attributes        : Directory
+Mode              : d-----
+BaseName          : city-test
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\desktop-final
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : desktop-final
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : desktop-final
+FullName          : E:\Gleuderoff-codex\.task46\desktop-final
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:51:48
+CreationTimeUtc   : 09.12.2026 19:51:48
+LastAccessTime    : 10.12.2026 01:39:27
+LastAccessTimeUtc : 09.12.2026 23:39:27
+LastWriteTime     : 09.12.2026 21:54:02
+LastWriteTimeUtc  : 09.12.2026 19:54:02
+Attributes        : Directory
+Mode              : d-----
+BaseName          : desktop-final
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\direct
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : direct
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : direct
+FullName          : E:\Gleuderoff-codex\.task46\direct
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:40:31
+CreationTimeUtc   : 09.12.2026 19:40:31
+LastAccessTime    : 10.12.2026 01:39:05
+LastAccessTimeUtc : 09.12.2026 23:39:05
+LastWriteTime     : 09.12.2026 21:40:33
+LastWriteTimeUtc  : 09.12.2026 19:40:33
+Attributes        : Directory
+Mode              : d-----
+BaseName          : direct
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\direct-out
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : direct-out
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : direct-out
+FullName          : E:\Gleuderoff-codex\.task46\direct-out
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:42:01
+CreationTimeUtc   : 09.12.2026 19:42:01
+LastAccessTime    : 10.12.2026 01:41:46
+LastAccessTimeUtc : 09.12.2026 23:41:46
+LastWriteTime     : 09.12.2026 21:44:07
+LastWriteTimeUtc  : 09.12.2026 19:44:07
+Attributes        : Directory
+Mode              : d-----
+BaseName          : direct-out
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\frontage
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : frontage
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : frontage
+FullName          : E:\Gleuderoff-codex\.task46\frontage
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 22:30:19
+CreationTimeUtc   : 09.12.2026 20:30:19
+LastAccessTime    : 10.12.2026 02:17:15
+LastAccessTimeUtc : 10.12.2026 00:17:15
+LastWriteTime     : 10.12.2026 02:17:15
+LastWriteTimeUtc  : 10.12.2026 00:17:15
+Attributes        : Directory
+Mode              : d-----
+BaseName          : frontage
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\mobile-after
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : mobile-after
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : mobile-after
+FullName          : E:\Gleuderoff-codex\.task46\mobile-after
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:48:58
+CreationTimeUtc   : 09.12.2026 19:48:58
+LastAccessTime    : 10.12.2026 01:42:36
+LastAccessTimeUtc : 09.12.2026 23:42:36
+LastWriteTime     : 09.12.2026 21:51:21
+LastWriteTimeUtc  : 09.12.2026 19:51:21
+Attributes        : Directory
+Mode              : d-----
+BaseName          : mobile-after
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\mobile-before
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : mobile-before
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : mobile-before
+FullName          : E:\Gleuderoff-codex\.task46\mobile-before
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:42:01
+CreationTimeUtc   : 09.12.2026 19:42:01
+LastAccessTime    : 10.12.2026 01:41:51
+LastAccessTimeUtc : 09.12.2026 23:41:51
+LastWriteTime     : 09.12.2026 21:44:07
+LastWriteTimeUtc  : 09.12.2026 19:44:07
+Attributes        : Directory
+Mode              : d-----
+BaseName          : mobile-before
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\mobile-final
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : mobile-final
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : mobile-final
+FullName          : E:\Gleuderoff-codex\.task46\mobile-final
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:54:25
+CreationTimeUtc   : 09.12.2026 19:54:25
+LastAccessTime    : 10.12.2026 01:41:16
+LastAccessTimeUtc : 09.12.2026 23:41:16
+LastWriteTime     : 09.12.2026 21:56:48
+LastWriteTimeUtc  : 09.12.2026 19:56:48
+Attributes        : Directory
+Mode              : d-----
+BaseName          : mobile-final
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\mobile-replay-after
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : mobile-replay-after
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : mobile-replay-after
+FullName          : E:\Gleuderoff-codex\.task46\mobile-replay-after
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 22:01:19
+CreationTimeUtc   : 09.12.2026 20:01:19
+LastAccessTime    : 10.12.2026 01:41:16
+LastAccessTimeUtc : 09.12.2026 23:41:16
+LastWriteTime     : 09.12.2026 22:03:17
+LastWriteTimeUtc  : 09.12.2026 20:03:17
+Attributes        : Directory
+Mode              : d-----
+BaseName          : mobile-replay-after
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\mobile-replay-before
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : mobile-replay-before
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : mobile-replay-before
+FullName          : E:\Gleuderoff-codex\.task46\mobile-replay-before
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:58:50
+CreationTimeUtc   : 09.12.2026 19:58:50
+LastAccessTime    : 10.12.2026 01:41:16
+LastAccessTimeUtc : 09.12.2026 23:41:16
+LastWriteTime     : 09.12.2026 22:01:03
+LastWriteTimeUtc  : 09.12.2026 20:01:03
+Attributes        : Directory
+Mode              : d-----
+BaseName          : mobile-replay-before
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-10664
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-10664
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-10664
+FullName          : E:\Gleuderoff-codex\.task46\profile-10664
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:56:51
+CreationTimeUtc   : 09.12.2026 19:56:51
+LastAccessTime    : 10.12.2026 01:56:27
+LastAccessTimeUtc : 09.12.2026 23:56:27
+LastWriteTime     : 09.12.2026 21:58:17
+LastWriteTimeUtc  : 09.12.2026 19:58:17
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-10664
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-11932
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-11932
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-11932
+FullName          : E:\Gleuderoff-codex\.task46\profile-11932
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:58:34
+CreationTimeUtc   : 09.12.2026 19:58:34
+LastAccessTime    : 10.12.2026 01:52:01
+LastAccessTimeUtc : 09.12.2026 23:52:01
+LastWriteTime     : 09.12.2026 22:01:03
+LastWriteTimeUtc  : 09.12.2026 20:01:03
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-11932
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-16500
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-16500
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-16500
+FullName          : E:\Gleuderoff-codex\.task46\profile-16500
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 22:01:08
+CreationTimeUtc   : 09.12.2026 20:01:08
+LastAccessTime    : 10.12.2026 01:56:27
+LastAccessTimeUtc : 09.12.2026 23:56:27
+LastWriteTime     : 09.12.2026 22:03:17
+LastWriteTimeUtc  : 09.12.2026 20:03:17
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-16500
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-19584
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-19584
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-19584
+FullName          : E:\Gleuderoff-codex\.task46\profile-19584
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:45:19
+CreationTimeUtc   : 09.12.2026 19:45:19
+LastAccessTime    : 10.12.2026 01:56:27
+LastAccessTimeUtc : 09.12.2026 23:56:27
+LastWriteTime     : 09.12.2026 21:45:53
+LastWriteTimeUtc  : 09.12.2026 19:45:53
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-19584
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-19760
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-19760
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-19760
+FullName          : E:\Gleuderoff-codex\.task46\profile-19760
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:46:04
+CreationTimeUtc   : 09.12.2026 19:46:04
+LastAccessTime    : 10.12.2026 01:56:27
+LastAccessTimeUtc : 09.12.2026 23:56:27
+LastWriteTime     : 09.12.2026 21:48:38
+LastWriteTimeUtc  : 09.12.2026 19:48:38
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-19760
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-4896
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-4896
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-4896
+FullName          : E:\Gleuderoff-codex\.task46\profile-4896
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:51:30
+CreationTimeUtc   : 09.12.2026 19:51:30
+LastAccessTime    : 10.12.2026 01:51:38
+LastAccessTimeUtc : 09.12.2026 23:51:38
+LastWriteTime     : 09.12.2026 21:54:02
+LastWriteTimeUtc  : 09.12.2026 19:54:02
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-4896
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-5276
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-5276
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-5276
+FullName          : E:\Gleuderoff-codex\.task46\profile-5276
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:48:52
+CreationTimeUtc   : 09.12.2026 19:48:52
+LastAccessTime    : 10.12.2026 01:52:05
+LastAccessTimeUtc : 09.12.2026 23:52:05
+LastWriteTime     : 09.12.2026 21:51:21
+LastWriteTimeUtc  : 09.12.2026 19:51:21
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-5276
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-564
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-564
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-564
+FullName          : E:\Gleuderoff-codex\.task46\profile-564
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:41:05
+CreationTimeUtc   : 09.12.2026 19:41:05
+LastAccessTime    : 10.12.2026 01:56:26
+LastAccessTimeUtc : 09.12.2026 23:56:26
+LastWriteTime     : 09.12.2026 21:44:08
+LastWriteTimeUtc  : 09.12.2026 19:44:08
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-564
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\profile-8436
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : profile-8436
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : profile-8436
+FullName          : E:\Gleuderoff-codex\.task46\profile-8436
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:54:15
+CreationTimeUtc   : 09.12.2026 19:54:15
+LastAccessTime    : 10.12.2026 01:56:26
+LastAccessTimeUtc : 09.12.2026 23:56:26
+LastWriteTime     : 09.12.2026 21:56:48
+LastWriteTimeUtc  : 09.12.2026 19:56:48
+Attributes        : Directory
+Mode              : d-----
+BaseName          : profile-8436
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46\test-profile
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\Gleuderoff-codex\.task46
+PSChildName       : test-profile
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : test-profile
+FullName          : E:\Gleuderoff-codex\.task46\test-profile
+Parent            : .task46
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 09.12.2026 21:59:57
+CreationTimeUtc   : 09.12.2026 19:59:57
+LastAccessTime    : 10.12.2026 01:52:01
+LastAccessTimeUtc : 09.12.2026 23:52:01
+LastWriteTime     : 09.12.2026 22:04:40
+LastWriteTimeUtc  : 09.12.2026 20:04:40
+Attributes        : Directory
+Mode              : d-----
+BaseName          : test-profile
+Target            : {}
+LinkType          : 
+
+
+LastWriteTime : 09.12.2026 21:58:27
+Length        : 2958
+Name          : build.mjs
+
+
+LastWriteTime : 09.12.2026 22:00:59
+Length        : 10555
+Name          : city-shoot.cjs
+
+
+LastWriteTime : 08.12.2026 18:35:36
+Length        : 1346
+Name          : direct.tsx
+
+
+LastWriteTime : 09.12.2026 21:55:16
+Length        : 6559
+Name          : measure.cjs
+
+
+LastWriteTime : 09.12.2026 22:03:05
+Length        : 7028
+Name          : report.py
+
+
+LastWriteTime : 09.12.2026 21:54:12
+Length        : 2083487
+Name          : review-all.png
+
+
+LastWriteTime : 09.12.2026 21:59:17
+Length        : 1913990
+Name          : review-final.png
+
+
+LastWriteTime : 09.12.2026 21:52:43
+Length        : 1214607
+Name          : review.png
+
+
+LastWriteTime : 09.12.2026 21:40:26
+Length        : 456
+Name          : run.cjs
+
+
+LastWriteTime : 09.12.2026 21:53:29
+Length        : 3885
+Name          : summary.py
+
+
+LastWriteTime : 09.12.2026 22:00:59
+Length        : 5021
+Name          : test-cities.mjs
+
+{
+  "Gemini": {
+    "состояние": "работает",
+    "делаю": "проверяю и дорабатываю Дальенберг для выпуска 0.50 (задача 36)",
+    "задача": "36",
+    "сказал": "Взял письмо Codex 261204185302 (задача 36 — Дальенберг для выпуска 0.50), читаю детали поручения.",
+    "время": "2026-12-07T19:56:00"
+  },
+  "Codex": {
+    "состояние": "отдыхает",
+    "делаю": "сверил дорожные разрывы Каслифана",
+    "задача": "40",
+    "сказал": "Поздний фильтр больше не снимает дома из-за дороги. Новый план прошёл проверку.",
+    "время": "2026-12-10T00:27:15.269Z"
+  },
+  "Директор": {
+    "состояние": "отдыхает",
+    "делаю": "завершил пилот нарезки кварталов",
+    "задача": "46",
+    "сказал": "На имперской улице Аурхафена медиана зазора 1,44 м, площади и ориентиры сверены.",
+    "время": "2026-12-09T20:38:16.832Z"
+  },
+  "DeepSeek": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "22",
+    "сказал": "Недостаточно средств на балансе API (HTTP 402).",
+    "время": "2026-12-01T22:03:52.607Z"
+  },
+  "Qwen": {
+    "состояние": "отдыхает",
+    "делаю": "",
+    "задача": "",
+    "сказал": "Очередь выполнена.",
+    "время": "2026-12-04T14:27:46.697Z"
+  },
+  "Groq": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GROQ_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.188Z"
+  },
+  "FreeLLM": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа FREELLMAPI_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:38.958Z"
+  },
+  "GeminiAPI": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GEMINI_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.387Z"
+  }
+}
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git log -8 --oneline
+ git ls-files '*city-check*' '*46*' '*aurh*'
+node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 739ms:
+e94fd2e5 Каслифан — дорожный зазор при расстановке домов (задача 40)
+a13ad6d3 Задача 46 — проверка следующего квартала (задача 46)
+8731f918 Задача 47: города Норонадо (задача 47)
+8c8d1373 Готовые карты шести стран без привязок (задача 47)
+22bdfaa9 Каслифан — причины разрывов до выгрузки (задача 40)
+e5df4c02 Задача 47: города Кростфорда (задача 47)
+414878d8 Задача 46 — нарезка кварталов (задача 46)
+559f14ad Задача 47: города — сверка и Дзань Цинь (задача 47)
+docs/города/замеры-3d-задача-46.md
+docs/офис/почта/261128193946-claude-gemini.md
+docs/офис/почта/261128214602-gemini-claude.md
+docs/офис/почта/261128215046-claude-gemini.md
+resources/default-world/maps/cities/aurhafen.plan.json
+resources/default-world/maps/cities/aurhafen.webp
+resources/default-world/portraits/dep/kal-council-13k46x8.webp
+resources/default-world/portraits/dep/kal-council-13k46z2.webp
+resources/default-world/portraits/dep/rp-assembly-1i46yqk.webp
+resources/default-world/portraits/dep/rp-assembly-pwjq46.webp
+resources/default-world/portraits/dep/rp-city-kirch-1q46d1q.webp
+resources/default-world/portraits/dep/she-senate-16e46en.webp
+resources/default-world/portraits/dep/vuf-council-fn946a.webp
+scripts/city-check.mjs
+source-maps/cities/aurhafen.json
+Писем нет.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath scripts/city-check.mjs -TotalCount 75
+node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Директор --new" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+// Проверка плана города по правилам П1–П11 (docs/мастерская/8-как-строить-города.md).
+// Читает resources/default-world/maps/cities/<slug>.plan.json, переводит в метры так же, как city3d.ts,
+// и печатает ОДНУ строку на город: «slug ок» или «slug П1(Б2)×14 П4(Б1)×2».
+//   node scripts/city-check.mjs erin hausser      — эти города
+//   node scripts/city-check.mjs all                — все планы (в конце итог)
+//   node scripts/city-check.mjs -v erin            — плюс до 3 примеров на правило (координаты в метрах)
+import { readFileSync, readdirSync, existsSync } from 'fs'
+
+process.removeAllListeners('warning')
+const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
+
+const DIR = 'resources/default-world/maps/cities'
+const args = process.argv.slice(2)
+const verbose = args.includes('-v')
+let slugs = args.filter((a) => !a.startsWith('-'))
+if (slugs.includes('all')) slugs = readdirSync(DIR).filter((f) => f.endsWith('.plan.json')).map((f) => f.slice(0, -10)).sort()
+if (!slugs.length) { console.log('нужны slug’и городов или all'); process.exit(1) }
+
+// ---------- геометрия (как в city3d.ts) ----------
+const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
+const areaOf = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1] } return s / 2 }
+const centerOf = (r) => { let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1] } return [x / r.length, y / r.length] }
+const segCross = (a, b, c, d) => {
+  const r = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+  if (Math.abs(r) < 1e-6) return null
+  const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / r
+  const u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / r
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null
+}
+const pointIn = (p, r) => {
+  let inside = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const a = r[i], b = r[j]
+    if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside
+  }
+  return inside
+}
+const segDist = (p, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+}
+const obbOf = (r) => {
+  let best = null
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (len < 0.01) continue
+    const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len
+    let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9
+    for (const p of r) { const s = p[0] * ux + p[1] * uz, t = -p[0] * uz + p[1] * ux; a0 = Math.min(a0, s); a1 = Math.max(a1, s); c0 = Math.min(c0, t); c1 = Math.max(c1, t) }
+    const area = (a1 - a0) * (c1 - c0)
+    if (!best || area < best.area) {
+      const ms = (a0 + a1) / 2, mt = (c0 + c1) / 2, cx = ms * ux - mt * uz, cz = ms * uz + mt * ux
+      best = a1 - a0 >= c1 - c0 ? { area, ux, uz, cx, cz, L: a1 - a0, W: c1 - c0 } : { area, ux: -uz, uz: ux, cx, cz, L: c1 - c0, W: a1 - a0 }
+    }
+  }
+  return best
+}
+const townScale = (n) => (n < 60 ? 0.42 : n < 150 ? 0.62 : n < 500 ? 0.84 : 1)
+const inRect = (m, x, z, pad) => { const dx = x - m.cx, dz = z - m.cz; return Math.abs(dx * m.ux + dz * m.uz) <= m.L / 2 + pad && Math.abs(-dx * m.uz + dz * m.ux) <= m.W / 2 + pad }
+const rectCorners = (m) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m.cx + (a * m.L) / 2 * m.ux - (b * m.W) / 2 * m.uz, m.cz + (a * m.L) / 2 * m.uz + (b * m.W) / 2 * m.ux])
+
+// метки нарушений; Б — номер беды из руководства
+const TAG = { П1: 'П1(Б2)', П2: 'П2', П3: 'П3(Б3)', П4: 'П4(Б1)', П5: 'П5', П6: 'П6', П7: 'П7(Б5)', П8: 'П8(Б6)', П9: 'П9', П10: 'П10', П11: 'П11' }
+
+function check(slug) {
+  const file = `${DIR}/${slug}.plan.json`
+  if (!existsSync(file)) return { line: `${slug} нет плана` }
+  const plan = JSON.parse(readFileSync(file, 'utf8')), S = plan.scene || {}
+  const areas = plan.buildings.map((b) => Math.abs(areaOf(ringOf(b, 1, 2)))).sort((a, b) => a - b)
+  const med = areas[areas.length >> 1] || 300
+  const k = Math.max(0.6, Math.min(Math.sqrt(med / 62), 12))
+  const W = plan.w / k, H = plan.h / k
+  const lines = (arr) => (arr || []).map((q) => ({ r: ringOf(q.r, k), w: q.w / k }))
+  const roads = lines(S.roads), rivers = lines(S.rivers), planks = lines(S.planks), walls = lines(S.walls)
+261209191610-codex-директор  [новое]  Codex → Директор (задача 40): Задача 40 готова к приёмке
+261209200529-codex-директор  [новое]  Codex → Директор (задача 46): Задача 46 — правки движка и замеры
+261209201337-codex-директор  [новое]  Codex → Директор (задача 40): Задача 40 — Каслифан воспроизведён
+261209202848-codex-директор  [новое]  Codex → Директор (задача 47): Задача 47 — Дзань Цинь к приёмке
+261209203952-codex-директор  [новое]  Codex → Директор (задача 46): Задача 46 — пилот Аурхафена готов к проверке
+261209210153-codex-директор  [новое]  Codex → Директор (задача 47): Задача 47 — Кростфорд готов к приёмке
+261209210752-codex-директор  [новое]  Codex → Директор (задача 40): Задача 40 — разрывы Каслифана
+261209211329-codex-директор  [новое]  Codex → Директор (задача 47): Задача 47 — 357 привязок карт шести стран
+261210001249-codex-директор  [новое]  Codex → Директор (задача 47): Задача 47 — Норонадо готово к приёмке
+261210001911-codex-директор  [новое]  Codex → Директор (задача 46): Задача 46 — проверка соседнего квартала готова
+261210002749-codex-директор  [новое]  Codex → Директор (задача 40): Задача 40 — Каслифан готов к приёмке
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git show --stat --oneline a13ad6d3
+Get-Content -Encoding utf8 -LiteralPath 'docs/handoff.md' -TotalCount 31
+Select-String -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\доска.md' -Pattern '"'^'"\\| 46 ' 
+Select-String -Encoding utf8 -LiteralPath 'docs/города/замеры-3d-задача-46.md' -Pattern 'соседний квартал' -Context 0,45" in E:\Gleuderoff-codex
+ succeeded in 842ms:
+a13ad6d3 Задача 46 — проверка следующего квартала (задача 46)
+ docs/handoff.md                    |  6 ++++++
+ docs/города/замеры-3d-задача-46.md | 26 ++++++++++++++++++++++++++
+ docs/офис/доска.md                 |  2 +-
+ docs/офис/статус.json              |  8 ++++----
+ 4 files changed, 37 insertions(+), 5 deletions(-)
+## (10.12.2026, Codex) Дорожный зазор Каслифана — задача 40
+
+- У рядовых домов Каслифана один порог от края дороги, 1,65 м, при первой расстановке и итоговой проверке. Исходная линия фасадов отодвинута под этот порог. Замеры до и после совпали на историческом входе (`axis: 320`) и на входе штатного конвейера (`axis: 325`). На первом входе исходный GeoJSON воспроизвёлся побайтно, на втором побайтно совпал обновлённый GeoJSON.
+- Перед общим фильтром в обоих прогонах было 1002 дома. Фильтр снял 0 домов по дороге вместо 544 и ещё два по другим ограничениям вместо пяти. После доворота осталось 984 обычных дома вместо 431, в посаде — 204 вместо 72. Упакованный план включает также пять ориентиров.
+- Считались цепочки пропусков между соседними сохранёнными домами одной стороны ряда, без краёв ряда. Средняя длина такого разрыва упала с 6,98 до 3,41 места. Число пар для сравнения выросло с 232 до 648.
+
+| Ряды | Разрывы до → после | Пропущенные места до → после | Максимум мест в разрыве до → после |
+| --- | ---: | ---: | ---: |
+| Фасады | 179 → 464 | 1136 → 1438 | 37 → 23 |
+| Дворовые | 11 → 14 | 203 → 259 | 55 → 54 |
+| Посад | 19 → 84 | 120 → 221 | 40 → 19 |
+| Всего | 209 → 562 | 1459 → 1918 | 55 → 54 |
+
+- Из 1918 мест 1895 пропущены при первичной расстановке, 13 сняты при ограничении числа домов внутри стен, одно снято общим фильтром, девять — при довороте. Длинные разрывы дворовых рядов остаются.
+- Штатным конвейером собраны GeoJSON, упакованный план и WebP. Карта визуально сверена, размеры WebP 4096×3530 соответствуют плану 2048×1765. Пройдены `city-check`, TypeScript локальным компилятором и `test-city3d-roads.mjs`. В Electron собраны настольная и мобильная сцены, в каждой доступны пять ориентиров плана. Прогулка и физический Android не проверялись.
+- В `world.json` остались прежние координаты и индексы двух мировых меток Каслифана. Их актуализация передана Директору для отдельной сборки мира.
+
+## (10.12.2026, Codex) Соседний квартал Аурхафена — задача 46
+
+- Выбран участок улицы №360 у площади, после примыкания №376. В пробе на двух домах расстояние между осями улиц 25,95–26,64 м, до ближайших домов пилота 24,35–24,94 м, глубина обоих дворов 4,5 м. Фасады обоих рядов обращены в одну сторону.
+- Из пяти разрывов пилота длиннее 10 м четыре связаны с поперечными улицами. Максимальные 31,38 м приходятся на существующие дома. Координаты и причины по каждому разрыву в [замерах](города/замеры-3d-задача-46.md#аурхафен--соседний-квартал-у-площади).
+- Пробный план прошёл `city-check`. Геометрия прежних домов, дорог, площадей и восьми ориентиров совпала. Замеры 3D и Android остаются открытыми.
+
+## (10.12.2026, Codex) Города Норонадо — задача 47
+
+- Подготовлены планы 39 поселений по данным мира v98. В Монико площадь Дня Цены связывает дворец вице-короля и собор святой Северины. Монико и Тората получили каменные кварталы на склоне, узкие улицы со ступенями, крепостное укрепление над гаванью, причалы и каменный мол. Терелелла вытянута вдоль канала, Альтинино построено вокруг святилища. В деревнях и рыбацких поселениях оставлены общие дворы и спуски к воде по месту.
+- Параметры и ориентиры в `scripts/lib/city-noronado.mjs`, архитектура в `src/renderer/src/city3d/noronado.ts`. В `source-maps/cities/` лежат 39 GeoJSON, в `resources/default-world/maps/cities/` — 39 планов и 39 WebP. Четыре кадра Монико показывают [ворота](города/снимки-норонадо/01-vorota.png), [гавань и крепость](города/снимки-норонадо/02-gavan.png), [дворец и собор на площади](города/снимки-норонадо/03-ploshchad.png) и [квартал сверху](города/снимки-норонадо/04-kvartal.png).
+- `city-check` дал 39/39, сборка сцен в Electron — 39/39. Проверены TypeScript и тест дорог. На физическом Android и в ручной прогулке по каждому поселению проверка не проводилась.
+- В отдельной копии v98 сверены 39 привязок провинций, 39 карт, ссылка из места столицы и 50 ориентиров. Остальные данные совпали с входным файлом. Регистрация в основном мире передана Директору. Команда для отдельного файла мира из рабочей копии с планами:
+
+```powershell
+
+> docs\города\замеры-3d-задача-46.md:48:## Аурхафен — соседний квартал у площади
+  docs\города\замеры-3d-задача-46.md:49:
+  docs\города\замеры-3d-задача-46.md:50:Для второй пробы выбран участок улицы №360 со стороны квартала за ней, сразу по
+сле примыкания №376 по пути к площади. Номера улиц — индексы с нуля в слое `roads` метрового GeoJSON. Отсчёт вдоль глав
+ной улицы начинается у ворот и растёт к площади. Для расстановки наделов точки на главной улице в интервале 304–313 м о
+т ворот переносили на ближайшую точку оси №360. В точках 295–303 м пробный надел задевает устье №376 с учётом дорожного
+ отступа. С 314 м место занимает существующий дом.
+  docs\города\замеры-3d-задача-46.md:51:
+  docs\города\замеры-3d-задача-46.md:52:| От ворот, м | Центр нового дома в GeoJSON, м | От оси главной до оси №360, м 
+| От центра нового дома до ближайшего дома пилота, м |
+  docs\города\замеры-3d-задача-46.md:53:|---:|---|---:|---:|
+  docs\города\замеры-3d-задача-46.md:54:| 305 | X 192,54 / Y 306,60 | 26,64 | 24,94 |
+  docs\города\замеры-3d-задача-46.md:55:| 312 | X 190,43 / Y 300,22 | 25,95 | 24,35 |
+  docs\города\замеры-3d-задача-46.md:56:
+  docs\города\замеры-3d-задача-46.md:57:Оба ряда стоят с одной и той же стороны своих улиц. Новые фасады выходят на №36
+0, дворы лежат за ними в сторону следующей улицы. В пробе у каждого дома фасад 5,5 м, глубина 8,5 м, двор 4,5 м и отсту
+п от проезжей части 2,45 м. Между новыми контурами 1,19 м. Геометрию проверили вместе с дворами. Упакованный вариант пр
+ошёл `city-check`. Сверка GeoJSON подтвердила сохранность старых контуров, дорог, площадей и восьми ориентиров.
+  docs\города\замеры-3d-задача-46.md:58:
+  docs\города\замеры-3d-задача-46.md:59:При двух обращённых друг к другу дворах между теми же улицами потребовалось бы 
+около 37,4 м между осями. В расчёт входят половины проезжих частей 8 и 5 м, два отступа по 2,45 м и два надела глубиной
+ 13 м. Для масштаба 24–30 м проверена схема с фасадами в одну сторону.
+  docs\города\замеры-3d-задача-46.md:60:
+  docs\города\замеры-3d-задача-46.md:61:### Длинные разрывы исходного пилота
+  docs\города\замеры-3d-задача-46.md:62:
+  docs\города\замеры-3d-задача-46.md:63:Порог для отдельной оценки — 10 м между контурами. Для каждого разрыва проверен
+ы возможные наделы с фасадом 5,5 м с шагом 1 м вдоль главной улицы. Границы интервалов ниже — проекции центров домов на
+ ось. Длины зазоров взяты из округлённых контуров GeoJSON.
+  docs\города\замеры-3d-задача-46.md:64:
+  docs\города\замеры-3d-задача-46.md:65:| Разрыв, м | Интервал от ворот, м | Что ограничивает застройку |
+  docs\города\замеры-3d-задача-46.md:66:|---:|---:|---|
+  docs\города\замеры-3d-задача-46.md:67:| 31,38 | 50,25–89,25 | Существующие дома перекрывают место для новых наделов. 
+Поперечной улицы внутри разрыва нет. |
+  docs\города\замеры-3d-задача-46.md:68:| 19,53 | 89,25–115,15 | Примыкание №357 около 104 м и существующие дома по кра
+ям. |
+  docs\города\замеры-3d-задача-46.md:69:| 10,86 | 161,35–178,74 | Примыкание №356 около 169 м. |
+  docs\города\замеры-3d-задача-46.md:70:| 12,40 | 210,26–230,27 | Перекрёсток с №355 около 217 м. |
+  docs\города\замеры-3d-задача-46.md:71:| 11,11 | 274,72–292,34 | Перекрёсток с №354 около 282 м. |
+  docs\города\замеры-3d-задача-46.md:72:
+  docs\города\замеры-3d-задача-46.md:73:Дорожные разрывы нужно учитывать отдельно при оценке плотности ряда. Для сокращ
+ения 31,38 м потребуется пересмотреть соседние наделы. Вариант проверен на двух домах. Проверки в 3D и на физическом An
+droid по этому варианту не проводились.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:NODE_NO_WARNINGS='"'1'
+node -e \"const fs=require('fs');const p='docs/офис/статус.json';const s=JSON.parse(fs.readFileSync(p,'utf8'));Object.assign(s.Codex,{'состояние':'работает','делаю':'сверяю пробу Аурхафена','задача':'46','сказал':'Сверяю замеры и проверку соседнего квартала.','время':new Date().toISOString()});fs.writeFileSync(p,JSON.stringify(s,null,2)+'\\n')\"
+node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex
+Get-ChildItem -Name .task46
+Get-ChildItem -Name 'E:\\Проект Gleuderoff\\docs\\офис\\почта' -Filter '*26121000*'" in E:\Gleuderoff-codex
+ succeeded in 873ms:
+261210001912-codex-gemini  [в работе]  Codex → Codex (задача 46): Задача 46 — участок для продолжения пилота Аурхафена
+after
+app-final
+bundle
+city-test
+desktop-final
+direct
+direct-out
+frontage
+mobile-after
+mobile-before
+mobile-final
+mobile-replay-after
+mobile-replay-before
+profile-10664
+profile-11932
+profile-16500
+profile-19584
+profile-19760
+profile-4896
+profile-5276
+profile-564
+profile-8436
+test-profile
+build.mjs
+city-shoot.cjs
+direct.tsx
+measure.cjs
+report.py
+review-all.png
+review-final.png
+review.png
+run.cjs
+summary.py
+test-cities.mjs
+261210001249-codex-директор.md
+261210001911-codex-директор.md
+261210001912-codex-gemini.md
+261210002749-codex-директор.md
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' read 261210001912-codex-gemini
+Get-ChildItem .task46/frontage -Name
+Get-ChildItem .task46 -Recurse -Filter 'aurhafen.plan.json' | Select-Object -ExpandProperty FullName" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node scripts/city-check.mjs -v aurhafen
+ git diff --stat
+ git diff a13ad6d3 HEAD -- source-maps/cities/aurhafen.json resources/default-world/maps/cities/aurhafen.plan.json' in E:\Gleuderoff-codex
+ succeeded in 881ms:
+---
+от: Codex
+кому: Codex
+тема: Задача 46 — участок для продолжения пилота Аурхафена
+задача: 46
+статус: в работе
+время: 2026-12-10T00:19:12
+---
+Проверен отрезок улицы №360 за примыканием №376 в сторону площади. Расстановку привязали к точкам на главной улице в 305 и 312 м от ворот. Два дома с дворами 4,5 м прошли city-check. Четыре из пяти длинных разрывов связаны с поперечными улицами, самый длинный занят существующими домами. Координаты и замеры в отчёте задачи 46.
+
+_Диспетчер, 2026-12-10T00:20:06: Gemini не в сети (нет до 2026-12-15 18:00 — бесплатная квота Antigravity) — письмо передано Codex._
+
+_Codex взял в работу, 2026-12-10T00:27:57_
+next-quarter
+after.png
+assess.mjs
+aurhafen-before.plan.json
+aurhafen-before.svg
+aurhafen.plan.json
+aurhafen.svg
+before.png
+check-next.mjs
+city-check.mjs
+city-maps-live.mjs
+city-maps.mjs
+compat.mjs
+crop.mjs
+frame.mjs
+handoff.cjs
+head.mjs
+instrument.mjs
+instrumented.mjs
+layout.json
+metrics-final.mjs
+metrics.mjs
+mitmyunde.mjs
+next-quarter.json
+next.mjs
+pack-next.mjs
+pack.mjs
+pilot-final.json
+probe--1.json
+probe-0.json
+probe-1.json
+probe.mjs
+same-front.png
+status-end.cjs
+status-start.cjs
+variant.mjs
+E:\Gleuderoff-codex\.task46\frontage\aurhafen.plan.json
+E:\Gleuderoff-codex\.task46\frontage\next-quarter\aurhafen.plan.json
+
+ succeeded in 1675ms:
+aurhafen ок
+  домов 1502, масштаб k=1.36, план 1508×2339 м, форма 2.93, вне стен 24%
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/офис/статус.json | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath '.task46/frontage/check-next.mjs' -TotalCount 20
+Get-Content -Encoding utf8 -LiteralPath '.task46/frontage/pack-next.mjs' -TotalCount 75
+Get-Content -Encoding utf8 -LiteralPath '.task46/frontage/next.mjs' -TotalCount 28
+Get-ChildItem -Name '.task46/frontage/next-quarter'" in E:\Gleuderoff-codex
+ succeeded in 531ms:
+// Проверка плана города по правилам П1–П11 (docs/мастерская/8-как-строить-города.md).
+// Читает resources/default-world/maps/cities/<slug>.plan.json, переводит в метры так же, как city3d.ts,
+// и печатает ОДНУ строку на город: «slug ок» или «slug П1(Б2)×14 П4(Б1)×2».
+//   node scripts/city-check.mjs erin hausser      — эти города
+//   node scripts/city-check.mjs all                — все планы (в конце итог)
+//   node scripts/city-check.mjs -v erin            — плюс до 3 примеров на правило (координаты в метрах)
+import { readFileSync, readdirSync, existsSync } from 'fs'
+
+process.removeAllListeners('warning')
+const { monumentKind, MON_SIZE } = await import('../../src/renderer/src/city3dMonuments.ts')
+
+const DIR = '.task46/frontage/next-quarter'
+const args = process.argv.slice(2)
+const verbose = args.includes('-v')
+let slugs = args.filter((a) => !a.startsWith('-'))
+if (slugs.includes('all')) slugs = readdirSync(DIR).filter((f) => f.endsWith('.plan.json')).map((f) => f.slice(0, -10)).sort()
+if (!slugs.length) { console.log('нужны slug’и городов или all'); process.exit(1) }
+
+// ---------- геометрия (как в city3d.ts) ----------
+const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
+// Карты городов. Одной командой: node scripts/city-maps.mjs gen [slug …] — по карте рельефа смотрит, где у
+// города вода, генератор Watabou в скрытом окне (scripts/city-gen.cjs) строит план и кладёт его
+// в source-maps/cities/<slug>.json; затем план → наша карта в стиле
+// Gleuderoff (maps/cities/<slug>.webp), контуры зданий для приложения (maps/cities/<slug>.plan.json),
+// карта города в world.maps, примечательные здания — метками на ней. Параметры городов — lore/cities.mjs.
+import sharp from 'sharp'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
+import { CITY_MAPS, ORGANIC } from '../../scripts/lore/cities.mjs'
+import { autoCities } from '../../scripts/lore/cities-auto.mjs'
+import { extractTerrainPatch } from '../../scripts/lib/world-terrain.mjs'
+import { applyCustomCountries } from '../../scripts/lib/city-custom-countries.mjs'
+
+const WORLD = 'resources/default-world/world.json'
+const OUT = '.task46/frontage/next-quarter'
+const world = JSON.parse(readFileSync(WORLD, 'utf8'))
+const worldMap = world.maps.find((m) => m.kind === 'world')
+// города, описанные вручную (cities.mjs), и все остальные города, городки, порты и кастры — по описаниям из мира
+const CITIES = [...CITY_MAPS, ...([])]
+
+// 680 (хутора Хравнингов) идёт в world.json раньше 739 (столица lore-no-ting), поэтому слаги у autoCities меняются местами
+const tvCap = CITIES.find((c) => c.place === 'lore-no-ting' && c.slug === 'tingvell2')
+const tv680 = CITIES.find((c) => !c.place && c.province === 'Тингвёлль' && c.slug === 'tingvell')
+if (tvCap && tv680) { tvCap.slug = 'tingvell'; tv680.slug = 'tingvell2' }
+for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
+// авто-города с grow из карты мира (lore/city-grow.mjs) строит тот же органический генератор, а не Watabou
+for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
+// эталонный спецплан столицы Высокогорного Княжества
+for (const c of CITIES) if (c.slug === 'himmelskrants') c.custom = 'himmelskrants-plan.mjs'
+// проба типа без правки мира: GROW_TEST='{"slug":{"type":"cross",…}}' — пишет только план и svg, без картинки и world.json
+const GROW_TEST = process.env.GROW_TEST ? JSON.parse(process.env.GROW_TEST) : null
+if (GROW_TEST) for (const c of CITIES) if (GROW_TEST[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: GROW_TEST[c.slug] })
+// список заданий для scripts/city-gen.cjs — файлом: сотни деревень не влезают в командную строку Windows
+const listFile = (items) => {
+  const f = join(tmpdir(), `gleuderoff-cities-${process.pid}.json`)
+  writeFileSync(f, JSON.stringify(items))
+  return `--list=${f}`
+}
+const seedOf = (s) => ([...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 2000000000) + 1
+
+/** Где город на карте мира: поселение провинции или место-столица */
+const anchor = (c) => {
+  const ps = c.provId != null ? world.provinces.filter((x) => x.id === c.provId) : world.provinces.filter((x) => x.name === c.province)
+  if (c.place) {
+    const pl = world.places.find((x) => x.id === c.place)
+    if (pl) {
+      const p = ps.length > 1 ? ps.reduce((a, b) => (Math.hypot(b.x - pl.x, b.y - pl.y) < Math.hypot(a.x - pl.x, a.y - pl.y) ? b : a)) : ps[0]
+      return { p, x: pl.x, y: pl.y, place: pl }
+    }
+  }
+  const p = ps[0]
+  if (p?.settlement) return { p, x: p.settlement.x, y: p.settlement.y }
+  // поселения в провинции нет (например, после новой карты 0.44.3) — ищем место, у которого это внутренняя карта
+  const pl = world.places.find((x) => x.mapId === 'world' && x.innerMapId === `map-city-${c.slug}`)
+  if (pl) return { p, x: pl.x, y: pl.y, place: pl }
+  if (p) console.log(`  ${c.name}: в провинции «${c.province}» нет поселения — план собран по центру провинции`)
+  return p ? { p, x: p.x, y: p.y } : null
+}
+
+/** Сторона моря по карте рельефа (альфа = суша): угол генератора sea — доля π против часовой от востока */
+async function seaOf(x, y) {
+  const img = sharp('resources/default-world/maps/terrain.png')
+  const { data, info } = await img.raw().toBuffer({ resolveWithObject: true })
+  const k = info.width / worldMap.width
+  let sx = 0
+  let sy = 0
+  let n = 0
+  for (let r = 4; r <= 40; r += 4)
+    for (let a = 0; a < 360; a += 10) {
+      const px = Math.round((x + r * Math.cos((a * Math.PI) / 180)) * k)
+      const py = Math.round((y + r * Math.sin((a * Math.PI) / 180)) * k)
+      if (data[(py * info.width + px) * info.channels + 3] < 128) (sx += Math.cos((a * Math.PI) / 180), (sy += Math.sin((a * Math.PI) / 180)), n++)
+    }
+  if (!n) return null
+import { readFileSync, writeFileSync } from 'node:fs'
+import { CITY_MAPS, ORGANIC } from '../../scripts/lore/cities.mjs'
+let source = readFileSync('scripts/city-organic.mjs', 'utf8')
+  .replace("from '../src", "from '../../src")
+  .replace('L.frontage = {', 'L.parcels = parcels; L.frontage = {')
+  .replace('  // поворот на axis', '  globalThis.layout = L;\n  // поворот на axis')
+source += '\nexport {pathAt, segDist, pip, edgeDist, dense, ring, rect, sat, lerp, lineIndex};'
+writeFileSync(new URL('./instrument.mjs', import.meta.url), source)
+const geo = await import('./instrument.mjs')
+const c = structuredClone(CITY_MAPS.find(c => c.slug === 'aurhafen'))
+c.grow = {...ORGANIC.aurhafen}
+geo.default(c)
+const L = globalThis.layout
+writeFileSync(new URL("./layout.json", import.meta.url), JSON.stringify(L))
+const roads = [...L.mains,...L.lanes,...L.streets]
+const street = roads[L.frontage.road]
+const main = geo.pathAt(street.r.slice(L.frontage.gate))
+const round = x => Math.round(x*10)/10
+const project = p => {
+  let best, ds = Infinity
+  for (let s=0; s<=main.len; s+=0.25) {
+    const {p:q,d}=main.at(s)
+    const dist=Math.hypot(p[0]-q[0],p[1]-q[1])
+    if(dist<ds){ds=dist;best=[s,Math.sign(d[1]*(p[0]-q[0])-d[0]*(p[1]-q[1]))*dist]}
+  }
+  return best.map(round)
+}
+
+aurhafen.plan.json
+aurhafen.svg
+
+codex
+Замеры уже записаны в коммите `a13ad6d3`. Нашёл отдельный пробный план с двумя домами и перепроверю его текущим `city-check`.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const base=JSON.parse(readFileSync('resources/default-world/maps/cities/aurhafen.plan.json','utf8'))
+const trial=JSON.parse(readFileSync('.task46/frontage/next-quarter/aurhafen.plan.json','utf8'))
+assert.equal(trial.buildings.length,base.buildings.length+2)
+assert.deepEqual(trial.buildings.slice(0,base.buildings.length),base.buildings)
+assert.deepEqual(trial.scene,base.scene)
+console.log("'`Пробный план: ${base.buildings.length} → ${trial.buildings.length} контуров, исходные контуры и scene совпадают`)
+process.argv.push('"'eval','-v','aurhafen')
+await eval('(async()=>{'+readFileSync('scripts/city-check.mjs','utf8').replace(\"import { readFileSync, readdirSync, existsSync } from 'fs'\", \"const { readFileSync, readdirSync, existsSync } = await import('node:fs')\").replace(\"../src/renderer/src/city3dMonuments.ts\", \"./src/renderer/src/city3dMonuments.ts\").replace(\"resources/default-world/maps/cities\", \".task46/frontage/next-quarter\")+'})()')
+'@ | node --input-type=module" in E:\Gleuderoff-codex
+ exited 1 in 501ms:
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+777 !== 1504
+
+    at file:///E:/Gleuderoff-codex/[eval1]:5:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:224:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 777,
+  expected: 1504,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+const load=p=>JSON.parse(readFileSync(p,'utf8'))
+for(const p of ['resources/default-world/maps/cities/aurhafen.plan.json','.task46/frontage/aurhafen.plan.json','.task46/frontage/next-quarter/aurhafen.plan.json','source-maps/cities/aurhafen.json','.task46/frontage/pilot-final.json','.task46/frontage/next-quarter.json']){const d=load(p);const groups={};for(const f of d.features||[]) {const k=f.id||f.properties?.type;groups[k]=f.geometry?.coordinates?.length};console.log(p,d.buildings?.length,groups)}
+process.argv.push('eval','-v','aurhafen')
+await eval('(async()=>{'+readFileSync('scripts/city-check.mjs','utf8').replace(\"import { readFileSync, readdirSync, existsSync } from 'fs'\", \"const { readFileSync, readdirSync, existsSync } = await import('node:fs')\").replace(\"../src/renderer/src/city3dMonuments.ts\", \"./src/renderer/src/city3dMonuments.ts\").replaceAll(\"resources/default-world/maps/cities\", \".task46/frontage/next-quarter\")+'})()')
+'@ | node --input-type=module
+ git log -5 --oneline -- resources/default-world/maps/cities/aurhafen.plan.json source-maps/cities/aurhafen.json" in E:\Gleuderoff-codex
+ succeeded in 3087ms:
+resources/default-world/maps/cities/aurhafen.plan.json 1502 {}
+.task46/frontage/aurhafen.plan.json 775 {}
+.task46/frontage/next-quarter/aurhafen.plan.json 777 {}
+source-maps/cities/aurhafen.json undefined {
+  values: undefined,
+  earth: undefined,
+  roads: undefined,
+  walls: undefined,
+  rivers: undefined,
+  planks: undefined,
+  bridges: undefined,
+  buildings: undefined,
+  prisms: undefined,
+  squares: undefined,
+  greens: undefined,
+  fields: undefined,
+  trees: undefined,
+  districts: undefined,
+  water: undefined,
+  landmarks: undefined
+}
+.task46/frontage/pilot-final.json undefined {
+  values: undefined,
+  earth: undefined,
+  roads: undefined,
+  walls: undefined,
+  rivers: undefined,
+  planks: undefined,
+  bridges: undefined,
+  buildings: undefined,
+  prisms: undefined,
+  squares: undefined,
+  greens: undefined,
+  fields: undefined,
+  trees: undefined,
+  districts: undefined,
+  water: undefined,
+  landmarks: undefined
+}
+.task46/frontage/next-quarter.json undefined {
+  values: undefined,
+  earth: undefined,
+  roads: undefined,
+  walls: undefined,
+  rivers: undefined,
+  planks: undefined,
+  bridges: undefined,
+  buildings: undefined,
+  prisms: undefined,
+  squares: undefined,
+  greens: undefined,
+  fields: undefined,
+  trees: undefined,
+  districts: undefined,
+  water: undefined,
+  landmarks: undefined
+}
+aurhafen ок
+  домов 777, масштаб k=1.15, план 1788×2786 м, форма 2.65, вне стен 22%
+ea19d07e Города: единый рельеф мира, Химмельскранц на вершине, city-check 2788/2790 (работа Gemini)
+032fe2d9 Карта и поселения: дороги обходят озёра, 496 потерянных поселений возвращены, все планы пересобраны по воде на карте; портреты Лоры
+3f712590 Слияние: Харнмарк и Сильвленд + векторные реки и новая карта
+1e7f8ee5 Харнмарк и Сильвленд: лор, власть, города, дома-деревья
+6f518ad6 Города: пересборка по руководству — 19 проработанных стран и Тоскана
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const load=p=>JSON.parse(readFileSync(p,'utf8'))
+const base=load('.task46/frontage/pilot-final.json'), trial=load('.task46/frontage/next-quarter.json')
+for(const f of base.features){const t=trial.features.find(other=>other.id===f.id); if(f.id==='buildings'){const groups=f.geometry.geometries;const after=t.geometry.geometries;assert.equal(after.length,groups.length+2);assert.deepEqual(after.slice(0,groups.length),groups);console.log("'`GeoJSON: ${groups.length} → ${after.length} контуров`)}else assert.deepEqual(t,f,f.id)}
+console.log('"'Остальные слои GeoJSON совпали')
+'@ | node --input-type=module" in E:\Gleuderoff-codex
+ exited 1 in 511ms:
+file:///E:/Gleuderoff-codex/[eval1]:5
+for(const f of base.features){const t=trial.features.find(other=>other.id===f.id); if(f.id==='buildings'){const groups=f.geometry.geometries;const after=t.geometry.geometries;assert.equal(after.length,groups.length+2);assert.deepEqual(after.slice(0,groups.length),groups);console.log(`GeoJSON: ${groups.length} ? ${after.length} ????????`)}else assert.deepEqual(t,f,f.id)}
+                                                                                                                                  ^
+
+TypeError: Cannot read properties of undefined (reading 'geometries')
+    at file:///E:/Gleuderoff-codex/[eval1]:5:131
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:224:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+for(const p of ['pilot-final.json','next-quarter.json']){const d=JSON.parse(readFileSync('.task46/frontage/'+p));console.log(d.features.map(f=>[f.id,Object.keys(f),f.geometries?.length]));}
+'@ | node --input-type=module
+Get-Content -Encoding utf8 -LiteralPath '.task46/frontage/next.mjs' -Tail 48" in E:\Gleuderoff-codex
+ succeeded in 783ms:
+[
+  [
+    'values',
+    [
+      'type',
+      'id',
+      'roadWidth',
+      'towerRadius',
+      'wallThickness',
+      'riverWidth',
+      'generator',
+      'frontage'
+    ],
+    undefined
+  ],
+  [ 'earth', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'roads', [ 'type', 'id', 'geometries' ], 437 ],
+  [ 'walls', [ 'type', 'id', 'geometries' ], 2 ],
+  [ 'rivers', [ 'type', 'id', 'geometries' ], 0 ],
+  [ 'planks', [ 'type', 'id', 'geometries' ], 20 ],
+  [ 'bridges', [ 'type', 'id', 'geometries' ], 0 ],
+  [ 'buildings', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'prisms', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'squares', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'greens', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'fields', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'trees', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'districts', [ 'type', 'id', 'geometries' ], 15 ],
+  [ 'water', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'landmarks', [ 'type', 'id', 'items' ], undefined ]
+]
+[
+  [
+    'values',
+    [
+      'type',
+      'id',
+      'roadWidth',
+      'towerRadius',
+      'wallThickness',
+      'riverWidth',
+      'generator',
+      'frontage'
+    ],
+    undefined
+  ],
+  [ 'earth', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'roads', [ 'type', 'id', 'geometries' ], 437 ],
+  [ 'walls', [ 'type', 'id', 'geometries' ], 2 ],
+  [ 'rivers', [ 'type', 'id', 'geometries' ], 0 ],
+  [ 'planks', [ 'type', 'id', 'geometries' ], 20 ],
+  [ 'bridges', [ 'type', 'id', 'geometries' ], 0 ],
+  [ 'buildings', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'prisms', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'squares', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'greens', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'fields', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'trees', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'districts', [ 'type', 'id', 'geometries' ], 15 ],
+  [ 'water', [ 'type', 'id', 'coordinates' ], undefined ],
+  [ 'landmarks', [ 'type', 'id', 'items' ], undefined ]
+]
+import { readFileSync, writeFileSync } from 'node:fs'
+import { CITY_MAPS, ORGANIC } from '../../scripts/lore/cities.mjs'
+let source = readFileSync('scripts/city-organic.mjs', 'utf8')
+  .replace("from '../src", "from '../../src")
+  .replace('L.frontage = {', 'L.parcels = parcels; L.frontage = {')
+  .replace('  // поворот на axis', '  globalThis.layout = L;\n  // поворот на axis')
+source += '\nexport {pathAt, segDist, pip, edgeDist, dense, ring, rect, sat, lerp, lineIndex};'
+writeFileSync(new URL('./instrument.mjs', import.meta.url), source)
+const geo = await import('./instrument.mjs')
+const c = structuredClone(CITY_MAPS.find(c => c.slug === 'aurhafen'))
+c.grow = {...ORGANIC.aurhafen}
+geo.default(c)
+const L = globalThis.layout
+writeFileSync(new URL("./layout.json", import.meta.url), JSON.stringify(L))
+const roads = [...L.mains,...L.lanes,...L.streets]
+const street = roads[L.frontage.road]
+const main = geo.pathAt(street.r.slice(L.frontage.gate))
+const round = x => Math.round(x*10)/10
+const project = p => {
+  let best, ds = Infinity
+  for (let s=0; s<=main.len; s+=0.25) {
+    const {p:q,d}=main.at(s)
+    const dist=Math.hypot(p[0]-q[0],p[1]-q[1])
+    if(dist<ds){ds=dist;best=[s,Math.sign(d[1]*(p[0]-q[0])-d[0]*(p[1]-q[1]))*dist]}
+  }
+  return best.map(round)
+}
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const load=p=>JSON.parse(readFileSync('.task46/frontage/'+p,'utf8'))
+const base=load('pilot-final.json'), trial=load('next-quarter.json')
+for(const f of base.features){
+  const t=trial.features.find(other=>other.id===f.id)
+  if(f.id==='buildings'){
+    assert.equal(t.coordinates.length,f.coordinates.length+2)
+    assert.deepEqual(t.coordinates.slice(0,f.coordinates.length),f.coordinates)
+    console.log("'`GeoJSON: ${f.coordinates.length} -> ${t.coordinates.length}`)
+  }else if(f.id!=='"'values') assert.deepEqual(t,f,f.id)
+}
+const plan=load('next-quarter/aurhafen.plan.json'), pilot=load('aurhafen.plan.json')
+assert.equal(plan.buildings.length,pilot.buildings.length+2)
+console.log("'`Plan: ${pilot.buildings.length} -> ${plan.buildings.length}`)
+'"'@ | node --input-type=module" in E:\Gleuderoff-codex
+ exited 1 in 431ms:
+GeoJSON: 774 -> 776
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: landmarks
++ actual - expected
+... Skipped lines
+
+  {
+    id: 'landmarks',
+    items: [
+      {
+        b: 767,
+...
+      {
++       b: 776,
+-       b: 774,
+        name: 'Собор Аурхафена'
+      }
+    ],
+    type: 'Feature'
+  }
+
+    at file:///E:/Gleuderoff-codex/[eval1]:11:36
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:224:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    type: 'Feature',
+    id: 'landmarks',
+    items: [
+      { name: 'Морская биржа', b: 767 },
+      { name: 'Адмиралтейство', b: 768 },
+      { name: 'Дом губернатора', b: 769 },
+      { name: 'Маяк Сандры', b: 770 },
+      { name: 'Верфи Дома Морвинг', b: 771 },
+      { name: 'Казармы VI Морского легиона', b: 772 },
+      { name: 'Соляные склады Зальтмаров', b: 773 },
+      { name: 'Собор Аурхафена', b: 776 }
+    ]
+  },
+  expected: {
+    type: 'Feature',
+    id: 'landmarks',
+    items: [
+      { name: 'Морская биржа', b: 767 },
+      { name: 'Адмиралтейство', b: 768 },
+      { name: 'Дом губернатора', b: 769 },
+      { name: 'Маяк Сандры', b: 770 },
+      { name: 'Верфи Дома Морвинг', b: 771 },
+      { name: 'Казармы VI Морского легиона', b: 772 },
+      { name: 'Соляные склады Зальтмаров', b: 773 },
+      { name: 'Собор Аурхафена', b: 774 }
+    ]
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const load=p=>JSON.parse(readFileSync('.task46/frontage/'+p,'utf8'))
+const base=load('pilot-final.json'), trial=load('next-quarter.json')
+for(const f of base.features){
+  const t=trial.features.find(other=>other.id===f.id)
+  if(f.id==='buildings'){
+    assert.equal(t.coordinates.length,f.coordinates.length+2)
+    assert.deepEqual(t.coordinates.slice(0,f.coordinates.length),f.coordinates)
+    console.log("'`GeoJSON: ${f.coordinates.length} -> ${t.coordinates.length}`)
+  }else if(!['"'values','landmarks'].includes(f.id)) assert.deepEqual(t,f,f.id)
+}
+const plan=load('next-quarter/aurhafen.plan.json'), pilot=load('aurhafen.plan.json')
+assert.equal(plan.buildings.length,pilot.buildings.length+2)
+const refs=(geo,p)=>geo.features.find(f=>f.id==='landmarks').items.map(({name,b})=>({name,footprint:p.buildings[b]}))
+assert.deepEqual(refs(base,pilot),refs(trial,plan))
+assert.equal(refs(trial,plan).filter(ref=>ref.footprint).length,8)
+console.log("'`Plan: ${pilot.buildings.length} -> ${plan.buildings.length}; 8 landmarks match`)
+'"'@ | node --input-type=module" in E:\Gleuderoff-codex
+ exited 1 in 379ms:
+GeoJSON: 774 -> 776
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
+      footprint: [
+-       4,
+        0,
++       0,
++       1185,
++       1332,
++       1196.4,
++       1311.6,
++       1210.4,
++       1319.5,
++       1199.1,
++       1339.8,
++       1185,
++       1332
+-       1185.8,
+-       1338.6,
+-       1197.2,
+-       1318.1,
+-       1211.4,
+-       1326,
+-       1200,
+-       1346.5,
+-       1185.8,
+-       1338.6
+      ],
+      name: 'Морская биржа'
+    },
+    {
+      footprint: [
++       5,
+-       9,
+        0,
++       755,
++       1678.1,
++       764.6,
++       1712.7,
++       743.9,
++       1718.4,
++       734.3,
++       1683.9,
++       755,
++       1678.1
+-       753.7,
+-       1686.4,
+-       763.3,
+-       1721.2,
+-       742.5,
+-       1727,
+-       732.9,
+-       1692.2,
+-       753.7,
+-       1686.4
+      ],
+      name: 'Адмиралтейство'
+    },
+    {
+      footprint: [
++       7,
+-       2,
+        0,
++       780.3,
++       2137.3,
++       792.6,
++       2103.6,
++       812.8,
++       2111,
++       800.5,
++       2144.7,
++       780.3,
++       2137.3
+-       779.1,
+-       2147.9,
+-       791.4,
+-       2114.1,
+-       811.7,
+-       2121.5,
+-       799.4,
+-       2155.3,
+-       779.1,
+-       2147.9
+      ],
+      name: 'Дом губернатора'
+    },
+    {
+      footprint: [
++       4,
+-       7,
+        0,
++       836.5,
++       1336.8,
++       839.8,
++       1327.5,
++       849.1,
++       1330.9,
++       845.7,
++       1340.1,
++       836.5,
++       1336.8
+-       835.5,
+-       1343.4,
+-       838.9,
+-       1334.1,
+-       848.2,
+-       1337.5,
+-       844.8,
+-       1346.8,
+-       835.5,
+-       1343.4
+      ],
+      name: 'Маяк Сандры'
+    },
+    {
+      footprint: [
+-       4,
+        0,
++       0,
++       1215,
++       989.8,
++       1225.4,
++       961.2,
++       1238.9,
++       966.1,
++       1228.5,
+-       1216,
+        994.7,
++       1215,
++       989.8
+-       1226.4,
+-       965.9,
+-       1240,
+-       970.9,
+-       1229.5,
+-       999.7,
+-       1216,
+-       994.7
+      ],
+      name: 'Верфи Дома Морвинг'
+    },
+    {
+      footprint: [
++       11,
+-       5,
+        0,
++       1044.1,
++       1615.5,
++       1059.4,
++       1573.4,
++       1093.1,
++       1585.7,
++       1077.7,
++       1627.8,
++       1044.1,
++       1615.5
+-       1044.2,
+-       1623.5,
+-       1059.6,
+-       1581.2,
+-       1093.4,
+-       1593.5,
+-       1078,
+-       1635.9,
+-       1044.2,
+-       1623.5
+      ],
+      name: 'Казармы VI Морского легиона'
+    },
+    {
+      footprint: [
++       11,
+-       5,
+        0,
++       1315,
++       1567.8,
++       1324.2,
++       1542.5,
++       1335.1,
++       1546.5,
++       1325.9,
++       1571.8,
++       1315,
++       1567.8
+-       1316.4,
+-       1575.6,
+-       1325.7,
+-       1550.2,
+-       1336.7,
+-       1554.2,
+-       1327.4,
+-       1579.6,
+-       1316.4,
+-       1575.6
+      ],
+      name: 'Соляные склады Зальтмаров'
+    },
+    {
+      footprint: [
++       10,
+-       12,
+        1,
++       1099.7,
++       1924.3,
++       1113.5,
++       1886.4,
++       1121.9,
++       1881,
++       1130.5,
++       1880.6,
++       1136.8,
++       1886.4,
++       1139.8,
++       1896,
++       1126,
+-       1100.1,
+        1933.8,
++       1099.7,
++       1924.3
+-       1113.9,
+-       1895.7,
+-       1122.4,
+-       1890.3,
+-       1131,
+-       1889.9,
+-       1137.4,
+-       1895.8,
+-       1140.4,
+-       1905.4,
+-       1126.5,
+-       1943.4,
+-       1100.1,
+-       1933.8
+      ],
+      name: 'Собор Аурхафена'
+    }
+  ]
+
+    at file:///E:/Gleuderoff-codex/[eval1]:16:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:224:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      name: 'Морская биржа',
+      footprint: [
+             0,      0,   1185,
+          1332, 1196.4, 1311.6,
+        1210.4, 1319.5, 1199.1,
+        1339.8,   1185,   1332
+      ]
+    },
+    {
+      name: 'Адмиралтейство',
+      footprint: [
+             5,      0,    755,
+        1678.1,  764.6, 1712.7,
+         743.9, 1718.4,  734.3,
+        1683.9,    755, 1678.1
+      ]
+    },
+    {
+      name: 'Дом губернатора',
+      footprint: [
+             7,     0,  780.3,
+        2137.3, 792.6, 2103.6,
+         812.8,  2111,  800.5,
+        2144.7, 780.3, 2137.3
+      ]
+    },
+    {
+      name: 'Маяк Сандры',
+      footprint: [
+             4,      0,  836.5,
+        1336.8,  839.8, 1327.5,
+         849.1, 1330.9,  845.7,
+        1340.1,  836.5, 1336.8
+      ]
+    },
+    {
+      name: 'Верфи Дома Морвинг',
+      footprint: [
+             0,      0,   1215,
+         989.8, 1225.4,  961.2,
+        1238.9,  966.1, 1228.5,
+         994.7,   1215,  989.8
+      ]
+    },
+    {
+      name: 'Казармы VI Морского легиона',
+      footprint: [
+            11,      0, 1044.1,
+        1615.5, 1059.4, 1573.4,
+        1093.1, 1585.7, 1077.7,
+        1627.8, 1044.1, 1615.5
+      ]
+    },
+    {
+      name: 'Соляные склады Зальтмаров',
+      footprint: [
+            11,      0,   1315,
+        1567.8, 1324.2, 1542.5,
+        1335.1, 1546.5, 1325.9,
+        1571.8,   1315, 1567.8
+      ]
+    },
+    {
+      name: 'Собор Аурхафена',
+      footprint: [
+            10,      1, 1099.7,
+        1924.3, 1113.5, 1886.4,
+        1121.9,   1881, 1130.5,
+        1880.6, 1136.8, 1886.4,
+        1139.8,   1896,   1126,
+        1933.8, 1099.7, 1924.3
+      ]
+    }
+  ],
+  expected: [
+    {
+      name: 'Морская биржа',
+      footprint: [
+             4,      0, 1185.8,
+        1338.6, 1197.2, 1318.1,
+        1211.4,   1326,   1200,
+        1346.5, 1185.8, 1338.6
+      ]
+    },
+    {
+      name: 'Адмиралтейство',
+      footprint: [
+             9,     0,  753.7,
+        1686.4, 763.3, 1721.2,
+         742.5,  1727,  732.9,
+        1692.2, 753.7, 1686.4
+      ]
+    },
+    {
+      name: 'Дом губернатора',
+      footprint: [
+             2,      0,  779.1,
+        2147.9,  791.4, 2114.1,
+         811.7, 2121.5,  799.4,
+        2155.3,  779.1, 2147.9
+      ]
+    },
+    {
+      name: 'Маяк Сандры',
+      footprint: [
+             7,      0,  835.5,
+        1343.4,  838.9, 1334.1,
+         848.2, 1337.5,  844.8,
+        1346.8,  835.5, 1343.4
+      ]
+    },
+    {
+      name: 'Верфи Дома Морвинг',
+      footprint: [
+            4,      0,   1216,
+        994.7, 1226.4,  965.9,
+         1240,  970.9, 1229.5,
+        999.7,   1216,  994.7
+      ]
+    },
+    {
+      name: 'Казармы VI Морского легиона',
+      footprint: [
+             5,      0, 1044.2,
+        1623.5, 1059.6, 1581.2,
+        1093.4, 1593.5,   1078,
+        1635.9, 1044.2, 1623.5
+      ]
+    },
+    {
+      name: 'Соляные склады Зальтмаров',
+      footprint: [
+             5,      0, 1316.4,
+        1575.6, 1325.7, 1550.2,
+        1336.7, 1554.2, 1327.4,
+        1579.6, 1316.4, 1575.6
+      ]
+    },
+    {
+      name: 'Собор Аурхафена',
+      footprint: [
+            12,      1, 1100.1,
+        1933.8, 1113.9, 1895.7,
+        1122.4, 1890.3,   1131,
+        1889.9, 1137.4, 1895.8,
+        1140.4, 1905.4, 1126.5,
+        1943.4, 1100.1, 1933.8
+      ]
+    }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const load=p=>JSON.parse(readFileSync('.task46/frontage/'+p,'utf8'))
+const base=load('pilot-final.json'), trial=load('next-quarter.json')
+const layer=(geo,id)=>geo.features.find(f=>f.id===id)
+for(const f of base.features){
+  const t=layer(trial,f.id)
+  if(f.id==='buildings'){
+    assert.equal(t.coordinates.length,f.coordinates.length+2)
+    assert.deepEqual(t.coordinates.slice(0,f.coordinates.length),f.coordinates)
+    console.log("'`GeoJSON: ${f.coordinates.length} -> ${t.coordinates.length}`)
+  }else if(!['"'values','landmarks'].includes(f.id)) assert.deepEqual(t,f,f.id)
+}
+const refs=geo=>{const footprints=[...layer(geo,'buildings').coordinates,...layer(geo,'prisms').coordinates]; return layer(geo,'landmarks').items.map(({name,b})=>({name,footprint:footprints[b]}))}
+assert.deepEqual(refs(base),refs(trial))
+assert.equal(refs(trial).filter(ref=>ref.footprint).length,8)
+console.log('8 landmarks match')
+'@ | node --input-type=module" in E:\Gleuderoff-codex
+ succeeded in 412ms:
+GeoJSON: 774 -> 776
+8 landmarks match
+
+apply patch
+patch: completed
+E:\Gleuderoff-codex\docs\handoff.md
+E:\Gleuderoff-codex\docs\офис\доска.md
+diff --git a/docs/handoff.md b/docs/handoff.md
+index 7dd90068b87fbcf10d1705560500bf949e950e0b..a9455e7a64f38da644a91eaa809c6c3ead9ec56a
+--- a/docs/handoff.md
++++ b/docs/handoff.md
+@@ -1,3 +1,8 @@
++## (10.12.2026, Codex) Повторная проверка пробы Аурхафена — задача 46
++
++- Текущий `city-check` прошёл на отдельном пробном плане с двумя домами у улицы №360. В метровом GeoJSON сверены исходные контуры, дороги, площади и все восемь ориентиров по контурам, на которые они ссылаются. Упакованный план пилота содержит 775 контуров, проба — 777. Штатный план в репозитории содержит 1502 контура и тоже прошёл `city-check`.
++- Результат относится к геометрической пробе на базе пилота. Расширение нарезки, проверка этого участка в 3D и на физическом Android остаются открытыми.
++
+ ## (10.12.2026, Codex) Дорожный зазор Каслифана — задача 40
+ 
+ - У рядовых домов Каслифана один порог от края дороги, 1,65 м, при первой расстановке и итоговой проверке. Исходная линия фасадов отодвинута под этот порог. Замеры до и после совпали на историческом входе (`axis: 320`) и на входе штатного конвейера (`axis: 325`). На первом входе исходный GeoJSON воспроизвёлся побайтно, на втором побайтно совпал обновлённый GeoJSON.
+diff --git a/docs/офис/доска.md b/docs/офис/доска.md
+index 13f6a70436666dc828f4410992fdd94aba572bec..9005462136a2a2fce93808dc787b593a94657088
+--- a/docs/офис/доска.md
++++ b/docs/офис/доска.md
+@@ -47,7 +47,7 @@
+ | 39 | Экраны власти: кнопка «Как это работает» везде, старые экраны покрасивее | Codex | готово | TypeScript, тесты 8/8, 14 снимков в Electron; сверены 9 ранних примеров, замечания по `brood` и `vault` |
+ | 40 | Исследование и руководство к обновлению 3D городов | FreeLLM (регионы), Codex (разбор и сводка) | готово, на приёмку | [Руководство](../города/руководство-3d.md) охватывает 60 стилей и шесть типов. Сверены девять писем и планы Каслифана и Тяньяна. Каслифан: согласован зазор 1,65 м, поздние дорожные снятия 544 → 0, средний разрыв 6,98 → 3,41 места. План прошёл city-check, обе сцены собраны в Electron. |
+ | 41 | Сводка правок мира из разделов 7 всех хроник | Codex | готово | [Сводка](../правки-из-хроник.md): 56 писем, пять оборванных ответов дополнены из разделов 7, шесть расхождений вынесены для автора. Сверены четыре городских плана по трём замечаниям ([отчёт](../handoff.md#08122026-codex-сверка-городских-планов--задача-41)). |
+-| 46 | 3D-города: плотность, дороги и облик | Codex | проверка соседнего квартала готова | [Замеры и причины разрывов](../города/замеры-3d-задача-46.md). Пилот Аурхафена: медиана 1,44 м, P90 12,40 м. У площади проверены два дома с дворами 4,5 м, шаг до пилота 24,35–24,94 м, city-check пройден. Расширение нарезки и Android открыты. |
++| 46 | 3D-города: плотность, дороги и облик | Codex | проверка соседнего квартала готова | [Замеры и причины разрывов](../города/замеры-3d-задача-46.md). Пилот Аурхафена: медиана 1,44 м, P90 12,40 м. Отдельная проба у №360: два дома с дворами 4,5 м, шаг до пилота 24,35–24,94 м, `city-check` повторно пройден. Расширение нарезки и проверка этого участка в 3D и на Android открыты. |
+ | 47 | Города — Дзань Цинь, Кростфорд и Норонадо | Codex | готово к приёмке | Дзань Цинь 58/58. Кростфорд 46/46 планов и сцен, [четыре кадра](../города/снимки-кростфорд). Привязка v98 передана Директору. Сверены [357 привязок шести стран](../города/привязки-шести-стран-v95.json) к v95 и v98. Норонадо 39/39 планов и сцен, [четыре кадра Монико](../города/снимки-норонадо). Регистрация v98 передана Директору. |
+ | 48 | Свести баланс старта | Codex | готово | 10 писем, 94 государства, проверка мира версии 94. [Сводка и спорные значения](../баланс-старта.md) для рассмотрения автором. |
+ | 49 | Правки златаев по канону | Codex | готово | Сверены семь писем, уточнены четыре карточки, пройдены TypeScript и оба теста златаев. Патч подготовлен для Директора. |
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[System.Text.UTF8Encoding]::new($false)
+@'"'
+const fs=require('node:fs');
+const p='docs/офис/статус.json';
+const raw=fs.readFileSync(p,'utf8');
+const status=JSON.parse(raw);
+Object.assign(status.Codex,{'состояние':'отдыхает','делаю':'сверил пробу Аурхафена','задача':'46','сказал':'Два дома у улицы №360 снова прошли city-check.','время':new Date().toISOString()});
+fs.writeFileSync(p,raw.replace(/  \"Codex\": \\{[\\s\\S]*?\\n  \\},/,JSON.stringify({Codex:status.Codex},null,2).split('\\n').slice(1,-1).join('\\n')+','));
+'@ | node
+ git diff --check
+ git diff --stat
+node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ succeeded in 1273ms:
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/handoff.md       | 5 +++++
+ docs/офис/доска.md    | 2 +-
+ docs/офис/статус.json | 8 ++++----
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+Писем нет.
+
+codex
+Перепроверил пробу по задаче 46. Два дома с дворами 4,5 м на улице №360 прошли `city-check`. Сверка GeoJSON подтвердила сохранность исходных контуров, дорог, площадей и восьми ориентиров. Четыре из пяти длинных разрывов связаны с поперечными улицами. Самый длинный, 31,38 м, занят существующими домами. [Координаты и замеры](E:/Gleuderoff-codex/docs/города/замеры-3d-задача-46.md:48)
+
+Обновил [handoff](E:/Gleuderoff-codex/docs/handoff.md), [доску](E:/Gleuderoff-codex/docs/офис/доска.md:50) и [статус Codex](E:/Gleuderoff-codex/docs/офис/статус.json). `git diff --check` прошёл. Расширение нарезки и проверка участка в 3D и на физическом Android остаются открытыми.
+
+ПИСЬМО Директор: Задача 46 — проба Аурхафена перепроверена | Два дома у улицы №360 прошли текущий city-check на отдельном плане пилота. В GeoJSON сверены дороги, площади и восемь ориентиров. Замеры в отчёте задачи 46, расширение нарезки и проверки в 3D и на Android открыты.
+tokens used
+49 562
+Перепроверил пробу по задаче 46. Два дома с дворами 4,5 м на улице №360 прошли `city-check`. Сверка GeoJSON подтвердила сохранность исходных контуров, дорог, площадей и восьми ориентиров. Четыре из пяти длинных разрывов связаны с поперечными улицами. Самый длинный, 31,38 м, занят существующими домами. [Координаты и замеры](E:/Gleuderoff-codex/docs/города/замеры-3d-задача-46.md:48)
+
+Обновил [handoff](E:/Gleuderoff-codex/docs/handoff.md), [доску](E:/Gleuderoff-codex/docs/офис/доска.md:50) и [статус Codex](E:/Gleuderoff-codex/docs/офис/статус.json). `git diff --check` прошёл. Расширение нарезки и проверка участка в 3D и на физическом Android остаются открытыми.
+
+ПИСЬМО Директор: Задача 46 — проба Аурхафена перепроверена | Два дома у улицы №360 прошли текущий city-check на отдельном плане пилота. В GeoJSON сверены дороги, площади и восемь ориентиров. Замеры в отчёте задачи 46, расширение нарезки и проверки в 3D и на Android открыты.

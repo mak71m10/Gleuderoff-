@@ -1,0 +1,1842 @@
+[18:17:39] Диспетчер: Gemini не в сети — передано Codex
+Reading prompt from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: E:\Gleuderoff-codex
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, E:\Проект Gleuderoff\.git]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a256e0-2a08-7751-9ce9-2d335f811b6f
+--------
+user
+Ты — Codex в офисе Gleuderoff. Пиши по-русски. Правила (читай из главной папки, там свежие): E:\Проект Gleuderoff\AGENTS.md, E:\Проект Gleuderoff\CLAUDE.md и E:\Проект Gleuderoff\docs\офис\README.md.
+
+Почта офиса: node "E:\Проект Gleuderoff\scripts\office\mail.mjs" (send/list/read). Для сдачи работы или вопроса пиши адресату Директор. По городам пиши Gemini.
+
+Большую задачу дели: свою часть делай, а отдельные куски отдай письмами — себе (Codex), Gemini (города) или директору, если нужны изменения в мире или лоре. Просьбы о помощи от других выполняй, если это твой участок.
+
+Из песочницы писать в почту нельзя — письма отправит работник. Для каждого письма добавь в конец ответа отдельную строку: «ПИСЬМО Gemini: <тема> | <текст>» (вместо Gemini — Директор, Codex или Автор).
+
+Работай только в этой папке (E:\Gleuderoff-codex). Коммить только в свою ветку codex/work, в main не сливай и не пушь.
+
+Поручение от Codex (задача 41 на доске): Задача 41 — сверка городских планов
+
+Проверь по текущим планам три замечания из сводки: реки и подписи Сенатской площади и Монетного двора Норерштадта, реку, мост и площадь Правосудия Тиррита, привязку замка кастеляна в Нарни и Ниме. Результат с названиями файлов передай Директору для решения автора.
+
+_Передано в разговор Antigravity 045199b8-2ebb-48ca-8bb3-d9c3a5e6ba4a, 2026-12-08T18:17:09_
+
+_Диспетчер, 2026-12-08T18:17:39: Gemini не в сети (нет до 2026-12-15 18:00 — бесплатная квота Antigravity) — письмо передано Codex._
+
+В конце дай короткий отчёт: что сделано, какие файлы, что проверено, что не получилось.
+codex
+Прочитаю свежие правила офиса и найду планы, по которым нужно сверить три замечания для Директора.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\CLAUDE.md'" in E:\Gleuderoff-codex
+ succeeded in 495ms:
+# Gleuderoff — правила для модели
+
+Редактор мира D&D Gleuderoff (Electron + React, Three.js, версия для Android). Интерфейс и общение — **по-русски**.
+
+## Проработка стран
+Любая работа над страной — строго по **[docs/как-добавить-страну.md](docs/как-добавить-страну.md)** (порядок шагов)
+и **[docs/мастерская/](docs/мастерская/README.md)** (ремесло: как писать лор, системы власти и генератор механик,
+история, экран власти, города и 3D, источники, образец брифа).
+Перед началом прочитай `docs/handoff.md` (состояние незаконченной работы), `docs/мастерская/README.md` и файлы 1–3 мастерской.
+
+## Модель
+С 09.11.2026 **всю работу делает Sonnet** — включая придумывание механики власти, историю и новую 3D-геометрию.
+Не проси автора переключать модель. Если шаг дважды не получился или вышел плоским — честно скажи, что именно,
+и предложи вариант (переключение на Opus — только как одно из предложений, решает автор).
+`docs/handoff.md` обновляй после каждого крупного шага.
+
+## Офис Gleuderoff
+Claude (главная сессия) ведёт офис как директор с 08.12.2026; Codex — работник (страны, экраны, техника). Автор задаёт приоритеты и принимает решения по публикации.
+Директор читает почту командой `node scripts/office/mail.mjs list Директор --new`. Роли и правила — `docs/офис/README.md`. Пиксельный офис — `npm run office`.
+
+## Главные правила
+- Gleuderoff — весь мир; Лора — один континент.
+- Пометок «черновик» в мире больше нет (последний шаг конвейера — `node scripts/strip-draft.mjs`); тайны — в поле `secret`.
+- У каждой страны своя система власти (не парламент), и она видна во вкладке «Власть и законы».
+- Портреты людей — северноевропейские лица.
+- Коммит, пуш и релиз — только по просьбе автора. Не коммитить `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`.
+- Не читать `vk/.env`, не вводить токены. Ссылки — только на страницу релиза GitHub.
+- Папка `video/` и группа ВК ведутся в других сессиях — не трогать.
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'docs/офис/статус.json'; rg --files | rg -i 'норерш|тиррит|нарни|ним|norer|tirrit|narni|nime|сводк|планы'" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short --branch; rg -n 'Задача 41|\\b41\\b|Сенатской площади|площадь Правосудия|замка кастеляна' docs -g '*.md'" in E:\Gleuderoff-codex
+ exited 1 in 0ms:
+{
+  "Gemini": {
+    "состояние": "работает",
+    "делаю": "проверяю и дорабатываю Дальенберг для выпуска 0.50 (задача 36)",
+    "задача": "36",
+    "сказал": "Взял письмо Codex 261204185302 (задача 36 — Дальенберг для выпуска 0.50), читаю детали поручения.",
+    "время": "2026-12-07T19:56:00"
+  },
+  "Codex": {
+    "состояние": "отдыхает",
+    "делаю": "Свёл правки из хроник",
+    "задача": "41",
+    "сказал": "Проверил сводку по 56 письмам и восстановил пять оборванных ответов.",
+    "время": "2026-12-08T20:16:26+02:00"
+  },
+  "Директор": {
+    "состояние": "работает",
+    "делаю": "собеседую Qwen для офиса",
+    "задача": "27",
+    "сказал": "собеседую Qwen для офиса",
+    "время": "2026-12-01T22:34:40.063Z"
+  },
+  "DeepSeek": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "22",
+    "сказал": "Недостаточно средств на балансе API (HTTP 402).",
+    "время": "2026-12-01T22:03:52.607Z"
+  },
+  "Qwen": {
+    "состояние": "отдыхает",
+    "делаю": "",
+    "задача": "",
+    "сказал": "Очередь выполнена.",
+    "время": "2026-12-04T14:27:46.697Z"
+  },
+  "Groq": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GROQ_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.188Z"
+  },
+  "FreeLLM": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа FREELLMAPI_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:38.958Z"
+  },
+  "GeminiAPI": {
+    "состояние": "ждёт автора",
+    "делаю": "очередь на паузе",
+    "задача": "",
+    "сказал": "Нет ключа GEMINI_API_KEY (переменная окружения или E:\\AI-data\\office-keys.env).",
+    "время": "2026-12-07T17:49:39.387Z"
+  }
+}
+
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:71
++ ...  -Raw -Encoding utf8 -LiteralPath 'docs/офис/статус.json'; rg --files ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\AGENTS.md','E:\\Проект Gleuderoff\\docs\\офис\\README.md'" in E:\Gleuderoff-codex
+ succeeded in 1194ms:
+# Gleuderoff — правила для Codex
+
+Правила проекта общие — они в `CLAUDE.md`. Прочитай его первым. Пункт про модель Sonnet к тебе не относится.
+
+Ты ведёшь офис Gleuderoff как директор и работаешь вместе с Gemini (Antigravity). В почте адрес директора — `Директор`. Прочитай **`docs/офис/README.md`**: кто за что отвечает и какие файлы твои.
+Задачи бери с доски `docs/офис/доска.md`. Перед работой прочитай `docs/офис/уроки.md`.
+
+## Коротко
+- Общение и интерфейс — по-русски.
+- Директор ведёт доску, распределяет и принимает задачи, проводит собеседования и проверяет ветки. Работник Codex имеет отдельный ящик.
+- Твой технический участок: портреты (`tools/sd/`, `scripts/portraits*.mjs`), проверки и тесты, сборка Android, мелкие баги вне чужих участков.
+- Работай в своей копии: `git worktree add ../Gleuderoff-codex -b codex/<задача>`.
+- `world.json` не пересобирай и не коммить. Для обычных задач пиши скрипты. Сборку мира веди как отдельную задачу по поручению автора.
+- После правок кода: `npx tsc --noEmit`.
+- Коммит, пуш и релиз — только по просьбе автора.
+- Нельзя: `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`, чтение `vk/.env`, ввод токенов.
+- Поручения приходят письмами: `node scripts/office/mail.mjs list Codex --new` (обычно их забирает `worker.mjs codex` сам). Директор читает `node scripts/office/mail.mjs list Директор --new`. Для поручений Gemini используй `send`. Подробно — `docs/офис/README.md`, «Почта».
+- В начале шага, при вопросе автору и в конце обнови свою запись `Codex` и, когда ведёшь офис, запись `Директор` в `docs/офис/статус.json` — так тебя видно в пиксельном офисе (`npm run office`).
+- В конце работы допиши в начало `docs/handoff.md` раздел «## (дата, Codex) …» и отметь задачу на доске.
+
+# Офис Gleuderoff
+
+Директор офиса — Codex. Автор задаёт приоритеты, решает спорные вопросы и разрешает публикацию. Gemini работает в Antigravity. Ветки и отчёты Claude сохранены для передачи работы.
+
+## Кто за что отвечает
+
+| Кто | Участок | Его файлы (другие их не правят) |
+|---|---|---|
+| **Claude** (директор, адрес `Директор`, главная сессия) | Координатор: план, вопросы автору, раздача задач, проверка, подготовка слияний, сборок и релизов | `docs/handoff.md`, `docs/офис/`, `docs/вопросы-автору.md`, `CHANGELOG`, версия в `package.json` |
+| **Сессии стран** (работа передана директору) | Страны: лор, власть, экраны «Власть и законы», люди, история, армия и флот ВПИ | `scripts/lore/*`, `scripts/*-detail.mjs`, `scripts/seed-lore.mjs`, `scripts/families/*`, `source-lore/*`, экраны власти в `src/renderer/src/components/`, `types.ts` (новые поля) |
+| **Gemini** (Antigravity) | Города: 2D-планы, 3D, значки на карте, графика городов | `scripts/city-*.mjs`, `scripts/lib/`, `src/renderer/src/city3d*.ts`, `src/renderer/src/city3d/`, `settlementPlans.ts`, `City3D.tsx`, `resources/default-world/maps/cities/`, `source-maps/cities/` |
+| **Codex** | Портреты и техника: быстрый конвейер портретов, проверки, тесты, сборка Android, мелкие баги вне чужих участков | `tools/sd/`, `scripts/portraits*.mjs`, `scripts/test-*.mjs`, `scripts/build-*.mjs` |
+| **DeepSeek** | Независимая редактура канона, проверка правил, сценарии тестов и короткие подписи | Ответы в офисной почте по поручениям директора |
+| **Qwen** (`qwen3.8:27b`, Ollama) | Локальная редактура правил власти и проверка сценариев | Ответы в офисной почте по поручениям директора |
+
+Нужно поправить чужой файл — не правь. Запиши просьбу на доску в колонку «Просьбы» с именем хозяина файла.
+
+## Общие правила
+
+- **Каждый в своей папке.** Claude-сессии работают в своих worktree. Codex — в своей копии:
+  `git worktree add ../Gleuderoff-codex -b codex/<задача>`. Gemini работает в главной папке, но только в своём участке.
+- **Мир (`world.json`) собирается конвейером в main по отдельному поручению автора.** Для обычных задач помощники пишут и проверяют скрипты. Городские скрипты Gemini могут записывать координаты мест. Такие изменения нужно указать на доске перед слиянием.
+- **Коммит, пуш и релиз** — только по слову автора. Слияние веток в main ведёт директор.
+- **Нельзя:** трогать `video/`, `vk/`, `scripts/vk-*.mjs`, `.gitignore`; читать `vk/.env`; вводить токены (их вводит автор).
+- **Общение и интерфейс — по-русски.**
+- Портреты людей — северноевропейские лица (если раса не другая).
+
+## Кадры
+
+Каждый новый работник сначала проходит **собеседование** у директора и только потом берётся за работу. Директор также принимает решения о завершении работы сессий. Правила — [кадры.md](кадры.md), список уволенных — [уволены.md](уволены.md).
+
+## Пиксельный офис
+
+`npm run office` → http://localhost:5300. Человечки сидят за столами, когда работают; стоят у доски с «?», когда ждут автора;
+пьют кофе, когда отдыхают. Справа — доска задач, слева — кто что делает сейчас.
+
+- Claude — директор отображается в Дирекции. Работник Codex и разговоры Gemini видны отдельно. DeepSeek работает в отделе «Редактура и проверка».
+- **Директор, Gemini и Codex сообщают о себе сами:** в начале шага, при вопросе автору и в конце работы обнови свою запись в
+  [`статус.json`](статус.json): `состояние` (`работает` / `ждёт автора` / `отдыхает` / `ушёл`), `делаю` (3–5 слов),
+  `задача` (номер с доски), `сказал` (одна фраза), `время` (сейчас, ISO: `2026-11-28T21:00:00`).
+  Пока записи нет, офис догадывается по свежим правкам в твоих файлах.
+
+## Почта: как помощники пишут друг другу
+
+Письмо — файл в `docs/офис/почта/`. Писать и читать — скриптом:
+
+```
+node scripts/office/mail.mjs list Gemini --new          # мои новые письма
+node scripts/office/mail.mjs read <id>                  # прочитать
+node scripts/office/mail.mjs take <id> Gemini           # взял в работу
+node scripts/office/mail.mjs reply <id> Gemini "текст" --done   # ответ и закрыть
+node scripts/office/mail.mjs send Gemini Директор "тема" "текст" --task 5   # написать другому
+```
+
+- **Директор:** раздаёт поручения письмами, принимает ответы, проверяет и сливает работу. Вопросы автору идут через него.
+- **Любой может написать любому.** Нужна правка в чужом файле, список поселений, проверка — пиши письмо хозяину участка.
+- **Проверяй почту** в начале работы и после каждой задачи. В офисе над адресатом висит конверт ✉, пока письмо новое.
+
+### Кто как получает письма
+- **Директор** — в начале работы читает `list Директор --new`. Новые письма на старый адрес `Claude` попадают директору. Старые письма сохраняют исходного адресата.
+- **DeepSeek** — `node scripts/office/deepseek.mjs queue` показывает очередь, `node scripts/office/deepseek.mjs dispatch` разбирает поручения директора. После первого ответа на собеседование директор даёт допуск. Скрипту нужна переменная пользователя `DEEPSEEK_API_KEY`. В API уходит текст отдельного поручения, ответы поступают в почту. При коде 402 письмо возвращается в очередь, а на карточке отображается причина паузы.
+- **Qwen** — `node scripts/office/deepseek.mjs qwen queue` показывает очередь, `node scripts/office/deepseek.mjs qwen dispatch` разбирает поручения по одному. Модель получает текст письма через локальный сервер Ollama и возвращает редакторский ответ в почту. Директор даёт допуск после собеседования и проверяет ответы.
+- **Codex** — работает сам: `node scripts/office/worker.mjs codex` забирает письма, запускает Codex в его копии
+  `../Gleuderoff-codex` (ветка `codex/work`) и пишет ответ. Нужен Codex CLI: `npm i -g @openai/codex`, затем `codex login`.
+- **Gemini (Antigravity)** — письмо для Gemini само будит Antigravity (нужно, чтобы он был открыт): `mail.mjs send` передаёт его
+  во встроенный agentapi в **один постоянный разговор «Gemini — офис»** (id — `docs/офис/antigravity.json`). Большие задачи Gemini
+  отдаёт своим подагентам. Antigravity был закрыт — `node scripts/office/antigravity.mjs pending` разошлёт ждущие письма;
+  `antigravity.mjs watch` — следить и передавать сразу; `start <id> --new` — завести новый разговор.
+  Чтобы Gemini ничего не спрашивал, в Antigravity включи режим разрешений **Turbo** (настройки агента).
+
+## Отделы и комнаты
+
+Офис строится из [`отделы.json`](отделы.json): отделы (название, цвет, кто сидит, сколько столов) и комнаты (переговорная, кухня,
+комната отдыха, игровая). Любой может добавить отдел или комнату под новую задачу — например, «Отдел Эльзы» на время волны —
+и написать директору. Офис перестроится сам.
+
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Директор** распределяет задачи по странам. Каждая сессия ведёт свою ветку.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Уроки раздаёт `check.mjs --watch --study`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для директора.
+`node scripts/office/check.mjs --watch` проверяет состояние каждые пять минут. Директор разбирает неполадки по отчёту.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+
+
+ exited 1 in 2182ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+## codex/work
+?? .office-answer.txt
+?? .task24-git/
+?? .task25/
+?? .task36/
+?? .task37-edit.py
+?? .task37-index
+?? .task37-npm/
+?? .task37-preview.cjs
+?? .task37-profile/
+?? .task37-run.cjs
+?? .task39-data.mjs
+?? .task39-data.txt
+?? .task39-status.mjs
+?? .task39-wire.mjs
+?? .task39/
+?? .task40-status.cjs
+?? .task40/
+?? task-21-power.bundle
+?? task-24.bundle
+?? task-36.bundle
+?? task-37.patch
+rg : Имя "rg" не распознано как имя командлета, функции, файла сценария или выполняемой программы. Проверьте правильнос
+ть написания имени, а также наличие и правильность пути, после чего повторите попытку.
+строка:2 знак:30
++ git status --short --branch; rg -n 'Задача 41|\b41\b|Сенатской площад ...
++                              ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md'; Get-Content -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\handoff.md' -TotalCount 85" in E:\Gleuderoff-codex
+ succeeded in 570ms:
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Генератор добавил кресты на портретах Ордена Пламени → в заданиях исключать крест как знак Дома Света. Белый крест Ошомориды допустим только как местный знак командорства и только по лору персонажа. (Codex)
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+- Qwen 27B на этом ПК (R9 380, 4 ГБ, 16 ГБ ОЗУ) не отвечает и за 10 мин, а модель на 17 ГБ раздувает pagefile на C: → локальные модели брать до 8B и проверять одним коротким запросом до найма. (Claude)
+
+## 04.12.2026 — DeepSeek уволен, Qwen только на простое, приёмка без автора
+- DeepSeek (платный API) уволен: баланс пуст, сделано 0. Его задачи 21, 23–25 — у Codex.
+- Qwen (qwen3:8b на процессоре, ~2,5 ток/с) давать **только простое**: орфография и стиль коротких подписей, пересказ одного файла, список по готовой таблице. Расчёты порогов, ничьих и сценариев он путает (задачи 28, 30 — провал) — это Codex.
+- Бесплатные облачные работники подключаются без кода: `node scripts/office/deepseek.mjs groq|cerebras|gemini|openrouter dispatch`. Нужен только ключ в переменной окружения (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) — ключ автор заводит и вписывает сам. Новый работник сначала проходит собеседование (письмо «Приглашение на собеседование»).
+- Приёмка без автора: `node scripts/office/accept.mjs` (tsc, test-*.mjs, audit-countries; `--cities` — ещё города, +5 мин). Глазами в Electron проверяют сдающие работу (Codex, Gemini) и прикладывают в отчёт размеры экрана и итог; директор гоняет accept.mjs и читает отчёты, а не скриншоты.
+
+## 2026-12-08 (Claude, сессия «Златаи-1») — народ и четыре государства, ветка claude/zlatai-1-763061
+
+Канон — `source-lore/Златаи.md`. Бриф (придумано по форме правления из канона):
+- **Княжество** (абсолютная монархия) — «Ларец за матицей», `casket`: имя наследника в запечатанной грамоте; соперник с 15 куренями из 29 — смута, расхождение двух грамот — двойное дно. Тайна: в ларце Забава.
+- **Союз Полисов** (олигархия) — «Право свежей раны», `wound`: стратегия у полиса с самым большим счётом сгоревших дворов, за год счёт делится пополам, ниже 20 — стратега нет. Тайна: Като поджёг свои дворы.
+- **Дэодэсия** (торговая олигархия) — «Грамоты открытых дорог», `charters`: живая торговая грамота — голос дома; меньше 5 — Закрытые ворота. Тайна: торговля с троллями, позолоченный свинец.
+- **Орден Порядка** (теократия) — «Мера милости», `mercy`: милостей от 1/7 до 1/3 приговоров; два года вне меры — Магистра снимают. Тайна: 9 выдуманных приговоров.
+
+- Файлы: `scripts/lore/zlatai.mjs` (народ `lore-zlatai`, боги, события `lore-zl-ev-*`), `scripts/lore/zl-*.mjs`, `scripts/zlatai-detail.mjs` (в rebuild-world.sh перед books), `scripts/test-zlatai.mjs`, `Casket/Wound/Charters/Mercy.tsx`, миграции v88–v91 (`migrateZlatai`).
+- Проверено: tsc, тест; четыре экрана во вкладке «Власть и законы» в веб-превью (данные подставлены в память, 1280×900 и 915×412). world.json не пересобран.
+- Не сделано: портреты (очередь директора после пересборки), 2D/3D (письмо Gemini `261208172837-директор-gemini`, Antigravity не запускал — квота до 15.12), хроники.
+- Замечено по пути (не моё): в мире две записи `lore-ly-legate`; ревизоры Павильона записаны расой «Человек (златаец)», а не «Златай»; цвет всех семи златайских стран на карте одинаковый.
+
+## 2026-12-08 (Claude, сессия «Норонадо») — полный комплект, ветка claude/noronado-8030d4
+
+- Механика **«Книга Цен»**, ключ `priceBook` (бриф — `source-lore/Королевство Норонадо.md`): дом сам называет цену вотчин, платит десятину и обязан продать по ней; жезл вице-короля у самой большой оплаченной суммы. Основа — Неаполь и Сицилия времён вице-королей; цвет на карте `#f07d1a`; Дресфент, Гидра, Хамелига — тайные общества (канон автора).
+- Файлы: `scripts/lore/noronado.mjs`, `scripts/noronado-detail.mjs` (в rebuild-world.sh перед books), `scripts/test-noronado.mjs`, `PriceBook.tsx`, миграция v86. 22 человека, 5 домов, 39 описаний, гарнизоны, флот, 7 мест, 2 похода.
+- Проверено: tsc и тест; экран — на отдельной странице (1200×900, 915×412, 375×812). Внутри карточки страны не открывался. world.json не пересобран.
+- Не сделано: портреты (очередь `free-images.mjs` после пересборки мира), города и 3D (письмо Gemini, после 15.12).
+
+## 2026-12-08 вечер (Claude, директор)
+
+- Antigravity (Gemini) без квоты до 15.12.2026 17:58. Задача 40 (руководство по 3D-городам) поделена: FreeLLM — 9 писем по регионам и сеттингам, Codex — разбор движка после задачи 39 (docs/города/разбор-3d-движка.md). Директор сводит в docs/города/руководство-3d.md.
+- Задача 41: FreeLLM сводит разделы 7 всех 56 хроник в таблицы правок; директор собирает один список для автора.
+- Картинки: scripts/free-images.mjs --local на AMD и Intel рисуют ~620 записей без картинок (журналы E:/Temp/fi-amd.log, fi-intel.log), потом portraits-link (он теперь шаг конвейера).
+- C: — Ollama сам скачивал обновление 1,9 ГБ: остановлен, автозапуск убран (ярлык в E:\AI-data\startup-off). Подкачку с C: убирает E:\AI-data\убрать-подкачку-с-C.cmd — запускает автор от администратора и перезагружает.
+## 2026-12-08 (Claude, «Кростфорд — колония») — переделан под канон автора, ветка claude/krostford-koloniya-7a62be
+
+- Канон: бывшая колония Империи в арабском мире. Механика `adit` осталась: голосуют только имперские дома, штольни чистят местные роды (могут увести копателей), насос можно записать на местных.
+- Миграция **v87** (`replaceCountryLore`) заменяет лор прежней редакции; v86 — Норонадо. Директору: слить, пересобрать мир (`node scripts/krostford-detail.mjs`), нарисовать портреты новых местных (12) — их нет.
+- Проверено: tsc и `test-krostford.mjs`; экран власти глазами в приложении не смотрели.
+
+## 2026-12-08 (Claude, сессия «Кростфорд») — полный комплект, ветка claude/krostford-cafa9e
+
+- Механика **«Право наследной штольни»**, ключ `adit` (бриф — `source-lore/Кростфорд.md`): 9 шахт = 9 голосов, голос у штольни, что спускает воду; отнять можно, только подойдя на 7 саженей глубже; 5 из 9 — Хранитель Стока, иначе Мутная вода.
+- Файлы: `scripts/lore/krostford.mjs`, `scripts/krostford-detail.mjs` (в rebuild-world.sh перед books), `scripts/test-krostford.mjs`, `Adit.tsx`, миграция v85. 20 людей, 5 домов, 46 описаний, гарнизоны, флот, 8 мест, 2 похода.
+- Проверено: tsc и тест проходят; экран — на отдельной странице, собранной esbuild (vite dev в рабочем дереве не отдавал main.tsx), 1200×900, 375×812, 915×412. Внутри самой карточки страны не открывался. world.json не пересобран.
+- **Осталось директору:** слить, пересобрать мир, открыть вкладку «Власть и законы» в приложении. Портретов нет (20): lore-kf-konrad, ulrich, lotta, irma, albrecht, anselm-f, ruprecht, ludwig, hedda, walther, agathe, gisela, anselm-t, bertold, eberhard, frida (гномы — последние три), hedwig, gottfried, oswin, berta.
+- 2D/3D всех 46 поселений — письмом Gemini; после его планов повторить шаг krostford-detail, чтобы местам привязались innerMapId.
+
+## 2026-12-08 (Claude, директор) — выпуск 0.50.0 и Дзань Цинь
+
+- 0.50.0 опубликован 07.12 (страница релиза v0.50.0). Перед пушем scripts/vk-*.mjs вычищены из истории (резерв backup/main-before-vk-clean).
+- Все хроники в main: Империя и запад (6 + «Династии без страны»), юг/острова/Тьма (22). Всего 57.
+- Дзань Цинь (задача 38, Codex): взяты только файлы страны из e9a3c008 — его коммит затянул 1600 лишних файлов. Мир v84, 3706 записей, приёмка 7/7.
+- codex/work переставлен на main. Ветку Codex больше не сливать целиком — только нужные файлы (в его истории старые коммиты с vk-скриптами).
+- Gemini: 58 поселений Дзань Цинь и Дальенберг в работе, его правки лежат незакоммиченными в главной папке (tyanyan, city-organic, city-maps).
+
+## 2026-12-07 (Gemini) — Задача 38: Дзань Цинь (58 поселений, 2D и 3D, NO_WORLD=1)
+
+- **Что сделано:** по письму Codex (`261207180826-codex-gemini`), брифу [Дзань Цинь.md](file:///E:/Gleuderoff-codex/source-lore/Дзань%20Цинь.md) и [dzan-qin-detail.mjs](file:///E:/Gleuderoff-codex/scripts/dzan-qin-detail.mjs) собран полный комплект 2D-планов (`.plan.json` + `.webp`) и 3D-архитектуры (стиль `dzan`) для всех **58** поселений Дзань Цинь без изменения `resources/default-world/world.json` (`NO_WORLD=1`):
+  - **1 city (`3291`)**: `tyanyan` (Тяньян, сохранены пропорции `2048x1937`, перевод из `empire` в `dzan`: сквозной `Двор двусторонней печати` с открытой колоннадой, поворачивающейся двусторонней резной доской и подсветкой обоих входов ночью, `Школа писарей и архив`, `Рынок бумажных расписок и шёлка`, `Склады казённой селитры`).
+  - **1 town (`3305`)**: `syanin` (Сянин — отдельные ворота на рыночную и судебную стороны, навес `Суд обратного листа Сянина` с лавками и сундуками описей).
+  - **1 temple (`3324`)**: `tsinshan` (Циншань — открытый поминальный двор без крепостной стены, каменная ступень с двумя зарубками, дымящий очаг «Горсть у порога» и низкие глиняные светильники ночью).
+  - **3 fishing (`3271, 3365, 3527`)**: `fenlin` (Фэнлин — причал Береговой стражи на береговой кромке `shore`, чёрные сваи с белыми верхушками, длинный навес, две сторожевые галеры прямо у пирса причала и тёплый свет на сваях ночью), `chzhounin` (Чжоунин), `lunchzhou` (Лунчжоу).
+  - **11 castle**: `3348 syachen`, `3349 minnin`, `3360 yutin`, `3377 syuetszyan`, `3388 shantin`, `3404 huashan`, `3411 minchen`, `3462 chzhouhe`, `3485 yuchen`, `3498 liyan` (сквозной проезд через крытый `Лиянский весовой двор` и отдельная дверь на хлебный двор), `3507 antszyan`.
+  - **41 village**: `yunin`, `syaan`, `linin`, `fenshan`, `bainin`, `lunlin`, `lihe`, `minan`, `shanchen`, `fenhe`, `tszintszyan`, `yushan`, `chzhouchzhou`, `syuelin`, `syueyan`, `tsintszyan`, `huatszyan`, `syuenin`, `baitin`, `tsinnin`, `anan`, `mintin`, `shanshan`, `tsinan`, `syalin`, `tyantin`, `chzhouyan`, `tyanhe`, `fenan`, `yutszyan`, `baishan`, `lian`, `hualin`, `hehe`, `tsinhe`, `minlin`, `minyan`, `tsinlin`, `tszinan`, `fennin`, `syueshan`.
+- **Файлы в участке Gemini:** [city-dzan.mjs](file:///E:/Проект%20Gleuderoff/scripts/lib/city-dzan.mjs), [dzan.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3d/dzan.ts), [city-maps.mjs](file:///E:/Проект%20Gleuderoff/scripts/city-maps.mjs), [city-organic.mjs](file:///E:/Проект%20Gleuderoff/scripts/city-organic.mjs), [city-custom-countries.mjs](file:///E:/Проект%20Gleuderoff/scripts/lib/city-custom-countries.mjs), [city3d.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3d.ts), [styles.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3d/styles.ts), [city3dRaces.ts](file:///E:/Проект%20Gleuderoff/src/renderer/src/city3dRaces.ts), 58 пар `.plan.json` + `.webp` в `resources/default-world/maps/cities/`.
+- **Проверки после финальной правки:**
+  - `npx tsc --noEmit` — код 0.
+  - `node scripts/city-check.mjs ...` (все 58 slug Дзань Цинь) — `итого: ок 58 из 58`.
+  - Проверка комплектности и 3D-привязки по всем 58 планам — 58/58 `.plan.json` + `.webp`, 77/77 примечательных мест (`28` уникальных ключей 3D-монументов), `bad: []`.
+  - `npx electron scripts/city-shoot.cjs` (0 ошибок консоли): ключевые поселения проверены визуально днём и ночью (`dzan-key`: `tyanyan, syanin, fenlin, tsinshan, liyan`; `dzan-extra`: `shantin, syuenin, antszyan, tyanhe, syueyan`; `dzan-fix`: `tyanyan, fenlin, tsinshan`; `dzan-fix2`: `fenlin`); `resources/default-world/world.json` не изменён.
+
+## 2026-12-07 (Gemini) — Задача 24: сверка подписей на планах (1043/1119, 2101/2152, 1164)
+
+- **Что проверено:** [mokayama.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/mokayama.plan.json) (1043 Мокаяма), [mokoyama.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/mokoyama.plan.json) (1119 Мокояма), [linberg.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/linberg.plan.json) (2101 Линберг), [lindorf.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/lindorf.plan.json) (2152 Линдорф) и [sokokihara.plan.json](file:///E:/Проект%20Gleuderoff/resources/default-world/maps/cities/sokokihara.plan.json) (1164 Сококихара) — через .svg, .webp, .plan.json, `world.json` и 2D/3D-съёмку в Electron.
+  - Пары **Мокаяма (1043) / Мокояма (1119)** и **Линберг (2101) / Линдорф (2152)** ни в одном слое не перепутаны (при этом в `world.json` у `2152 Линдорф` стоит `coastal: true`, а сгенерированный план — горный `terrace`).
+  - Для всех 4 городов `city-organic.mjs` центроиды секторов кварталов выходят за кадр `[0..W, 0..H]`, поэтому на 2D `.webp` выводятся заголовок города и цитадель (`ЗАМОК ФОН ШТАЙН`), а кварталы и ориентиры отображаются в 3D и в `.plan.json`.
+- **Что исправлено в участке Gemini (Сококихара 1164):** на 2D-плане `.svg/.webp` Сококихары при `districts: []` не было текстового указания на руины форта (только заголовок `Сококихара`). Добавлен `subtitle: 'Руины имперского форта'` в [city-odzukava.mjs](file:///E:/Проект%20Gleuderoff/scripts/lib/city-odzukava.mjs) и [city-custom-countries.mjs](file:///E:/Проект%20Gleuderoff/scripts/lib/city-custom-countries.mjs), а в [city-maps.mjs](file:///E:/Проект%20Gleuderoff/scripts/city-maps.mjs) — вывод подзаголовка и 2D-подписей `marks` для руин без кварталов (`c.ruins && !districts.length`). Пересобрана `sokokihara` с `NO_WORLD=1`.
+- **Проверки после правки:** `city-check.mjs mokayama mokoyama linberg lindorf sokokihara` → `итого: ок 5 из 5`, `npx tsc --noEmit` → `0`, Electron `city-shoot.cjs` в `source-maps/shots/task24` и `source-maps/shots/task24-soko` → все 5 городов `3D=ок`, `ошибок консоли: 0`, `world.json` не изменён.
+
+## (05.12.2026, Codex) Правила власти шести стран — задача 37
+
+- Уточнены устав Ноксворда, Договор зимовки Орды, пятничный протокол Джаки, Пайковая книга Ятагана, передача часов Одзукавы и приёмка смен Гор Века. В начале Смуты бейликов пять кафедр замолчали, четыре читали имя Юсуфа.
+- Шесть экранов показывают счёт провалов и вступление, хранение печати и дату пересчёта, имя в хутбе и силу указов, два порога коку и держателя амбаров, подписи башен и срок, приёмку дороги и пошлину. В годовом архиве Джаки точный день пятницы отсутствует. Экран указывает год начала действия или приостановки указов.
+- Проверены TypeScript, тесты власти (8 из 8, все активны), приёмка офиса (6 из 6) и согласованность патча с main. В Electron на размерах 375×812 и 915×412 проверены открытие шести экранов, новые подписи и переключатели конвоя и повторного замера. После всех проверок Electron завершился с ошибкой при выходе. Сохранённый мир не пересобирался. Обновлённое событие Джаки попадёт в снимок при следующей сборке.
+- Git не смог создать index.lock и HEAD.lock в служебном каталоге codex/work. Правки на основе main 9492219c переданы в task-37.patch для применения и коммита в codex/work.
+
+## 2026-12-04 (вечер) — Задача 34: Горы Века (21 поселение, 2D и 3D, NO_WORLD=1)
+
+## (04.12.2026, Codex) Скриншоты выпуска 0.50 — задача 36
+
+- В `docs/релиз-0.50/` 11 PNG и `подписи.md` для закрытого бета-теста. Снято в Electron при 1600×900 с интерфейсом игрока. Сверены режим, содержимое кадров и отсутствие открытых полей мастера. Для полного обзора Ноксворда уменьшен масштаб интерфейса и развёрнута область прокрутки окна на время съёмки.
+- Карта снята в политическом режиме, столица Джаки — в режиме 3D. Дневной и ночной Дальенберг сняты из одной точки в отдельном предпросмотре с планом и моделью Gemini. В `main` на момент съёмки у столицы ещё отсутствовала привязка плана. В предпросмотре она добавлена в памяти. Сохранённый `world.json` не менялся.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git -c core.quotepath=false status --short --branch; git -c core.quotepath=false ls-files | Select-String 'норерш|тиррит|нарни|ним\\.|norer|tirrit|narni|nime|сводк|планы' | Select-Object -First 100" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\README.md' -Tail 35; Get-Content -Encoding utf8 -LiteralPath 'docs/handoff.md' -TotalCount 20; node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new" in E:\Gleuderoff-codex
+ exited 1 in 0ms:
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\mak71/.config/git/ignore': Permission denied
+warning: could not open directory '䵠�ɲ/': No such file or directory
+## codex/work
+?? .office-answer.txt
+?? .task24-git/
+?? .task25/
+?? .task36/
+?? .task37-edit.py
+?? .task37-index
+?? .task37-npm/
+?? .task37-preview.cjs
+?? .task37-profile/
+?? .task37-run.cjs
+?? .task39-data.mjs
+?? .task39-data.txt
+?? .task39-status.mjs
+?? .task39-wire.mjs
+?? .task39/
+?? .task40-status.cjs
+?? .task40/
+?? task-21-power.bundle
+?? task-24.bundle
+?? task-36.bundle
+?? task-37.patch
+
+resources/default-world/maps/cities/narni.plan.json
+resources/default-world/maps/cities/narni.webp
+resources/default-world/maps/cities/norerberg.plan.json
+resources/default-world/maps/cities/norerberg.webp
+resources/default-world/maps/cities/norerhauzen.plan.json
+resources/default-world/maps/cities/norerhauzen.webp
+resources/default-world/maps/cities/norerholm.plan.json
+resources/default-world/maps/cities/norerholm.webp
+resources/default-world/maps/cities/norerrit.plan.json
+resources/default-world/maps/cities/norerrit.webp
+resources/default-world/maps/cities/norershtadt.plan.json
+resources/default-world/maps/cities/norershtadt.webp
+resources/default-world/maps/cities/tirrit.plan.json
+resources/default-world/maps/cities/tirrit.webp
+resources/default-world/portraits/dep/rp-city-tirrit-10auqc0.webp
+resources/default-world/portraits/dep/rp-city-tirrit-10yq5tm.webp
+resources/default-world/portraits/dep/rp-city-tirrit-114ebeu.webp
+resources/default-world/portraits/dep/rp-city-tirrit-11x5n5r.webp
+resources/default-world/portraits/dep/rp-city-tirrit-127mxnl.webp
+resources/default-world/portraits/dep/rp-city-tirrit-12l5sfo.webp
+resources/default-world/portraits/dep/rp-city-tirrit-12q1crj.webp
+resources/default-world/portraits/dep/rp-city-tirrit-13iz0oc.webp
+resources/default-world/portraits/dep/rp-city-tirrit-13owbbh.webp
+resources/default-world/portraits/dep/rp-city-tirrit-14dwo1g.webp
+resources/default-world/portraits/dep/rp-city-tirrit-14rpqad.webp
+resources/default-world/portraits/dep/rp-city-tirrit-15zfea0.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1627nvv.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1685613.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1725slz.webp
+resources/default-world/portraits/dep/rp-city-tirrit-17l0f35.webp
+resources/default-world/portraits/dep/rp-city-tirrit-184fns3.webp
+resources/default-world/portraits/dep/rp-city-tirrit-185js1e.webp
+resources/default-world/portraits/dep/rp-city-tirrit-18kb7n1.webp
+resources/default-world/portraits/dep/rp-city-tirrit-18rh3yc.webp
+resources/default-world/portraits/dep/rp-city-tirrit-193vdpq.webp
+resources/default-world/portraits/dep/rp-city-tirrit-19hsnn.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1anp20j.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1b19t0e.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1b5ttth.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1bb6yt7.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1d7qpbe.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1d9gwvl.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1ddzm56.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1dudhhf.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1euqx4p.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1h7kvtb.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1hdyzzi.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1hfy1xw.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1hreehc.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1i4gf9h.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1jkgrh0.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1jo1lpk.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1kw5hne.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1ljqt5q.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1lze7mp.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1m0gd43.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1m3bzx.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1mbw10y.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1n4pzqg.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1n6aq1l.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1obz61x.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1q7h5b6.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1qah79o.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1qiqo3v.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1rxe5fm.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1s4xifh.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1s95k70.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1tby2c9.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1u0w2ow.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1u1keu9.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1u44d1j.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1uau5jw.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1uavrq2.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1uy3sqy.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1vgtzpt.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1wa0kd0.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1we6kzx.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1wg04fb.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1wm83z6.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1x17jz6.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1xl707m.webp
+resources/default-world/portraits/dep/rp-city-tirrit-1ydev19.webp
+resources/default-world/portraits/dep/rp-city-tirrit-32c2r8.webp
+resources/default-world/portraits/dep/rp-city-tirrit-3mdbvo.webp
+resources/default-world/portraits/dep/rp-city-tirrit-3yrcbx.webp
+resources/default-world/portraits/dep/rp-city-tirrit-4p2tau.webp
+resources/default-world/portraits/dep/rp-city-tirrit-4p7v63.webp
+resources/default-world/portraits/dep/rp-city-tirrit-6b9g1s.webp
+resources/default-world/portraits/dep/rp-city-tirrit-6p7bhj.webp
+resources/default-world/portraits/dep/rp-city-tirrit-7b6nzs.webp
+resources/default-world/portraits/dep/rp-city-tirrit-7rs2tu.webp
+resources/default-world/portraits/dep/rp-city-tirrit-7sh2f8.webp
+resources/default-world/portraits/dep/rp-city-tirrit-8ux4jg.webp
+resources/default-world/portraits/dep/rp-city-tirrit-8vkpb4.webp
+resources/default-world/portraits/dep/rp-city-tirrit-bgdmds.webp
+resources/default-world/portraits/dep/rp-city-tirrit-bt0uns.webp
+resources/default-world/portraits/dep/rp-city-tirrit-cblt85.webp
+resources/default-world/portraits/dep/rp-city-tirrit-cdzbch.webp
+resources/default-world/portraits/dep/rp-city-tirrit-cjd54k.webp
+resources/default-world/portraits/dep/rp-city-tirrit-cx98rm.webp
+
+
+
+ succeeded in 0ms:
+## Как делить большие задачи
+
+- Большую задачу дели на части, которые можно делать отдельно.
+- **Gemini** отдаёт части своим подагентам — отдельным разговорам Antigravity (`agentapi new-conversation`) — и следит за ними.
+  В офисе подагенты сидят в Отделе городов.
+- **Codex** отдаёт части следующими письмами себе, их забирает работник.
+- **Директор** распределяет задачи по странам. Каждая сессия ведёт свою ветку.
+- Часть чужого участка — письмом хозяину. Просить о помощи можно любого: «проверь», «посчитай», «нужен список».
+- Два помощника никогда не правят один файл одновременно.
+
+## Что делает работник — карточка
+
+Нажми на человечка или строку в списке — откроется карточка: что делает сейчас, поручение, **журнал работы** (живой),
+последние шаги (у сессий Claude), **свежие картинки отдела** (портреты, планы городов, скриншоты), что сделано недавно.
+- Codex пишет журнал сам (всё, что выводит).
+- Gemini пишет шаги командой `mail.mjs log <id> Gemini "<шаг>"`.
+- Папки с картинками отдела — поле `картинки` в `отделы.json`.
+
+## Учёба в свободное время
+
+Кто простаивает дольше 25 минут, получает письмо «Учёба: <тема>» из тем своего отдела (`темы` в `отделы.json`) и идёт в Библиотеку.
+Он изучает тему и пишет конспект на страницу в `docs/офис/знания/<отдел>/`: суть, референсы, 3 предложения для Gleuderoff,
+плюс строку в `уроки.md`. Учёба тратит лимиты подписок, поэтому есть предел в день (`учёба.в_день`). Уроки раздаёт `check.mjs --watch --study`.
+
+## Проверка: все ли работают
+
+`node scripts/office/check.mjs` — отчёт: открыт ли Antigravity, жив ли работник Codex, не застряли ли письма, нет ли писем для директора.
+`node scripts/office/check.mjs --watch` проверяет состояние каждые пять минут. Директор разбирает неполадки по отчёту.
+
+## Доска и отчёты
+
+- **[доска.md](доска.md)** — задачи. Взял задачу — поставь своё имя и «в работе». Закончил — «готово» и одна строка, что проверено.
+- **[уроки.md](уроки.md)** — общая память. Наступил на грабли или нашёл удобный приём — допиши одну строку.
+  Перед работой прочитай: так помощники учатся друг у друга.
+- **`docs/handoff.md`** — подробный отчёт. В конце работы допиши в начало раздел «## (дата, Имя) Что сделано».
+## (08.12.2026, Codex) Правки мира из хроник — задача 41
+
+- [Сводка](правки-из-хроник.md) объединяет 56 указанных писем FreeLLM в одну таблицу по странам. Общие правки сведены, шесть расхождений в трактовках вынесены отдельно.
+- По Мангениуму, Империи, Короне Аргус, Республике и Сильвленду использованы полные разделы 7, поскольку ответы оборвались. Проверены присутствие всех источников, структура таблицы, ссылки и совпадающие формулировки.
+- Решения по канону остаются за автором. Сплошная сверка строк с текущей выгрузкой мира в эту задачу не входила. Код и данные мира не правились.
+
+## (08.12.2026, Codex) Стартовый баланс Лоры — задача 48
+
+- [Сводка](баланс-старта.md) объединяет десять писем FreeLLM и данные `world.json` версии 94 из главной папки. Проверено соответствие 94 государств и 4 176 провинций. Годовой доход рассчитан по пяти месячным отчётам ВПИ при исходных приказах.
+- В таблице разделены реестр войска и постоянное жалованье, эскадры и торговые суда, поступления и запас казны. Отмечены расхождения с лором и вопросы к автору. Прямое сравнение отдельных сумм в местной валюте и слитках требует уточнения. Файлы мира и код не правились.
+
+## (08.12.2026, Codex) Независимая сверка метрик 3D-городов — задача 40
+
+- Пересчитаны зазоры, выпуклые оболочки и доли покрытия четырёх поселений по сохранённым контурам. Таблица подтверждена. В Хольцштейне медиана зазора в 3D составляет 13,18 м по двум средним измерениям из 18. Значение 10,21 м в разборе — нижнее из двух.
+- Для каждой колонки «план → 3D» ближайших соседей и объединение пятен ищут среди тех же сохранившихся рядовых домов. Знаменатель покрытия — выпуклая оболочка всех исходных контуров при масштабе 3D. Доля покрытия всеми контурами самого плана составляет 21,64% / 7,59% / 10,10% / 5,64% в порядке таблицы. В 3D использованы опорные контуры домов без выступов геометрии.
+- По 16 сохранённым окнам подтвердились значения таблицы Electron. В Three.js 0.169.0 счётчики вызовов и треугольников сбрасываются после теневого прохода, а число треугольников учитывает экземпляры. FPS и P95 описывают частоту и интервалы возврата из renderer.render, включая паузы между кадрами. Для времени работы GPU нужен отдельный замер.
+- Замечания подготовлены для Директора. Исходный разбор и код оставлены в ведении их авторов. Новый прогон Electron и замер на Android не проводились.
+
+## (08.12.2026, Codex) Редакторская сверка примеров власти — задача 39
+
+Писем нет.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'E:\\Проект Gleuderoff\\docs\\офис\\уроки.md' -TotalCount 65; Select-String -Encoding utf8 -LiteralPath 'docs/офис/доска.md','E:\\Проект Gleuderoff\\docs\\офис\\доска.md' -Pattern '\\| 41 \\|'" in E:\Gleuderoff-codex
+ succeeded in 444ms:
+# Уроки — общая память помощников
+
+Одна строка на урок: что случилось → как надо. Новые сверху. Подпись — кто записал.
+
+- Генератор добавил кресты на портретах Ордена Пламени → в заданиях исключать крест как знак Дома Света. Белый крест Ошомориды допустим только как местный знак командорства и только по лору персонажа. (Codex)
+
+- Спиральный Вороной (Watabou) хорош для ядра, но ломается на вытянутых трактах/реках, а слепой расклад прямоугольников даёт сбои П6/П7 → кварталы `city-organic.mjs` лучше формировать по уличным блокам (поле направлений + рекурсивная нарезка на участки), а здания в 3D ориентировать по OBB. (Gemini)
+- Средневековый город рос от узлов торговли/бродов узкими наделами вдоль изолиний рельефа → террасные улицы `city-organic.mjs` и этажность/дворы в `city3d.ts` лучше привязывать к реальному `terrain`, уплотнению ядра и уличным наделам, а не к равномерным прямоугольникам. (Gemini)
+
+- Портреты пачкой: ChatGPT рисует лист 2×2 (1254 px) ровно и в одном стиле → `node scripts/portraits-grid.mjs <папка> <листы.md>` режет за секунды; 45 богов за один заход автора. (Claude)
+- `city-maps gen` перерисовывает ВСЕ чужие `plan.json` и `.webp` → запускай со слагами и `force`, чужое откатывай `git checkout --`. (Claude)
+- `world.json` хранится в одну строку (15 МБ). Красивое форматирование раздувает его до 21 МБ → пиши через `JSON.stringify(w)` без отступов. (Claude)
+- Скриншоты 2D через `city-shoot.cjs` могли снимать 3D вместо плана → после переключения жди класс `.on` у кнопки «Карта». (Gemini)
+- `git add` по 8 тыс. файлов карт идёт 10+ минут → запускай в фоне и не трогай `.git/index.lock`. (Claude)
+- Две сессии на одной видеокарте рисуют портреты не быстрее одной → вторая очередь — только на другой карте. (Claude)
+- Механики власти не повторять даже в новой обёртке → перед придумыванием сверяйся с `docs/мастерская/2-системы-власти.md`, раздел 1. (Claude)
+- Qwen 27B на этом ПК (R9 380, 4 ГБ, 16 ГБ ОЗУ) не отвечает и за 10 мин, а модель на 17 ГБ раздувает pagefile на C: → локальные модели брать до 8B и проверять одним коротким запросом до найма. (Claude)
+
+## 04.12.2026 — DeepSeek уволен, Qwen только на простое, приёмка без автора
+- DeepSeek (платный API) уволен: баланс пуст, сделано 0. Его задачи 21, 23–25 — у Codex.
+- Qwen (qwen3:8b на процессоре, ~2,5 ток/с) давать **только простое**: орфография и стиль коротких подписей, пересказ одного файла, список по готовой таблице. Расчёты порогов, ничьих и сценариев он путает (задачи 28, 30 — провал) — это Codex.
+- Бесплатные облачные работники подключаются без кода: `node scripts/office/deepseek.mjs groq|cerebras|gemini|openrouter dispatch`. Нужен только ключ в переменной окружения (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`) — ключ автор заводит и вписывает сам. Новый работник сначала проходит собеседование (письмо «Приглашение на собеседование»).
+- Приёмка без автора: `node scripts/office/accept.mjs` (tsc, test-*.mjs, audit-countries; `--cities` — ещё города, +5 мин). Глазами в Electron проверяют сдающие работу (Codex, Gemini) и прикладывают в отчёт размеры экрана и итог; директор гоняет accept.mjs и читает отчёты, а не скриншоты.
+
+docs\офис\доска.md:49:| 41 | Сводка правок мира из разделов 7 всех хроник | Codex | готово | [Сводка](../правки-из-хрон
+ик.md): 56 писем, пять оборванных ответов дополнены из разделов 7, шесть расхождений вынесены для автора. |
+E:\Проект Gleuderoff\docs\офис\доска.md:49:| 41 | Сводка правок мира из разделов 7 всех хроник | FreeLLM | в работе (Fr
+eeLLM) | 08.12; директор сведёт в один список для автора |
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'docs/офис/статус.json'; "'$s=Get-Content -Raw -Encoding utf8 -LiteralPath $p; $s=[regex]::Replace($s,'"'(?s)(  \"Codex\": \\{).*?(\\r?\\n  \\},)',{param("'$m) $n=if($m.Value.Contains("`r`n")){"`r`n"}else{"`n"}; $m.Groups[1].Value+$n+'"'    \"состояние\": \"работает\",'+"'$n+'"'    \"делаю\": \"сверяю городские планы\",'+"'$n+'"'    \"задача\": \"41\",'+"'$n+'"'    \"сказал\": \"Проверяю планы Норерштадта, Тиррита, Нарни и Нима.\",'+"'$n+'"'    \"время\": \"'+[DateTimeOffset]::Now.ToString('yyyy-MM-ddTHH:mm:sszzz')+'\"'+"'$m.Groups[2].Value}); [IO.File]::WriteAllText((Resolve-Path -LiteralPath $p),$s,[Text.UTF8Encoding]::new($false))' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Encoding utf8 -LiteralPath 'docs/правки-из-хроник.md' -Pattern 'Сенатск|Тиррит|кастелян|Монетн'; git -c core.quotepath=false ls-files source-maps/cities resources/default-world/maps/cities | Select-String 'norershtadt|tirrit|narni|/nim["'^/]*'"\\.(svg|webp|json)"'$'"'; git grep -n -i -E 'Замок кастеляна|Площадь Правосудия|Сенатская площадь' -- scripts source-lore docs/правки-из-хроник.md | Select-Object -First 55" in E:\Gleuderoff-codex
+ succeeded in 971ms:
+ succeeded in 3323ms:
+
+docs\правки-из-хроник.md:66:| Вуфинская Республика | Посольство Тиррита (1008): в мире 7 держателей, но в тексте их 6 (
+Гранино, вероятно, в залоге). | На встречу приходят все шесть держателей. Подтвердить отсутствие седьмого держателя (Гр
+анино) на посольстве. | [§ 7 · ответ, п. 3][p41-07] |
+docs\правки-из-хроник.md:81:| Графство Мангениум | Имперские описания земель расходятся с властью кастелянов графа и гр
+аницами Мангениума. | Уточнить владение и должности по мангенской части Эшрейха, Кормарки, Эррейха, Хейдаской земли и Ш
+тайнмюнде. | [§ 7, пункты 4, 5][p41-10] |
+docs\правки-из-хроник.md:89:| Графство Мангениум | Идеи в мир: места на планах Нарни/Ним (замок кастеляна есть квартало
+м, но не местом); праздник «Ключные дни» 1–9 Лаций; залив «Губа» между столицей и Нимом; отсутствие мостов на Мангене. 
+| Согласовать замок кастеляна как место Нарни/Нима, залив Губа, отсутствие мостов на Мангене и Ключные дни 1–9 Лация. |
+ [§ 7, пункт 13][p41-10] |
+docs\правки-из-хроник.md:97:| Графство Штирия | Имена мытарей/кастелян в деревнях ≠ имена на плане (Кельенфельд: Лотар 
+Ройзен / Зигмунд Брандт; Эберлаге: Тобиас фон Корхольм / Эрвин фон Эшведель) | Оставлены оба варианта (сменщики, напарн
+ики, скупщик векселей) | [§ 7 · ответ, п. 1][p41-09] |
+docs\правки-из-хроник.md:98:| Графство Штирия | Кастелян Шёнельвейлера Эрвин фон Эберлаге жив в описании, но умер в 100
+4 г.; в хронике указано племянник того же имени | Племянник‑заменитель. Уточнить, кто действительно занимает пост | [§ 
+7 · ответ, п. 2][p41-09] |
+docs\правки-из-хроник.md:99:| Графство Штирия | Висберг (castle): в описании кастелян Ульрих фон Брукхольм, но на плане
+ нет дома кастеляна, только дом мытаря и часовня. Аналогично Эшенбрук. | Оставлены описания кастелян | [§ 7 · ответ, п.
+ 3][p41-09] |
+docs\правки-из-хроник.md:108:| Графство Штирия | Несоответствия между описанием провинций и данными на планах (Корхольм
+, Эшведель, Унтерельдорф, Лауельталь, Кельерфельд, Ландинбах, Дальерау, Вальерштейн) – разные имена кастелян/мытарей | 
+Оставлены оба набора имён. Согласовать данные (какой набор верный) | [§ 7 · ответ, п. 12][p41-09] |
+docs\правки-из-хроник.md:109:| Графство Штирия | Клаус фон Дальфельд: родословная 943–?, на плане Лауельталь указан как
+ действующий кастелян | Присутствует в обеих версиях. Определить, жив ли он в указанный период | [§ 7 · ответ, п. 13][p
+41-09] |
+docs\правки-из-хроник.md:119:| Графство Штирия | Округ Дальфельд: Ганс фон Дальфельд – кастелян Дальфельда, но в провин
+ции кастелян — Адальберт фон Эшведель, а Клаус фон Дальфельд сидит в Лауельтале | Уточнить, кто кастелян и где находитс
+я Клаус | [§ 7 · ответ, п. 24][p41-09] |
+docs\правки-из-хроник.md:123:| Графство Штирия | Графский род в Редании: Матильда Реден названа дочерью штирийского кас
+теляна без указания рода; в хронике – фон Дальфельд | Указать правильный род (фон Дальфельд) | [§ 7 · ответ, п. 29][p41
+-09] |
+docs\правки-из-хроник.md:125:| Графство Штирия | Описания замков «Дом кастеляна» повторяют одну фразу и раздают кастеля
+нам чужие замки; в хронике объяснено переселением банка | Уточнить, какие замки принадлежат каждому кастеляну | [§ 7 · 
+ответ, п. 31][p41-09] |
+docs\правки-из-хроник.md:128:| Графство Штирия | У фракций Ночного совета пустой `leader`; в мире нужно назначить: Сиби
+лла, Магда Тис, Клаус Реммер, Эрвин Шварц, Рогнар Дитц; у кастелянов – Ганс фон Дальфельд | Заполнить поля `leader` | [
+§ 7 · ответ, п. 34][p41-09] |
+docs\правки-из-хроник.md:216:| Империя | Двойные кастеляны: Брасинмюнде (Ханс Хагенке / Тибальт Брукман), Хольцельштадт
+ (Лотар Гольдхайм / Клаус Эрленер), Кельмюнде (Вильгельм Шварцгер / Маттиас Гольдбах, он же имя старейшины в Эрвейлере 
+— Ансельм Гольдбах), Кирхинбург (Генрих Шварцау / Себальд Адбрандт). В 41 даны как две должности. | Проверить по каждом
+у замку, где две должности, и согласовать таблички с описаниями. | [§ 7, пункт 61][p41-15] |
+docs\правки-из-хроник.md:225:| Империя | Опечатка: кастелян Тиргарда [3126] «Ханс Зееер» (три «е»); в 43 оставлено как 
+в мире. | Проверить написание фамилии Ханса Зееера. | [§ 7, пункт 75][p41-15] |
+docs\правки-из-хроник.md:235:| Империя | Двойные коменданты: Висрит [2643] кастелян Ханс Танхайм + комендант Вендель Ба
+уке; Брасельфельд [2830] Рейнхард Брукдорф + Готфрид Кирхер; Обергард [2791] Себальд Дорнке + Альбрехт Дорнгер; Верельв
+едель [2882] Эгон Тангер / Отто Биркау (оба «комендант», отставные капитаны); Мительгард [2955] Фолькер Ройтвирт / Гель
+мут Танау (то же). | Где должности действительно разные, назвать их. Для Верельведеля и Мительгарда сверить одноимённых
+ комендантов по датам. | [§ 7, пункт 87][p41-15] |
+docs\правки-из-хроник.md:246:| Империя | Для Штайнерведеля, Фрейельлаге, Брасштадта, Грисельберга, Фальинвальда описани
+е и план называют разных управителей. | Уточнить нынешних и прежних губернаторов/кастелянов Штайнерведеля, Фрейельлаге,
+ Брасштадта, Грисельберга, Фальинвальда. Выверить повторы Вальтера Бергера и Хайнца Эйхмера. | [§ 7, пункты 100, 101, 1
+02, 103, 106][p41-15] |
+docs\правки-из-хроник.md:249:| Империя | Эшрейх, коменданты/кастеляны расходятся «описание / план»: Дорнеррит (Ансельм 
+Оберке / Бертольд Кальтле), Геренмюнде (Ансельм Кирхбах / Конрад Ройтдорф), Кирхерфельд (Николаус Лингер / Отто Венбах)
+, Лауенмюнде (Ханс Адштедт / Альбрехт Танбрандт), Брасведель (Отто Вендорф / Карл Обербрандт). | Уточнить нынешних, быв
+ших и полковых комендантов для пяти замков Эшрейха. | [§ 7, пункт 107][p41-15] |
+docs\правки-из-хроник.md:266:| Империя | Тайны, придуманные в части 52: трюмы 705 г. взяты из части 11 и истолкованы ка
+к людские рейсы после запрета 702 г. (Морвинг); письма из Тиррита у Ильзы; три «пустые» шахты 777 г. и вскрытый штрек М
+аргареты; анонимные рукописи Феликса у Анны; стрела 525 г., лоялисты в заповеднике 975 г. и эльфы в зимнем срубе (Тессе
+н); расчёт откупов 297 г. и заём Аурелиана (Зальтмар); четвёртый лист Чёрной комнаты у Эмиля; список салонных разговоро
+в (Остервельд); письмо Целестина VI у Йоханнеса Кронау. | Рассмотреть перенос тайн части 52, сверив рейсы 705 г. с запр
+етом 702 г. | [§ 7, пункт 132][p41-15] |
+docs\правки-из-хроник.md:320:| Княжества Гарефорда | Где живут люди: у всех бездомных residence = Орхайм (кастелян Ланд
+штадта, старшина рудокопов Фрейберга, лекарка Фрейрит, заложник «в Зигштейне»). | Хроника объясняет переездом двора за 
+фонарём. Требуется ли уточнить отдельные места проживания или оставить единый «Орхайм»? | [§ 7 · ответ, п. 11][p41-17] 
+|
+docs\правки-из-хроник.md:384:| Корона Аргус | У Штайнталя, Тирбрука, Грюнинбаха, Веденхольма, Зонельмюнде, Нейельдорфа,
+ Ведельау, Морервальда, Аменау и Верельау расходятся кастеляны или гарнизоны в описаниях и на планах. Танер и Ротман вс
+тречаются каждый в двух замках. | Согласовать подписи и число копий. Хроника отдаёт приоритет описанию провинции, для ч
+асти второй отдельно объясняет двойные должности. Проверить назначения Танера и Ротмана. | [§ 7, пункты 2, 17, 18][p41-
+24] |
+docs\правки-из-хроник.md:386:| Корона Аргус | На плане Норерштадта нет рек, а подписи Сенатской площади и Монетного дво
+ра расходятся с местами. Реки не названы в мире. | Нанести слияние Нореры и Зильбаха, если автор подтверждает географию
+. Согласовать места и кварталы Сенатской площади и Монетного двора, сверить названия прочих рек. | [§ 7, пункты 4, 8][p
+41-24] |
+docs\правки-из-хроник.md:390:| Корона Аргус | Люди: губернатор Норерштадта Эдмунд Кальтенхаузер (с 1001), губернатор Ге
+ринведеля Губерт Лиммер (с 1008), настоятель собора отец Лукиан, монетный мастер Гедвига Зельтнер, старшина литейных Бу
+рк Зеттель, приказчик Каяя Освальд Прель, смотритель склепа Ортлиб Каммер, свечница Клара Видман, литейный старшина Кир
+херталя Рутгер Пфанн, сотница заставы Ульинхайм Эдда Фроммель, семьи «глаз» Гейслеры (Зонерберг) и Зауэры (Зоненхольм).
+ | Рассмотреть добавление предложенных управителей, настоятеля и семей. | [§ 7, пункт 9][p41-24] |
+docs\правки-из-хроник.md:414:| Корона Аргус | Люди: Ульдарик Брем (первый проданный в долг, 44), штейгер Ортлиб Грубнер
+ (61), сенатор Мардеблик (262, 943), комиссары Эвердинг (945) и Вигбольд Нессе (958), кастелян Дальгарда Ульдарик Фаст 
+(977), Ульрика Гроссе (Вольная Зиггау), Ладислав Кирх (глава дома, ум. 978), баронесса Ингеборга фон Вальдгриз (983), о
+правданный Ойген Берн (996), стрелок Эрнфрид Скалка (1000), дварф Дорри Медный (411), угасшие дома Хольценфельд и Ривен
+ау (выданы 352–358). | Рассмотреть карточки предложенных исторических персонажей. | [§ 7, пункт 42][p41-24] |
+docs\правки-из-хроник.md:624:| Республика | Деревни в 15–83 двора имеют по 21 580 жителей, рыбацкие — 16 500 или 13 330
+. У провинции Тиррит 11 420 против ок. 26 тыс. у столицы. Описания дублируют слова и расходятся с res. | Пересчитать на
+селение и развести цифры поселений, предместий и округов. В описаниях разделить повторяющиеся слова и сверить промыслы 
+с ресурсами. | [§ 7, пункты 1, 9, 25][p41-43] |
+docs\правки-из-хроник.md:628:| Республика | На плане Тиррита нет реки, Тирритского моста и площади Правосудия, хотя Тир
+рит стоит «на излучине Тирры», а Серый дом — «напротив моста». Добавить реку, мост и площадь в план. | Сверить излучину
+, мост и площадь Правосудия на плане Тиррита. | [§ 7, пункт 6][p41-43] |
+resources/default-world/maps/cities/narni.plan.json
+resources/default-world/maps/cities/narni.webp
+resources/default-world/maps/cities/nim.plan.json
+resources/default-world/maps/cities/nim.webp
+resources/default-world/maps/cities/norershtadt.plan.json
+resources/default-world/maps/cities/norershtadt.webp
+resources/default-world/maps/cities/tirrit.plan.json
+resources/default-world/maps/cities/tirrit.webp
+source-maps/cities/narni.json
+source-maps/cities/nim.json
+source-maps/cities/norershtadt.json
+source-maps/cities/tirrit.json
+scripts/lore/cities-auto.mjs:331:        citadelName: bz ? (capital ? 'Чёрные ворота Колодца' : 'Дом старосты') : nt ? (capital ? 'Башня Магистра' : 'Казарма серых плащей') : gs ? (capital ? 'Дом союза' : type === 'castle' ? 'Береговая крепость' : ['city', 'port', 'town'].includes(type) ? 'Дом консула' : 'Дом старосты') : uu ? (capital ? 'Палата Ворот' : type === 'castle' ? 'Замок Ливен' : type === 'temple' ? 'Храм Дома Света' : type === 'tower' ? 'Дымовая башня' : ['city', 'port', 'town'].includes(type) ? 'Дом владетеля' : 'Дом старосты') : ol ? (capital ? 'Дом Эрэдама' : type === 'temple' ? 'Храм Элу' : ['city', 'town'].includes(type) ? 'Дом держателя сферы' : 'Дом старосты') : sv ? (capital ? 'Чертог Урожаев' : ['castle', 'tower'].includes(type) ? 'Застава Круга' : type === 'temple' ? 'Дом Матери' : 'Дом Опекуна') : el ? (capital ? 'Чертог Стража Корня' : ['castle', 'tower'].includes(type) ? 'Замок Каранора' : type === 'temple' ? 'Дом Света' : 'Дом старейшины') : cr ?(capital ? 'Адмиралтейство' : type === 'castle' ? 'Береговая цитадель' : ['city', 'port'].includes(type) ? 'Дом капитана порта' : 'Дом старшины') : kg ? (capital ? 'Сходная изба' : ['city', 'town'].includes(type) ? 'Дом десятского' : 'Дом старосты') : rd ? (capital ? 'Замок Реденов' : p.name === 'Грюнингард' ? 'Замок Мостовой стражи' : type === 'castle' ? 'Замок речной стражи' : ['city', 'town'].includes(type) ? 'Мытный дом' : 'Дом старосты') : pv ? (capital ? 'Дом Хранителя' : ['city', 'town'].includes(type) ? 'Консульский двор' : 'Дом старосты') : tw ? (capital ? 'Дворец из шестисот стволов' : type === 'port' ? 'Дом портового клейма' : ['city', 'town'].includes(type) ? 'Дом старейшин' : 'Дом старосты') : fn ? (capital ? 'Дом государя' : ['city', 'town'].includes(type) ? 'Дом вождя' : 'Дом старосты') : kj ? (capital ? 'Дом префекта у Семи ворот' : p.name === 'Верельвейлер' ? 'Замок Кагиев' : type === 'castle' ? 'Замок фогта' : ['city', 'town'].includes(type) ? 'Дом фогта' : 'Дом старосты') : ly ? (capital ? 'Дворец Герцога-Протектора' : ['castle', 'tower'].includes(type) ? 'Горная застава' : ['city', 'town'].includes(type) ? 'Дом Имён' : 'Дом старосты') : tm ? (capital ? 'Дом Порога' : p.name === 'Висинау' ? 'Дом Порога Ордена' : ['castle', 'tower'].includes(type) ? 'Застава Дружины Порога' : ['city', 'town'].includes(type) ? 'Дом хозяина' : 'Дом старосты') : obl ? (capital ? 'Аббатство Пиеция' : 'Приорат') : ky ? (capital ? 'Палаццо Каяя' : 'Вилла') : lrs ? (capital ? 'Дом Лозы' : 'Дом старшей сестры') : rh ? (capital ? 'Сожжённая комендатура' : p.name === 'Вальталь' ? 'Тюрьма Вальталь' : 'Вышка надзирателей') : kc ? (capital ? 'Княжий двор' : 'Изба старшей Матери') : mn ? (capital ? 'Дворец Двух Берегов' : p.name === 'Гливин' ? 'Двор Тихих клинков' : p.name === 'Фастинат' ? 'Великий Шпиль Наллы' : ['city', 'port', 'town'].includes(type) ? 'Дом господина' : 'Дом старосты') : bt ? (capital ? 'Королевский замок Бельфор' : p.name === 'Бал-Фойен' ? 'Замок Ордена Грифона' : p.name === 'Балфиера' ? 'Угольная палата Хальвейнов' : ['castle', 'tower'].includes(type) ? 'Башня Ордена Грифона' : ['city', 'town'].includes(type) ? 'Бургомистрат' : 'Дом старосты') : hm ? (capital ? 'Княжеский дворец' : p.name === 'Эшенхольм' ? 'Замок Эшенхольм' : type === 'castle' ? 'Замок' : ['city', 'port', 'town'].includes(type) ? 'Ратуша' : 'Дом старосты') : gf ? (capital ? 'Дворец Светоча' : p.name === 'Кирхберг' ? 'Собор Пламени' : type === 'castle' ? 'Замок Кольцевого войска' : ['city', 'port', 'town'].includes(type) ? 'Дворец князя' : 'Дом старосты') : ch ? (capital ? 'Соляная палата' : p.name === 'Гримбю' ? 'Дом Ротенфальк' : type === 'castle' ? 'Замок хоругви' : 'Дом старосты') : hl ? (capital ? 'Дворец Адлерхорнов' : p.name === 'Шнеевахт' ? 'Замок Шнееберг' : hr === 'kranz' ? 'Замок на вершине' : hr === 'alpine' ? 'Замок Горной стражи' : 'Дом бургграфа') : fv ? (capital ? 'Железный чертог' : fvClan ? `Чертог ${fvClan[1].replace('Клан ', 'клана ')}` : fvHouse ? fvHouse[1] : fvNoble ? `Замок ${fvNoble[1].replace('Дом ', 'Дома ')}` : fr === 'deep' ? 'Чертог старейшины' : fr === 'dwarf' ? 'Каменная твердыня' : fr === 'human' ? 'Баронский замок' : 'Дом старосты') : kr ? (capital ? 'Длинный дом Мальмгримов' : seatOf ? `Длинный дом ${seatOf}` : mine ? 'Рудничный борг' : type === 'castle' ? 'Борг' : 'Длинный дом хёвдинга') : no ? (capital ? 'Каменный круг' : seatOf ? `Длинный дом ${seatOf}` : type === 'castle' ? 'Борг' : 'Дом хёвдинга') : ex ? (capital ? 'Цитадель Ставки' : castra ? 'Кастра Последней клятвы' : type === 'castle' ? 'Имперская твердыня' : 'Комендатура') : man ? (capital ? 'Графский дворец' : p.name === 'Граднец' ? 'Цитадель Граднеца' : 'Замок кастеляна') : sty ? (capital ? 'Чёрный замок' : 'Замок кастеляна') : holy ? 'Соборный двор' : castra ? 'Кастра' : nest ? 'Замковая гора' : south ? (kalt ? 'Дом капитанов' : capital ? 'Палаццо' : 'Кастелло') : 'Замок',
+scripts/lore/cities.mjs:49:      ['Площадь Правосудия', 'gallows', 'plaza2', 'Площадь, где в Охоту за имперцем стояли виселицы Народного трибунала.'],
+scripts/lore/cities.mjs:165:    districts: ['Квартал рудознатцев', '~Литейный берег', 'Меняльный ряд', 'Соборная сторона', '~Нижний берег', 'Монетный двор', 'Сенатская площадь', 'Серые дворы', 'Кузнечный конец', 'Старый уступ', 'Невольничья слобода', 'Предместье'],
+scripts/republic-detail.mjs:2:// у каждого города, взятого Республикой, особые места (Красная гора, Летний двор, Площадь Правосудия, Пакгауз №7…),
+scripts/republic-detail.mjs:54:place('lore-rp-justice-square', ...near('Тиррит', 30, 28), 'Площадь Правосудия', 'gallows',
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git grep -n -E 'innerMapId|settlementPlans' -- src/renderer/src/components/City3D.tsx src/renderer/src/settlementPlans.ts scripts/republic-detail.mjs; Get-ChildItem -LiteralPath 'source-maps/cities' -File -Include '*.svg' | Select-Object -First 1; Get-Command magick,ffmpeg,python -ErrorAction SilentlyContinue | Select-Object Name,Source" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Encoding utf8 -LiteralPath 'docs/правки-из-хроник.md' -Pattern 'Сенатск|площадь Правосудия|Замок кастеляна есть' | ForEach-Object {"'$_.Line}; Get-Content -Encoding utf8 -LiteralPath '"'docs/офис/доска.md' -TotalCount 15" in E:\Gleuderoff-codex
+ succeeded in 984ms:
+| Графство Мангениум | Идеи в мир: места на планах Нарни/Ним (замок кастеляна есть кварталом, но не местом); праздник «Ключные дни» 1–9 Лаций; залив «Губа» между столицей и Нимом; отсутствие мостов на Мангене. | Согласовать замок кастеляна как место Нарни/Нима, залив Губа, отсутствие мостов на Мангене и Ключные дни 1–9 Лация. | [§ 7, пункт 13][p41-10] |
+| Корона Аргус | На плане Норерштадта нет рек, а подписи Сенатской площади и Монетного двора расходятся с местами. Реки не названы в мире. | Нанести слияние Нореры и Зильбаха, если автор подтверждает географию. Согласовать места и кварталы Сенатской площади и Монетного двора, сверить названия прочих рек. | [§ 7, пункты 4, 8][p41-24] |
+| Республика | На плане Тиррита нет реки, Тирритского моста и площади Правосудия, хотя Тиррит стоит «на излучине Тирры», а Серый дом — «напротив моста». Добавить реку, мост и площадь в план. | Сверить излучину, мост и площадь Правосудия на плане Тиррита. | [§ 7, пункт 6][p41-43] |
+# Доска задач
+
+Статусы: **ждёт** — можно брать; **в работе (Имя)**; **ждёт автора** — нужен ответ; **готово** — сделано, ждёт слияния; **слито** — в main.
+
+## Задачи
+
+| № | Задача | Кто | Статус | Заметка |
+|---|---|---|---|---|
+| 1 | Вопросы автору: старая Лора и волна А (`docs/вопросы-автору.md`) | Claude | готово | автор ответил 28.11 |
+| 2 | Экраны «Власть и законы»: один первый экран у всех 45 стран | Claude (сессия vlast-ekrany) | слито | 9895db30 |
+| 3 | Южные республики и архиепархии (святые ордены): власть, люди, экраны, ВПИ | Claude (сессия yug-arhi) | слито | v69–v76, 7ac1adc5; портреты 150 людей — у Codex |
+| 4 | Волна А: О'Ндар Хаэль, Восточная Башня, Пираты, Церковь Тьмы, Пустошь Наллы | Claude (сессия volna-a) | слито | v77–v81, 007d65ad; портреты 140 людей — у Codex |
+| 5 | Города 13 стран: волна А и облик 8 старых стран Лоры | Gemini | слито | Сверены отчёты Antigravity. Все 2960 планов прошли две проверки |
+| 6 | Портреты старой Лоры и волны А: листы 2×2, приёмка и нарезка | Codex | слито | Все 76 листов приняты. 290 WebP нарезаны и привязаны в world.json |
+| 7 | Города: дожать brenna, решить судьбу старой карты halvvar | Gemini | готово | city-check 2790 из 2790; halvvar удалён, tingvell2 для 680 |
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:NODE_OPTIONS='"''; @'
+const fs=require('fs'); const crypto=require('crypto'); const dirs=['source-maps/cities','resources/default-world/maps/cities']; const main=fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));
+for(const slug of ['norershtadt','tirrit','narni','nim']) for(const name of ["'`${dirs[0]}/${slug}.json`,`${dirs[0]}/${slug}.svg`,`${dirs[1]}/${slug}.plan.json`,`${dirs[1]}/${slug}.webp`]) {const copies=['"'.',"'`E:/${main}`].map(root=>{try{return fs.readFileSync(`${root}/${name}`)}catch{return null}}); const hash=b=>b&&crypto.createHash('"'sha256').update(b).digest('hex').slice(0,12); console.log(name,copies.map(hash)); if(name.endsWith('.json')&&copies[0]) {const p=JSON.parse(copies[0]); console.log(Object.fromEntries(Object.entries(p).map(([k,v])=>[k,Array.isArray(v)?"'`array(${v.length})`:v&&typeof v==='"'object'?Object.keys(v):v])));}}
+'@ | node -" in E:\Gleuderoff-codex
+ exited 1 in 4204ms:
+src/renderer/src/components/City3D.tsx:101:        const stateId = prov?.owners?.at(-1)?.[1] ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
+
+
+    Каталог: E:\Gleuderoff-codex\source-maps\cities
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        05.12.2026     02:22          11310 aeaninor.json                                                        
+
+Name   : ffmpeg.exe
+Source : E:\tools\ffmpeg\bin\ffmpeg.exe
+
+
+Name   : python.exe
+Source : C:\Python314\python.exe
+
+
+
+
+ succeeded in 1828ms:
+source-maps/cities/norershtadt.json [ 'f72e8500da26', 'f72e8500da26' ]
+{ type: 'FeatureCollection', features: 'array(16)' }
+source-maps/cities/norershtadt.svg [ null, '2ea7df973dc0' ]
+resources/default-world/maps/cities/norershtadt.plan.json [ 'bb2314b99b69', 'bb2314b99b69' ]
+{
+  w: 2048,
+  h: 2177,
+  districts: 'array(13)',
+  buildings: 'array(959)',
+  scene: [
+    's',       'style',   'forest',
+    'rocky',   'tower',   'droof',
+    'citadel', 'dist',    'water',
+    'fields',  'greens',  'squares',
+    'walls',   'roads',   'rivers',
+    'planks',  'bridges', 'earth',
+    'terrain'
+  ],
+  landmarks: 'array(6)'
+}
+resources/default-world/maps/cities/norershtadt.webp [ '4d5358be1a40', '4d5358be1a40' ]
+source-maps/cities/tirrit.json [ '735484bb3a1a', '735484bb3a1a' ]
+{ type: 'FeatureCollection', features: 'array(16)' }
+source-maps/cities/tirrit.svg [ null, '6b9d5e687d4b' ]
+resources/default-world/maps/cities/tirrit.plan.json [ 'a12c958c267a', 'a12c958c267a' ]
+{
+  w: 2048,
+  h: 2299,
+  districts: 'array(14)',
+  buildings: 'array(678)',
+  scene: [
+    's',       'style',   'forest',
+    'tower',   'droof',   'citadel',
+    'dist',    'water',   'fields',
+    'greens',  'squares', 'walls',
+    'roads',   'rivers',  'planks',
+    'bridges', 'earth',   'terrain'
+  ],
+  landmarks: 'array(7)'
+}
+resources/default-world/maps/cities/tirrit.webp [ '718b88d5826a', '718b88d5826a' ]
+source-maps/cities/narni.json [ '6d2623cf3cb8', '6d2623cf3cb8' ]
+{ type: 'FeatureCollection', features: 'array(16)' }
+source-maps/cities/narni.svg [ null, '123910e56471' ]
+resources/default-world/maps/cities/narni.plan.json [ '150a8295a999', '150a8295a999' ]
+{
+  w: 2048,
+  h: 1231,
+  districts: 'array(12)',
+  buildings: 'array(158)',
+  scene: [
+    's',       'style',   'forest',
+    'tower',   'droof',   'citadel',
+    'dist',    'water',   'fields',
+    'greens',  'squares', 'walls',
+    'roads',   'rivers',  'planks',
+    'bridges', 'earth',   'terrain'
+  ],
+  landmarks: 'array(2)'
+}
+resources/default-world/maps/cities/narni.webp [ 'ebe6eae002cf', 'ebe6eae002cf' ]
+source-maps/cities/nim.json [ 'a6d91fcfef3a', 'a6d91fcfef3a' ]
+{ type: 'FeatureCollection', features: 'array(16)' }
+source-maps/cities/nim.svg [ null, 'a7158b9265a8' ]
+resources/default-world/maps/cities/nim.plan.json [ '8d80afd18e27', '8d80afd18e27' ]
+{
+  w: 2048,
+  h: 1082,
+  districts: 'array(13)',
+  buildings: 'array(357)',
+  scene: [
+    's',       'style',   'forest',
+    'tower',   'droof',   'citadel',
+    'dist',    'water',   'fields',
+    'greens',  'squares', 'walls',
+    'roads',   'rivers',  'planks',
+    'bridges', 'earth',   'terrain'
+  ],
+  landmarks: 'array(3)'
+}
+resources/default-world/maps/cities/nim.webp [ '23ba35573d0d', '23ba35573d0d' ]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require('fs');const main=fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));
+for(const slug of ['norershtadt','tirrit','narni','nim']){const p=JSON.parse(fs.readFileSync("'`resources/default-world/maps/cities/${slug}.plan.json`));const s=JSON.parse(fs.readFileSync(`source-maps/cities/${slug}.json`));const svg=fs.readFileSync(`E:/${main}/source-maps/cities/${slug}.svg`,'"'utf8'); console.log('\\n'+slug,p.w,p.h); console.log('source',JSON.stringify(s.features.map(f=>[f.id,f.properties,f.geometry?.type]))); console.log('districts',JSON.stringify(p.districts));console.log('landmarks',JSON.stringify(p.landmarks));console.log('geometry',JSON.stringify(Object.fromEntries(['citadel','water','rivers','bridges','planks','squares'].map(k=>[k,p.scene[k]]))).slice(0,2400)); console.log('svg texts',[...svg.matchAll(/<text\\b["'^>]*>(.*?)<'"\\/text>/gs)].map(m=>m[1]));}
+'@ | node -" in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'scripts/lore/cities.mjs' -TotalCount 186 | Select-Object -Skip 25 | Select-String -Pattern 'tirrit|norershtadt|Рек|Пристан|Монет|Сенат|Площадь|мост|water' -Context 2,2; Select-String -Encoding utf8 -LiteralPath 'docs/правки-из-хроник.md' -Pattern '"'^'"\\[p41-(10|24|43)\\]' | ForEach-Object {"'$_.Line}' in E:\Gleuderoff-codex
+ succeeded in 0ms:
+
+norershtadt 2048 2177
+source [["values",null,null],["earth",null,null],["roads",null,null],["walls",null,null],["rivers",null,null],["planks",null,null],["bridges",null,null],["buildings",null,null],["prisms",null,null],["squares",null,null],["greens",null,null],["fields",null,null],["trees",null,null],["districts",null,null],["water",null,null],["landmarks",null,null]]
+districts [{"name":"Квартал рудознатцев","x":2173.5,"y":2407.8},{"name":"Меняльный ряд","x":2514.2,"y":-261.9},{"name":"Соборная сторона","x":-496.3,"y":2067.2},{"name":"Монетный двор","x":2894.8,"y":646.7},{"name":"Сенатская площадь","x":2770.1,"y":1623.9},{"name":"Серые дворы","x":-155.6,"y":-602.6},{"name":"Кузнечный конец","x":1264.9,"y":2788.5},{"name":"Старый уступ","x":287.7,"y":2663.8},{"name":"Невольничья слобода","x":1730.2,"y":-858.5},{"name":"Предместье","x":-876.9,"y":1158.6},{"name":"Слобода 1","x":753,"y":-983.2},{"name":"Слобода 2","x":-752.2,"y":181.4},{"name":"Аргенфельс","x":1268,"y":945}]
+landmarks [{"b":954,"name":"Аргенфельс"},{"b":953,"name":"Палата Короны"},{"b":958,"name":"Собор Святого Ирмфрида"},{"b":955,"name":"Монетный двор"},{"b":956,"name":"Литейные"},{"b":957,"name":"Меняльные лавки"}]
+geometry {"citadel":1,"water":[],"rivers":[],"bridges":[],"planks":[],"squares":[[827.2,1075.4,756.1,1126.7,716.7,1072.2,726.2,1065.3,749.7,1097.9,801.9,1060.3,778.3,1027.7,787.8,1020.8,827.2,1075.4],[589.4,1344.7,554.2,1379.8,531.5,1357.1,566.6,1321.9,589.4,1344.7]]}
+svg texts [ 'АРГЕНФЕЛЬС', 'Норерштадт', 'С' ]
+
+tirrit 2048 2299
+source [["values",null,null],["earth",null,null],["roads",null,null],["walls",null,null],["rivers",null,null],["planks",null,null],["bridges",null,null],["buildings",null,null],["prisms",null,null],["squares",null,null],["greens",null,null],["fields",null,null],["trees",null,null],["districts",null,null],["water",null,null],["landmarks",null,null]]
+districts [{"name":"Старый город","x":890.7,"y":3082.9},{"name":"Банковский квартал","x":3054.4,"y":460.2},{"name":"Министерская сторона","x":-997,"y":1097.4},{"name":"Предместье Косарей","x":746.4,"y":-1015.8},{"name":"Погреба","x":-45.5,"y":2765},{"name":"Слобода беглецов","x":2564.4,"y":-398.5},{"name":"Хлебный рынок","x":-165.1,"y":-632.9},{"name":"Кожевенный конец","x":1867.4,"y":2929.3},{"name":"Мельничный двор","x":2660.8,"y":2339.3},{"name":"Слобода 1","x":1731.5,"y":-931.2},{"name":"Слобода 2","x":3089.2,"y":1448.3},{"name":"Слобода 3","x":-794.3,"y":129.7},{"name":"Слобода 4","x":-726.8,"y":2048.5},{"name":"Губернаторский холм","x":1458.4,"y":1089.1}]
+landmarks [{"b":671,"name":"Ратуша Тиррита"},{"b":672,"name":"Бывший дом губернатора (министерства)"},{"b":677,"name":"Собор Тиррита"},{"b":674,"name":"Серый дом"},{"b":673,"name":"Банк Гольдах"},{"b":675,"name":"Мануфактура Гольдахов"},{"b":676,"name":"Типография «Тирритской правды»"}]
+geometry {"citadel":1,"water":[],"rivers":[],"bridges":[],"planks":[],"squares":[[839.5,1231.7,766.9,1284.1,726.7,1228.4,736.4,1221.4,760.4,1254.7,813.7,1216.3,789.7,1183,799.3,1176,839.5,1231.7],[568.5,1546.5,532.6,1582.4,509.4,1559.2,545.3,1523.3,568.5,1546.5]]}
+svg texts [ 'ГУБЕРНАТОРСКИЙ ХОЛМ', 'Тиррит', 'С' ]
+
+narni 2048 1231
+source [["values",null,null],["earth",null,null],["roads",null,null],["walls",null,null],["rivers",null,null],["planks",null,null],["bridges",null,null],["buildings",null,null],["prisms",null,null],["squares",null,null],["greens",null,null],["fields",null,null],["trees",null,null],["districts",null,null],["water",null,null],["landmarks",null,null]]
+districts [{"name":"Верхний город","x":1750.9,"y":1609},{"name":"Кожевенная слобода","x":2189.2,"y":460.6},{"name":"Гончарная слобода","x":200,"y":-298.6},{"name":"Кузнечный конец","x":1413.7,"y":-493.2},{"name":"Рыночный конец","x":537.1,"y":1803.6},{"name":"Свечной конец","x":-238.3,"y":849.8},{"name":"Ремесленный конец","x":21.6,"y":1430.6},{"name":"Новый город","x":1929.2,"y":-120.2},{"name":"Ткацкий двор","x":2123.9,"y":1093.5},{"name":"Солдатская слобода","x":1170.1,"y":1868.9},{"name":"Соборная сторона","x":780.8,"y":-558.5},{"name":"Конная слобода","x":-173,"y":216.9}]
+landmarks [{"b":156,"name":"Амбары Нарни"},{"b":157,"name":"Храм Нарни"}]
+geometry {"citadel":-1,"water":[],"rivers":[],"bridges":[],"planks":[],"squares":[[1087,621,1177,620,1178,685,1088,686,1087,621],[1335,568,1404,556,1412,601,1343,613,1335,568]]}
+svg texts [ 'ЗАМОК КАСТЕЛЯНА', 'Нарни', 'С' ]
+
+nim 2048 1082
+source [["values",null,null],["earth",null,null],["roads",null,null],["walls",null,null],["rivers",null,null],["planks",null,null],["bridges",null,null],["buildings",null,null],["prisms",null,null],["squares",null,null],["greens",null,null],["fields",null,null],["trees",null,null],["districts",null,null],["water",null,null],["landmarks",null,null]]
+districts [{"name":"Новый город","x":2296.6,"y":543.2},{"name":"Кожевенная слобода","x":1024.3,"y":1835.7},{"name":"Ремесленный конец","x":-91.3,"y":1203.2},{"name":"Соборная сторона","x":-101.4,"y":-79.2},{"name":"Пивоварный конец","x":1646.7,"y":-562.3},{"name":"Кузнечный конец","x":1004.2,"y":-729.1},{"name":"Конная слобода","x":2129.8,"y":1185.8},{"name":"Монетный двор","x":364.3,"y":-552.3},{"name":"Свечной конец","x":2119.8,"y":-96.6},{"name":"Бочарный двор","x":-268.2,"y":563.3},{"name":"Верхний город","x":1664.1,"y":1658.9},{"name":"Старый город","x":381.7,"y":1668.9},{"name":"Замок кастеляна","x":1166.1,"y":729.7}]
+landmarks [{"b":354,"name":"Дом принятых"},{"b":353,"name":"Ратуша Ним"},{"b":355,"name":"Храм Ним"}]
+geometry {"citadel":1,"water":[],"rivers":[],"bridges":[],"planks":[],"squares":[[877.8,569.7,809.4,564.7,813.2,512.3,822.4,513,820.1,544.3,870.2,548,872.5,516.6,881.6,517.3,877.8,569.7],[653.7,597.4,615,600.7,612.8,575.7,651.5,572.3,653.7,597.4]]}
+svg texts [ 'ЗАМОК КАСТЕЛЯНА', 'Ним', 'С' ]
+
+ succeeded in 0ms:
+
+    korel: { type: 'port', houses: 2000, outside: 0.35, axis: 295, roads: 2, stretch: 1.6 },
+    tirel: { type: 'port', houses: 410, outside: 0.3, axis: 290, roads: 2 },
+>   tirrit: { type: 'road', houses: 1250, outside: 0.35, axis: 135, roads: 2, stretch: 1.6 },
+    santareya: { type: 'port', houses: 1450, outside: 0.35, axis: 140, roads: 2, stretch: 1.5 }
+  }
+  export const CITY_MAPS = [
+    {
+>     slug: 'tirrit', name: 'Тиррит', province: 'Тиррит', place: 'lore-rp-capital', forest: 0.15, citadelName: 'Губерна
+торский холм',
+      gen: { size: 34, walls: 1, citadel: 1, plaza: 1, temple: 1, river: 1, coast: 0, shantytown: 1, greens: 0 },
+>     districts: ['Старый город', '~Ткацкий берег', '~Мостовая слобода', 'Банковский квартал', 'Министерская сторона', 
+'Предместье Косарей', '~Нижний берег', 'Погреба', 'Слобода беглецов', 'Хлебный рынок', '~Замостье', 'Кожевенный конец',
+ 'Мельничный двор'],
+      landmarks: [
+        ['Ратуша Тиррита', 'assembly', 'plaza', 'Здесь сто лет собиралось Тирритское земское собрание, в 976 г. прочита
+ли Декларацию, заседало Учредительное собрание, а в Ночь Ножниц XI легион окружил здание. Ныне — Народное собрание и Ти
+рритский городской парламент.'],
+>       ['Бывший дом губернатора (министерства)', 'castle', 'citadel', 'Старая имперская цитадель над рекой. После Осво
+бождения — министерства Республики; в подвалах — архив Временного правительства.'],
+        ['Собор Тиррита', 'temple', 'temple', 'Главный храм столицы. Отсюда в 978 г. отпевали казнённых на площади Прав
+осудия.'],
+>       ['Серый дом', 'tower', 'river', 'Чрезвычайный комитет — напротив Тирритского моста, «чтобы видеть, кто по нему 
+ходит».'],
+        ['Банк Гольдах', 'landmark', 'center', 'Главная контора Лиги Векселя и биржа Тиррита.'],
+>       ['Площадь Правосудия', 'gallows', 'plaza2', 'Площадь, где в Охоту за имперцем стояли виселицы Народного трибуна
+ла.'],
+        ['Мануфактура Гольдахов', 'strike', 'edge', 'Ткацкая мануфактура, откуда Марта Линд в 1004 г. вывела ткачих на 
+сорокадневную забастовку.'],
+        ['Типография «Тирритской правды»', 'landmark', 'big', 'Здесь первым напечатали Декларацию. Редакция Виктора Фед
+ера.']
+      slug: 'korel', name: 'Корельвейлер', province: 'Корельвейлер', forest: 0.1,
+      gen: { size: 28, walls: 1, citadel: 0, plaza: 1, temple: 1, river: 1, coast: 1, shantytown: 1, greens: 0 },
+>     districts: ['~Верфи', '~Сорок мостов', 'Новая Воля', '~Купеческая гавань', '~Доки дварфов', '~Рыбный конец', 'Ста
+рый город', 'Канатная слобода', 'Солдатская слобода', 'Смоляной двор'],
+      landmarks: [
+>       ['Пакгауз №7', 'assembly', 'water', 'Склад у причалов, где собирается Совет рабочих и крестьян.'],
+>       ['Ратуша Сорока мостов', 'assembly', 'plaza', 'Здесь заседает Совет сорока мостов — городской парламент Корельв
+ейлера.'],
+>       ['Верфи Корельвейлера', 'landmark', 'water', 'Верфи и доки, где дварфы строят корабли со времён Адриана I.'],
+        ['Казармы XII Берегового легиона «Чайки»', 'castle', 'gate', 'Береговой легион Республики.'],
+        ['Храм Новой Воли', 'temple', 'temple', 'Храм беглецов из Короны Аргус.'],
+>       ['Контора губернатора', 'landmark', 'center', 'Отсюда в утро выборов 999 г. губернатор Шлисс приказал перекрыть
+ мосты «для ремонта».']
+      ]
+    },
+        ['Хлебная биржа', 'assembly', 'plaza', 'Здесь заседает Кирхфельдская дума и торгуют хлебом всего округа.'],
+        ['Амбары Кирхфельда', 'strike', 'edge', 'В 987 г. у этих амбаров ополчение стреляло в голодных батраков — двена
+дцать убитых; выбоины на стене видны до сих пор.'],
+>       ['Мельницы Хагенау', 'landmark', 'river', 'Мельницы старого дома Хагенау на реке.'],
+        ['Оружейни Брандштеттеров', 'landmark', 'big', 'Ружья и клинки для ополчения; в 1002 г. — стачка оружейников.']
+,
+        ['Храм Кирхфельда', 'temple', 'temple', '']
+    {
+      slug: 'erin', name: 'Эринберг', province: 'Эринберг', forest: 0.1, hills: true, citadelName: 'Летний двор', custo
+m: 'city-organic.mjs',
+>     grow: { type: 'river', houses: 350, outside: 0.35, axis: 20, roads: 4, water: 18 },
+      gen: { size: 12, walls: 1, citadel: 1, plaza: 1, temple: 1, river: 0, coast: 0, shantytown: 0, greens: 1 },
+      districts: ['Виноградная гора', 'Подворье Тирнау', 'Нижние погреба', 'Летний склон'],
+      districts: ['~Солеварни', '~Рыбачья гавань', 'Старый город', 'Контрабандный конец', 'Соляной рынок', '~Береговая 
+слобода'],
+      landmarks: [
+>       ['Старый соляной склад', 'assembly', 'water', 'Здесь заседает Соляная палата Тирельлаге.'],
+        ['Солеварни Зальцеров', 'strike', 'edge', 'Соляная стачка 998 г.: солевары бросили черпаки, соль подорожала по 
+всей Республике.'],
+        ['Храм Тирельлаге', 'temple', 'temple', ''],
+      landmarks: [
+        ['Вольная палата', 'assembly', 'plaza', 'Городской парламент Дальау; заседания открываются словами Акта о едине
+нии.'],
+>       ['Лоцманский дом', 'landmark', 'water', 'Лоцманы Дальау; в 1008 г. — стачка против Фрахтов.'],
+>       ['~Верфи Весселей', 'landmark', 'water', ''],
+        ['Храм Дальау', 'temple', 'temple', '']
+      ]
+        ['Маяк Хагау', 'tower', 'citadel', 'Высокий маяк на скале; как и почти всё в Хагау, принадлежит дому Фрахт.'],
+        ['Маячный совет', 'assembly', 'plaza', 'Городской парламент Хагау; бургомистр всегда кто-нибудь из Фрахтов.'],
+>       ['Склады Фрахтов', 'landmark', 'water', ''],
+        ['Храм Хагау', 'temple', 'temple', '']
+      ]
+      districts: ['~Военный бассейн', '~Торговый бассейн', '~Рыбный бассейн', '~Верфи Морвингов', '~Канатные дворы', 'Б
+иржевой квартал', 'Соляные склады', 'Старый город', 'Портовая слобода', 'Матросский конец', 'Новый город', 'Казённый дв
+ор', 'Бочарный конец', 'Предместье'],
+      landmarks: [
+>       ['Маяк Сандры', 'tower', 'water', 'Башня на конце волнолома, на вершине которой вечно горит магический огонь.']
+,
+        ['Морская биржа', 'landmark', 'plaza', 'Через Аурхафен идёт почти вся морская торговля Империи: соль, вино Осте
+рвельдов, железо Грауэнштайнов, хлеб Литтенау.'],
+        ['Адмиралтейство', 'castle', 'citadel', 'Гаванью и флотом ведает адмирал Империи Маргот Веллен; с губернатором 
+они не здороваются уже девять лет.'],
+        ['Дом губернатора', 'landmark', 'center', 'Губернатора назначает совет из людей Морвингов.'],
+>       ['Верфи Дома Морвинг', 'landmark', 'water', 'Отсюда в 451 г. ушли корабли к Эльфборну.'],
+        ['Казармы VI Морского легиона', 'castle', 'gate', 'Казармы легиона и южного флота.'],
+>       ['Соляные склады Зальтмаров', 'landmark', 'water', ''],
+        ['Собор Аурхафена', 'temple', 'temple', '']
+      ]
+    },
+    {
+>     slug: 'norershtadt', name: 'Норерштадт', place: 'lore-argus-capital', state: 'Корона Аргус', rocky: true, forest:
+ 0.12, seed: 160,
+      gen: { size: 36, walls: 1, citadel: 1, plaza: 1, temple: 1, river: 1, coast: 0, shantytown: 1, greens: 0 },
+      citadelName: 'Аргенфельс',
+>     districts: ['Квартал рудознатцев', '~Литейный берег', 'Меняльный ряд', 'Соборная сторона', '~Нижний берег', 'Моне
+тный двор', 'Сенатская площадь', 'Серые дворы', 'Кузнечный конец', 'Старый уступ', 'Невольничья слобода', 'Предместье']
+,
+      landmarks: [
+        ['Аргенфельс', 'castle', 'citadel', 'Замок рода Аргус из серого камня с серебряными кровлями. В Синем зале Сове
+т Крови выбирает короля; в Палате Клятвы хранятся рубиновое кольцо Тейбера и серебряная Корона гор.'],
+>       ['Палата Короны', 'assembly', 'plaza', 'Сенат заседает в бывшем храме у рыночной площади. На её воротах в 944 г
+. Люций повесил семерых сенаторов, а в 976 г. там же повесили его комиссара.'],
+        ['Собор Святого Ирмфрида', 'temple', 'temple', 'Собор с серебряным куполом.'],
+>       ['Монетный двор', 'landmark', 'center', 'С 990 г. здесь чеканят собственный аргусский талер.'],
+>       ['Литейные', 'landmark', 'river', 'Кварталы литейщиков у реки.'],
+        ['Меняльные лавки', 'landmark', 'big', '']
+      ]
+      districts: ['Цепной рынок', 'Сребролистый квартал', 'Аркады', 'Старый город', 'Невольничьи бараки', 'Купеческий к
+онец', 'Звонарный двор', 'Ремесленный конец', 'Кожевенная слобода', 'Предместье', 'Конная слобода'],
+      landmarks: [
+>       ['Цепной рынок', 'gallows', 'plaza', 'Самый большой невольничий торг Лоры: крытые аркады на семьсот помостов. Ц
+ену раба объявляют звоном — по удару на сотню серебром.'],
+        ['Замок бургграфов Эберсов', 'castle', 'citadel', 'Эберсы держат торг по Эберсфельдской правде с 44 г.'],
+        ['Звонница торга', 'tower', 'center', ''],
+[p41-10]: лор/хроники/%D0%93%D1%80%D0%B0%D1%84%D1%81%D1%82%D0%B2%D0%BE%20%D0%9C%D0%B0%D0%BD%D0%B3%D0%B5%D0%BD%D0%B8%D1%83%D0%BC.md#7-вопросы-и-правки-для-мира
+[p41-24]: лор/хроники/%D0%9A%D0%BE%D1%80%D0%BE%D0%BD%D0%B0%20%D0%90%D1%80%D0%B3%D1%83%D1%81.md#7-вопросы-и-правки-для-мира
+[p41-43]: лор/хроники/%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B0.md#7-вопросы-и-правки-для-мира
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require('fs'); const main=fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));const w=JSON.parse(fs.readFileSync("'`E:/${main}/resources/default-world/world.json`));console.log(Object.fromEntries(Object.entries(w).map(([k,v])=>[k,Array.isArray(v)?v.length:v&&typeof v==='"'object'?Object.keys(v).slice(0,25):v])));
+for(const k of ['places','innerMaps','provinces']) {const a=w[k];if("'!Array.isArray(a))continue; console.log(k,a.filter(x=>/''^(Норерштадт|Тиррит|Нарни|Ним|Замок кастеляна|Сенатская площадь|Монетный двор|Тирритский мост|Площадь Правосудия|Серый дом|Норера|Зильбах|Тирра)$/i.test(x.name||x.base?.name||'"'')||/norershtadt|tirrit|narni|("'^|-)nim$/.test(x.id)).map(x=>JSON.stringify(x).slice(0,1600)).slice(0,70).join('"'\\n'));}
+'@ | node -" in E:\Gleuderoff-codex
+ exited 1 in 616ms:
+[stdin]:2
+for(const k of ['places','innerMaps','provinces']) {const a=w[k];if(!Array.isArray(a))continue; console.log(k,a.filter(x=>/^(??????????|??????|?????|???|????? ?????????|????????? ???????|???????? ????|?????????? ????|??????? ??????????|????? ???|??????|???????|?????)$/i.test(x.name||x.base?.name||'')||/norershtadt|tirrit|narni|(^|-)nim$/.test(x.id)).map(x=>JSON.stringify(x).slice(0,1600)).slice(0,70).join('\n'));}
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+SyntaxError: Invalid regular expression: /^(??????????|??????|?????|???|????? ?????????|????????? ???????|???????? ????|?????????? ????|??????? ??????????|????? ???|??????|???????|?????)$/i: Invalid group
+    at makeContextifyScript (node:internal/vm:194:14)
+    at compileScript (node:internal/process/execution:388:10)
+    at evalTypeScript (node:internal/process/execution:270:24)
+    at node:internal/main/eval_stdin:51:5
+    at Socket.<anonymous> (node:internal/process/execution:205:5)
+    at Socket.emit (node:events:521:24)
+    at endReadableNT (node:internal/streams/readable:1736:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v24.19.0
+
+codex
+В данных Норерштадта и Тиррита пусты слои рек и мостов. Теперь сверяю подписи на самих картах и проверяю, какие объекты привязаны к записям мира.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$folder=New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ('"'gleuderoff-41-'+[Guid]::NewGuid().ToString('N'))); foreach("'$slug in '"'norershtadt','tirrit','narni','nim'){ffmpeg -v error -i \"resources/default-world/maps/cities/"'$slug.webp" -vf '"'scale=800:-1' -frames:v 1 (Join-Path "'$folder.FullName "$slug.png"); if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}}; $folder.FullName' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+const fs=require('fs'); const main=fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));
+for(const root of ['.',"'`E:/${main}`]){const w=JSON.parse(fs.readFileSync(`${root}/resources/default-world/world.json`));console.log(root,Object.keys(w),w.version);for(const k of ['"'places','innerMaps','provinces','rivers']){const a=w[k];if("'!Array.isArray(a))continue; console.log(k,a.filter(x=>/''^(Норерштадт|Тиррит|Нарни|Ним|Замок кастеляна|Сенатская площадь|Монетный двор|Тирритский мост|Площадь Правосудия|Серый дом|Норера|Зильбах|Тирра|Аргенфельс|Дом принятых|Палата Короны|Амбары Нарни|Ратуша Ним)$/i.test(x.name||x.base?.name||'"'')||/norershtadt|tirrit|narni|("'^|-)nim$/.test(x.id)).map(x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>['"'id','name','base','innerMapId','kind','image','imagePath','imageFile','mapUrl','x','y','province','provinceId','stateId','title','parentId','position','cityPlan','mapImage'].includes(k)))).slice(0,800)).slice(0,50).join('\\n'));}}
+'@ | node -" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+. [
+  'version',   'name',
+  'calendar',  'maps',
+  'states',    'regions',
+  'places',    'entries',
+  'events',    'mapLabels',
+  'provinces', 'adminRegions',
+  'armies',    'legislatures',
+  'relations'
+] 84
+places {"id":"city-norershtadt-0","x":1265.9,"y":947.6,"base":{"name":"Аргенфельс","type":"castle","stateId":"d79a323f-c","population":"","ruler":"","description":"Замок рода Аргус из серого камня с серебряными кровлями. В Синем зале Совет Крови выбирает короля; в Палате Клятвы хранятся рубиновое кольцо Тейбера и серебряная Корона гор.","image":""}}
+{"id":"city-norershtadt-1","x":769.3,"y":1062,"base":{"name":"Палата Короны","type":"assembly","stateId":"d79a323f-c","population":"","ruler":"","description":"Сенат заседает в бывшем храме у рыночной площади. На её воротах в 944 г. Люций повесил семерых сенаторов, а в 976 г. там же повесили его комиссара.","image":""}}
+{"id":"city-norershtadt-2","x":1129.3,"y":614.8,"base":{"name":"Собор Святого Ирмфрида","type":"temple","stateId":"d79a323f-c","population":"","ruler":"","description":"Собор с серебряным куполом.","image":""}}
+{"id":"city-norershtadt-3","x":1060.1,"y":1264.7,"base":{"name":"Монетный двор","type":"landmark","stateId":"d79a323f-c","population":"","ruler":"","description":"С 990 г. здесь чеканят собственный аргусский талер.","image":""}}
+{"id":"city-norershtadt-4","x":813.1,"y":751.1,"base":{"name":"Литейные","type":"landmark","stateId":"d79a323f-c","population":"","ruler":"","description":"Кварталы литейщиков у реки.","image":""}}
+{"id":"city-norershtadt-5","x":1379.2,"y":690.5,"base":{"name":"Меняльные лавки","type":"landmark","stateId":"d79a323f-c","population":"","ruler":"","description":"","image":""}}
+{"id":"city-narni-0","x":1011.1,"y":523.2,"base":{"name":"Амбары Нарни","type":"landmark","stateId":"db02c283-8","population":"","ruler":"","description":"Запасы зерна, которыми кормятся все принятые графства.","image":""}}
+{"id":"city-narni-1","x":838.1,"y":741.9,"base":{"name":"Храм Нарни","type":"temple","stateId":"db02c283-8","population":"","ruler":"","description":"","image":""}}
+{"id":"city-tirrit-0","x":780.4,"y":1218.1,"base":{"name":"Ратуша Тиррита","type":"assembly","stateId":"8a37f90f-0","population":"","ruler":"","description":"Здесь сто лет собиралось Тирритское земское собрание, в 976 г. прочитали Декларацию, заседало Учредительное собрание, а в Ночь Ножниц XI легион окружил здание. Ныне — Народное собрание и Тирритский городской парламент.","image":""}}
+{"id":"city-tirrit-1","x":1456.9,"y":1094.6,"base":{"name":"Бывший дом губернатора (министерства)","type":"castle","stateId":"8a37f90f-0","population":"","ruler":"","description":"Старая имперская цитадель над рекой. После Освобождения — министерства Республики; в подвалах — архив Временного правительства.","image":""}}
+{"id":"city-tirrit-2","x":1154.8,"y":794,"base":{"name":"Собор Тиррита","type":"temple","stateId":"8a37f90f-0","population":"","ruler":"","description":"Главный храм столицы. Отсюда в 978 г. отпевали казнённых на площади Правосудия.","image":""}}
+{"id":"city-tirrit-3","x":815.5,"y":893.7,"base":{"name":"Серый дом","type":"tower","stateId":"8a37f90f-0","population":"","ruler":"","description":"Чрезвычайный комитет — напротив Тирритского моста, «чтобы видеть, кто по нему ходит».","image":""}}
+{"id":"city-tirrit-4","x":1141.4,"y":1242.4,"base":{"name":"Банк Гольдах","type":"landmark","stateId":"8a37f90f-0","population":"","ruler":"","description":"Главная контора Лиги Векселя и биржа Тиррита.","image":""}}
+{"id":"city-tirrit-5","x":797.8,"y":1237.3,"base":{"name":"Площадь Правосудия","type":"gallows","stateId":"8a37f90f-0","population":"","ruler":"","description":"Площадь, где в Охоту за имперцем стояли виселицы Народного трибунала.","image":""}}
+{"id":"city-tirrit-6","x":1480.8,"y":734.3,"base":{"name":"Мануфактура Гольдахов","type":"strike","stateId":"8a37f90f-0","population":"","ruler":"","description":"Ткацкая мануфактура, откуда Марта Линд в 1004 г. вывела ткачих на сорокадневную забастовку.","image":""}}
+{"id":"city-tirrit-7","x":612.4,"y":1415.4,"base":{"name":"Типография «Тирритской правды»","type":"landmark","stateId":"8a37f90f-0","population":"","ruler":"","description":"Здесь первым напечатали Декларацию. Редакция Виктора Федера.","image":""}}
+{"id":"city-nim-0","x":1034.9,"y":716.4,"base":{"name":"Дом принятых","type":"assembly","stateId":"db02c283-8","population":"","ruler":"","description":"Сюда едут те, кому нельзя жить в Республике и не хочется жить при совете.","image":""}}
+{"id":"city-nim-1","x":849.8,"y":532.6,"base":{"name":"Ратуша Ним","type":"assembly","stateId":"db02c283-8","population":"","ruler":"","description":"","image":""}}
+{"id":"lore-battle-rp-tirrit","x":5524,"y":2289,"base":{"name":"Тирритское восстание","type":"battle","stateId":"","population":"","ruler":"","image":"","description":"**Восстание, 976 г.** Горожане и знать Тиррита, XI Эшландский легион — имперский губернатор.\n**Полководцы:** Максимилиан фон Эрлах, легат Ортвин Грауберг.\n**Итог:** Тиррит свободен; создано Временное правительство. **Потери:** Около 40.\n\nЧерез два месяца после Брандфельса знать Эшландии собралась в доме Эрлахов и решила, что ждать больше нечего. Легат гарнизонного XI легиона Ортвин Грауберг, чьи солдаты были местными, увёл легион из казарм на площадь — и встал не против толпы, а рядом с ней. Губернатор бежал по реке. В ту же ночь в ратуше прочитали Декларацию Тиррита и объявили Временное правительство."}}
+{"id":"lore-argus-capital","x":3167,"y":1193,"base":{"name":"Норерштадт","type":"capital","stateId":"d79a323f-c","population":"около 60 тысяч, из них 15 тысяч рабов","ruler":"Король Валериан I Смиренный; губернатор — от Сената","image":"","description":"**Столица Короны Аргус.** Город на горном уступе над слиянием двух рек, а над ним — Аргенфельс, замок рода Аргус из серого камня с серебряными кровлями.\n\n**Почему здесь.** Норерштадт стоит на стыке трёх старых княжеств — Остмарка, Фалькенрита и Вальдека. Здесь Аргусы держали их все за горло ещё до Империи: отсюда два дня до хлеба Зиггау, день до серебра Ландбаха и полдня до перевалов Зонгау. В 160 г. Гервиг Каменный перенёс сюда гнездо рода из старого Альтхольма: «Корона должна сидеть там, где сходятся дороги, а не там, где родился её дед
+{"id":"lore-rp-capital","x":5525,"y":2291,"base":{"name":"Тиррит","type":"capital","stateId":"8a37f90f-0","population":"около 26 тысяч, с предместьями — 70 тысяч","ruler":"Канцлер Максимилиан фон Эрлах; губернатор Леопольд Штайнер-Эрлах; бургомистр от городского парламента","image":"","description":"**Столица Республики.** Город на излучине Тирры, где сто лет собиралось Тирритское земское собрание — пока Люций не вынес из ратуши его печать. Здесь в 976 г. прочитали Декларацию Тиррита, здесь заседало Учредительное собрание и работал Народный трибунал, здесь в Ночь Ножниц XI легион окружил ратушу.\n\n**Почему столица.** Тиррит — единственный большой город, который Республика не потеряла: остальное отпало в 978–979 гг. Но выбрали его не поэтому. Республика родилась здесь, из здешнего земского
+{"id":"lore-rp-justice-square","x":5554,"y":2317,"base":{"name":"Площадь Правосудия","type":"gallows","stateId":"","population":"","ruler":"","image":"","description":"**Площадь, где работал Народный трибунал (977–978).** За десять месяцев Охоты здесь казнили 2 140 человек — чиновников, офицеров, священников, знать и членов Временного правительства, среди них графа Адальберта фон Тирнау. Помост разобрали в Ночь Ножниц. Площадь переименовали в Рыночную, но так её никто не называет.\n\nНа углу — дом, где жил Йорг Фламм. В нём теперь лавка; хозяин уверяет, что по ночам там кашляют."}}
+{"id":"lore-rp-grey-house","x":5558,"y":2271,"base":{"name":"Серый дом","type":"tower","stateId":"","population":"","ruler":"","image":"","description":"**Чрезвычайный комитет.** Серое здание напротив Тирритского моста, откуда видно всех, кто по мосту идёт. Картотека Народного трибунала — восемнадцать тысяч карточек — лежит в подвале и пополняется каждый день."}}
+{"id":"lore-man-refuge","x":2851,"y":2017,"base":{"name":"Дом принятых","type":"landmark","stateId":"","population":"","ruler":"","image":"","description":"**Убежище верных Империи.** Сюда приезжают те, кому нельзя жить в Республике и не хочется жить при совете."}}
+provinces {"id":1035,"name":"Норерштадт","x":3167,"y":1192}
+{"id":1638,"name":"Нарни","x":3013,"y":1726}
+{"id":1951,"name":"Ним","x":2839,"y":2003}
+{"id":2265,"name":"Тиррит","x":5524,"y":2289}
+E:/Проект Gleuderoff [
+  'version',   'name',
+  'calendar',  'maps',
+  'states',    'regions',
+  'places',    'entries',
+  'events',    'mapLabels',
+  'provinces', 'adminRegions',
+  'armies',    'legislatures',
+  'relations'
+] 94
+places {"id":"city-norershtadt-0","x":1265.9,"y":947.6,"base":{"name":"Аргенфельс","type":"castle","stateId":"d79a323f-c","population":"","ruler":"","description":"Замок рода Аргус из серого камня с серебряными кровлями. В Синем зале Совет Крови выбирает короля; в Палате Клятвы хранятся рубиновое кольцо Тейбера и серебряная Корона гор.","image":""}}
+{"id":"city-norershtadt-1","x":769.3,"y":1062,"base":{"name":"Палата Короны","type":"assembly","stateId":"d79a323f-c","population":"","ruler":"","description":"Сенат заседает в бывшем храме у рыночной площади. На её воротах в 944 г. Люций повесил семерых сенаторов, а в 976 г. там же повесили его комиссара.","image":""}}
+{"id":"city-norershtadt-2","x":1129.3,"y":614.8,"base":{"name":"Собор Святого Ирмфрида","type":"temple","stateId":"d79a323f-c","population":"","ruler":"","description":"Собор с серебряным куполом.","image":""}}
+{"id":"city-norershtadt-3","x":1060.1,"y":1264.7,"base":{"name":"Монетный двор","type":"landmark","stateId":"d79a323f-c","population":"","ruler":"","description":"С 990 г. здесь чеканят собственный аргусский талер.","image":""}}
+{"id":"city-norershtadt-4","x":813.1,"y":751.1,"base":{"name":"Литейные","type":"landmark","stateId":"d79a323f-c","population":"","ruler":"","description":"Кварталы литейщиков у реки.","image":""}}
+{"id":"city-norershtadt-5","x":1379.2,"y":690.5,"base":{"name":"Меняльные лавки","type":"landmark","stateId":"d79a323f-c","population":"","ruler":"","description":"","image":""}}
+{"id":"city-narni-0","x":1011.1,"y":523.2,"base":{"name":"Амбары Нарни","type":"landmark","stateId":"db02c283-8","population":"","ruler":"","description":"Запасы зерна, которыми кормятся все принятые графства.","image":""}}
+{"id":"city-narni-1","x":838.1,"y":741.9,"base":{"name":"Храм Нарни","type":"temple","stateId":"db02c283-8","population":"","ruler":"","description":"","image":""}}
+{"id":"city-tirrit-0","x":780.4,"y":1218.1,"base":{"name":"Ратуша Тиррита","type":"assembly","stateId":"8a37f90f-0","population":"","ruler":"","description":"Здесь сто лет собиралось Тирритское земское собрание, в 976 г. прочитали Декларацию, заседало Учредительное собрание, а в Ночь Ножниц XI легион окружил здание. Ныне — Народное собрание и Тирритский городской парламент.","image":""}}
+{"id":"city-tirrit-1","x":1456.9,"y":1094.6,"base":{"name":"Бывший дом губернатора (министерства)","type":"castle","stateId":"8a37f90f-0","population":"","ruler":"","description":"Старая имперская цитадель над рекой. После Освобождения — министерства Республики; в подвалах — архив Временного правительства.","image":""}}
+{"id":"city-tirrit-2","x":1154.8,"y":794,"base":{"name":"Собор Тиррита","type":"temple","stateId":"8a37f90f-0","population":"","ruler":"","description":"Главный храм столицы. Отсюда в 978 г. отпевали казнённых на площади Правосудия.","image":""}}
+{"id":"city-tirrit-3","x":815.5,"y":893.7,"base":{"name":"Серый дом","type":"tower","stateId":"8a37f90f-0","population":"","ruler":"","description":"Чрезвычайный комитет — напротив Тирритского моста, «чтобы видеть, кто по нему ходит».","image":""}}
+{"id":"city-tirrit-4","x":1141.4,"y":1242.4,"base":{"name":"Банк Гольдах","type":"landmark","stateId":"8a37f90f-0","population":"","ruler":"","description":"Главная контора Лиги Векселя и биржа Тиррита.","image":""}}
+{"id":"city-tirrit-5","x":797.8,"y":1237.3,"base":{"name":"Площадь Правосудия","type":"gallows","stateId":"8a37f90f-0","population":"","ruler":"","description":"Площадь, где в Охоту за имперцем стояли виселицы Народного трибунала.","image":""}}
+{"id":"city-tirrit-6","x":1480.8,"y":734.3,"base":{"name":"Мануфактура Гольдахов","type":"strike","stateId":"8a37f90f-0","population":"","ruler":"","description":"Ткацкая мануфактура, откуда Марта Линд в 1004 г. вывела ткачих на сорокадневную забастовку.","image":""}}
+{"id":"city-tirrit-7","x":612.4,"y":1415.4,"base":{"name":"Типография «Тирритской правды»","type":"landmark","stateId":"8a37f90f-0","population":"","ruler":"","description":"Здесь первым напечатали Декларацию. Редакция Виктора Федера.","image":""}}
+{"id":"city-nim-0","x":1034.9,"y":716.4,"base":{"name":"Дом принятых","type":"assembly","stateId":"db02c283-8","population":"","ruler":"","description":"Сюда едут те, кому нельзя жить в Республике и не хочется жить при совете.","image":""}}
+{"id":"city-nim-1","x":849.8,"y":532.6,"base":{"name":"Ратуша Ним","type":"assembly","stateId":"db02c283-8","population":"","ruler":"","description":"","image":""}}
+{"id":"lore-battle-rp-tirrit","x":5524,"y":2289,"base":{"name":"Тирритское восстание","type":"battle","stateId":"","population":"","ruler":"","image":"","description":"**Восстание, 976 г.** Горожане и знать Тиррита, XI Эшландский легион — имперский губернатор.\n**Полководцы:** Максимилиан фон Эрлах, легат Ортвин Грауберг.\n**Итог:** Тиррит свободен; создано Временное правительство. **Потери:** Около 40.\n\nЧерез два месяца после Брандфельса знать Эшландии собралась в доме Эрлахов и решила, что ждать больше нечего. Легат гарнизонного XI легиона Ортвин Грауберг, чьи солдаты были местными, увёл легион из казарм на площадь — и встал не против толпы, а рядом с ней. Губернатор бежал по реке. В ту же ночь в ратуше прочитали Декларацию Тиррита и объявили Временное правительство."}}
+{"id":"lore-argus-capital","x":3167,"y":1193,"base":{"name":"Норерштадт","type":"capital","stateId":"d79a323f-c","population":"около 60 тысяч, из них 15 тысяч рабов","ruler":"Король Валериан I Смиренный; губернатор — от Сената","image":"","description":"**Столица Короны Аргус.** Город на горном уступе над слиянием двух рек, а над ним — Аргенфельс, замок рода Аргус из серого камня с серебряными кровлями.\n\n**Почему здесь.** Норерштадт стоит на стыке трёх старых княжеств — Остмарка, Фалькенрита и Вальдека. Здесь Аргусы держали их все за горло ещё до Империи: отсюда два дня до хлеба Зиггау, день до серебра Ландбаха и полдня до перевалов Зонгау. В 160 г. Гервиг Каменный перенёс сюда гнездо рода из старого Альтхольма: «Корона должна сидеть там, где сходятся дороги, а не там, где родился её дед
+{"id":"lore-rp-capital","x":5525,"y":2291,"base":{"name":"Тиррит","type":"capital","stateId":"8a37f90f-0","population":"около 26 тысяч, с предместьями — 70 тысяч","ruler":"Канцлер Максимилиан фон Эрлах; губернатор Леопольд Штайнер-Эрлах; бургомистр от городского парламента","image":"","description":"**Столица Республики.** Город на излучине Тирры, где сто лет собиралось Тирритское земское собрание — пока Люций не вынес из ратуши его печать. Здесь в 976 г. прочитали Декларацию Тиррита, здесь заседало Учредительное собрание и работал Народный трибунал, здесь в Ночь Ножниц XI легион окружил ратушу.\n\n**Почему столица.** Тиррит — единственный большой город, который Республика не потеряла: остальное отпало в 978–979 гг. Но выбрали его не поэтому. Республика родилась здесь, из здешнего земского
+{"id":"lore-rp-justice-square","x":5554,"y":2317,"base":{"name":"Площадь Правосудия","type":"gallows","stateId":"","population":"","ruler":"","image":"","description":"**Площадь, где работал Народный трибунал (977–978).** За десять месяцев Охоты здесь казнили 2 140 человек — чиновников, офицеров, священников, знать и членов Временного правительства, среди них графа Адальберта фон Тирнау. Помост разобрали в Ночь Ножниц. Площадь переименовали в Рыночную, но так её никто не называет.\n\nНа углу — дом, где жил Йорг Фламм. В нём теперь лавка; хозяин уверяет, что по ночам там кашляют."}}
+{"id":"lore-rp-grey-house","x":5558,"y":2271,"base":{"name":"Серый дом","type":"tower","stateId":"","population":"","ruler":"","image":"","description":"**Чрезвычайный комитет.** Серое здание напротив Тирритского моста, откуда видно всех, кто по мосту идёт. Картотека Народного трибунала — восемнадцать тысяч карточек — лежит в подвале и пополняется каждый день."}}
+{"id":"lore-man-refuge","x":2851,"y":2017,"base":{"name":"Дом принятых","type":"landmark","stateId":"","population":"","ruler":"","image":"","description":"**Убежище верных Империи.** Сюда приезжают те, кому нельзя жить в Республике и не хочется жить при совете."}}
+provinces {"id":1035,"name":"Норерштадт","x":3167,"y":1192}
+{"id":1638,"name":"Нарни","x":3013,"y":1726}
+{"id":1951,"name":"Ним","x":2839,"y":2003}
+{"id":2265,"name":"Тиррит","x":5524,"y":2289}
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git grep -n -E 'plaza2|citadelName|f.id === .landmarks' -- scripts/city-maps.mjs scripts/city-organic.mjs | Select-Object -First 55; Select-String -Encoding utf8 -LiteralPath 'docs/лор/хроники/Корона Аргус.md','docs/лор/хроники/Республика.md','docs/лор/хроники/Графство Мангениум.md' -Pattern 'Сенатская площадь.*Монетный|На плане Тиррита|замок кастеляна.*квартал|слияни[еи] Норер' | ForEach-Object {\""'$($_.Filename):$($_.LineNumber) $($_.Line.Substring(0,[Math]::Min(1150,$_.Line.Length)))"}' in E:\Gleuderoff-codex
+ succeeded in 762ms:
+scripts/city-maps.mjs:228:  districts.filter((q) => !open.includes(q)).forEach((q) => (q.name ??= c.citadelName ?? 'Цитадель'))
+scripts/city-maps.mjs:437:    if (rule === 'plaza2') {
+scripts/city-organic.mjs:162:  const lms = (c.landmarks || []).filter(([, , rule]) => rule !== 'plaza2').map(([name, , rule]) => {
+Корона Аргус.md:3747   плана (Сенатская площадь на востоке, Монетный двор на востоке) не совпадают с местами (Палата на западе, двор на юге).
+Республика.md:2510 - На плане Тиррита нет реки, Тирритского моста и площади Правосудия, хотя Тиррит стоит «на излучине Тирры», а Серый
+Графство Мангениум.md:2082 - Идеи в мир: места на планах Нарни/Ним (замок кастеляна есть кварталом, но не местом); праздник «Ключные дни» 1–9 Лаций;
+
+ succeeded in 1672ms:
+E:\Temp\gleuderoff-41-f78773ee437c41e8892bcceb8a4a289b
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+const fs=require('fs');const main=fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));
+const w=JSON.parse(fs.readFileSync("'`E:/${main}/resources/default-world/world.json`));console.log('"'world v',w.version);for(const slug of ['norershtadt','tirrit','narni','nim']){console.log(slug);let maps=w.maps.filter(x=>JSON.stringify(x).includes("'`${slug}.webp`)||x.id.endsWith('"'-'+slug)); console.log(maps);for(const p of w.places.filter(p=>p.id.startsWith("'`city-${slug}-`))){console.log(p.id,p.base?.name,p.x,p.y,Object.keys(p),p.mapId);};const s=JSON.parse(fs.readFileSync(`source-maps/cities/${slug}.json`));console.log('"'source features',JSON.stringify(s.features.filter(f=>['rivers','water','bridges','landmarks'].includes(f.id))).slice(0,2000));const svg=fs.readFileSync("'`E:/${main}/source-maps/cities/${slug}.svg`,'"'utf8');console.log(svg.slice(0,170),[...svg.matchAll(/<text\\b["'^>]*>[''^<]*<'"\\/text>/g)].map(m=>m[0]));}for(const term of ['Норера','Нореры','Зильбах','Замок кастеляна','Сенатская площадь','Тирритский мост']){const lower=term.toLowerCase(); let counts={};for(const k of ['places','entries','mapLabels','provinces']) counts[k]=w[k].filter(x=>JSON.stringify(x).toLowerCase().includes(lower)).map(x=>[x.id,x.base?.name??x.name??x.title??x.text]).slice(0,20);console.log(term,JSON.stringify(counts));}
+'@ | node -" in E:\Gleuderoff-codex
+ succeeded in 225ms:
+world v 94
+norershtadt
+[
+  {
+    id: 'map-city-norershtadt',
+    name: 'Норерштадт — план города',
+    kind: 'city',
+    image: 'maps/cities/norershtadt.webp',
+    width: 2048,
+    height: 2177,
+    plan: 'maps/cities/norershtadt.plan.json',
+    placeId: 'lore-argus-capital'
+  }
+]
+city-norershtadt-0 Аргенфельс 1265.9 947.6 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-norershtadt
+city-norershtadt-1 Палата Короны 769.3 1062 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-norershtadt
+city-norershtadt-2 Собор Святого Ирмфрида 1129.3 614.8 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-norershtadt
+city-norershtadt-3 Монетный двор 1060.1 1264.7 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-norershtadt
+city-norershtadt-4 Литейные 813.1 751.1 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-norershtadt
+city-norershtadt-5 Меняльные лавки 1379.2 690.5 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-norershtadt
+source features [{"type":"GeometryCollection","id":"rivers","geometries":[]},{"type":"GeometryCollection","id":"bridges","geometries":[]},{"type":"MultiPolygon","id":"water","coordinates":[]},{"type":"Feature","id":"landmarks","items":[{"name":"Палата Короны","b":953},{"name":"Аргенфельс","b":954},{"name":"Монетный двор","b":955},{"name":"Литейные","b":956},{"name":"Меняльные лавки","b":957},{"name":"Собор Святого Ирмфрида","b":958}]}]
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4354" viewBox="0 0 2048 2177">
+<defs>
+  <pattern id="furrow0" width="7" height="7" patternUnits="userSpaceOnU [
+  `<text x="1264.6" y="1001.5" font-size="13.0" fill="#3a2a1c" stroke="#efe4c6" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" letter-spacing="2.2" font-weight="bold" opacity="0.85">АРГЕНФЕЛЬС</text>`,
+  `<text x="1024" y="64" font-size="58" fill="#2a1d12" stroke="#efe4c6" stroke-width="11.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" letter-spacing="6">Норерштадт</text>`,
+  `<text x="0" y="-50" font-size="22" fill="#2a1d12" stroke="#efe4c6" stroke-width="4.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold">С</text>`
+]
+tirrit
+[
+  {
+    id: 'map-city-tirrit',
+    name: 'Тиррит — план города',
+    kind: 'city',
+    image: 'maps/cities/tirrit.webp',
+    width: 2048,
+    height: 2299,
+    plan: 'maps/cities/tirrit.plan.json',
+    placeId: 'lore-rp-capital'
+  }
+]
+city-tirrit-0 Ратуша Тиррита 780.4 1218.1 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+city-tirrit-1 Бывший дом губернатора (министерства) 1456.9 1094.6 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+city-tirrit-2 Собор Тиррита 1154.8 794 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+city-tirrit-3 Серый дом 815.5 893.7 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+city-tirrit-4 Банк Гольдах 1141.4 1242.4 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+city-tirrit-5 Площадь Правосудия 797.8 1237.3 [
+  'id',   'mapId',
+  'x',    'y',
+  'base', 'history',
+  'from', 'to'
+] map-city-tirrit
+city-tirrit-6 Мануфактура Гольдахов 1480.8 734.3 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+city-tirrit-7 Типография «Тирритской правды» 612.4 1415.4 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-tirrit
+source features [{"type":"GeometryCollection","id":"rivers","geometries":[]},{"type":"GeometryCollection","id":"bridges","geometries":[]},{"type":"MultiPolygon","id":"water","coordinates":[]},{"type":"Feature","id":"landmarks","items":[{"name":"Ратуша Тиррита","b":671},{"name":"Бывший дом губернатора (министерства)","b":672},{"name":"Банк Гольдах","b":673},{"name":"Серый дом","b":674},{"name":"Мануфактура Гольдахов","b":675},{"name":"Типография «Тирритской правды»","b":676},{"name":"Собор Тиррита","b":677}]}]
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4598" viewBox="0 0 2048 2299">
+<defs>
+  <pattern id="furrow0" width="7" height="7" patternUnits="userSpaceOnU [
+  `<text x="1431.6" y="1097.0" font-size="13.0" fill="#3a2a1c" stroke="#efe4c6" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" letter-spacing="2.2" font-weight="bold" opacity="0.85">ГУБЕРНАТОРСКИЙ ХОЛМ</text>`,
+  `<text x="1024" y="64" font-size="58" fill="#2a1d12" stroke="#efe4c6" stroke-width="11.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" letter-spacing="6">Тиррит</text>`,
+  `<text x="0" y="-50" font-size="22" fill="#2a1d12" stroke="#efe4c6" stroke-width="4.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold">С</text>`
+]
+narni
+[
+  {
+    id: 'map-city-narni',
+    name: 'Нарни — план города',
+    kind: 'city',
+    image: 'maps/cities/narni.webp',
+    width: 2048,
+    height: 1231,
+    plan: 'maps/cities/narni.plan.json'
+  }
+]
+city-narni-0 Амбары Нарни 1011.1 523.2 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-narni
+city-narni-1 Храм Нарни 838.1 741.9 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-narni
+source features [{"type":"GeometryCollection","id":"rivers","geometries":[]},{"type":"GeometryCollection","id":"bridges","geometries":[]},{"type":"MultiPolygon","id":"water","coordinates":[]},{"type":"Feature","id":"landmarks","items":[{"name":"Амбары Нарни","b":156},{"name":"Храм Нарни","b":157}]}]
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="2260" viewBox="0 0 2048 1130">
+<defs>
+  <pattern id="furrow0" width="7" height="7" patternUnits="userSpaceOnU [
+  `<text x="872.0" y="431.8" font-size="13.0" fill="#3a2a1c" stroke="#efe4c6" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" letter-spacing="2.2" font-weight="bold" opacity="0.85">ЗАМОК КАСТЕЛЯНА</text>`,
+  `<text x="1024" y="64" font-size="58" fill="#2a1d12" stroke="#efe4c6" stroke-width="11.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" letter-spacing="6">Нарни</text>`,
+  `<text x="0" y="-50" font-size="22" fill="#2a1d12" stroke="#efe4c6" stroke-width="4.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold">С</text>`
+]
+nim
+[
+  {
+    id: 'map-city-nim',
+    name: 'Ним — план города',
+    kind: 'city',
+    image: 'maps/cities/nim.webp',
+    width: 2048,
+    height: 1082,
+    plan: 'maps/cities/nim.plan.json'
+  }
+]
+city-nim-0 Дом принятых 1034.9 716.4 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-nim
+city-nim-1 Ратуша Ним 849.8 532.6 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-nim
+city-nim-2 Храм Ним 1144 486.3 [
+  'id',       'mapId',
+  'x',        'y',
+  'building', 'base',
+  'history',  'from',
+  'to'
+] map-city-nim
+source features [{"type":"GeometryCollection","id":"rivers","geometries":[]},{"type":"GeometryCollection","id":"bridges","geometries":[]},{"type":"MultiPolygon","id":"water","coordinates":[]},{"type":"Feature","id":"landmarks","items":[{"name":"Ратуша Ним","b":353},{"name":"Дом принятых","b":354},{"name":"Храм Ним","b":355}]}]
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="2156" viewBox="0 0 2048 1078">
+<defs>
+  <pattern id="furrow0" width="7" height="7" patternUnits="userSpaceOnU [
+  `<text x="1139.0" y="698.7" font-size="13.0" fill="#3a2a1c" stroke="#efe4c6" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" letter-spacing="2.2" font-weight="bold" opacity="0.85">ЗАМОК КАСТЕЛЯНА</text>`,
+  `<text x="1024" y="64" font-size="58" fill="#2a1d12" stroke="#efe4c6" stroke-width="11.6" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" letter-spacing="6">Ним</text>`,
+  `<text x="0" y="-50" font-size="22" fill="#2a1d12" stroke="#efe4c6" stroke-width="4.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold">С</text>`
+]
+Норера {"places":[],"entries":[],"mapLabels":[],"provinces":[]}
+Нореры {"places":[],"entries":[],"mapLabels":[],"provinces":[]}
+Зильбах {"places":[],"entries":[],"mapLabels":[],"provinces":[]}
+Замок кастеляна {"places":[],"entries":[],"mapLabels":[],"provinces":[[944,"Штайнталь"],[960,"Грюнинбах"],[1098,"Моринхаузен"],[1141,"Нейельдорф"],[1179,"Ройенлаге"],[1195,"Эльминлаге"],[1247,"Орлаге"],[1252,"Марельау"],[1265,"Морервальд"],[1308,"Аменау"]]}
+Сенатская площадь {"places":[],"entries":[],"mapLabels":[],"provinces":[]}
+Тирритский мост {"places":[],"entries":[],"mapLabels":[],"provinces":[]}
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'scripts/city-maps.mjs' | Select-Object -Skip 414 -First 61; Get-Content -Encoding utf8 -LiteralPath 'scripts/city-organic.mjs' | Select-Object -Skip 149 -First 32; Get-Content -Encoding utf8 -LiteralPath 'docs/лор/хроники/Корона Аргус.md' | Select-Object -Skip 3735 -First 18" in E:\Gleuderoff-codex
+ succeeded in 623ms:
+  const biggest = (list) => list.reduce((a, b) => (b.a > a.a ? b : a), list[0])
+  const minDist = (pt, rings) => Math.min(...rings.flatMap((r) => r.map((q) => dist(q, pt))))
+  const pick = (rule) => {
+    // in:Квартал — самое большое обычное здание квартала; castle:Квартал — самое большое особое
+    const [kind, dn] = rule.split(':')
+    if (dn) return biggest(info.filter((b) => !used.has(b.i) && b.d === dn && b.special === (kind === 'castle')))
+    const pool = info.filter((b) => !used.has(b.i) && !b.special)
+    const by = (fn, n) => [...pool].sort((a, b) => fn(a) - fn(b)).slice(0, n)
+    if (rule === 'temple') return info.find((b) => b.special && !used.has(b.i)) ?? biggest(by((b) => dist(b.c, ce), 10))
+    if (rule === 'plaza' && squares.length) return biggest(by((b) => dist(b.c, centroid(squares[0])), 12))
+    if (rule === 'citadel' && citadel) { const inC = pool.filter((b) => inside(b.c, citadel.r)); if (inC.length) return biggest(inC) }
+    if (rule === 'water' && water.length) return biggest(by((b) => minDist(b.c, water), 25))
+    if (rule === 'river' && rivers.length) return biggest(by((b) => minDist(b.c, rivers.map((q) => q.r)), 15))
+    if (rule === 'gate' && roads.length) return biggest(by((b) => dist(b.c, roads[0].r[0]), 10))
+    if (rule === 'edge') return biggest(by((b) => -dist(b.c, ce), Math.max(10, pool.length >> 3)))
+    if (rule === 'center') return biggest(by((b) => dist(b.c, ce), 20))
+    // ring — на кольце вокруг середины (города на вершинах: середину занимает скала с дворцом)
+    if (rule === 'ring') { const far = Math.max(...pool.map((b) => dist(b.c, ce))); const r = pool.filter((b) => dist(b.c, ce) > far * 0.32 && dist(b.c, ce) < far * 0.6); if (r.length) return biggest(r) }
+    return biggest(pool)
+  }
+  const marks = []
+  for (const [name, type, rule, txt] of c.landmarks) {
+    if (rule === 'plaza2') {
+      if (!squares.length) continue
+      const [x, y] = centroid(squares[0])
+      marks.push({ name, type, x: +(x + 12).toFixed(1), y: +(y + 12).toFixed(1), b: -1, text: txt })
+      continue
+    }
+    // свой генератор (city-organic) сам говорит, какое здание под это место
+    const fx = f('landmarks')?.items?.find((x) => x.name === name)
+    const b = fx && info[fx.b] && !used.has(fx.b) ? info[fx.b] : pick(rule)
+    if (!b) continue
+    used.add(b.i)
+    marks.push({ name, type, x: +b.c[0].toFixed(1), y: +b.c[1].toFixed(1), b: b.i, text: txt })
+  }
+
+  const px = c.px ?? PX
+  const ruinsMarksSvg = c.ruins && !districts.length
+    ? marks.map((m) => {
+        const b = B[m.b]
+        const minY = b ? Math.min(...b.r.map(([, y]) => y)) : m.y - 20
+        const tx = Math.max(280, Math.min(W - 280, m.x))
+        const ty = Math.max(145, Math.min(H - 50, minY - 26))
+        return text(tx.toFixed(1), ty.toFixed(1), m.name.toUpperCase(), '34', '#2a1d12', 'letter-spacing="3" font-weight="bold" opacity="0.92"')
+      }).join('')
+    : ''
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * px}" height="${H * px}" viewBox="0 0 ${W} ${H}">
+<defs>
+  ${ang.map((a) => `<pattern id="furrow${a}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="7" height="7" fill="#b9b06e"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9e9558" stroke-width="2.2"/></pattern>`).join('')}
+  <pattern id="vines" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="9" height="9" fill="#8f9a5a"/><circle cx="4.5" cy="4.5" r="2" fill="#5f6e3a"/></pattern>
+</defs>
+<rect width="${W}" height="${H}" fill="#3f6f86"/>
+<path d="${d(earth)}" fill="${land}"/>
+${reliefSvg}
+${kranzBgSvg}
+${water.map((r) => `<path d="${d(r)}" fill="#3f6f86" stroke="#9fc2cc" stroke-width="5" stroke-opacity="0.6"/><path d="${d(r)}" fill="none" stroke="#2c5367" stroke-width="16" stroke-opacity="0.25" stroke-dasharray="2 14"/>`).join('')}
+${fields.map((r, i) => `<path d="${d(r)}" fill="url(#furrow${ang[i % 4]})" stroke="#8a8150" stroke-width="1.2"/>`).join('')}
+${greens.map((r) => `<path d="${d(r)}" fill="${c.slug === 'erin' ? 'url(#vines)' : '#7f9156'}" stroke="#5c6b3c" stroke-width="1"/>`).join('')}
+${rocks.map(([x, y, r]) => `<path d="M${(x - r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}L${x.toFixed(1)} ${(y - r * 0.7).toFixed(1)}L${(x + r).toFixed(1)} ${(y + r * 0.5).toFixed(1)}Z" fill="#8f877a" stroke="#5a544c" stroke-width="1"/>`).join('')}
+${rivers.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#9fc2cc" stroke-width="${(q.w + 6).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/><path d="${d(q.r, false)}" fill="none" stroke="#3f6f86" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+${roads.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#8a7a58" stroke-width="${(q.w + 3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d(q.r, false)}" fill="none" stroke="#ddd2b0" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+  } else gates = oneGate ? [{ a: 0, main: true }] : [{ a: 0, main: true }, { a: Math.PI + between(-0.12, 0.12) }]
+  const angs = [] // [угол, множитель радиуса]
+  for (const g of gates) { g.d = 15 / rWall(g.a); angs.push([norm(g.a - g.d), 1], [norm(g.a + g.d), 1]) }
+  const nearGate = (a) => gates.some((g) => adiff(a, g.a) < g.d + 0.09)
+  // у перекрёстка стена — неправильный многоугольник: реже углы и неровный радиус
+  for (let a = between(0, 0.2); a < 2 * Math.PI; a += type === 'castle' ? between(0.26, 0.4) : between(0.45, 0.75)) if (!nearGate(a)) angs.push([a, type === 'castle' ? 1 : between(0.92, 1.05)])
+  angs.sort((a, b) => a[0] - b[0])
+  const wall = angs.map(([t, k]) => polar(rWall(t) * k, t))
+  for (const g of gates) { g.p = lerp(polar(rWall(g.a - g.d), g.a - g.d), polar(rWall(g.a + g.d), g.a + g.d), 0.5); g.dir = polar(1, g.a) }
+
+  // ---- особые места: размеры по 3D-памятникам ----
+  const ts = townScale(N + 4)
+  const lms = (c.landmarks || []).filter(([, , rule]) => rule !== 'plaza2').map(([name, , rule]) => {
+    const kind = monumentKind(name, N)
+    const [L, W] = kind ? MON_SIZE[kind].map((x) => x * ts) : rule === 'temple' ? [28 * ts + 6, 15 * ts + 3] : [17, 12]
+    return { name, rule: rule || 'center', kind, L, W }
+  })
+
+  // ---- цитадель: своё кольцо у края, ворота смотрят в центр ----
+  let cit = null, citGate = null, cc = null, ga = 0
+  // святыня: монастырь со своей стеной в стороне от села, храм — внутри
+  // замок: кастра или замок из лора и есть цитадель (а не второй форт где-то в городе)
+  const keepRe = /кастра|замок|цитадел|крепост|кастелян/i
+  const citLm = c.gen?.citadel ? lms.find((l) => l.rule === 'citadel') || (type === 'shrine' ? lms.find((l) => l.rule === 'temple') : type === 'castle' ? lms.find((l) => keepRe.test(l.name) || l.kind === 'fort' || l.kind === 'castle') : null) : null
+  if (c.gen?.citadel) {
+    const lm = citLm || { L: 30, W: 22 }
+    const rc = Math.hypot(lm.L / 2 + 4, lm.W / 2 + 4) + 9
+    const tc = type === 'shrine' ? G.shrineAngle ?? -Math.PI / 2 : tc0
+    // у замка между цитаделью и внешней стеной — проход ~22 м, чтобы кольца не сливались в двойную линию
+    let rC = type === 'shrine' ? rWall(tc) + rc + (G.shrineGap ?? 45) : Math.max(rWall(tc) - rc - (type === 'castle' ? 22 : 14), rc * 0.3)
+    const buildCit = (rad) => {
+      const c0 = polar(rad, tc), g0 = Math.atan2(-c0[1], -c0[0])
+## 7. Вопросы и правки для мира
+
+### Противоречия мира
+- Фросланд и дом Штайнмарк названы «рубежом со Штирией», но на карте округ Норфельд граничит только с Креитом (херады
+  Хальваторп, Улавик); Штирия касается лишь округа Кирхвейлер в Зонгау. У Креита есть свой Фросланд.
+- Кастеляны и число копий в описании провинции и в «Доме кастеляна» на плане расходятся почти во всех замках
+  (Штайнталь: Кальтман 49 / Танер 196; Тирбрук: Танер 74 / Штильдорф 116 и т. д.). Ортвин Танер стоит в двух замках.
+  В хронике основным взят кастелян из описания провинции.
+- «Деревня в 27 дворов» с населением 9–16 тысяч; «городок» Геринведель 63 тысячи, больше столицы (около 60 тысяч).
+  В хронике это приходы с хуторами и бараками.
+- Столица «над слиянием двух рек», но на плане map-city-norershtadt рек нет; реки в мире не названы. Подписи кварталов
+  плана (Сенатская площадь на востоке, Монетный двор на востоке) не совпадают с местами (Палата на западе, двор на юге).
+- Эшхольм: ресурс провинции «меха», по описанию железо и медь; у многих горных селений то же расхождение с описанием.
+- Испытание Горы: склеп Альтхольма или зимовка на Эринтале (согласовано с вопросами части 2: две части).
+- «Здесь каменная мельница Тибальта», работанки, виселицы и часовни повторяются в десятках селений; на планах
+  некоторые «Мельницы» и «Виселицы» несут чужой текст (Моргард, Эльмбрук, Кирхинведель, Герерфельд).
+
+### Придумано для переноса
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+const fs=require('fs');const main=fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));
+const w=JSON.parse(fs.readFileSync("'`E:/${main}/resources/default-world/world.json`));for(const slug of ['"'norershtadt','tirrit','narni','nim']){const p=JSON.parse(fs.readFileSync("'`resources/default-world/maps/cities/${slug}.plan.json`));const s=JSON.parse(fs.readFileSync(`source-maps/cities/${slug}.json`));console.log(slug,'"'world',w.places.filter(p=>p.mapId==="'`map-city-${slug}`).map(q=>[q.id,q.base.name,q.building??null]));const v=s.features.find(f=>f.id==='"'values');console.log('values',JSON.stringify(v).slice(0,2000)); console.log('source special districts',JSON.stringify(s.features.find(f=>f.id==='districts')?.geometries?.filter(g=>/замок|сенат|монет/i.test(JSON.stringify(g))).map(g=>[g.name,g.type])).slice(0,500));console.log('scene dist',p.scene.dist?.slice?.(0,1));}
+for(const q of w.places.filter(p=>['lore-rp-justice-square','lore-rp-grey-house'].includes(p.id)))console.log(q.id,q.mapId);
+for(const q of w.provinces.filter(p=>[1035,1638,1951,2265].includes(p.id)))console.log(q.id,q.name,Object.fromEntries(Object.entries(q).filter(([k])=>/map|settlement/i.test(k))));
+'@ | node -" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+norershtadt world [
+  [ 'city-norershtadt-0', 'Аргенфельс', 954 ],
+  [ 'city-norershtadt-1', 'Палата Короны', 953 ],
+  [ 'city-norershtadt-2', 'Собор Святого Ирмфрида', 958 ],
+  [ 'city-norershtadt-3', 'Монетный двор', 955 ],
+  [ 'city-norershtadt-4', 'Литейные', 956 ],
+  [ 'city-norershtadt-5', 'Меняльные лавки', 957 ]
+]
+values {"type":"Feature","id":"values","roadWidth":5,"towerRadius":7,"wallThickness":8,"riverWidth":18,"generator":"gleuderoff-organic"}
+source special districts [["Монетный двор","Polygon"],["Сенатская площадь","Polygon"]]
+scene dist [
+  [
+    1008.9,  902.6, 2886.7, 2331.6,
+    2789.2, 2451.3, 2684.1, 2564.4,
+    2571.8, 2670.4, 2452.9, 2768.9,
+    2327.7, 2859.3, 2196.9, 2941.4,
+      2061, 3014.7, 1920.6,   3079,
+    1008.9,  902.6
+  ]
+]
+tirrit world [
+  [ 'city-tirrit-0', 'Ратуша Тиррита', 671 ],
+  [ 'city-tirrit-1', 'Бывший дом губернатора (министерства)', 672 ],
+  [ 'city-tirrit-2', 'Собор Тиррита', 677 ],
+  [ 'city-tirrit-3', 'Серый дом', 674 ],
+  [ 'city-tirrit-4', 'Банк Гольдах', 673 ],
+  [ 'city-tirrit-5', 'Площадь Правосудия', null ],
+  [ 'city-tirrit-6', 'Мануфактура Гольдахов', 675 ],
+  [ 'city-tirrit-7', 'Типография «Тирритской правды»', 676 ]
+]
+values {"type":"Feature","id":"values","roadWidth":5,"towerRadius":7,"wallThickness":8,"riverWidth":18,"generator":"gleuderoff-organic"}
+source special districts []
+scene dist [
+  [
+    1067.4, 1024.8, 1464.5, 3549.4,
+    1311.3, 3568.8, 1157.3, 3578.9,
+    1002.9, 3579.7,  848.8, 3571.1,
+     695.4, 3553.3,  543.4, 3526.2,
+     393.4,   3490,  245.7, 3444.8,
+    1067.4, 1024.8
+  ]
+]
+narni world [
+  [ 'city-narni-0', 'Амбары Нарни', 156 ],
+  [ 'city-narni-1', 'Храм Нарни', 157 ]
+]
+values {"type":"Feature","id":"values","roadWidth":5,"towerRadius":7,"wallThickness":8,"riverWidth":18,"generator":"gleuderoff-organic"}
+source special districts []
+scene dist [
+  [
+     975,  655, 2210, 1549, 2149,
+    1628, 2083, 1702, 2012, 1772,
+    1937, 1838, 1858, 1898, 1774,
+    1953, 1688, 2003, 1598, 2046,
+     975,  655
+  ]
+]
+nim world [
+  [ 'city-nim-0', 'Дом принятых', 354 ],
+  [ 'city-nim-1', 'Ратуша Ним', 353 ],
+  [ 'city-nim-2', 'Храм Ним', 355 ]
+]
+values {"type":"Feature","id":"values","roadWidth":5,"towerRadius":7,"wallThickness":8,"riverWidth":18,"generator":"gleuderoff-organic"}
+source special districts [["Монетный двор","Polygon"]]
+scene dist [
+  [
+    1014.2, 553.3, 2546.8, 129.7,
+    2571.2, 230.9,   2589, 333.4,
+      2600, 436.9, 2604.2, 540.8,
+    2601.6, 644.8, 2592.2, 748.5,
+    2576.1, 851.3, 2553.2, 952.8,
+    1014.2, 553.3
+  ]
+]
+lore-rp-justice-square world
+lore-rp-grey-house world
+1035 Норерштадт { settlement: null }
+1638 Нарни {
+  settlement: { type: 'city', x: 3015, y: 1729 },
+  cityMapId: 'map-city-narni'
+}
+1951 Ним {
+  settlement: { type: 'city', x: 2837, y: 2007 },
+  cityMapId: 'map-city-nim'
+}
+2265 Тиррит { settlement: null, cityMapId: 'map-city-tirrit' }
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 -LiteralPath 'scripts/city-check.mjs' -TotalCount 65; git grep -n -E 'mapId ===|\\.building|landmarks' -- src/renderer/src/components/City3D.tsx src/renderer/src/settlementPlans.ts | Select-Object -First 55; git grep -n -E 'slug: .(narni|nim|norershtadt|tirrit).|norershtadt:|tirrit:' -- scripts/lore/cities.mjs scripts/lore/cities-auto.mjs scripts/city-maps.mjs" in E:\Gleuderoff-codex
+ succeeded in 1214ms:
+// Проверка плана города по правилам П1–П11 (docs/мастерская/8-как-строить-города.md).
+// Читает resources/default-world/maps/cities/<slug>.plan.json, переводит в метры так же, как city3d.ts,
+// и печатает ОДНУ строку на город: «slug ок» или «slug П1(Б2)×14 П4(Б1)×2».
+//   node scripts/city-check.mjs erin hausser      — эти города
+//   node scripts/city-check.mjs all                — все планы (в конце итог)
+//   node scripts/city-check.mjs -v erin            — плюс до 3 примеров на правило (координаты в метрах)
+import { readFileSync, readdirSync, existsSync } from 'fs'
+
+process.removeAllListeners('warning')
+const { monumentKind, MON_SIZE } = await import('../src/renderer/src/city3dMonuments.ts')
+
+const DIR = 'resources/default-world/maps/cities'
+const args = process.argv.slice(2)
+const verbose = args.includes('-v')
+let slugs = args.filter((a) => !a.startsWith('-'))
+if (slugs.includes('all')) slugs = readdirSync(DIR).filter((f) => f.endsWith('.plan.json')).map((f) => f.slice(0, -10)).sort()
+if (!slugs.length) { console.log('нужны slug’и городов или all'); process.exit(1) }
+
+// ---------- геометрия (как в city3d.ts) ----------
+const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
+const areaOf = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1] } return s / 2 }
+const centerOf = (r) => { let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1] } return [x / r.length, y / r.length] }
+const segCross = (a, b, c, d) => {
+  const r = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+  if (Math.abs(r) < 1e-6) return null
+  const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / r
+  const u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / r
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null
+}
+const pointIn = (p, r) => {
+  let inside = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const a = r[i], b = r[j]
+    if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside
+  }
+  return inside
+}
+const segDist = (p, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+}
+const obbOf = (r) => {
+  let best = null
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (len < 0.01) continue
+    const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len
+    let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9
+    for (const p of r) { const s = p[0] * ux + p[1] * uz, t = -p[0] * uz + p[1] * ux; a0 = Math.min(a0, s); a1 = Math.max(a1, s); c0 = Math.min(c0, t); c1 = Math.max(c1, t) }
+    const area = (a1 - a0) * (c1 - c0)
+    if (!best || area < best.area) {
+      const ms = (a0 + a1) / 2, mt = (c0 + c1) / 2, cx = ms * ux - mt * uz, cz = ms * uz + mt * ux
+      best = a1 - a0 >= c1 - c0 ? { area, ux, uz, cx, cz, L: a1 - a0, W: c1 - c0 } : { area, ux: -uz, uz: ux, cx, cz, L: c1 - c0, W: a1 - a0 }
+    }
+  }
+  return best
+}
+const townScale = (n) => (n < 60 ? 0.42 : n < 150 ? 0.62 : n < 500 ? 0.84 : 1)
+const inRect = (m, x, z, pad) => { const dx = x - m.cx, dz = z - m.cz; return Math.abs(dx * m.ux + dz * m.uz) <= m.L / 2 + pad && Math.abs(-dx * m.uz + dz * m.ux) <= m.W / 2 + pad }
+const rectCorners = (m) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m.cx + (a * m.L) / 2 * m.ux - (b * m.W) / 2 * m.uz, m.cz + (a * m.L) / 2 * m.uz + (b * m.W) / 2 * m.ux])
+
+// метки нарушений; Б — номер беды из руководства
+const TAG = { П1: 'П1(Б2)', П2: 'П2', П3: 'П3(Б3)', П4: 'П4(Б1)', П5: 'П5', П6: 'П6', П7: 'П7(Б5)', П8: 'П8(Б6)', П9: 'П9', П10: 'П10', П11: 'П11' }
+
+src/renderer/src/components/City3D.tsx:38:  const placesOf = (): CityPlace[] => useStore.getState().world!.places.filter((p) => p.mapId === mapDef.id).map((p) => ({ id: p.id, name: p.base.name, x: p.x, y: p.y, building: p.building ?? null }))
+src/renderer/src/components/City3D.tsx:40:  const placeKey = world.places.filter((p) => p.mapId === mapDef.id).map((p) => `${p.id}:${p.base.name}:${p.building ?? ''}`).join('|')
+src/renderer/src/components/City3D.tsx:233:          const place = s.world!.places.find((p) => p.mapId === mapDef.id && p.building === i)
+src/renderer/src/components/City3D.tsx:373:          if (sel?.type === 'place') { const p = useStore.getState().world!.places.find((q) => q.id === sel.id); if (p?.mapId === mapDef.id && p.building != null) bi = p.building }
+src/renderer/src/components/City3D.tsx:374:          const top = bi === null ? null : city.buildingTop(bi)
+src/renderer/src/components/City3D.tsx:467:          <div><span>Зданий:</span><em>{diag.buildings}</em></div>
+src/renderer/src/settlementPlans.ts:142:  const rings = plan.buildings.map((b) => ({ r: ringOf(b, 1, 2), special: b[1] === 1, d: b[0] }))
+src/renderer/src/settlementPlans.ts:407:        if (plan?.buildings?.length) enqueue({ key, plan, seed: o.variant, fill, ground, ruins: false }, big)
+scripts/lore/cities.mjs:23:  norershtadt: { type: 'road', houses: 1200, outside: 0.3, axis: 135, roads: 3, seed: 5 }, // реки на карте рядом нет (22.11.2026)
+scripts/lore/cities.mjs:34:  tirrit: { type: 'road', houses: 1250, outside: 0.35, axis: 135, roads: 2, stretch: 1.6 },
+scripts/lore/cities.mjs:40:    slug: 'tirrit', name: 'Тиррит', province: 'Тиррит', place: 'lore-rp-capital', forest: 0.15, citadelName: 'Губернаторский холм',
+scripts/lore/cities.mjs:162:    slug: 'norershtadt', name: 'Норерштадт', place: 'lore-argus-capital', state: 'Корона Аргус', rocky: true, forest: 0.12, seed: 160,
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node scripts/city-check.mjs norershtadt tirrit narni nim' in E:\Gleuderoff-codex
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git grep -n -E 'citadelName|cityMapId|mapDef.id|placeMarkers' -- src/renderer/src/components/City3D.tsx src/renderer/src/components/WorldMap.tsx scripts/lore/cities-auto.mjs | Select-Object -First 18; Select-String -Encoding utf8 -LiteralPath 'docs/лор/хроники/Корона Аргус.md' -Pattern 'Назван|Норера|Зильбах' | Select-Object -Last 8 | ForEach-Object {"'$_.Line}' in E:\Gleuderoff-codex
+ succeeded in 1378ms:
+scripts/lore/cities-auto.mjs:331:        citadelName: bz ? (capital ? 'Чёрные ворота Колодца' : 'Дом старосты') : nt ? (capital ? 'Башня Магистра' : 'Казарма серых плащей') : gs ? (capital ? 'Дом союза' : type === 'castle' ? 'Береговая крепость' : ['city', 'port', 'town'].includes(type) ? 'Дом консула' : 'Дом старосты') : uu ? (capital ? 'Палата Ворот' : type === 'castle' ? 'Замок Ливен' : type === 'temple' ? 'Храм Дома Света' : type === 'tower' ? 'Дымовая башня' : ['city', 'port', 'town'].includes(type) ? 'Дом владетеля' : 'Дом старосты') : ol ? (capital ? 'Дом Эрэдама' : type === 'temple' ? 'Храм Элу' : ['city', 'town'].includes(type) ? 'Дом держателя сферы' : 'Дом старосты') : sv ? (capital ? 'Чертог Урожаев' : ['castle', 'tower'].includes(type) ? 'Застава Круга' : type === 'temple' ? 'Дом Матери' : 'Дом Опекуна') : el ? (capital ? 'Чертог Стража Корня' : ['castle', 'tower'].includes(type) ? 'Замок Каранора' : type === 'temple' ? 'Дом Света' : 'Дом старейшины') : cr ?(capital ? 'Адмиралтейство' : type === 'castle' ? 'Береговая цитадель' : ['city', 'port'].includes(type) ? 'Дом капитана порта' : 'Дом старшины') : kg ? (capital ? 'Сходная изба' : ['city', 'town'].includes(type) ? 'Дом десятского' : 'Дом старосты') : rd ? (capital ? 'Замок Реденов' : p.name === 'Грюнингард' ? 'Замок Мостовой стражи' : type === 'castle' ? 'Замок речной стражи' : ['city', 'town'].includes(type) ? 'Мытный дом' : 'Дом старосты') : pv ? (capital ? 'Дом Хранителя' : ['city', 'town'].includes(type) ? 'Консульский двор' : 'Дом старосты') : tw ? (capital ? 'Дворец из шестисот стволов' : type === 'port' ? 'Дом портового клейма' : ['city', 'town'].includes(type) ? 'Дом старейшин' : 'Дом старосты') : fn ? (capital ? 'Дом государя' : ['city', 'town'].includes(type) ? 'Дом вождя' : 'Дом старосты') : kj ? (capital ? 'Дом префекта у Семи ворот' : p.name === 'Верельвейлер' ? 'Замок Кагиев' : type === 'castle' ? 'Замок фогта' : ['city', 'town'].includes(type) ? 'Дом фогта' : 'Дом старосты') : ly ? (capital ? 'Дворец Герцога-Протектора' : ['castle', 'tower'].includes(type) ? 'Горная застава' : ['city', 'town'].includes(type) ? 'Дом Имён' : 'Дом старосты') : tm ? (capital ? 'Дом Порога' : p.name === 'Висинау' ? 'Дом Порога Ордена' : ['castle', 'tower'].includes(type) ? 'Застава Дружины Порога' : ['city', 'town'].includes(type) ? 'Дом хозяина' : 'Дом старосты') : obl ? (capital ? 'Аббатство Пиеция' : 'Приорат') : ky ? (capital ? 'Палаццо Каяя' : 'Вилла') : lrs ? (capital ? 'Дом Лозы' : 'Дом старшей сестры') : rh ? (capital ? 'Сожжённая комендатура' : p.name === 'Вальталь' ? 'Тюрьма Вальталь' : 'Вышка надзирателей') : kc ? (capital ? 'Княжий двор' : 'Изба старшей Матери') : mn ? (capital ? 'Дворец Двух Берегов' : p.name === 'Гливин' ? 'Двор Тихих клинков' : p.name === 'Фастинат' ? 'Великий Шпиль Наллы' : ['city', 'port', 'town'].includes(type) ? 'Дом господина' : 'Дом старосты') : bt ? (capital ? 'Королевский замок Бельфор' : p.name === 'Бал-Фойен' ? 'Замок Ордена Грифона' : p.name === 'Балфиера' ? 'Угольная палата Хальвейнов' : ['castle', 'tower'].includes(type) ? 'Башня Ордена Грифона' : ['city', 'town'].includes(type) ? 'Бургомистрат' : 'Дом старосты') : hm ? (capital ? 'Княжеский дворец' : p.name === 'Эшенхольм' ? 'Замок Эшенхольм' : type === 'castle' ? 'Замок' : ['city', 'port', 'town'].includes(type) ? 'Ратуша' : 'Дом старосты') : gf ? (capital ? 'Дворец Светоча' : p.name === 'Кирхберг' ? 'Собор Пламени' : type === 'castle' ? 'Замок Кольцевого войска' : ['city', 'port', 'town'].includes(type) ? 'Дворец князя' : 'Дом старосты') : ch ? (capital ? 'Соляная палата' : p.name === 'Гримбю' ? 'Дом Ротенфальк' : type === 'castle' ? 'Замок хоругви' : 'Дом старосты') : hl ? (capital ? 'Дворец Адлерхорнов' : p.name === 'Шнеевахт' ? 'Замок Шнееберг' : hr === 'kranz' ? 'Замок на вершине' : hr === 'alpine' ? 'Замок Горной стражи' : 'Дом бургграфа') : fv ? (capital ? 'Железный чертог' : fvClan ? `Чертог ${fvClan[1].replace('Клан ', 'клана ')}` : fvHouse ? fvHouse[1] : fvNoble ? `Замок ${fvNoble[1].replace('Дом ', 'Дома ')}` : fr === 'deep' ? 'Чертог старейшины' : fr === 'dwarf' ? 'Каменная твердыня' : fr === 'human' ? 'Баронский замок' : 'Дом старосты') : kr ? (capital ? 'Длинный дом Мальмгримов' : seatOf ? `Длинный дом ${seatOf}` : mine ? 'Рудничный борг' : type === 'castle' ? 'Борг' : 'Длинный дом хёвдинга') : no ? (capital ? 'Каменный круг' : seatOf ? `Длинный дом ${seatOf}` : type === 'castle' ? 'Борг' : 'Дом хёвдинга') : ex ? (capital ? 'Цитадель Ставки' : castra ? 'Кастра Последней клятвы' : type === 'castle' ? 'Имперская твердыня' : 'Комендатура') : man ? (capital ? 'Графский дворец' : p.name === 'Граднец' ? 'Цитадель Граднеца' : 'Замок кастеляна') : sty ? (capital ? 'Чёрный замок' : 'Замок кастеляна') : holy ? 'Соборный двор' : castra ? 'Кастра' : nest ? 'Замковая гора' : south ? (kalt ? 'Дом капитанов' : capital ? 'Палаццо' : 'Кастелло') : 'Замок',
+src/renderer/src/components/City3D.tsx:38:  const placesOf = (): CityPlace[] => useStore.getState().world!.places.filter((p) => p.mapId === mapDef.id).map((p) => ({ id: p.id, name: p.base.name, x: p.x, y: p.y, building: p.building ?? null }))
+src/renderer/src/components/City3D.tsx:40:  const placeKey = world.places.filter((p) => p.mapId === mapDef.id).map((p) => `${p.id}:${p.base.name}:${p.building ?? ''}`).join('|')
+src/renderer/src/components/City3D.tsx:100:        const prov = w.provinces?.find((p) => p.cityMapId === mapDef.id)
+src/renderer/src/components/City3D.tsx:101:        const stateId = prov?.owners?.at(-1)?.[1] ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
+src/renderer/src/components/City3D.tsx:105:          city = buildProceduralCity(plan, mapDef.id, buildOpts)
+src/renderer/src/components/City3D.tsx:107:          city = buildCity(plan, mapDef.id, buildOpts)
+src/renderer/src/components/City3D.tsx:233:          const place = s.world!.places.find((p) => p.mapId === mapDef.id && p.building === i)
+src/renderer/src/components/City3D.tsx:234:          s.select(place ? { type: 'place', id: place.id } : { type: 'building', id: `${mapDef.id}#${i}` })
+src/renderer/src/components/City3D.tsx:372:          if (sel?.type === 'building' && sel.id.startsWith(`${mapDef.id}#`)) bi = Number(sel.id.split('#')[1])
+src/renderer/src/components/City3D.tsx:373:          if (sel?.type === 'place') { const p = useStore.getState().world!.places.find((q) => q.id === sel.id); if (p?.mapId === mapDef.id && p.building != null) bi = p.building }
+src/renderer/src/components/City3D.tsx:418:  }, [mapDef.id, mapDef.plan])
+- Фросланд и дом Штайнмарк названы «рубежом со Штирией», но на карте округ Норфельд граничит только с Креитом (херады
+- Столица «над слиянием двух рек», но на плане map-city-norershtadt рек нет; реки в мире не названы. Подписи кварталов
+- Реки: Норера (с ледников Эринталя), Зильбах (с востока), Эшбах, Марельская вода, Эльмбах.
+- Ландвейлер (81 690) назван вторым городом, но крупнее столицы (≈60 тыс.). В хронике число — с приходом и бараками.
+- Леопольд Хагер (род. 942) назван «стариком-идеалистом», в 977 г. ему 35.
+- Леонора названа наследницей (1006) раньше, чем пройдены Три испытания (1007, 1009).
+- Корвин I Тихий (император 394–436) — сын Корвина Аргуса и Сандры II; в части 2 (394 г.) назван «правнуком Ортрун по
+- Леопольд Хагер (942–977) назван «стариком», ему 35.
+
+ succeeded in 4531ms:
+norershtadt ок
+tirrit ок
+narni ок
+nim ок
+итого: ок 4 из 4
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+const fs = require('node:fs');
+const handoffPath = 'docs/handoff.md';
+const boardPath = 'docs/офис/доска.md';
+const statusPath = 'docs/офис/статус.json';
+const handoff = fs.readFileSync(handoffPath, 'utf8');
+const board = fs.readFileSync(boardPath, 'utf8');
+const status = fs.readFileSync(statusPath, 'utf8');
+const boardRow = /"'^'"\\| 41 \\|["'^'"\\r\\n]*\\|"'$/m;
+if (!boardRow.test(board)) throw new Error('"'Task 41 row is missing');
+if (JSON.parse(status).Codex.задача "'!== '"'41') throw new Error('Unexpected Codex status');
+const handoffEntry = "'`## (08.12.2026, Codex) Сверка городских планов — задача 41
+
+- Сверены четыре комплекта '"\\"'`source-maps/cities/<слаг>.json'"\\"'` и '"\\"'`resources/default-world/maps/cities/<слаг>.{plan.json,webp}'"\\"'` для '"\\"'`norershtadt'"\\"'`, '"\\"'`tirrit'"\\"'`, '"\\"'`narni'"\\"'` и '"\\"'`nim'"\\"'`. Копии этих файлов совпадают с главной папкой. Просмотрены WebP и рабочие SVG из главной папки, места проверены по '"\\"'`resources/default-world/world.json'"\\"'` v94.
+- **Норерштадт.** В плане нет рек, хотя описание столицы подтверждает слияние двух рек. Названия Норера и Зильбах предложены в § 7 хроники «Корона Аргус». Центры подписей «Сенатская площадь» (2770,1; 1623,9) и «Монетный двор» (2894,8; 646,7) за правым краем плана шириной 2048 px. На WebP этих подписей нет. Палата Короны (769,3; 1062) и Монетный двор (1060,1; 1264,7) — отдельные места с привязкой к зданиям 953 и 955. Автору нужно утвердить географию и названия рек, а также положение подписей относительно этих мест.
+- **Тиррит.** В русле и мостах нет геометрии. Серый дом привязан к зданию 674, его описание ставит дом напротив Тирритского моста. Площадь Правосудия есть в мире как городская точка '"\\"'`city-tirrit-5'"\\"'` (797,8; 1237,3) на первой площадке плана, без связи со зданием. Есть и отдельная точка '"\\"'`lore-rp-justice-square'"\\"'` на карте мира. Подписи площади на WebP и записи о ней в '"\\"'`plan.landmarks'"\\"'` нет. Тирра уже названа в описании столицы. Для решения автора остаются трасса реки, точка моста у Серого дома и подпись существующей площади.
+- **Нарни и Ним.** В Нарни городской план не содержит цитадели ('"\\"'`scene.citadel = -1'"\\"'`), подписи замка и записи о нём среди мест. Рабочий '"\\"'`narni.svg'"\\"'` содержит подпись «Замок кастеляна», но его высота в '"\\"'`viewBox'"\\"'` 1130 px расходится с 1231 px у текущего плана. В Ниме замок виден на WebP и указан как цитадель в плане ('"\\"'`scene.citadel = 1'"\\"'`), отдельной записи среди городских мест нет. Высота рабочего '"\\"'`nim.svg'"\\"'` тоже расходится с текущим планом (1078 и 1082 px). Автору нужно решить, какой замок показывать в Нарни и заводить ли записи мест для обоих замков.
+- '"\\"'`node scripts/city-check.mjs norershtadt tirrit narni nim'"\\"'` — 4 из 4. Интерактивную карту и 3D в приложении не запускал. Карты и данные мира не редактировались. Результат подготовлен для передачи Директору через работника.
+
+`;
+const withFileNewlines = (content, reference) => reference.includes('"'\\r\\n') ? content.replaceAll('\\n', '\\r\\n') : content;
+fs.writeFileSync(handoffPath, withFileNewlines(handoffEntry, handoff) + handoff);
+fs.writeFileSync(boardPath, board.replace(boardRow, row => row.replace(/ \\|"'$/, '"' Сверены четыре городских плана по трём замечаниям ([отчёт](../handoff.md#08122026-codex-сверка-городских-планов--задача-41)). |')));
+const stamp = new Date().toISOString();
+fs.writeFileSync(statusPath, status.replace(/  \"Codex\": \\{[\\s\\S]*?\\r?\\n  \\},/, withFileNewlines("'`  "Codex": {
+    "состояние": "отдыхает",
+    "делаю": "сверил городские планы",
+    "задача": "41",
+    "сказал": "Проверил четыре плана по трём замечаниям и подготовил результаты для Директора.",
+    "время": "${stamp}"
+  },`, status)));
+'"'@ | node -" in E:\Gleuderoff-codex
+ succeeded in 543ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+const fs = require('fs');const assert = require('node:assert/strict');const root = fs.readdirSync('E:/').find(s=>s.endsWith(' Gleuderoff'));const w=JSON.parse(fs.readFileSync("'`E:/${root}/resources/default-world/world.json`));const city=s=>JSON.parse(fs.readFileSync(`resources/default-world/maps/cities/${s}.plan.json`));const n=city('"'norershtadt');const t=city('tirrit');for(const p of [n,t])for(const key of ['water','rivers','bridges'])assert.equal(p.scene[key].length,0);for(const name of ['Сенатская площадь','Монетный двор'])assert(n.districts.find(d=>d.name===name).x>n.w);const q=w.places.find(p=>p.id==='city-tirrit-5');assert.equal(q.mapId,'map-city-tirrit');assert.equal(q.building,undefined);const ring=t.scene.squares[0];let inside=false;for(let i=0,j=ring.length-2;i<ring.length;j=i,i+=2){const [x1,y1,x2,y2]=[ring[i],ring[i+1],ring[j],ring[j+1]];if((y1>q.y)"'!==(y2>q.y)&&q.x<(x2-x1)*(q.y-y1)/(y2-y1)+x1)inside=!inside}console.log('"'Justice Square point inside first polygon:',inside);assert(inside);assert("'!t.landmarks.some(l=>l.name===q.base.name));for(const [slug,expected] of [['"'narni',-1],['nim',1]]){assert.equal(city(slug).scene.citadel,expected);assert("'!w.places.some(p=>p.mapId===`map-city-${slug}`&&/кастелян/i.test(p.base.name)))}console.log('"'Task 41 assertions passed');
+'@ | node -" in E:\Gleuderoff-codex
+ succeeded in 0ms:
+Justice Square point inside first polygon: true
+Task 41 assertions passed
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git -c core.quotepath=false diff --check; git -c core.quotepath=false diff --stat; git -c core.quotepath=false diff --name-only; node 'E:\\Проект Gleuderoff\\scripts\\office\\mail.mjs' list Codex --new; Get-Content -Encoding utf8 -LiteralPath 'docs/handoff.md' -TotalCount 9; Select-String -Encoding utf8 -LiteralPath 'docs/офис/доска.md' -Pattern '"'^'"\\| 41 \\|' | ForEach-Object {"'$_.Line}' in E:\Gleuderoff-codex
+ succeeded in 1063ms:
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+ docs/handoff.md       | 8 ++++++++
+ docs/офис/доска.md    | 2 +-
+ docs/офис/статус.json | 6 +++---
+ 3 files changed, 12 insertions(+), 4 deletions(-)
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+docs/handoff.md
+docs/офис/доска.md
+docs/офис/статус.json
+Писем нет.
+## (08.12.2026, Codex) Сверка городских планов — задача 41
+
+- Сверены четыре комплекта `source-maps/cities/<слаг>.json` и `resources/default-world/maps/cities/<слаг>.{plan.json,webp}` для `norershtadt`, `tirrit`, `narni` и `nim`. Копии этих файлов совпадают с главной папкой. Просмотрены WebP и рабочие SVG из главной папки, места проверены по `resources/default-world/world.json` v94.
+- **Норерштадт.** В плане нет рек, хотя описание столицы подтверждает слияние двух рек. Названия Норера и Зильбах предложены в § 7 хроники «Корона Аргус». Центры подписей «Сенатская площадь» (2770,1; 1623,9) и «Монетный двор» (2894,8; 646,7) за правым краем плана шириной 2048 px. На WebP этих подписей нет. Палата Короны (769,3; 1062) и Монетный двор (1060,1; 1264,7) — отдельные места с привязкой к зданиям 953 и 955. Автору нужно утвердить географию и названия рек, а также положение подписей относительно этих мест.
+- **Тиррит.** В русле и мостах нет геометрии. Серый дом привязан к зданию 674, его описание ставит дом напротив Тирритского моста. Площадь Правосудия есть в мире как городская точка `city-tirrit-5` (797,8; 1237,3) на первой площадке плана, без связи со зданием. Есть и отдельная точка `lore-rp-justice-square` на карте мира. Подписи площади на WebP и записи о ней в `plan.landmarks` нет. Тирра уже названа в описании столицы. Для решения автора остаются трасса реки, точка моста у Серого дома и подпись существующей площади.
+- **Нарни и Ним.** В Нарни городской план не содержит цитадели (`scene.citadel = -1`), подписи замка и записи о нём среди мест. Рабочий `narni.svg` содержит подпись «Замок кастеляна», но его высота в `viewBox` 1130 px расходится с 1231 px у текущего плана. В Ниме замок виден на WebP и указан как цитадель в плане (`scene.citadel = 1`), отдельной записи среди городских мест нет. Высота рабочего `nim.svg` тоже расходится с текущим планом (1078 и 1082 px). Автору нужно решить, какой замок показывать в Нарни и заводить ли записи мест для обоих замков.
+- `node scripts/city-check.mjs norershtadt tirrit narni nim` — 4 из 4. Интерактивную карту и 3D в приложении не запускал. Карты и данные мира не редактировались. Результат подготовлен для передачи Директору через работника.
+
+## (08.12.2026, Codex) Правки мира из хроник — задача 41
+| 41 | Сводка правок мира из разделов 7 всех хроник | Codex | готово | [Сводка](../правки-из-хроник.md): 56 писем, пять оборванных ответов дополнены из разделов 7, шесть расхождений вынесены для автора. Сверены четыре городских плана по трём замечаниям ([отчёт](../handoff.md#08122026-codex-сверка-городских-планов--задача-41)). |
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=(Resolve-Path -LiteralPath '"'docs/handoff.md').Path; "'$s=[IO.File]::ReadAllText($p); $s=$s.Replace('"'Просмотрены WebP и рабочие SVG из главной папки, места проверены по','Просмотрены WebP, извлечены подписи из рабочих SVG главной папки, места проверены по').Replace('В русле и мостах нет геометрии.','В плане отсутствует геометрия реки и мостов.'); [IO.File]::WriteAllText("'$p,$s,[Text.UTF8Encoding]::new($false)); git diff --check' in E:\Gleuderoff-codex
+ succeeded in 758ms:
+warning: in the working copy of 'docs/handoff.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/доска.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/офис/статус.json', LF will be replaced by CRLF the next time Git touches it
+
+codex
+Сверил три замечания по четырём городским планам.
+
+- **Норерштадт.** На плане нет рек. Подписи Сенатской площади и Монетного двора находятся за правым краем карты. Палата Короны и Монетный двор привязаны к зданиям внутри карты.
+- **Тиррит.** Тирра и Тирритский мост отсутствуют на плане. Площадь Правосудия уже привязана к городской карте, но на изображении у неё нет подписи.
+- **Нарни и Ним.** В Нарни замок подписан только в рабочем SVG, который отличается по размерам от текущего плана. В Ниме замок виден как цитадель. Отдельной записи места нет в обоих городах.
+
+Проверил исходные JSON, изображения WebP, подписи SVG и привязки в `world.json` v94. `city-check` прошёл для всех четырёх планов. Интерактивную карту и 3D в приложении не запускал. Обновил [отчёт](/E:/Gleuderoff-codex/docs/handoff.md:1), [доску](/E:/Gleuderoff-codex/docs/офис/доска.md:49) и [статус офиса](/E:/Gleuderoff-codex/docs/офис/статус.json).
+
+ПИСЬМО Директор: Задача 41 — сверка городских планов | Сверены norershtadt, tirrit, narni и nim в source-maps/cities/<слаг>.json и .svg, resources/default-world/maps/cities/<слаг>.plan.json и .webp, а также resources/default-world/world.json v94. Норерштадт — рек на плане нет, обе подписи за кадром. Автору нужно утвердить слияние Нореры и Зильбаха и положение подписей относительно Палаты Короны и Монетного двора. Тиррит — реки и моста нет, площадь уже есть как городская точка city-tirrit-5, но без подписи на карте. Нужны трасса Тирры и положение моста напротив Серого дома. Нарни — подпись замка есть только в рабочем narni.svg, на текущем плане цитадели нет. Ним — цитадель видна, записи места нет. Просьба согласовать, какой замок показывать в Нарни и заводить ли записи мест для обоих замков. Координаты и детали в docs/handoff.md.
+tokens used
+77 527
+Сверил три замечания по четырём городским планам.
+
+- **Норерштадт.** На плане нет рек. Подписи Сенатской площади и Монетного двора находятся за правым краем карты. Палата Короны и Монетный двор привязаны к зданиям внутри карты.
+- **Тиррит.** Тирра и Тирритский мост отсутствуют на плане. Площадь Правосудия уже привязана к городской карте, но на изображении у неё нет подписи.
+- **Нарни и Ним.** В Нарни замок подписан только в рабочем SVG, который отличается по размерам от текущего плана. В Ниме замок виден как цитадель. Отдельной записи места нет в обоих городах.
+
+Проверил исходные JSON, изображения WebP, подписи SVG и привязки в `world.json` v94. `city-check` прошёл для всех четырёх планов. Интерактивную карту и 3D в приложении не запускал. Обновил [отчёт](/E:/Gleuderoff-codex/docs/handoff.md:1), [доску](/E:/Gleuderoff-codex/docs/офис/доска.md:49) и [статус офиса](/E:/Gleuderoff-codex/docs/офис/статус.json).
+
+ПИСЬМО Директор: Задача 41 — сверка городских планов | Сверены norershtadt, tirrit, narni и nim в source-maps/cities/<слаг>.json и .svg, resources/default-world/maps/cities/<слаг>.plan.json и .webp, а также resources/default-world/world.json v94. Норерштадт — рек на плане нет, обе подписи за кадром. Автору нужно утвердить слияние Нореры и Зильбаха и положение подписей относительно Палаты Короны и Монетного двора. Тиррит — реки и моста нет, площадь уже есть как городская точка city-tirrit-5, но без подписи на карте. Нужны трасса Тирры и положение моста напротив Серого дома. Нарни — подпись замка есть только в рабочем narni.svg, на текущем плане цитадели нет. Ним — цитадель видна, записи места нет. Просьба согласовать, какой замок показывать в Нарни и заводить ли записи мест для обоих замков. Координаты и детали в docs/handoff.md.
