@@ -67,6 +67,7 @@ export const RACES: Race[] = [
 export const RACE_BY_ID = new Map(RACES.map((r) => [r.id, r]))
 
 export interface PopInput {
+  population?: string
   state: string
   culture: string
   style: string
@@ -179,7 +180,42 @@ const TABLES: Record<string, W> = {
   dzan: { imperials: 64, gladry: 16, yarmoly: 8, gnomes: 6, dwarves: 4, roma: 2 }
 }
 
-/** Кто живёт в этом поселении: основа по государству и культуре, колорит — от местности; чем больше город, тем пестрее */
+// Мир хранит перепись в свободном тексте. Читаем только явные доли.
+// Для общих названий и совместных долей сохраняем местное соотношение.
+const peoples: [RegExp, string[]][] = [
+  [/имперц/, ['imperials']], [/гладр/, ['gladry']], [/норд/, ['nords']],
+  [/дварф/, ['dwarves']], [/гном/, ['gnomes']], [/элеон/, ['eleons']],
+  [/рейг-зирог/, ['reig']], [/момит/, ['momits']], [/нарги/, ['nargi']],
+  [/дукулит/, ['dukulites']], [/ярмол/, ['yarmoly']], [/тифлинг/, ['tieflings']],
+  [/людоящер/, ['lizardfolk']], [/голиаф/, ['goliaths']], [/(?:^|\s)орк[ио]/, ['orcs']],
+  [/лесных эльф/, ['wood-elves']], [/тёмных эльф/, ['dark-elves']],
+  [/^эльф|островных эльф/, ['high-elves', 'wood-elves']],
+  [/людей пустыни|южан/, ['nargi', 'yarmoly', 'dukulites']],
+  [/^людей(?! пустыни)/, ['imperials', 'gladry', 'nords', 'nargi', 'dukulites', 'yarmoly']]
+]
+
+function censusWeights(text: string, local: W): W {
+  const shares: W = {}
+  let total = 0
+  for (const [, label, each, value] of text.toLowerCase().matchAll(/([^,;:%.]+?)\s*[—–-]\s*(по\s+)?(\d+(?:[.,]\d+)?)\s*%/gu)) {
+    const groups = peoples.filter(([pattern]) => pattern.test(label.trim())).map(([, ids]) => ids)
+    const amount = Number(value.replace(',', '.'))
+    if (!groups.length || amount <= 0 || amount > 100) continue
+    for (const ids of each ? groups : [groups.flat()]) {
+      const weights = ids.map(id => local[id] ?? (ids.length === 1 ? 1 : 0))
+      if (!weights.some(Boolean)) weights[0] = 1
+      const sum = weights.reduce((a, b) => a + b, 0)
+      ids.forEach((id, i) => { if (weights[i]) shares[id] = (shares[id] ?? 0) + amount * weights[i] / sum })
+      total += amount
+    }
+  }
+  if (!total || total > 101) return local
+  const rest = Object.keys(local).filter(id => !(id in shares))
+  const sum = rest.reduce((a, id) => a + local[id], 0)
+  if (sum && total < 100) for (const id of rest) shares[id] = (100 - total) * local[id] / sum
+  return shares
+}
+
 export function populationFor(i: PopInput): { race: Race; weight: number }[] {
   if (i.style.startsWith('orc-camp-')) return [{ race: RACE_BY_ID.get('orcs')!, weight: 100 }]
   const style = i.style.startsWith('ugluk-') ? 'ugluk' : i.style
@@ -190,8 +226,9 @@ export function populationFor(i: PopInput): { race: Race; weight: number }[] {
   if (i.rocky) { up('dwarves', 3, 3); up('gnomes', 2.2, 2); up('goliaths', 2, 0.4); up('orcs', 1.4) }
   if (i.water) { up('humancacer', 1, 1.2); up('nords', 1.5); up('eleons', 1.6); up('aarakocra', 1.3); up('lizardfolk', 1.2) }
   const f = Math.min(1, i.buildings / 300)
-  return Object.entries(base)
-    .map(([id, w]) => ({ race: RACE_BY_ID.get(id)!, weight: Math.pow(w, 1 + (1 - f) * 0.9) }))
+  for (const id in base) base[id] = Math.pow(base[id], 1 + (1 - f) * 0.9)
+  return Object.entries(censusWeights(i.population ?? '', base))
+    .map(([id, weight]) => ({ race: RACE_BY_ID.get(id)!, weight }))
     .filter((q) => q.race && q.weight > 0)
     .sort((a, b) => b.weight - a.weight)
 }

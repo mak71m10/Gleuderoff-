@@ -3,7 +3,7 @@ import type { Look as BaseLook } from '../city3dPeople'
 
 const palettes = new Map(Object.values(styles).map(s => [s.страна, [...s.стены.цвета, ...s.крыша.цвета].filter(c => /^#[0-9a-f]{6}$/i.test(c))]))
 type Cut = 'north' | 'coast' | 'south' | 'east' | 'clan'
-type Calling = 'крестьянин' | 'крестьянка' | 'ремесленник' | 'ремесленница' | 'моряк' | 'морячка' | 'знать' | 'стражник' | 'торговец' | 'ребёнок' | 'священник' | 'жрица'
+type Calling = 'монах' | 'фонарщик' | 'крестьянин' | 'крестьянка' | 'ремесленник' | 'ремесленница' | 'моряк' | 'морячка' | 'знать' | 'стражник' | 'торговец' | 'ребёнок' | 'священник' | 'жрица'
 export interface Look extends BaseLook {
   cut: Cut
   calling: Calling
@@ -33,7 +33,7 @@ export function wardrobe(state: string, style: string): (person: BaseLook) => Lo
     const high = adult && race.id === 'skugga' && roll < 7
     const calling: Calling = role === 'guard' ? 'стражник' : role === 'vendor' ? 'торговец' : role === 'child' ? 'ребёнок'
       : high || (roll < 7 && race.id !== 'skugga') ? 'знать'
-      : roll < 13 && state !== 'Фейноко' && state !== 'Республика Чеафарал' ? f ? 'жрица' : 'священник'
+      : roll < 13 && state !== 'Фейноко' && state !== 'Республика Чеафарал' ? f ? 'жрица' : roll < 10 ? 'монах' : 'священник'
       : cut === 'coast' && roll < 79 ? f ? 'морячка' : 'моряк'
       : roll < 43 ? f ? 'ремесленница' : 'ремесленник'
       : f ? 'крестьянка' : 'крестьянин'
@@ -41,9 +41,9 @@ export function wardrobe(state: string, style: string): (person: BaseLook) => Lo
       : cut === 'east' ? ['#304e59', '#8b3130', '#526851'] : [base.cloth]
     const colors = palette?.length ? palette : regional
     const local = colors[(seed >>> 9) % colors.length]
-    const priest = calling === 'священник' || calling === 'жрица'
+    const priest = calling === 'монах' || calling === 'священник' || calling === 'жрица'
     const rich = calling === 'знать' || role === 'vendor'
-    const cloth = priest ? vestments?.[0] ?? local
+    const cloth = calling === 'монах' ? vestments?.[0] ?? '#735038' : priest ? vestments?.[0] ?? local
       : role === 'guard' || seed % 4 === 1 ? local : regional[(seed >>> 6) % regional.length]
     const trim = priest ? vestments?.[1] ?? '#dfc595' : rich || role === 'guard' ? '#e5b859' : cut === 'coast' ? '#eee5c8' : '#cdb693'
     const sash = cut === 'coast' ? '#973c30' : local === cloth ? colors[(1 + (seed >>> 9)) % colors.length] : local

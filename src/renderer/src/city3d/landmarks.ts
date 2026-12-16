@@ -3,6 +3,7 @@ import type { Bucket, PlanScene } from '../city3d'
 import type { P2, V3 } from './customCtx'
 import { monumentKind, type MonKind, type MonStyle } from '../city3dMonuments'
 import { WALL, ROOF } from './atlas'
+import analogues from '../../../../docs/города/аналоги-13.json'
 import countries from '../../../../docs/города/стили-стран.json'
 import { resolveArchProfile } from './styles'
 
@@ -34,7 +35,8 @@ interface Profile { мощение?: string; городская_стена?: str
 const profiles = new Map(Object.values(countries).map(entry => [entry.страна.toLowerCase(), entry]))
 const fallback: Record<string, string> = { empire: 'Империя', veka: 'Горы Века', dzan: 'Дзань Цинь', jaka: 'Джака', garef: 'Княжества Гарефорда' }
 export function cityProfile(style: string, state = ''): Profile {
-  return profiles.get(state.trim().toLowerCase()) ?? profiles.get(fallback[style]?.toLowerCase()) ?? {}
+  const analogue = (analogues as Record<string, string>)[state.trim()]
+  return profiles.get(state.trim().toLowerCase()) ?? profiles.get(analogue?.toLowerCase()) ?? profiles.get(fallback[style]?.toLowerCase()) ?? {}
 }
 
 interface Site {
@@ -49,6 +51,18 @@ interface Site {
   W: number
 }
 
+// Роль участка в плане может отличаться от вида постройки на нём.
+// Например, верхний двор Эрбаха занят маяком, а вход в погреб скрыт под замком.
+const localModels: Record<string, CityMonumentKind> = {
+  'Свеча Оттавио': 'lighthouse', 'Стрелочная галерея': 'lighthouse',
+  'Первая шахта «Йота»': 'adit', 'Столп Симиона': 'pillar',
+  'Колодец присяги': 'brinewell', 'Колодец Муниры': 'brinewell',
+  'Смоляная яма Седьмого легиона': 'tarworks', 'Помост весов': 'market',
+  'Ратуша Весланд': 'longhouse', 'Дом вёсел': 'longhouse', 'Очаг Ингвара': 'longhouse',
+  'Длинный дом певцов': 'longhouse', 'Корабельные сараи Весланда': 'shipyard',
+  'Корабельные сараи Хальвхауга': 'shipyard', 'Монетный двор марки': 'bank',
+}
+
 // Ось +v у всех моделей направлена от центра к двери. На новых планах
 // ширина фасада задана явно и может быть меньше глубины.
 export function planLandmarks(scene: PlanScene & { sites?: Site[] }, k: number, marks: Map<number, string>, count: number) {
@@ -59,7 +73,7 @@ export function planLandmarks(scene: PlanScene & { sites?: Site[] }, k: number, 
     const kind = site.kind === 'townhall' ? 'hall' : site.kind === 'landmark' ? namedLandmark(name, true) : site.kind
     if (!kind && !name) continue
     marks.set(site.b, name)
-    const role = kind ?? monumentKind(name, count) ?? 'hall'
+    const role = (site.name && Object.hasOwn(localModels, site.name) ? localModels[site.name] : undefined) ?? kind ?? monumentKind(name, count) ?? 'hall'
     result.push({ i: site.b, kind: role, x: site.x / k, z: site.y / k, L: site.L / k, W: site.W / k, rot: Math.atan2(-site.fx, site.fy) })
   }
   return result

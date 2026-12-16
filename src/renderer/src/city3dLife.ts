@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import { hen, quadruped, wheel } from './city3d/livestock'
-import { meetingPlaces, visit, type Stop } from './city3d/market'
+import { cat, pigeon, hen, quadruped, wheel } from './city3d/livestock'
+import { gatherings, meetingPlaces, visit, type Stop } from './city3d/market'
 import { Bucket } from './city3d'
 import type { Streets } from './city3dStreets'
 import type { Feat, Race } from './city3dRaces'
@@ -40,6 +40,9 @@ interface Person {
   dz: number
   moving: boolean
   stop?: Stop
+  talking?: boolean
+  lamplighter?: boolean
+  lift?: number
   look: Look | null
 }
 export interface PersonInfo { race: Race; role: string; say: string }
@@ -76,6 +79,8 @@ export function createLife(o: {
   pois: P2[]
   gates: P2[]
   vendors: { x: number; z: number; a: number }[]
+  hub?: P2
+  lamps?: { x: number; z: number }[]
   center: P2
   radius: number
   size: P2
@@ -126,11 +131,14 @@ export function createLife(o: {
   const walkers = Math.min(o.mobile ? 160 : 1100, Math.round(N * (o.mobile ? 0.38 : 0.95)) + 16)
   const focusNow = new THREE.Vector3(o.center[0], 0, o.center[1])
   let nearR = Math.max(90, Math.min(220, o.radius * 0.6))
+  const hub = o.hub ?? o.center
+  const central = doors.filter(([x,z]) => Math.hypot(x-hub[0],z-hub[1]) < Math.max(50, o.radius*.29))
+  const busyDoor = (): P2 => pick(central.length && R() < .58 ? central : doors)
   const nearDoor = (): P2 => {
-    let d = pick(doors)
+    let d = busyDoor()
     for (let i = 0; i < 14; i++) {
       if (Math.hypot(d[0] - focusNow.x, d[1] - focusNow.z) < nearR) return d
-      d = pick(doors)
+      d = busyDoor()
     }
     return d
   }
@@ -156,14 +164,14 @@ export function createLife(o: {
     const p = add(r < 0.42 ? K.Man : r < 0.86 ? K.Woman : K.Child, 0, 0, 0, race)
     nextTrip(p)
     if (!p.path) {
-      const d = pick(doors)
+      const d = busyDoor()
       p.wander = true
       p.x = d[0]; p.z = d[1]; p.a = R() * 6.283
       continue
     }
     if (i % 5 < 3) {
       p.wander = true
-      const d = pick(doors)
+      const d = busyDoor()
       p.x = d[0]; p.z = d[1]; p.a = R() * 6.283; p.path = null
       continue
     }
@@ -194,16 +202,46 @@ export function createLife(o: {
     p.speed = 1.05
   }
 
+  // Ночью площадь остаётся под присмотром даже вдали от городских ворот.
+  if (N >= 40 && o.vendors.length) {
+    const v = o.vendors[Math.floor(o.vendors.length / 2)]
+    const x = v.x+Math.sin(v.a)*5.85, z = v.z+Math.cos(v.a)*5.85
+    if (gridAt(x,z) === 0 && heightAt(x,z) > .2) add(K.Guard,x,z,v.a+Math.PI*.78,drawRace(guardRace))
+  }
+
   // Часть местных жителей проводит день у воды и лавок. Численность от этого не растёт.
   const stops = meetingPlaces(pois, o.vendors, (x, z) => gridAt(x, z) === 0 && heightAt(x, z) >= .2)
   let served = 0
   for (const p of people) {
     if (served >= Math.min(stops.length, Math.ceil(walkers * .15))) break
-    if (!p.wander || p.kind === K.Child || p.race.h > 1.4) continue
+    if (!p.wander || p.kind === K.Child || p.race.h > 1.4 || p.race.id === 'vampires') continue
     const stop = stops[served++]
     p.stop = stop
     p.x = stop.x; p.z = stop.z; p.a = stop.a
     p.wander = false
+  }
+
+  const free = (x: number, z: number) => gridAt(x,z) === 0 && heightAt(x,z) > .2
+  const available = people.filter(p => p.wander && p.kind !== K.Child && p.race.h < 1.4 && p.race.id !== 'vampires')
+  const hubs: P2[] = [hub]
+  for (const v of o.vendors) if (hubs.every(([x,z]) => Math.hypot(v.x-x,v.z-z)>26)) hubs.push([v.x,v.z])
+  const circles = gatherings(hubs, stops, free, Math.min(o.mobile ? 4 : 15,Math.ceil(walkers/31)))
+  for (const circle of circles) {
+    if (available.length < circle.length) break
+    for (const spot of circle) Object.assign(available.pop()!, spot, { wander: false, talking: true })
+  }
+  // Фонарщик отходит от столба вдоль проверенного участка и возвращается зажечь свет.
+  const posts = [...(o.lamps ?? [])].sort((a,b) => Math.hypot(a.x-hub[0],a.z-hub[1])-Math.hypot(b.x-hub[0],b.z-hub[1]))
+  let keepers = 0
+  for (const lamp of posts) {
+    if (keepers >= (o.mobile ? 3 : 9)) break
+    const a = Math.atan2(lamp.x-hub[0], lamp.z-hub[1])
+    const stop = meetingPlaces([], [{ ...lamp, a: a+Math.PI, x: lamp.x+2.35*Math.sin(a), z: lamp.z+2.35*Math.cos(a) }],free)[0]
+    if (!stop) continue
+    const keeper = add(K.Man,stop.x,stop.z,stop.a,drawRace(guardRace))
+    keeper.stop = stop
+    keeper.lamplighter = true
+    stop.wait = 1 + keepers++*.81
   }
 
   // Несколько прохожих могут выбрать одну дверь. Разводим их перед первым кадром,
@@ -292,6 +330,7 @@ export function createLife(o: {
     const cl = pick(r.cloth ?? clothes)
     const legs = r.feats?.some(f => ['snout', 'beak', 'crab', 'leaves'].includes(f)) || r.id === 'tabaxi' ? skin : '#3a332c'
     p.look = dress({ race: r, role, skin, hair: hc, cloth: role === 'guard' ? GUARD[o.style] ?? GUARD.empire : cl, legs, skirt: null, seed: (i * 2654435761) >>> 0 })
+    if (p.lamplighter) Object.assign(p.look, { calling: 'фонарщик', cloth: '#bb7029', high: false, skirt: null })
   })
   for (const p of people) if (skirted(p)) {
     const color = pick(p.race.cloth ?? clothes)
@@ -407,25 +446,41 @@ export function createLife(o: {
     for (let k = 0; k < 7; k++) beasts.push({ x: x + (R() - 0.5) * 14, z: z + (R() - 0.5) * 14, a: R() * 6.28, v: 0, rest: R() * 8, type, home: [x, z] })
     g++
   }
+  // Кошка у лотков и голуби на свободных участках площади.
+  for (let i=0; i<(o.mobile ? 12 : 32); i++) {
+    const [cx,cz] = hubs[Math.floor(i/8)%hubs.length]
+    const a = i*2.4, r = 5+i%6, x = cx+Math.sin(a)*r, z = cz+Math.cos(a)*r
+    if (free(x,z)) beasts.push({ x,z,a,v:0,rest:i%4,type:i%5 ? 5 : 4,home:[x,z] })
+  }
   const GEO: THREE.BufferGeometry[] = [
     part(hen), part(b => quadruped(b, false)),
     part((b) => { b.box(0, 0.38, 0, 0.5, 0.42, 0.85, '#ffffff'); b.box(0, 0.56, 0.5, 0.22, 0.24, 0.28, '#3a332c'); for (const u of [-0.16, 0.16]) for (const v of [-0.28, 0.28]) b.box(u, 0, v, 0.08, 0.4, 0.08, '#3a332c') }),
-    part((b) => { b.box(0, 0.68, 0, 0.62, 0.62, 1.5, '#ffffff'); b.box(0, 0.98, 0.9, 0.34, 0.36, 0.42, '#ffffff'); for (const u of [-0.22, 0.22]) for (const v of [-0.52, 0.52]) b.box(u, 0, v, 0.12, 0.7, 0.12, '#3a2c20') })
+    part((b) => { b.box(0, 0.68, 0, 0.62, 0.62, 1.5, '#ffffff'); b.box(0, 0.98, 0.9, 0.34, 0.36, 0.42, '#ffffff'); for (const u of [-0.22, 0.22]) for (const v of [-0.52, 0.52]) b.box(u, 0, v, 0.12, 0.7, 0.12, '#3a2c20') }),
+    part(cat), part(pigeon)
   ]
   const paws = inst(part(b => b.cyl(0, -.31, 0, .027, .32, 6, '#eeeeee', .041)), beasts.filter(b => b.type === 1).length * 4)
   const TINT = [['#e8e0d0', '#c9843a', '#3a3a3a', '#a85a30'], ['#6e4a2c', '#3a3028', '#b8a888'], ['#e6e0d2', '#d8d2c4', '#c9c2b2'], ['#7a5a3c', '#d8cdbc', '#3a3028']]
+  TINT.push(['#ffffff','#beb7b0'], ['#ffffff','#dfdfef'])
   const bm = GEO.map((g, t) => inst(g, beasts.filter((b) => b.type === t).length, t > 1))
+  bm[4].name = 'Кошки'
+  bm[5].name = 'Голуби'
   const byType = GEO.map((_, t) => beasts.filter((b) => b.type === t))
-  byType.forEach((list, t) => list.forEach((_, i) => bm[t].setColorAt(i, col.set(pick(TINT[t])))))
+  const tints = byType.map((list,t) => list.map(() => new THREE.Color(pick(TINT[t]))))
 
-  byType[1].forEach((_, i) => {
-    bm[1].getColorAt(i, col)
-    for (let j = 0; j < 4; j++) paws.setColorAt(4 * i + j, col)
-  })
 
+  const carriers = [...guards, ...people.filter(p => p.lamplighter)]
+  const lit = new Set<Person>()
+  const handles = inst(part(b => {
+    b.cyl(0,-.96,0,.026,.91,6,'#593824',.042)
+    b.cyl(0,-.14,0,.055,.14,7,'#342c27',.085)
+  }),carriers.length)
+  handles.name = 'Факелы'
+  const fire = inst(part(b => b.cyl(0,0,0,.078,.26,6,'#ffb43a',0)),carriers.length)
+  fire.material = new THREE.MeshBasicMaterial({ vertexColors:true, toneMapped:false })
+  disposable.push(fire.material)
   // факелы караула ночью
   const torchGeo = new THREE.BufferGeometry()
-  const torchPos = new Float32Array(guards.length * 3)
+  const torchPos = new Float32Array(carriers.length * 3)
   torchGeo.setAttribute('position', new THREE.BufferAttribute(torchPos, 3))
   const torchMat = new THREE.PointsMaterial({ map: o.dot, color: '#ffa04a', size: 3.4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })
   const torchPts = new THREE.Points(torchGeo, torchMat)
@@ -477,11 +532,13 @@ export function createLife(o: {
       }
     }
     const out = night > 0.55
+    fire.count = handles.count = 0
+    lit.clear()
     for (let i = 0; i < people.length; i++) {
       const p = people[i]
       let moving = false
       // ночью по домам: остаётся примерно четверть прохожих, торговцы закрываются; вампиры, наоборот, выходят только ночью
-      const hiddenByNight = p.race.id === 'vampires' ? !out : out && (p.stop || p.kind === K.Vendor || p.kind === K.Child || (p.kind !== K.Guard && i % 4 !== 0))
+      const hiddenByNight = p.lamplighter ? night < .08 || night > .92 : p.race.id === 'vampires' ? !out : out && (p.stop || p.talking || p.kind === K.Vendor || p.kind === K.Child || (p.kind !== K.Guard && i % 4 !== 0))
       if (p.stop) moving = visit(p, p.stop, dt)
       else if (p.rest > 0) p.rest -= dt
       else if (p.wander) {
@@ -530,7 +587,6 @@ export function createLife(o: {
       if (gone) {
         hideProxy(i, p)
         if (discs.visible) discs.setMatrixAt(i, ZERO)
-        if (gi !== undefined) torchPos[gi * 3 + 1] = -99
         continue
       }
       // Поперечный сдвиг меняется постепенно, без скачка через улицу на повороте.
@@ -560,11 +616,12 @@ export function createLife(o: {
       if (si !== undefined) skirt.setMatrixAt(si, M)
       if (li !== undefined) longM.setMatrixAt(li, M)
       for (const [m, s] of p.slots) featMeshes.get(featList[m])!.setMatrixAt(s, M)
-      if (gi !== undefined) {
-        gear.setMatrixAt(gi, M)
-        torchPos[gi * 3] = x + Math.cos(p.a) * 0.4 * sw
-        torchPos[gi * 3 + 1] = y + 1.9 * sh
-        torchPos[gi * 3 + 2] = z - Math.sin(p.a) * 0.4 * sw
+      if (gi !== undefined) gear.setMatrixAt(gi, M)
+      if ((p.lamplighter || gi !== undefined) && night > .08 && boost < 4 &&
+          (x-focus.x)**2+(z-focus.z)**2 < (o.mobile ? 75 : 125)**2) {
+        const raise = p.lamplighter && !moving && p.stop?.back === 0 && p.stop.wait > .35
+        p.lift = THREE.MathUtils.damp(p.lift ?? 0, raise ? 1 : 0, 7, dt)
+        lit.add(p)
       }
       if (l2 !== undefined) {
         const swing = moving ? Math.cos(p.ph) * 0.34 : 0
@@ -602,15 +659,41 @@ export function createLife(o: {
     }
     const live = near.filter((p) => p.shown)
     for (const p of live) hideProxy(index.get(p)!, p)
-    detailed.show(live.map((p) => ({ key: p, fine: close.has(p), look: p.look!, x: p.dx, y: p.y, z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
+    detailed.show(live.map((p) => ({ key: p, fine: close.has(p), talking: p.talking, torch: lit.has(p), lift: lit.has(p) ? p.lift : 0, look: p.look!, x: p.dx, y: p.y, z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
     if (discs.visible) discs.instanceMatrix.needsUpdate = true
     longM.instanceMatrix.needsUpdate = true
     for (const m of featMeshes.values()) m.instanceMatrix.needsUpdate = true
     for (const m of [torso, head, hair, skirt, legs, gear]) m.instanceMatrix.needsUpdate = true
+    // У подробной модели опора следует за кистью. При смене LOD остаётся
+    // общая матрица жителя. Верхушка тянется к светильнику только во время остановки.
+    for (const p of lit) {
+      const scale = p.scale * body
+      if (!detailed.hand(p,L)) {
+        Q.setFromAxisAngle(UP,p.a)
+        L.set(-.26*p.race.w,.99*p.race.h,.28*p.race.h).multiplyScalar(scale).applyQuaternion(Q)
+        L.x += p.dx; L.y += p.y; L.z += p.dz
+      }
+      const lift = p.lift ?? 0
+      Pos.set(0,.84*scale,0)
+      if (p.lamplighter && lift > 0) {
+        Pos.lerp(Sc.set(p.dx+Math.sin(p.a)*.99-L.x, p.y+2.73-L.y, p.dz+Math.cos(p.a)*.99-L.z),lift)
+      }
+      Sc.set(scale,Pos.length()/.84,scale)
+      L.add(Pos)
+      Q.setFromUnitVectors(UP,Pos.normalize())
+      handles.setMatrixAt(handles.count++,axle.compose(L,Q,Sc))
+      L.toArray(torchPos,fire.count*3)
+      Sc.y = scale*(1 + Math.sin(t*16+fire.count)*.24)
+      fire.setMatrixAt(fire.count++,axle.compose(L,ID,Sc))
+    }
+    torchGeo.setDrawRange(0,fire.count)
+    fire.instanceMatrix.needsUpdate = handles.instanceMatrix.needsUpdate = true
+    torchPts.visible = fire.count > 0
     torchMat.opacity = night * 0.85
     torchGeo.attributes.position.needsUpdate = true
 
-    carts.forEach((c, i) => {
+    cartM.count = 0
+    carts.forEach(c => {
       let left = 1.5 * dt
       const start = left
       while (left > 0) {
@@ -625,12 +708,14 @@ export function createLife(o: {
           c.a += da * Math.min(1, dt * 2.2)
         }
       }
+      c.along += start - left
+      if (boost > 4 || (c.x-focus.x)**2 + (c.z-focus.z)**2 > (o.mobile ? 115 : 210)**2) return
+      const i = cartM.count++
       Q.setFromAxisAngle(UP, c.a)
       Pos.set(c.x, groundY(c.x, c.z), c.z)
       Sc.setScalar(body)
       M.compose(Pos, Q, Sc)
       cartM.setMatrixAt(i, M)
-      c.along += start - left
       for (let j = 0; j < 4; j++) {
         const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
         L.set(side * .708, .414, front * .7 - .5).applyMatrix4(M)
@@ -641,33 +726,45 @@ export function createLife(o: {
         hoof.setMatrixAt(4 * i + j, axle.compose(L, Q2, Sc))
       }
     })
+    wheels.count = hoof.count = cartM.count * 4
     for (const m of [cartM, wheels, hoof]) m.instanceMatrix.needsUpdate = true
 
     byType.forEach((list, t) => {
-      list.forEach((b, i) => {
+      bm[t].count = 0
+      list.forEach((b, original) => {
         if (b.rest > 0) b.rest -= dt
         else {
-          const step = (t === 0 ? 0.5 : t === 1 ? 1.5 : 0.28) * dt
+          const step = (t === 0 || t === 4 ? 0.5 : t === 1 ? 1.5 : 0.28) * dt
           const nx = b.x + Math.sin(b.a) * step, nz = b.z + Math.cos(b.a) * step
-          const far = Math.hypot(nx - b.home[0], nz - b.home[1]) > (t > 1 ? 22 : 9)
+          const far = Math.hypot(nx - b.home[0], nz - b.home[1]) > (t === 2 || t === 3 ? 22 : 9)
           if (far || gridAt(nx + Math.sin(b.a) * 0.6, nz + Math.cos(b.a) * 0.6) !== 0) b.a += 1 + R() * 2.5
           else { b.x = nx; b.z = nz; b.v += step }
           if (R() < dt * 0.5) { b.rest = 1 + R() * (t > 1 ? 14 : 5); b.a += (R() - 0.5) * 2.5 }
         }
+        const range = (t >= 4 ? 54 : t < 2 ? 110 : 290) * (o.mobile ? .53 : 1)
+        if ((out && (t < 2 || t === 5)) || boost >= (t >= 4 ? 2 : 4) || (b.x-focus.x)**2+(b.z-focus.z)**2 > range**2) return
+        const i = bm[t].count++
+        bm[t].setColorAt(i,tints[t][original])
         Q.setFromAxisAngle(UP, b.a)
         Pos.set(b.x, groundY(b.x, b.z), b.z)
         Sc.setScalar(body)
         M.compose(Pos, Q, Sc)
-        bm[t].setMatrixAt(i, out && t < 2 ? ZERO : M)
+        bm[t].setMatrixAt(i, M)
         if (t === 1) for (let j = 0; j < 4; j++) {
           const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
+          paws.setColorAt(4*i+j,tints[t][original])
           L.set(side * .076, .31, front * .21).applyMatrix4(M)
           Q2.setFromAxisAngle(RX, b.rest > 0 ? 0 : side * front * .38 * Math.sin(b.v * 12)).premultiply(Q)
-          paws.setMatrixAt(4 * i + j, out ? ZERO : axle.compose(L, Q2, Sc))
+          paws.setMatrixAt(4 * i + j, axle.compose(L, Q2, Sc))
         }
       })
       bm[t].instanceMatrix.needsUpdate = true
-      if (t === 1) paws.instanceMatrix.needsUpdate = true
+      if (bm[t].instanceColor) bm[t].instanceColor!.needsUpdate = true
+      if (t === 1) {
+        paws.count = bm[t].count*4
+        paws.instanceMatrix.needsUpdate = true
+        if (paws.instanceColor) paws.instanceColor.needsUpdate = true
+      }
     })
   }
 

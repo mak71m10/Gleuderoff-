@@ -7,6 +7,9 @@ export const STRIDE = 1.04
 // Подол ограничивает размах ног. Период шага и положение стопы используют одну длину.
 export const strideFor = (look: Look): number => look.skirt ? .78 : STRIDE
 interface Pose {
+  talking?: boolean
+  torch?: boolean
+  lift?: number
   key: object
   look: Look
   fine: boolean
@@ -34,7 +37,7 @@ function build(l: Look, fine: boolean, material: T.Material) {
   const m = new Tailor(fine)
   const { role, race, skin, legs, cloth, sash, trim, calling, cut } = l
   const f = race.feats ?? [], guard = role === 'guard', child = role === 'child'
-  const artisan = calling.startsWith('ремеслен'), priest = calling === 'священник' || calling === 'жрица'
+  const artisan = calling.startsWith('ремеслен'), priest = calling === 'монах' || calling === 'священник' || calling === 'жрица'
   const rich = calling === 'знать' || role === 'vendor', apron = artisan || role === 'vendor'
   const heavy = f.includes('tusks') || f.includes('crab'), elf = f.includes('earsLong')
   const leather = '#563729', metal = '#afb8bf'
@@ -143,13 +146,15 @@ function animate(r: Rig, p: Pose, t: number): void {
     knee.rotation.x = a.knee
     foot.rotation.x = -a.hip - a.knee
     const { arm, elbow } = r.arms[i]
-    const carry = role === 'guard' && i === 1
-    arm.rotation.z = s * .094
-    arm.rotation.x = carry ? .04 : -.31 * s * sw + .063
-    elbow.rotation.x = carry ? -1.26 : role === 'vendor' ? -.74 + idle * .22 : -.224 - sw * .107 * s + idle * .028
+    const gesture = p.talking && i === 1 ? Math.max(0, Math.sin(t*1.63 + seed%19)) : 0
+    const carry = role === 'guard' && i === 1 || p.torch && i === 0
+    const lift = i === 0 ? p.lift ?? 0 : 0
+    arm.rotation.z = s * (.094 + gesture*.32)
+    arm.rotation.x = carry ? (i === 1 ? .04 : -.19 - lift * 1.38) : -.31 * s * sw + .063
+    elbow.rotation.x = carry ? -1.26 + lift*.54 : role === 'vendor' ? -.74 + idle * .22 : -.224 - sw * .107 * s + idle * .028 - gesture * 1.27
   })
   r.trunk.position.y = r.limbs[0].hip.position.y + (p.moving ? 0 : .003 * idle)
-  r.trunk.rotation.y = sw * .066
+  r.trunk.rotation.y = sw * .066 + (p.talking ? idle*.14 : 0)
   const headSize = role === 'child' ? 1.18 : race.id === 'gnomes' || race.id === 'goblins' ? 1.15 : 1
   r.neck.scale.set(headSize * Math.sqrt(race.h / race.w), headSize, headSize)
   r.neck.rotation.y = Math.sin(t * .87 + seed % 13) * (p.moving ? .13 : .4)
@@ -170,6 +175,12 @@ export function createCitizens(scene: T.Scene, capacity: number) {
     r.mesh.skeleton.dispose()
   }
   return {
+    hand(key: object, target: T.Vector3) {
+      const rig = cache.get(key)
+      if (!rig?.mesh.visible) return false
+      rig.arms[0].elbow.localToWorld(target.set(0,-.31,.035))
+      return true
+    },
     show(list: Pose[], t: number) {
       for (const r of cache.values()) r.mesh.visible = false
       for (const p of list) {

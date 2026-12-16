@@ -126,6 +126,7 @@ const STYLE_LOOK: Record<string, Partial<Base>> = {
 
 // ---------- docs/города/стили-стран.json: облик, описанный по-русски ----------
 
+import analogues from '../../../../docs/города/аналоги-13.json'
 import countries from '../../../../docs/города/стили-стран.json'
 const countryFiles = { countries }
 type Obj = Record<string, unknown>
@@ -149,7 +150,9 @@ function countryEntry(styleKey: string, state: string): Obj {
   const list: [string, Obj][] = Array.isArray(inner) ? inner.map((q) => [String(obj(q)['страна'] ?? obj(q)['название'] ?? ''), obj(q)]) : Object.entries(obj(inner)).map(([k, q]) => [k, obj(q)])
   const name = state.trim().toLowerCase()
   const byState = name ? list.find(([k, q]) => k.toLowerCase() === name || String(q['страна'] ?? '').toLowerCase() === name) : undefined
-  return (byState ?? list.find(([k, q]) => k === styleKey || q['стиль'] === styleKey || q['style'] === styleKey))?.[1] ?? {}
+  const fallback = (analogues as Record<string, string>)[state.trim()]
+  const analogue = fallback && list.find(([, q]) => q['страна'] === fallback)
+  return (byState ?? (analogue || undefined) ?? list.find(([k, q]) => k === styleKey || q['стиль'] === styleKey || q['style'] === styleKey))?.[1] ?? {}
 }
 
 /** Облик домов поселения: эпоха стиля → поправки стиля → файл стран */

@@ -16,6 +16,7 @@ export function meetingPlaces(pois: P2[], vendors: Stall[], free: (x: number, z:
     stops.push({ x, z, a, back: 0, wait: 3 + stops.length % 6, returning: false })
     return true
   }
+  for (const v of vendors) reserve(v.x, v.z, v.a + Math.PI, 3.42)
   for (let i = 1; i < pois.length; i++) {
     const [x, z] = pois[i - 1], [xx, zz] = pois[i]
     if (Math.abs(x - xx - 9) > .001 || Math.abs(z - zz - 7) > .001) continue
@@ -23,8 +24,29 @@ export function meetingPlaces(pois: P2[], vendors: Stall[], free: (x: number, z:
       for (let k = 0; k < 6; k++) if (reserve(x - 5, z - 2, side + .48 * k, 2.45)) break
     }
   }
-  for (const v of vendors) reserve(v.x, v.z, v.a + Math.PI, 3.42)
   return stops
+}
+
+// Разговор в стороне от прохода. Резервируем сразу весь круг, включая сектор
+// покупателя, который отойдёт от прилавка. Все собеседники смотрят друг на друга.
+export function gatherings(hubs: P2[], stops: Stop[], free: (x: number,z: number) => boolean, max: number) {
+  const groups: Stall[][] = []
+  for (let i = 0; i < 36 && groups.length < max; i++) {
+    for (const [cx,cz] of hubs) {
+      const t = i * 2.4, radius = 6.5 + (i % 7) * 1.65
+      const x = cx + Math.sin(t)*radius, z = cz + Math.cos(t)*radius
+      if (!free(x,z) || groups.some(g => g.some(p => Math.hypot(p.x-x,p.z-z) < 3))) continue
+      if (stops.some(s => Math.hypot(s.x-x,s.z-z) < 4)) continue
+      const n = groups.length % 2 ? 2 : 3
+      const circle = Array.from({ length: n }, (_, j) => {
+        const a = t+j*2*Math.PI/n
+        return { x: x-.99*Math.sin(a), z: z-.99*Math.cos(a), a }
+      })
+      if (circle.every(p => free(p.x,p.z))) groups.push(circle)
+      if (groups.length >= max) break
+    }
+  }
+  return groups
 }
 
 // Отошёл от прилавка, оглянулся и вернулся. При развороте ноги стоят.

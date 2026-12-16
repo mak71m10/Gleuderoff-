@@ -28,13 +28,15 @@ const OUT = 'resources/default-world/maps/cities'
 const world = JSON.parse(readFileSync(WORLD, 'utf8'))
 const worldMap = world.maps.find((m) => m.kind === 'world')
 // города, описанные вручную (cities.mjs), и все остальные города, городки, порты и кастры — по описаниям из мира
-const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
-await applyCustomCountries(world, CITIES, ORGANIC)
+const new13 = process.env.CITY_NEW_13 === '1'
+if (new13 && process.env.NO_WORLD !== '1') throw Error('Регистрация через city-new-13.mjs')
+const CITIES = new13 ? (await import('./lib/city-new-13.mjs')).newCities(world) : [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+if (!new13) await applyCustomCountries(world, CITIES, ORGANIC)
 // 680 (хутора Хравнингов) идёт в world.json раньше 739 (столица lore-no-ting), поэтому слаги у autoCities меняются местами
 const tvCap = CITIES.find((c) => c.place === 'lore-no-ting' && c.slug === 'tingvell2')
 const tv680 = CITIES.find((c) => !c.place && c.province === 'Тингвёлль' && c.slug === 'tingvell')
 if (tvCap && tv680) { tvCap.slug = 'tingvell'; tv680.slug = 'tingvell2' }
-for (const c of CITIES) if (ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
+for (const c of CITIES) if (!new13 && ORGANIC[c.slug]) Object.assign(c, { custom: 'city-organic.mjs', grow: ORGANIC[c.slug] })
 // авто-города с grow из карты мира (lore/city-grow.mjs) строит тот же органический генератор, а не Watabou
 for (const c of CITIES) if (c.auto && c.grow && !c.custom) c.custom = 'city-organic.mjs'
 applyDense(world, CITIES)
@@ -42,7 +44,11 @@ applyDense(world, CITIES)
 for (const c of CITIES) if (c.slug === 'himmelskrants') c.custom = 'himmelskrants-plan.mjs'
 const stateArg = process.argv.find((arg) => arg.startsWith('--state='))
 const country = stateArg?.slice('--state='.length)
-const selected = stateArg ? CITIES.filter((c) => c.state === country) : CITIES
+// После регистрации не заменять Весланд и Ибн-Ир старыми автопланами.
+const registered = !new13 && world.places.some(p => p.id === 'lore-al-capital' && p.innerMapId === 'map-city-luchelella')
+const reserved = registered ? (await import('./lib/city-new-13.mjs')).citySlugs : new Set()
+const selected = CITIES.filter(c => (!stateArg || c.state === country) && !reserved.has(c.slug))
+if (process.argv.slice(2).some(s => reserved.has(s))) throw Error('Перестроить через city-new-13.mjs --generate')
 if (stateArg && !selected.length) throw new Error(`Нет городов государства «${country}»`)
 // проба типа без правки мира: GROW_TEST='{"slug":{"type":"cross",…}}' — пишет только план и svg, без картинки и world.json
 const GROW_TEST = process.env.GROW_TEST ? JSON.parse(process.env.GROW_TEST) : null
@@ -57,6 +63,7 @@ const seedOf = (s) => ([...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(
 
 /** Где город на карте мира: поселение провинции или место-столица */
 const anchor = (c) => {
+  if (new13) return { x: c.x, y: c.y }
   const ps = c.provId != null ? world.provinces.filter((x) => x.id === c.provId) : world.provinces.filter((x) => x.name === c.province)
   if (c.place) {
     const pl = world.places.find((x) => x.id === c.place)
@@ -201,7 +208,7 @@ function renderCity(c, J, terrain = null) {
   }
   const pad = Math.max(x1 - x0, y1 - y0) * (c.grow?.harborHeadland ? 0.17 : 0.22)
   x0 -= pad; x1 += pad; y0 -= pad; y1 += pad
-  const existingMap = process.env.NO_WORLD === '1' ? world.maps.find((m) => m.id === `map-city-${c.slug}`) : null
+  const existingMap = !new13 && process.env.NO_WORLD === '1' ? world.maps.find((m) => m.id === `map-city-${c.slug}`) : null
   if (existingMap?.height && existingMap?.width) {
     const wantRatio = existingMap.height / existingMap.width
     const spanX = x1 - x0, spanY = y1 - y0
