@@ -1,15 +1,20 @@
 // Просмотр интерфейса в обычном браузере, без Electron: разработка (npm run web)
 // и сборка для телефона (npm run build:web → out-web, публикуется страницей)
+import { realpathSync } from 'fs'
+import { tmpdir } from 'os'
 import { resolve } from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   root: 'src/renderer',
+  // свой кэш зависимостей на рабочее дерево: общий node_modules/.vite у разных деревьев путает копии React
+  cacheDir: resolve(tmpdir(), `gleuderoff-vite-${Buffer.from(process.cwd()).toString('hex').slice(-16)}`),
   publicDir: resolve('resources'),
   resolve: { alias: { '@': resolve('src/renderer/src') } },
   plugins: [react()],
   base: './',
   build: { outDir: resolve('out-web'), emptyOutDir: true },
-  server: { port: 5199 }
+  // node_modules рабочего дерева может быть ссылкой на общую папку — шрифты оттуда тоже отдаём
+  server: { port: 5199, fs: { allow: [resolve('.'), realpathSync(resolve('node_modules'))] } }
 })

@@ -978,12 +978,15 @@ function buildGhulamBarracks(ctx: CityCustomCtx, m: CustomMonInfo): number {
   }
   loc.box(0, W * 0.48, deck + wallH * 0.68, gateGap + 1.8, wallH * 0.45, 2.0, PAL.basalt)
 
-  const bRad = 3.1 * ts
+  // В плотном квартале участок бывает всего 16×11 м: башня не выходит за отступ 1,5 м вокруг монумента
+  const corner = 0.46
+  const inset = (0.5 - corner) * Math.min(L, W)
+  const bRad = Math.min(3.1 * ts, inset + 1.5)
   const bH = wallH + 2.2 * ts
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const bu = sx * (L * 0.46)
-      const bv = sz * (W * 0.46)
+      const bu = sx * (L * corner)
+      const bv = sz * (W * corner)
       loc.cyl(bu, bv, deck, bRad, bH, 8, PAL.basalt)
       loc.cyl(bu, bv, deck + bH, bRad * 1.08, 0.45, 8, PAL.ochreDark)
       if (sz > 0) drawStandard(loc, bu, bv, deck + bH + 0.45, 3.8 * ts, PAL.divanGold, PAL.basalt)

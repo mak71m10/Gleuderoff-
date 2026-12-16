@@ -17,7 +17,6 @@ const DIR = process.env.CITY_PLAN_DIR || 'resources/default-world/maps/cities'
 const args = process.argv.slice(2)
 const verbose = args.includes('-v')
 
-
 // ---------- геометрия (как в city3d.ts) ----------
 const ringOf = (flat, k, from = 0) => { const r = []; for (let i = from; i + 1 < flat.length; i += 2) r.push([flat[i] / k, flat[i + 1] / k]); return r }
 const areaOf = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1] } return s / 2 }
@@ -64,6 +63,26 @@ const rectCorners = (m) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => 
 
 // метки нарушений; Б — номер беды из руководства
 const TAG = { П1: 'П1(Б2)', П2: 'П2', П3: 'П3(Б3)', П4: 'П4(Б1)', П5: 'П5', П6: 'П6', П7: 'П7(Б5)', П8: 'П8(Б6)', П9: 'П9', П10: 'П10', П11: 'П11' }
+
+// Сравниваем ядро внутри контура, без полей и отступов рамки карты.
+export function densityOf(plan) {
+  const { dense, outline, s } = plan.scene ?? {}
+  if (!dense || !outline?.length || !s) return null
+  const ring = ringOf(outline, s)
+  const area = Math.abs(areaOf(ring))
+  let inside = 0
+  for (const b of plan.buildings) {
+    const points = ringOf(b, s, 2)
+    if (points.length > 1 && points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1]) points.pop()
+    if (pointIn(centerOf(points), ring)) inside++
+  }
+  return { count: plan.buildings.length, inside, perHa: inside * 10000 / area }
+}
+
+export function keepsDensity(old, next) {
+  // Координаты плана округлены до 0,1 пикселя. При смене рамки площадь контура слегка плавает.
+  return !old || !!next && next.count >= old.count && next.inside >= old.inside && next.perHa >= old.perHa * 0.999
+}
 
 export function checkPlan(slug, plan) {
   const S = plan.scene || {}

@@ -76,7 +76,7 @@ export const housesFor = (pop, kind, fallback) => {
 /** Переводит городки, города и порты на плотный генератор; вызывается из city-maps.mjs. */
 export function applyDense(world, CITIES) {
   for (const c of CITIES) {
-    if (c.custom !== 'city-organic.mjs' || !c.grow || c.grow.dense != null || c.ruins || c.style?.startsWith('orc-camp-') || c.grow.imperialFrontage) continue
+    if (c.custom !== 'city-organic.mjs' || !c.grow || c.grow.dense != null || c.ruins || c.style?.startsWith('orc-camp-')) continue
     const ps = c.provId != null ? world.provinces.filter((x) => x.id === c.provId) : world.provinces.filter((x) => x.name === c.province)
     const p = ps.find((x) => x.settlement) ?? ps[0]
     const type = p?.settlement?.type

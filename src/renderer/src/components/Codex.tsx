@@ -12,11 +12,12 @@ import { SuccessionCouncilView } from './Council'
 import { Fullscreen, PanZoom } from './PanZoom'
 import { DynastyTree } from './DynastyTree'
 import { BookReader } from './BookReader'
+import { DocSheet } from './DocSheet'
 import { AdvisorsGrid } from './Advisors'
 import { PowerScreens } from './PowerScreens'
 import { renderBody } from './prose'
 import { PowerView } from './PowerView'
-import { bookTheme } from '../books'
+import { DOC_LABEL, DOC_OPEN, bookTheme, docKind, isSheet } from '../books'
 import type { Entry, EntryFields, EntryKind, WorldData } from '../types'
 
 export function StatesView() {
@@ -269,12 +270,12 @@ function EntryEditor({ id }: { id: string }) {
                 {bookTheme(entry).ornament}
               </span>
               <span>
-                <b>Открыть книгу</b>
-                <span>{bookTheme(entry).kind} — листайте страницы мышью</span>
+                <b>{DOC_OPEN[docKind(entry)]}</b>
+                <span>{isSheet(docKind(entry)) ? DOC_LABEL[docKind(entry)] : `${bookTheme(entry).kind} — листайте страницы`}</span>
               </span>
             </button>
           )}
-          {reading && <BookReader entry={entry} onClose={() => setReading(false)} />}
+          {reading && (isSheet(docKind(entry)) ? <DocSheet entry={entry} onClose={() => setReading(false)} /> : <BookReader entry={entry} onClose={() => setReading(false)} />)}
           {world.legislatures?.some((l) => l.entryId === entry.id) && (
             <button className="power-open" onClick={() => setPowerOpen(true)}>
               <Icon name="balance" size={26} />

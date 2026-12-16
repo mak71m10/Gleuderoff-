@@ -35,7 +35,10 @@ function status(patch) {
   let s = {}
   try { s = JSON.parse(fs.readFileSync(STATUS, 'utf8')) } catch { /* нет файла */ }
   s[NAME] = { ...(s[NAME] || {}), ...patch, время: new Date().toISOString().slice(0, 19) }
-  fs.writeFileSync(STATUS, JSON.stringify(s, null, 2) + '\n')
+  // Windows иногда на миг не даёт открыть файл (UNKNOWN/EBUSY) — статус не повод бросать письмо
+  for (let i = 0; i < 5; i++) {
+    try { fs.writeFileSync(STATUS, JSON.stringify(s, null, 2) + '\n'); return } catch (e) { if (i === 4) console.error('статус не записан:', e.message) }
+  }
 }
 
 function ensureWorktree() {
@@ -48,7 +51,7 @@ function command(prompt, outFile) {
   if (who === 'codex') {
     // задание идёт через стандартный ввод: в Windows длинная строка в аргументах режется на слова
     // --add-dir: git-каталог копии лежит в главной папке (.git/worktrees) — без него песочница не даёт коммитить
-    return ['codex', ['exec', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', `"${WT}"`, '--add-dir', `"${path.join(ROOT, '.git')}"`, '-o', `"${outFile}"`], prompt]
+    return ['codex', ['exec', '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort=high', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', `"${WT}"`, '--add-dir', `"${path.join(ROOT, '.git')}"`, '-o', `"${outFile}"`], prompt]
   }
   if (!process.env.GEMINI_API_KEY) throw new Error('Нет GEMINI_API_KEY: Gemini CLI на личном аккаунте больше не работает')
   return ['gemini', ['-p', '" "', '--approval-mode', 'auto_edit', '-o', 'text'], prompt]
@@ -151,6 +154,12 @@ async function work() {
 }
 
 ensureWorktree()
+// письма, брошенные «в работе» прошлым запуском, — снова в очередь
+for (const m of allMail().filter((m) => m.кому === NAME && m.статус === 'в работе')) {
+  const f = path.join(ROOT, 'docs/офис/почта', m.id + '.md')
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^статус:.*$/m, 'статус: новое'))
+  console.log('Снова в очереди:', m.id)
+}
 status({ состояние: 'отдыхает', делаю: 'жду письма' })
 await tick()
 if (!once) {

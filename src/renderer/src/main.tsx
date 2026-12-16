@@ -14,7 +14,9 @@ import '@fontsource/old-standard-tt/700.css'
 import '@fontsource/kurale/400.css'
 import 'leaflet/dist/leaflet.css'
 import './styles.css'
+import './books.css'
 import App from './App'
+import { useStore } from './store'
 import type { Api } from '../../preload'
 
 declare global {
@@ -53,6 +55,9 @@ if (!window.api) {
     onWorldExternal: () => {}
   }
 }
+
+// отладка в превью: window.__gl.getState().select(...)
+if (import.meta.env.DEV) (window as unknown as { __gl: typeof useStore }).__gl = useStore
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

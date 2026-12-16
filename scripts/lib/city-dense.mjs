@@ -1,3 +1,5 @@
+import { hashStr, rnd, TAU, polar, lerp, add, dist, unit, norm, adiff, ring, centroid, signedArea, lineDist, pip, sat, rect, shrink, probes, pathAt, rayR } from './city-block-geometry.mjs'
+import { radialBlocks } from './city-radial.mjs'
 import { profileFor } from './city-profiles.mjs'
 import { readFileSync } from 'node:fs'
 
@@ -94,63 +96,6 @@ function rows(G, Ru, Rv, shoreV) {
 //   axis (поворот, градусы), dirs (направления дорог, градусы; первая — главная), roads (число дорог), stretch,
 //   block (глубина квартала, м), water (ширина реки), type: river | port — вода по стороне v>0; seed.
 // Внутри — метры, ось y вниз; «u» вдоль axis, «v» поперёк.
-
-const hashStr = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0 }
-const rnd = (seed) => () => ((seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9) >>> 0), seed / 4294967296)
-const TAU = Math.PI * 2
-const polar = (r, a) => [r * Math.cos(a), r * Math.sin(a)]
-const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k]
-const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
-const unit = (a, b) => { const l = dist(a, b) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }
-const norm = (a) => ((a % TAU) + TAU) % TAU
-const adiff = (a, b) => Math.abs(norm(a - b + Math.PI) - Math.PI)
-const ring = (pts) => [...pts, pts[0]]
-const centroid = (p) => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]
-const signedArea = (p) => p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y }, 0) / 2
-const segDist = ([px, py], [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay; const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy) }
-const lineDist = (p, r) => { let d = Infinity; for (let i = 1; i < r.length; i++) d = Math.min(d, segDist(p, r[i - 1], r[i])); return d }
-const pip = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c } return c }
-const sat = (A, B) => {
-  for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
-    const a = P[i], b = P[(i + 1) % P.length], nx = b[1] - a[1], ny = a[0] - b[0]
-    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity
-    for (const p of A) { const d = p[0] * nx + p[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d) }
-    for (const p of B) { const d = p[0] * nx + p[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d) }
-    if (a1 <= b0 || b1 <= a0) return false
-  }
-  return true
-}
-/** прямоугольник: центр, ось (ux,uy), длина L вдоль оси, ширина W поперёк */
-const rect = (cx, cy, ux, uy, L, W) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [cx + ((a * L) / 2) * ux - ((b * W) / 2) * uy, cy + ((a * L) / 2) * uy + ((b * W) / 2) * ux])
-/** контур, ужатый к середине на d метров: соседи с общей стеной не считаются пересечением */
-const shrink = (q, d) => { const c = centroid(q); return q.map((p) => { const l = dist(p, c) || 1, k = Math.max(0, l - d) / l; return [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k] }) }
-const probes = (q) => { const out = [...q, centroid(q)]; for (let i = 0; i < q.length; i++) out.push(lerp(q[i], q[(i + 1) % q.length], 0.5)); return out }
-const pathAt = (r) => {
-  const cum = [0]
-  for (let i = 1; i < r.length; i++) cum.push(cum[i - 1] + dist(r[i], r[i - 1]))
-  return {
-    len: cum.at(-1), cum,
-    at(s) {
-      let i = 1
-      while (i < r.length - 1 && cum[i] < s) i++
-      const d = unit(r[i - 1], r[i])
-      return { p: add(r[i - 1], d, s - cum[i - 1]), d }
-    }
-  }
-}
-/** луч из начала координат под углом a до границы многоугольника */
-const rayR = (poly, a) => {
-  const c = Math.cos(a), s = Math.sin(a)
-  let best = 0
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i], q = poly[(i + 1) % poly.length], ex = q[0] - p[0], ey = q[1] - p[1], den = c * ey - s * ex
-    if (Math.abs(den) < 1e-9) continue
-    const t = (p[0] * ey - p[1] * ex) / den, u = (p[0] * s - p[1] * c) / den
-    if (t > 0 && u >= 0 && u <= 1) best = best ? Math.min(best, t) : t
-  }
-  return best
-}
 
 function build(c, R) {
   const G = c.grow
@@ -313,7 +258,9 @@ function build(c, R) {
     if (choice) {
       const { b, s } = choice
       used.add(b)
-      zones.push(rect(s.c[0], s.c[1], -s.front[1], s.front[0], s.L + 4, s.W + 4))
+      // Угловые башни казарм гулямов выходят за габарит стен (jaka.ts, радиус 3,1 м).
+      const margin = /гулям|казарм.*гвардии/i.test(extra.name ?? '') ? 3.5 : 2
+      zones.push(rect(s.c[0], s.c[1], -s.front[1], s.front[0], s.L + 2 * margin, s.W + 2 * margin))
       sites.push({ kind, block: b, ...s, ...extra })
       return sites.at(-1)
     }
@@ -483,8 +430,7 @@ function build(c, R) {
   return { cit, canals, crossings: grid?.crossings ?? [], R, J, wall, walls, plaza, gates, mains, rings, lanes, houses: live, sites, greens, fields, inside: live.length - outN, outN, Nin: N - Nout, wetDist, shoreV, ww, type, log }
 }
 
-export default function dense(c) {
-  const G = settlement(c)
+function countryBlocks(c, G) {
   const config = { ...c, grow: G }
   const N = G.houses || 260
   const Nin = Math.round(N * (1 - G.outside * .4))
@@ -496,7 +442,15 @@ export default function dense(c) {
     if (Math.abs(L.inside + L.outN - N) <= N * 0.07) break
     R *= Math.max(0.82, Math.min(1.18, Math.sqrt(N / Math.max(1, L.inside + L.outN))))
   }
-  L = best
+  return best
+}
+
+export default function dense(c) {
+  const G = settlement(c)
+  // «Плотная улица» подбирает радиус и вытянутость по числу домов внутри стены.
+  // В этот расчёт передаются исходные параметры, без поправок сетки и террас.
+  const radial = c.grow?.dense === true
+  const L = radial ? radialBlocks(c) : countryBlocks(c, G)
 
   const a = ((G.axis ?? 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a)
   const turn = ([u, v]) => [u * ca - v * sa, -(u * sa + v * ca)]
@@ -520,7 +474,7 @@ export default function dense(c) {
 
   c.gen = { ...c.gen, walls: Number(L.walls), citadel: Number(!!L.cit) }
   if (L.cit) districts.push(L.cit)
-  const rivers = [...L.canals], water = [], bridges = [...L.crossings], planks = []
+  const rivers = [...(L.canals ?? [])], water = [], bridges = [...(L.crossings ?? [])], planks = []
   if (L.type === 'river') {
     const r = []
     for (let u = -L.R * 4; u <= L.R * 4; u += 10) r.push([u, L.shoreV(u)])
@@ -539,9 +493,9 @@ export default function dense(c) {
   }
 
   const town = {
-    type: 'Feature', id: 'town', pattern: G.pattern, lots: G.lots, scale: G.scale, dense: 1, walls: L.walls ? 1 : 0,
+    type: 'Feature', id: 'town', pattern: radial ? 'rings' : G.pattern, lots: G.lots, scale: G.scale, dense: 1, walls: L.walls ? 1 : 0,
     outline: T(L.wall),
-    gates: (L.walls ? L.gates : []).map((g) => ({ p: T([g.p])[0], dir: turn(g.dir).map((x) => +x.toFixed(3)), w: g.main ? 8 : 7, main: g.main ? 1 : 0 })),
+    gates: (radial || L.walls ? L.gates : []).map((g) => ({ p: T([g.p])[0], dir: turn(g.dir).map((x) => +x.toFixed(3)), w: g.main ? 8 : 7, main: g.main ? 1 : 0 })),
     sites: L.sites.map((s) => ({
       kind: s.kind, ...(s.name ? { name: s.name } : {}), b: indexOf(s), r: T(s.q), p: T([s.c])[0], front: turn(s.front).map((x) => +x.toFixed(3)), L: +s.L.toFixed(1), W: +s.W.toFixed(1)
     }))

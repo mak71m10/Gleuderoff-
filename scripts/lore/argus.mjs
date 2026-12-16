@@ -548,5 +548,14 @@ export default function argus({ E, Y, world }) {
       { id: 'lore-ag-f-imperial', name: 'Имперская партия', leader: '', ideology: 'Вернуться в Империю', influence: 6, description: 'Остатки Тальелей и чиновники бывшего комиссариата. Тихо.' },
       { id: 'lore-ag-f-free', name: 'Вольники', leader: 'Ашер Вольный (тайно)', ideology: 'Конец Цепного уложения', influence: 6, description: 'Тайное братство вольноотпущенников и сочувствующих.' }
     ]
+    st.base.secret = 'Король Валериан тайно ведёт «союз трёх корон» с Мангениумом и Штирией: одновременный выход вассалов из-под власти Совета. Деньги дают Каяя. Старая кровь не знает, что корона уже вела бы войну, если бы не терпение короля; Сенат не знает, что серебро Ландбаха давно заложено под этот союз.'
+    // смена главы Короны по датам: иначе в прошлых годах показывается нынешний король
+    const reigns = HEADS.filter(([, , , , , , , , era]) => era === 'crown' || era === 'king').map(([id, name, , , from, , , , era]) => ({
+      id: `lore-ag-reign-${id}`, date: Y(from),
+      patch: { ruler: name.replace(/^(\S+(?: I)?) /, '$1 Аргус '), rulerId: `lore-ag-${id}`, rulerTitle: 'Глава Короны' }
+    }))
+    reigns.push({ id: 'lore-ag-reign-king', date: Y(976.6), patch: { ruler: 'Король Эберхард I Терпеливый', rulerTitle: 'Король' } })
+    reigns.push({ id: 'lore-ag-reign-valerian', date: Y(985.3), patch: { ruler: 'Король Валериан I Смиренный', rulerId: 'lore-argus-now', rulerTitle: 'Король' } })
+    st.history = [...st.history.filter((h) => !h.id.startsWith('lore-ag-reign-')), ...reigns].sort((a, b) => a.date - b.date)
   }
 }

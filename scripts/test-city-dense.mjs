@@ -1,6 +1,7 @@
 // Проверяем форму исходников, не создавая файлов карт и не загружая мир.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { densityOf, keepsDensity } from './city-check.mjs'
 import organic from './city-organic.mjs'
 import { settlement } from './lib/city-dense.mjs'
 import { applyDense, housesFor } from './lib/city-profiles.mjs'
@@ -71,4 +72,28 @@ const harbor = fixture('Королевство Норонадо', { type: 'port'
 applyDense({ provinces: [{ settlement: { type: 'port' }, pop: 40000 }] }, [harbor])
 assert.equal(harbor.grow.houses, 110)
 assert.ok(!organic(harbor).features.find(f => f.id === 'town')?.dense)
-console.log('Проверены шесть планировок, размеры поселений, привязки и исключения.')
+// Присвоенный по населению профиль сохраняет радиальные кварталы и местные дворы.
+const capital = fixture('Крайдонианская Лига', { type: 'port', dense: true, houses: 698, roads: 3, axis: 105 }, 'cray')
+capital.slug = 'vaneel'
+capital.gen.citadel = 1
+const radial = organic(capital).features
+const town = radial.find(f => f.id === 'town')
+assert.equal(town.pattern, 'rings')
+assert.equal(town.lots, 'piles')
+assert.equal(town.scale, 'city')
+assert.equal(town.gates.length, 3)
+assert.ok(town.sites.some(s => s.kind === 'castle'))
+assert.equal(radial.find(f => f.id === 'walls').geometries.length, 2)
+const square = (x, y) => [0, 0, x, y, x + 1, y, x + 1, y + 1, x, y + 1, x, y]
+const plan = {
+  buildings: [square(1, 1), square(5, 5), square(11, 11)],
+  scene: { dense: 1, s: 1, outline: [0, 0, 10, 0, 10, 10, 0, 10] }
+}
+const initial = densityOf(plan)
+assert.deepEqual(initial, { count: 3, inside: 2, perHa: 200 })
+assert.ok(keepsDensity(initial, densityOf(plan)))
+assert.ok(!keepsDensity(initial, null))
+assert.ok(!keepsDensity(initial, densityOf({ ...plan, buildings: plan.buildings.slice(0, 2) })))
+assert.ok(!keepsDensity(initial, densityOf({ ...plan, buildings: [square(1,1), square(12,1), square(14,1)] })))
+assert.ok(!keepsDensity(initial, densityOf({ ...plan, scene: { ...plan.scene, s: 0.8 } })))
+console.log('Проверены плотность ядра, цитадель, шесть планировок, размеры поселений, привязки и исключения.')

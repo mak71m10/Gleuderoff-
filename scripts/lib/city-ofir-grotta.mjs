@@ -113,7 +113,8 @@ export const grotta = {
         type: shore && castle ? 'port' : enclosed ? 'castle' : river ? 'river' : town ? 'road' : 'village',
         axis: shore ? shoreAxis(why, autoGrow.axis) : autoGrow.axis,
         roads: (castle && !shore) || capital || town ? 3 : 2, layout: fishing ? 'fishing' : cave && p.id !== 3422 ? 'terrace' : 'cluster',
-        houses: capital ? 162 : castle ? 72 : town ? 78 : river ? 42 : 23,
+        // Хувудстад зарегистрирован как vuguztar. Сохраняем число домов прежнего huvudstad.
+        houses: capital ? 360 : castle ? 72 : town ? 78 : river ? 42 : 23,
         stretch: cave ? (capital ? 2.65 : 1.85) : 1.55, density: enclosed || town ? 0.33 : 0.18,
         walls: Number(enclosed), outside: capital ? 0.2 : castle && !shore ? 0.24 : 0,
         mainWidth: enclosed || town ? 5 : 4, localWidth: cave ? 2.3 : 2.7,
