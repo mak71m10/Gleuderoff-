@@ -1,5 +1,6 @@
 // node_modules/.bin/electron scripts/bench-city3d-world.cjs <новая папка> [slug ...]
-// Снимки и счётчики для задач 58 и 59. --life снимает площадь трижды за сутки. Программный WebGL 2, без открытия интерфейса и без записи мира.
+// --life снимает площадь трижды за сутки. --new-13 снимает столицы №60 с воздуха и с улицы.
+// Программный WebGL 2, без открытия интерфейса и без записи мира.
 const { app, BrowserWindow } = require('electron')
 const { readFileSync, writeFileSync, mkdirSync } = require('node:fs')
 const { resolve, join } = require('node:path')
@@ -12,6 +13,7 @@ mkdirSync(dir)
 app.setPath('userData', join(dir, 'profile'))
 app.commandLine.appendSwitch('use-angle', 'swiftshader')
 app.commandLine.appendSwitch('enable-unsafe-swiftshader')
+const new13 = filter.includes('--new-13')
 const cases = [
   ['holtsshtein', 'Горы Века', 16, 'cloud'],
   ['shtainervedel', 'Империя'],
@@ -40,11 +42,11 @@ async function render(plan, opts, hour = 15, weather = 'clear') {
   const target = new T.Vector3(cx, city.heightAt(cx, cz), cz)
   const fixed = opts.slug === 'hausser'
   const pixel = new Uint8Array(4)
-  function shot(focus, frames = fixed ? 12 : 4) {
+  function shot(focus, frames = opts.new13 ? 1 : fixed ? 12 : 4) {
     city.setTime(hour, focus, weather, true)
     renderer.toneMappingExposure = city.exposure()
     renderer.shadowMap.needsUpdate = true
-    const warm = opts.life ? 2 : 5
+    const warm = opts.new13 ? 1 : opts.life ? 2 : 5
     let start
     for (let i = 0; i < frames + warm; i++) {
       if (i === warm) start = performance.now()
@@ -130,7 +132,26 @@ async function render(plan, opts, hour = 15, weather = 'clear') {
       }
       return result
     }
-    if (city.opening && !fixed) city.opening(cam, target)
+    if (opts.new13) {
+      // Повернуть длинную ось застройки вдоль кадра. Полевые дворы не задают масштаб.
+      const k = pixelsPerMeter(plan)
+      const points = plan.buildings.map(b => [b[2] / k - cx, b[3] / k - cz])
+      const sum = f => points.reduce((n, [x, z]) => n + f(x, z), 0)
+      const angle = Math.atan2(sum((x, z) => 2*x*z), sum((x, z) => x*x-z*z)) / 2
+      const u = Math.cos(angle), v = Math.sin(angle)
+      function bounds(f) {
+        const values = points.map(([x, z]) => f(x, z)).sort((a,b) => a-b)
+        const i = Math.floor(values.length * .01)
+        return [(values[i] + values.at(-1-i)) / 2, values.at(-1-i) - values[i]]
+      }
+      const [a, width] = bounds((x,z) => x*u+z*v)
+      const [b, depth] = bounds((x,z) => z*u-x*v)
+      const tx = cx + a*u - b*v, tz = cz + a*v + b*u
+      target.set(tx, city.heightAt(tx,tz)+4, tz)
+      const d = Math.max(width * .68, depth * 1.14) + 24
+      cam.position.set(tx - v*d*.56, target.y + d*.83, tz + u*d*.56)
+    }
+    else if (city.opening && !fixed) city.opening(cam, target)
     else {
       const x = cx + r * .65, z = cz + r * .95
       cam.position.set(x, Math.max(target.y + Math.max(32, r * .68), city.heightAt(x, z) + 45), z)
@@ -149,6 +170,27 @@ async function render(plan, opts, hour = 15, weather = 'clear') {
         if (d > far) { far = d; yaw = a + Math.PI }
       }
       cam.rotation.set(-.04, yaw, 0, 'YXZ')
+    }
+    if (opts.new13) {
+      const k = pixelsPerMeter(plan)
+      const site = plan.scene.sites?.find(q => q.name && /Столп Симиона|Свеча Оттавио|Ратуша Весланд|Дом вёсел|Колодец присяги|Смоляная яма/.test(q.name))
+      if (site) {
+        const x = site.x/k, z = site.y/k, edge = site.W/(2*k)
+        const ground = city.heightAt(x,z)
+        let best = 0
+        for (const angle of [.25,-.25,0,.6,-.6,1,-1]) {
+          const dx = site.fx*Math.cos(angle)-site.fy*Math.sin(angle)
+          const dz = site.fy*Math.cos(angle)+site.fx*Math.sin(angle)
+          for (let d = edge/Math.cos(angle)+1; d <= edge+24; d++) {
+            const px = x + d*dx, pz = z + d*dz
+            if (!city.walkable(px,pz)) break
+            if (d < edge+6 || d <= best) continue
+            best = d
+            cam.position.set(px, city.heightAt(px,pz)+1.68, pz)
+            cam.lookAt(x,ground + (/Свеча/.test(site.name) ? 9 : 4),z)
+          }
+        }
+      }
     }
     const street = shot(cam.position.clone().setY(0))
     const result = { top, street }
@@ -228,14 +270,23 @@ app.whenReady().then(async () => {
   }
   // В локальном мире часть карт витрины ещё не зарегистрирована.
   const fallback = { holtsshtein: 4026, varutamura: 1020, targuzruk: 3705, hazkaran: 3266 }
-  const { provinces, states } = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
+  const world = JSON.parse(readFileSync(process.env.CITY_WORLD_INPUT ?? 'resources/default-world/world.json', 'utf8'))
+  const { provinces, states } = world
+  if (new13) {
+    const { newCities } = await import('./lib/city-new-13.mjs')
+    cases.length = 0
+    for (const c of newCities(world).filter(c => c.main)) {
+      cases.push([c.slug, c.state, 14 + cases.length % 3])
+      fallback[c.slug] = c.provId
+    }
+  }
   for (const [slug, state, hour = 15, weather = 'clear'] of cases) {
     if (filter.some(s => !s.startsWith('--')) && !filter.includes(slug)) continue
     const prov = provinces.find(p => p.cityMapId === 'map-city-' + slug) ?? provinces.find(p => p.id === fallback[slug])
     const country = states.find(q => q.base.name === state)?.base
     const details = filter.includes('--details')
     const life = filter.includes('--life') || details
-    const opts = { slug, state, life, details, desktop: filter.includes('--desktop'),
+    const opts = { slug, state, new13, life, details, desktop: filter.includes('--desktop'),
       population: country?.population, good: prov?.res?.good, economy: country?.economy, heraldry: country?.heraldry, settlement: prov?.settlement?.type, culture: prov?.culture ?? 'imperial' }
     const plan = JSON.parse(readFileSync('resources/default-world/maps/cities/' + slug + '.plan.json', 'utf8'))
     const args = JSON.stringify([plan, opts, hour, weather])

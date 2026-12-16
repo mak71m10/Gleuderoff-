@@ -10,6 +10,12 @@ interface OrcSite {
 }
 
 export const orcSites: Record<string, OrcSite> = {
+  'Длинный дом Родов': { province: 4081, type: 'assembly', rule: 'plaza', form: 'hall', span: [24, 11],
+    description: 'Над дверьми прибиты птичьи черепа. У каждого столба своё перо Рода.' },
+  'Соляной настил': { province: 4081, type: 'landmark', rule: 'water', form: 'granary', span: [15, 9],
+    description: 'На настиле под крышей сушат соль перед погрузкой в лодки.' },
+  'Двор солеваров': { province: 4135, type: 'landmark', rule: 'plaza', form: 'hearth', span: [13, 13],
+    description: 'Здесь над углями выпаривают последние вёдра рассола.' },
   'Кострище пяти поленьев': { province: 3420, type: 'assembly', rule: 'plaza', form: 'hearth', span: [15, 15],
     description: 'На рыночной площади хранители поддерживают пять поленьев соседей. Днём у огня разбирают споры.' },
   'Роща пяти поленьев': { province: 3449, type: 'landmark', rule: 'edge', form: 'post', span: [12, 8],

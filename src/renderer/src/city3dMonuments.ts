@@ -1,7 +1,7 @@
 import type { Bucket } from './city3d'
 
 /** Особые здания: своя модель по смыслу названия с плана — амфитеатр, собор, биржа, кастра, верфь… */
-export type MonKind = 'palace' | 'cathedral' | 'arena' | 'hall' | 'bank' | 'academy' | 'fort' | 'castle' | 'warehouse' | 'shipyard' | 'factory' | 'lighthouse' | 'belltower' | 'darktower'
+export type MonKind = 'longhouse' | 'adit' | 'pillar' | 'brinewell' | 'tarworks' | 'palace' | 'cathedral' | 'arena' | 'hall' | 'bank' | 'academy' | 'fort' | 'castle' | 'warehouse' | 'shipyard' | 'factory' | 'lighthouse' | 'belltower' | 'darktower'
 
 export function monumentKind(name: string, buildings: number): MonKind | null {
   const n = name.toLowerCase()
@@ -24,6 +24,7 @@ export function monumentKind(name: string, buildings: number): MonKind | null {
 
 /** Сколько места просит здание в большом городе: длина и ширина, м */
 export const MON_SIZE: Record<MonKind, [number, number]> = {
+  longhouse: [26, 13], adit: [13, 10], pillar: [12, 12], brinewell: [9, 9], tarworks: [16, 11],
   palace: [66, 42], cathedral: [52, 28], arena: [70, 56], hall: [40, 24], bank: [26, 18], academy: [38, 30], fort: [50, 40], castle: [58, 48],
   warehouse: [30, 13], shipyard: [34, 16], factory: [32, 15], lighthouse: [11, 11], belltower: [9, 9], darktower: [18, 18]
 }
@@ -269,6 +270,64 @@ export function buildMonument(kind: MonKind, P: Parts, x: number, z: number, rot
       gable(L * 0.27, W * 0.1, h - 1, L * 0.3, W * 0.42, 4, st.dark, true)
       flag(-L * 0.08, -W * 0.08, kh + 1, 7)
       return base + kh + 8
+    }
+    case 'longhouse': {
+      const h = 3.6, rise = Math.min(5.8, W * .41)
+      box(0, 0, -1.6, L * .89, h + 1.6, W * .72, st.timber)
+      gable(0, 0, h, L * .98, W * .9, rise, st.roof)
+      for (const side of [-1, 1]) {
+        for (let i = -4; i <= 4; i++) {
+          const u = L * i * .105
+          box(u, side * W * .36, -.4, .32, h + .55, .4, st.dark)
+          if (i < 4) glow(u + L * .052, side * W * .36, 2.45, L * .044, .47, .12)
+        }
+        box(side * L * .447, 0, 0, .22, 2.9, 2.4, st.dark)
+        box(side * L * .45, 0, h + rise - .4, .42, 1.75, .48, st.timber)
+        box(side * L * .465, 0, h + rise + .86, 1, .34, .48, st.banner)
+      }
+      box(0, 0, h + rise - .1, L * .93, .26, .36, st.dark)
+      out.smoke.push([x, base + h + rise + .2, z])
+      return base + h + rise + 1.35
+    }
+    case 'brinewell': {
+      cyl(0, 0, -1.6, 3.7, 1.8, 12, st.stone)
+      cyl(0, 0, .2, 1.9, 1.05, 12, '#cebca2')
+      cyl(0, 0, 1.25, 1.56, .025, 12, '#1e373b')
+      for (const side of [-1, 1]) box(side * 2.25, 0, 0, .35, 4.4, .35, st.timber)
+      box(0, 0, 3, 5.4, .24, .24, st.dark)
+      box(.15, 0, 1.25, .08, 1.76, .08, st.timber)
+      gable(0, 0, 4.3, 6, 4.8, 1.4, st.roof)
+      return base + 5.7
+    }
+    case 'adit': {
+      // Каменный портал с утопленной решёткой и светом под замковым камнем.
+      const h = 6.4
+      box(0, -W * .1, -2, L * .96, h + 2, W * .68, st.stone)
+      box(0, W * .25, 0, 4.6, 4.5, .25, st.dark)
+      for (let i = -3; i <= 3; i++) box(i * .6, W * .28, 0, .11, 4.6, .25, st.timber)
+      for (const side of [-1, 1]) box(side * 2.7, W * .3, -.8, .9, 5.6, 1.3, st.pillar)
+      box(0, W * .3, 4.6, 6.5, .8, 1.4, st.pillar)
+      glow(0, W * .38, 4.85, .55, .7, .28)
+      return base + h
+    }
+    case 'pillar': {
+      for (let i = 0; i < 6; i++) cyl(0, 0, i * .3, 4.5 - i * .48, .32, 12, st.stone)
+      cyl(0, 0, 1.8, 1.45, 5.4, 10, st.pillar, 1.15)
+      cyl(0, 0, 7.2, 1.9, .4, 10, st.stone)
+      for (const side of [-1, 1]) box(.5 * side, 1.52, .9, .12, 6.9, .14, st.timber)
+      for (let i = 0; i < 18; i++) box(0, 1.54, 1.5 + i * .34, 1.1, .09, .12, st.timber)
+      return base + 7.8
+    }
+    case 'tarworks': {
+      for (const a of [-1, 1]) for (const b of [-1, 1]) {
+        box(a * L * .38, b * W * .36, -1, .32, 5, .32, st.timber)
+        cyl(a * L * .29, b * W * .27, 0, .68, 1.4, 10, '#503826')
+      }
+      cyl(0, 0, -1, 2.5, 1.6, 12, st.stone)
+      cyl(0, 0, .61, 2.25, .06, 12, '#231a18')
+      gable(0, 0, 4, L * .92, W * .86, 2.2, st.roof)
+      out.smoke.push([x, base + 6.3, z])
+      return base + 6.3
     }
     case 'warehouse': {
       const h = 6

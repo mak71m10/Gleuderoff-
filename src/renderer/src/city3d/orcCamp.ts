@@ -144,6 +144,16 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
     const a = plaques === 1 ? 0 : L * ((i / (plaques - 1)) - 0.5) * 0.67
     box(a, W * 0.25, high - 1.03, plaques === 1 ? L * 0.29 : 0.52, 0.18, 0.55, st.tower)
   }
+  if (m.name === 'Длинный дом Родов') {
+    for (const [i, color] of ['#ad5339', '#c4b989', '#344957', '#7c893f'].entries()) {
+      const a = [-.38, -.24, .24, .38][i] * L
+      cylinder(a, W * .35, high - .8, .14, 2.4, st.timber)
+      box(a, W * .35, high + .4, .44, .12, 1.15, color)
+      cylinder(a, W * .35, high + 1.5, .22, .45, '#e1d2b3', .03)
+    }
+    cylinder(0, W * .28, high - .88, .33, .45, '#eadcbe', .23)
+    cylinder(0, W * .3, high - 1.35, .04, .5, '#d4ba91', .22)
+  }
   if (site.province === 3705) {
     // Большая Ложа. Два ствола за торцами и один за задней стеной.
     // Ветви тянутся к коньку выше кровли, перед дверью остаётся просвет.

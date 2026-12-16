@@ -9,7 +9,7 @@ const streetTypes = { 'прямая сетка': 'grid', 'кольцами во�
 
 export function settlement(c) {
   const g = c.grow ?? {}
-  const p = profiles.get(c.state?.trim().toLowerCase()) ?? {}
+  const p = profiles.get(c.state?.trim().toLowerCase()) ?? profiles.get(c.analogue?.toLowerCase()) ?? {}
   const profile = profileFor(c.style, g.culture)
   const houses = g.houses ?? (g.type === 'village' ? 32 : 250)
   const scale = houses < 60 || (g.type === 'village' && houses < 100) ? 'village' : houses < 220 ? 'town' : 'city'
