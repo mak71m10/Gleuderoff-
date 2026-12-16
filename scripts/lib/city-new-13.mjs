@@ -83,6 +83,20 @@ const layouts = {
 
 export const citySlugs = new Set(groups.flatMap(g => [g[3], ...g.at(-1).map(t => t[1])]))
 
+// Соседние сёла получают тот же облик, что и столица. Поселения в отдельной
+// точке (town[6]) не занимают метку самой провинции.
+export function settlementProfiles(world) {
+  const result = new Map()
+  for (const [prefix, style, capitalId, , , , , , , towns] of groups) {
+    const id = world.places.find(p => p.id === 'lore-' + prefix + '-capital')?.base.stateId
+    const state = world.states.find(s => s.id === id)?.base.name
+    if (!state) continue
+    const reserved = new Set([capitalId, ...towns.filter(t => !t[6]).map(t => t[0])])
+    result.set(state, { style, analogue: analogues[state], reserved })
+  }
+  return result
+}
+
 export function newCities(world) {
   const result = []
   for (const [prefix, style, capitalId, slug, type, houses, axis, marks, districts, towns] of groups) {

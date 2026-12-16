@@ -40,6 +40,7 @@ const ugluk = {
   },
 }
 const WAVE_A = [dc, et, od, pi, pn, jk, yt, nk, ord, oz, vk, dz, krostford, noronado, ofir, grotta, ...orcCamps, riflerder, nezeria, ugluk]
+export const customStates = new Set(WAVE_A.map(mod => mod.STATE))
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 
 let cachedMaps = null
@@ -63,7 +64,7 @@ export async function applyCustomCountries(world, CITIES, ORGANIC) {
 
   // 1. Обновление 8 старых стран Лоры
   for (const c of CITIES) {
-    if (!c.state || !LORA8_STYLES[c.state]) continue
+    if (c.ruins || !c.state || !LORA8_STYLES[c.state]) continue
     const ps = provByName.get(c.province ?? c.name) ?? []
     const st = stateByName.get(c.state)
     const p = (st && ps.find((x) => x.state === st.id)) ?? ps[0] ?? null

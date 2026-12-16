@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
 import { growFor, loadGrowMaps } from './lore/city-grow.mjs'
-import { applyCustomCountries } from './lib/city-custom-countries.mjs'
+import { applyCustomCountries, customStates } from './lib/city-custom-countries.mjs'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -14,7 +14,7 @@ if (!slugs.length) { console.log('node scripts/city-grow.mjs [--json] slug…');
 const world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
 const wm = world.maps.find((m) => m.kind === 'world')
 const maps = await loadGrowMaps(wm.width)
-const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS, customStates))]
 await applyCustomCountries(world, CITIES, ORGANIC)
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7)
 const out = {}
@@ -23,7 +23,7 @@ for (const slug of slugs) {
   if (!c) { console.log(`${slug}: нет такого города`); continue }
   const pl0 = c.place ? world.places.find((x) => x.id === c.place) : null
   // город без провинции (место-столица): провинция с ближайшим поселением
-  const p = world.provinces.find((x) => x.name === c.province) ?? (pl0 ? world.provinces.filter((x) => x.settlement).sort((a, b) => Math.hypot(a.settlement.x - pl0.x, a.settlement.y - pl0.y) - Math.hypot(b.settlement.x - pl0.x, b.settlement.y - pl0.y))[0] : null)
+  const p = world.provinces.find(x => c.provId != null ? x.id === c.provId : x.name === c.province) ?? (pl0 ? world.provinces.filter((x) => x.settlement).sort((a, b) => Math.hypot(a.settlement.x - pl0.x, a.settlement.y - pl0.y) - Math.hypot(b.settlement.x - pl0.x, b.settlement.y - pl0.y))[0] : null)
   const pl = pl0
   const s = p?.settlement ?? {}
   const type = /кастра [IVX]+/.test(p?.description ?? '') ? 'castra' : s.type

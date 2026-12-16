@@ -945,6 +945,17 @@ export default function organic(c) {
     if (L.inCount >= L.Nin * 0.97) break
     dens *= Math.max(0.6, Math.min(0.95, (L.inCount / L.Nin) ** 0.8))
   }
+  // После отсева у дорог П6/П7 в маленьком селе иногда остаётся всего несколько
+  // дворов. Расширяем ту же схему, не переводя её на городской генератор.
+  if (G.type === 'village' && G.minHouses) {
+    for (let i = 1; i <= 6 && L.houses.length < G.minHouses; i++) {
+      const grow = { ...G, houses: Math.min(60, G.houses + 10 * i), seed: (G.seed ?? '') + '/yards/' + i }
+      const cfg = { ...c, grow }
+      const density = Math.min(dens, 0.22)
+      const next = build(cfg, build(cfg, null, density).ce, density)
+      if (next.houses.length > L.houses.length) L = next
+    }
+  }
   // П10: город не круглый блин. Если пригород не вырос (река, разнос особых зданий его срезали) и форма своя по умолчанию —
   // вытягиваем стену, пока за стеной не станет четверть домов или форма не станет ≥ 1.5
   // П10: город не круглый блин. Если пригород не вырос (река, разнос особых зданий его срезали) и форма своя по умолчанию —

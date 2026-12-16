@@ -15,7 +15,7 @@ import { join, resolve } from 'path'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
 import { extractTerrainPatch } from './lib/world-terrain.mjs'
-import { applyCustomCountries } from './lib/city-custom-countries.mjs'
+import { applyCustomCountries, customStates } from './lib/city-custom-countries.mjs'
 
 const defaultWorld = 'resources/default-world/world.json'
 const WORLD = process.env.CITY_WORLD_INPUT ?? defaultWorld
@@ -30,7 +30,7 @@ const worldMap = world.maps.find((m) => m.kind === 'world')
 // города, описанные вручную (cities.mjs), и все остальные города, городки, порты и кастры — по описаниям из мира
 const new13 = process.env.CITY_NEW_13 === '1'
 if (new13 && process.env.NO_WORLD !== '1') throw Error('Регистрация через city-new-13.mjs')
-const CITIES = new13 ? (await import('./lib/city-new-13.mjs')).newCities(world) : [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+const CITIES = new13 ? (await import('./lib/city-new-13.mjs')).newCities(world) : [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS, customStates))]
 if (!new13) await applyCustomCountries(world, CITIES, ORGANIC)
 // 680 (хутора Хравнингов) идёт в world.json раньше 739 (столица lore-no-ting), поэтому слаги у autoCities меняются местами
 const tvCap = CITIES.find((c) => c.place === 'lore-no-ting' && c.slug === 'tingvell2')
@@ -242,7 +242,11 @@ function renderCity(c, J, terrain = null) {
   const districts = geoms('districts').map((g) => ({ r: P(flip(g.coordinates[0])), en: g.name, name: g.ru, roof: g.roof, fill: g.fill }))
   // какая стена что значит: из двух меньшая — цитадель; если одна — по параметрам города
   const wallSorted = [...walls].sort((a, b) => area(b.r) - area(a.r))
-  const citadel = c.gen?.citadel ? (c.gen?.walls ? wallSorted[1] : wallSorted[0]) ?? null : null
+  // denseTown уточняет gen при построении. При повторной привязке берём
+  // фактические кольца из исходника: внешняя стена (если есть), затем цитадель.
+  const town = f('town')
+  const citadel = town?.dense && town.walls != null ? wallSorted[town.walls] ?? null
+    : c.gen?.citadel ? (c.gen?.walls ? wallSorted[1] : wallSorted[0]) ?? null : null
   // квартал внутри цитадели получает своё имя, остальные — по убыванию площади
   // «водные» названия (с «~») — кварталам, ближайшим к реке или морю, прочие — по убыванию площади
   districts.sort((a, b) => area(b.r) - area(a.r))
@@ -563,7 +567,6 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
   // здания для приложения: [квартал, особое, x,y,x,y…]
   // крупный органический город (меньше 1.5 px на метр): целый пиксель — до 0.4 м сдвига, и дом у дороги
   // наезжает на неё; там пишем с десятой долей пикселя, остальные планы — как раньше, целыми
-  const town = f('town')
   const rd = c.custom === 'city-organic.mjs' && (s < 1.5 || town?.dense) ? (v) => Math.round(v * 10) / 10 : Math.round
   const plan = {
     w: W, h: H,

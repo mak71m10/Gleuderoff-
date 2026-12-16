@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { CITY_MAPS, ORGANIC } from './lore/cities.mjs'
 import { autoCities } from './lore/cities-auto.mjs'
-import { applyCustomCountries } from './lib/city-custom-countries.mjs'
+import { applyCustomCountries, customStates } from './lib/city-custom-countries.mjs'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -17,7 +17,7 @@ const want = args.filter((a) => !a.startsWith('--')).join(' ').trim()
 const world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
 const log = console.log
 console.log = () => {} // autoCities может печатать своё — глушим
-const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS))]
+const CITIES = [...CITY_MAPS, ...(await autoCities(world, CITY_MAPS, customStates))]
 await applyCustomCountries(world, CITIES, ORGANIC)
 console.log = log
 
@@ -28,7 +28,7 @@ const stateById = new Map(world.states.map((s) => [s.id, s]))
 
 const rows = []
 for (const c of CITIES) {
-  const p = world.provinces.find((x) => x.name === c.province)
+  const p = world.provinces.find(x => c.provId != null ? x.id === c.provId : x.name === c.province)
   const pl = c.place ? world.places.find((x) => x.id === c.place) : null
   const st = stateById.get(p?.owners?.at(-1)?.[1]) ?? stateById.get(pl?.base.stateId) ?? stateByName.get(c.state ?? 'Республика')
   // столица — место из state.capitalId своей страны: сам город (c.place) или провинция с тем же именем

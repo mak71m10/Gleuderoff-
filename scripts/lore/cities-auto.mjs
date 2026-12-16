@@ -7,6 +7,8 @@ import { SOUTH } from './south.mjs'
 import { CLANS as FV_CLANS, HOUSES as FV_HOUSES, SURFACE as FV_SURFACE, fvRace } from './farvol.mjs'
 import { hlRace } from './highland.mjs'
 import { growFor, loadGrowMaps, waterNear } from './city-grow.mjs'
+import { settlementProfiles } from '../lib/city-new-13.mjs'
+import { settlementPlan } from './city-settlements.mjs'
 
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
 export const slugOf = (name) => [...name.toLowerCase()].map((c) => TR[c] ?? (/[a-z0-9]/.test(c) ? c : '')).join('')
@@ -206,17 +208,15 @@ function landmarksFrom(name, type, text, state) {
   return L.slice(0, 7)
 }
 
-const EXTRA = new Set()
 const LORE_STATES = new Set(['Империя', 'Корона Аргус', 'Республика', 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Империя Кагия', 'Королевство Редания', 'Павильон Грёз', 'Таварвайт', 'Фейноко', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше'])
 function EXTRA_STATES(world) {
   const names = world.states.map((s) => s.base.name).filter((n) => !LORE_STATES.has(n) && !SOUTH_STATES[n] && !CHURCH_STATES.includes(n))
-  names.forEach((n) => EXTRA.add(n))
   return names
 }
 
 // Формы деревень юга (22.11.2026): у каждой страны своя — см. шапку city-organic.mjs
 const YUG_FORM = { 'Королевство Болетария': 'farmsteads', 'Магнолия': 'glade', 'Династия Креццака': 'cluster', 'Рейх': 'round', 'Обливиум Каэлорум': 'scatter', 'Семья Каяя': 'terrace', 'Ла Роше': 'terrace' }
-const YUG_HOUSES = {} // подгонка домов под city-check, если понадобится
+const YUG_HOUSES = { orenlage: 39 }
 const yugForm = (grow, { sn, type, seed, coast, slug }) => {
   if (YUG_HOUSES[slug]) grow = { ...grow, houses: YUG_HOUSES[slug] }
   if (sn === 'Семья Каяя' && grow.type === 'hill' && grow.houses > 1000) return { type: 'port', houses: grow.houses, outside: 0.35, axis: grow.axis, roads: 2 }
@@ -226,7 +226,7 @@ const yugForm = (grow, { sn, type, seed, coast, slug }) => {
   const layout = sea && ['Семья Каяя', 'Ла Роше', 'Королевство Болетария', 'Магнолия'].includes(sn) ? 'fishing' : YUG_FORM[sn]
   return { ...grow, layout }
 }
-export async function autoCities(world, handmade) {
+export async function autoCities(world, handmade, customStates = new Set()) {
   const wm = world.maps.find((m) => m.kind === 'world')
   const { data, info } = await sharp('resources/default-world/maps/terrain.png').raw().toBuffer({ resolveWithObject: true })
   const k = info.width / wm.width
@@ -244,23 +244,27 @@ export async function autoCities(world, handmade) {
   const takenSlugs = new Set(handmade.map((c) => c.slug))
   const out = []
   const autoSlugs = new Set()
+  const profiles = settlementProfiles(world)
+  const pending = []
   // столицы из лора первыми: при одинаковых именах провинций (два «Тингвёлля») главное имя плана достаётся столице
   const capSpots = world.places.filter((x) => /^lore-.*-(capital|ting)$/.test(x.id))
   const isCap = (p) => p.settlement && capSpots.some((x) => Math.hypot(x.x - p.settlement.x, x.y - p.settlement.y) < 6)
   const provsOrdered = [...world.provinces].sort((p, q) => isCap(q) - isCap(p))
   for (const sn of ['Империя', 'Корона Аргус', 'Республика', ...Object.keys(SOUTH_STATES), ...CHURCH_STATES, 'Графство Штирия', 'Графство Мангениум', 'Имперские Изгнанники', 'Земли Севера', 'Креит', 'Фарвольская лига', 'Высокогорное Княжество', 'Республика Чеафарал', 'Крайдонианская Лига', 'Княжества Гарефорда', 'Королевство Темерия', 'Протекторат Лирия', 'Когалым', 'Эльфборн', 'Сильвленд', 'Княжество Харнмарк', 'Империя Кагия', 'Королевство Редания', 'Павильон Грёз', 'Таварвайт', 'Фейноко', 'Олекохт', 'Уунааш', 'Объединённые Берега Гренинсворда', 'Северная Башня', 'Братство Бездны', 'Королевство Болетария', 'Магнолия', 'Династия Креццака', 'Рейх', 'Обливиум Каэлорум', 'Семья Каяя', 'Ла Роше', ...EXTRA_STATES(world)]) {
     const st = world.states.find((s) => s.base.name === sn)
-    const cityOnly = EXTRA.has(sn) // у прочих государств лора нет: планы только городам (type city), чтобы значок «город» всегда открывал план
+    const extraState = !LORE_STATES.has(sn) && !SOUTH_STATES[sn] && !CHURCH_STATES.includes(sn)
     for (const p of provsOrdered) {
       const s = p.settlement
       if (!s || p.owners?.at(-1)?.[1] !== st.id || taken.has(p.name)) continue
-      if (cityOnly && s.type !== 'city') continue
+      // Сначала выдаём имена прежним планам. Стойбища и авторские планы
+      // отдельных стран строит applyCustomCountries, поселения №60 — city-new-13.
+      if (s.type === 'ruins' || (extraState && s.type !== 'city')) {
+        if (!customStates.has(sn) && !profiles.get(sn)?.reserved.has(p.id)) pending.push([p, sn])
+        continue
+      }
       const text = p.description ?? ''
       const castra = /кастра [IVX]+/.test(text)
       const south = SOUTH_STATES[sn]
-      // на юге — все поселения, включая деревни и рыбачьи посёлки (кроме развалин)
-      // всё, кроме развалин: города, городки, порты, кастры, замки, храмы, деревни и рыбачьи посёлки
-      if (s.type === 'ruins') continue
       let slug = slugOf(p.name)
       if (takenSlugs.has(slug)) continue
       // «Драм-Кар» и «Драмкар» дают один и тот же slug — второму добавляем 2
@@ -448,6 +452,18 @@ export async function autoCities(world, handmade) {
         ].slice(0, 7)
       })
     }
+  }
+  const owners = new Map(world.provinces.filter(p => p.cityMapId).map(p => [p.cityMapId, p.id]))
+  const used = new Set([...takenSlugs, ...autoSlugs])
+  for (const [p, sn] of pending) {
+    const base = slugOf(p.name)
+    const owner = owners.get('map-city-' + base)
+    const slug = used.has(base) || (owner != null && owner !== p.id) ? base + '-p' + p.id : base
+    if (p.cityMapId && p.cityMapId !== 'map-city-' + slug) continue
+    used.add(slug)
+    const seed = hash(slug)
+    const { grow } = growFor(gmaps, p.settlement, { text: p.description, terrain: p.terrain, coastal: p.coastal, seed })
+    out.push(settlementPlan(p, sn, slug, grow, profiles.get(sn)))
   }
   return out
 }
