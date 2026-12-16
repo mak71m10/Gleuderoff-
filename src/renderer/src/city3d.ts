@@ -1,4 +1,6 @@
 import { buildLandmark, cityProfile, planLandmarks, namedLandmark, plazaFeature, type CityMonumentKind } from './city3d/landmarks'
+import { bazaar, marketStock, stallRows, type Site, type StallSite } from './city3d/bazaar'
+import { skyline } from './city3d/skyline'
 import { planWalls, buildWalls } from './city3d/walls'
 import * as THREE from 'three'
 import { buildStreets, type Streets } from './city3dStreets'
@@ -10,7 +12,7 @@ import { frameCity, frameStreet } from './city3d/views'
 import { countryside, farms, riverQuays, moorBoats } from './city3d/landscape'
 import { hazeRange, skyAt } from './city3d/lighting'
 import { joinRoads, paintRoads, roadSurface } from './city3d/roads'
-import type { Province } from './types'
+import type { Heraldry, Province } from './types'
 import { buildMonument, MON_SIZE, monumentKind, type MonOut, type MonStyle } from './city3dMonuments'
 import { createLife, type PersonInfo, type Speech } from './city3dLife'
 import type { Race } from './city3dRaces'
@@ -450,6 +452,10 @@ export interface CityBuildOptions {
   state: string
   culture: string
   gov?: string
+  population?: string
+  economy?: string
+  good?: string
+  heraldry?: Heraldry
   settlement?: NonNullable<Province['settlement']>['type']
 }
 
@@ -1397,6 +1403,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   }
   const monOut: MonOut = { smoke: [], beacon: [] }
   const extraSmoke: V3[] = []
+  const signs: Site[] = [], laundry: Site[] = [], barrels: Site[] = [], lamps: Site[] = []
   const glows: number[] = []
   const sunGlints: number[] = []
   const extraClimbs: { ax: number; az: number; bx: number; bz: number; w: number; ya: number; yb: number }[] = []
@@ -1433,7 +1440,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     tops[m.i] = customTop ?? buildLandmark(m, landmarks) ?? buildMonument(m.kind === 'market' ? 'hall' : m.kind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut)
   }
   // кварталы народов: где живут дварфы, эльфы или орки, часть кварталов строится в их духе — так каждый город свой
-  const population = populationFor({ state: opts.state, culture: opts.culture, style: S.style, forest: forestCover, hills: !!S.hills, rocky: !!S.rocky, water: hasWater, buildings: N })
+  const population = populationFor({ population: opts.population, state: opts.state, culture: opts.culture, style: S.style, forest: forestCover, hills: !!S.hills, rocky: !!S.rocky, water: hasWater, buildings: N })
   const popTotal = population.reduce((s, q) => s + q.weight, 0) || 1
   const shareOf = (ids: string[]): number => population.filter((q) => ids.includes(q.race.id)).reduce((s, q) => s + q.weight, 0) / popTotal
   const CULT_SHARE = { dwarf: shareOf(['dwarves', 'gnomes']), elf: shareOf(['high-elves', 'wood-elves', 'sylva', 'eleons', 'eluins']), orc: shareOf(['orcs', 'ogres', 'goliaths', 'tsions']) }
@@ -1711,6 +1718,22 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       if (visible.length) door = visible.reduce((a, e) => (near(e) < near(a) ? e : a), visible[0])
     }
     const shop = !kind && !!door && N > 40 && door.len > 2.6 && roadAt((door.a[0] + door.b[0]) / 2 + door.n[0] * 3, (door.a[1] + door.b[1]) / 2 + door.n[1] * 3) > 0.5 && rx() < 0.3
+    if (first && door && !kind && !stoneBody && !orcCamp) {
+      const [nx, nz] = door.n, a = Math.atan2(nx, nz)
+      const x = (door.a[0]+door.b[0])/2, z = (door.a[1]+door.b[1])/2
+      if (gridAt(x+nx*1.35,z+nz*1.35) === 0) {
+        if ((shop || (idx % 13 === 4 && door.len > 3)) && !['dctm','nall'].includes(S.style)) signs.push({ x, z, y: base+2.64, a })
+        else if (floors > 1 && door.len > 5 && idx % (opts.mobile ? 9 : 5) === 0)
+          laundry.push({ x, z, y: base+4.61, a })
+        if (door.len > 4 && idx % (opts.mobile ? 7 : 5) === 2 && houseDetail < 2) {
+          const bx = x+nx*.65+nz*1.43, bz = z+nz*.65-nx*1.43
+          if (gridAt(bx,bz) === 0 && heightAt(bx,bz) > .2) {
+            barrels.push({ x: bx, z: bz, y: heightAt(bx,bz), a })
+            blockProp(bx,bz,.38)
+          }
+        }
+      }
+    }
     const shutter = vik ? st.timber : look ? look.shutter || st.timber : rv() < 0.5 ? town.shutters[Math.floor(rv() * 2)] : st.shutter[Math.floor(rv() * st.shutter.length)]
     // ящики с цветами под окнами — у людей и эльфов, не у каждого дома
     const flowers = !vik && !kind && cult !== 'dwarf' && cult !== 'orc' && S.style !== 'styria' && S.style !== 'jaka' && S.style !== 'orda' && rv() < (cult === 'elf' ? 0.7 : 0.35) * town.flowers
@@ -1844,7 +1867,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       // у викингов не трубы, а дымовое отверстие в коньке
       const [cx, cz] = fromUV((u0 + u1) / 2, 0)
       chimneys.push([cx, base + eave + rise + 0.3, cz])
-    } else if (!vik && !orcCamp && !kind && detail >= 1 && cult !== 'elf' && (cult === 'dwarf' || rv() < hs.chimneys) && hw < 7 && hw > 1.6) {
+    } else if (!vik && !orcCamp && !kind && (detail >= 1 || idx % 6 === 0) && cult !== 'elf' && (cult === 'dwarf' || rv() < hs.chimneys) && hw < 7 && hw > 1.6) {
       const cw = cult === 'dwarf' ? 1.15 : 0.6 + rx() * 0.3
       // труба стоит на самой крыше: все четыре угла внутри контура дома (у Г-образных и косых домов
       // прямоугольник шире контура — раньше труба висела над пустотой), основание ниже ската у нижнего угла
@@ -2235,7 +2258,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     return true
   }
 
-  const { gateShut, updateGates, toggleGate } = buildWalls({ ...walls, wallLines, heightAt, bridgeAt, S, st, type, orcCamp, abandoned, detail, chunkAt, centerOf, mixHex, crenel, addStair, climbs, scene, solidMat, disposable, newBucket: () => new Bucket() })
+  const { gateShut, updateGates, toggleGate, flagSites } = buildWalls({ ...walls, wallLines, heightAt, bridgeAt, S, st, type, orcCamp, abandoned, detail, chunkAt, centerOf, mixHex, crenel, addStair, climbs, scene, solidMat, disposable, newBucket: () => new Bucket() })
 
   // ---------- мосты и причалы ----------
   const solidAt = (x: number, z: number): Bucket => chunkAt(x, z).solid
@@ -2347,6 +2370,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
 
   // ---------- площади: колодец, прилавки ----------
   const vendors: { x: number; z: number; a: number }[] = []
+  const stalls3d: StallSite[] = [], stock = marketStock(opts.good, opts.economy)
   const AWN = orcCamp ? [st.tower, '#7a6650', '#5a4634', '#8a7a62'] : S.style === 'styria' ? ['#2a2230', '#3a2c3a', '#40303a'] : S.style === 'viking' ? ['#6a5440', '#7a6650', '#5a4634', '#8a7a62'] : ['#b03a2e', '#d9b44a', '#3f6a8a', '#5d8a4a']
   // Гарефорд: Светочная башня всегда встаёт на самую большую площадь
   const garefSq = (S.style === 'garef' || S.style === 'temer' || S.style === 'lyria' || S.style === 'kogal' || S.style === 'kulag' || S.style === 'elf' || S.style === 'silva' || S.style === 'harn' || S.style === 'kagia' || S.style === 'redan' || S.style === 'pavil' || S.style === 'tavar' || S.style === 'momit' || S.style === 'olek' || S.style === 'uuna' || S.style === 'gren' || S.style === 'ntow' || S.style === 'bezd' || S.style === 'bolet' || S.style === 'mgn' || S.style === 'krec' || S.style === 'reich' || S.style === 'oblv' || S.style === 'kaya' || S.style === 'lrsv') && squares.length ? squares.reduce((bi, r, i) => (Math.abs(areaOf(r)) > Math.abs(areaOf(squares[bi])) ? i : bi), 0) : -1
@@ -2985,25 +3009,30 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       for (const s of [-1, 1]) ch.solid.box(cx + s * 1.1, y + 0.8, cz, 0.15, 2.1, 0.15, st.timber)
       ch.solid.cyl(cx, y + 2.9, cz, 1.8, 1, 4, mixHex(st.roof[0], '#000', 0.1), 0, false, Math.PI / 4)
     }
-    const stalls = Math.min(detail >= 1 ? 14 : 0, Math.floor(Math.sqrt(area) / 3.2))
-    const rad = Math.sqrt(area) * 0.3
+    const stalls = Math.min(opts.mobile ? 9 : 14, Math.floor(Math.sqrt(area) / 3.2))
     if (area > 500 && detail >= 1) {
       for (let i = 0; i < 4; i++) {
         const a = si + i * Math.PI * 0.5 + 0.35, bx = cx + Math.cos(a) * 5.8, bz = cz + Math.sin(a) * 5.8
         if (pointIn([bx, bz], r) && gridAt(bx, bz) === 0) ch.solid.box(bx, y, bz, 2.2, 0.48, 0.65, st.timber, a + Math.PI / 2)
       }
     }
-    for (let i = 0; i < stalls; i++) {
-      const a = (i / stalls) * 6.283 + si, sx = cx + Math.cos(a) * rad, sz = cz + Math.sin(a) * rad
-      if (!pointIn([sx, sz], r) || gridAt(sx, sz) !== 0) continue
-      const rot = a + Math.PI / 2, col = AWN[i % AWN.length]
-      ch.solid.box(sx, y, sz, 2.6, 0.85, 1.1, '#7a5a38', rot)
-      for (const s of [-1.2, 1.2]) for (const t of [-0.5, 0.5]) ch.solid.box(sx + Math.cos(rot) * s - Math.sin(rot) * t, y, sz + Math.sin(rot) * s + Math.cos(rot) * t, 0.08, 2.2, 0.08, st.timber)
-      ch.solid.box(sx, y + 2.2, sz, 2.9, 0.1, 1.5, col, rot)
-      ch.solid.box(sx, y + 0.85, sz, 2, 0.18, 0.7, ['#c9843a', '#8fa04a', '#c94a3a', '#d8c070'][i % 4], rot)
-      fillLine([[sx, sz], [sx + 0.1, sz]], 3, si + N + 2)
-      // торговец за прилавком, лицом к центру площади
-      vendors.push({ x: sx + Math.cos(a) * 1.15, z: sz + Math.sin(a) * 1.15, a: Math.atan2(-Math.cos(a), -Math.sin(a)) })
+    const start = stalls3d.length
+    for (const [sx,sz,dx,dz] of stallRows(r, areaOf(r))) {
+      if (stalls3d.length - start >= stalls) break
+      if (!pointIn([sx,sz],r) || !pointIn([sx-dx*2.35,sz-dz*2.35],r)) continue
+      const ground = heightAt(sx, sz)
+      if (ground < .2 || stalls3d.some(s => (s.x-sx)**2+(s.z-sz)**2 < 11)) continue
+      const clear = [-1.32, 0, 1.32].every(u => [-.65, .65, 1.27].every(v => {
+        const x = sx - dz*u + dx*v, z = sz + dx*u + dz*v
+        return gridAt(x,z) === 0 && Math.abs(heightAt(x,z)-ground) < .36
+      }))
+      if (!clear || gridAt(sx-dx*2.35,sz-dz*2.35) !== 0) continue
+      const facing = Math.atan2(-dx,-dz)
+      stalls3d.push({ x: sx, z: sz, a: facing, y: ground, color: AWN[vendors.length % AWN.length], stock: stock[vendors.length % stock.length] })
+      // Блокируем сам стол, оставляя проход по обе стороны.
+      for (let u = -1.3; u <= 1.31; u += .26) for (const v of [-.42,0,.42])
+        blockProp(sx-dz*u+dx*v,sz+dx*u+dz*v,.2)
+      vendors.push({ x: sx+dx*1.15, z: sz+dz*1.15, a: facing })
     }
   })
 
@@ -3170,13 +3199,14 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     ch.solid.box(x, y, z, 0.13, 3.1, 0.13, '#2a2420')
     ch.solid.box(x, y + 3.1, z, 0.34, 0.08, 0.34, '#2a2420')
     ch.glow.box(x, y + 2.7, z, 0.26, 0.4, 0.26, '#ffffff')
+    lamps.push({ x, y, z, a: 0 })
     glows.push(x, y + 2.9, z)
     blockProp(x, z, 0.4)
   }
   const LAMP_STEP = S.style === 'styria' || orcCamp ? 68 : 34
   const noStreetLamps = abandoned || S.style === 'veka' && /^(?:map-city-)?(?:holtsshtein|vedenberg)$/.test(seedName)
-  if (detail >= 1 && !noStreetLamps) {
-    for (const q of roads) {
+  if (!noStreetLamps) {
+    if (detail >= 1) for (const q of roads) {
       let run = 0
       for (let s = 1; s < q.r.length; s++) {
         const a = q.r[s - 1], b = q.r[s], l = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -3190,7 +3220,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       }
     }
     // вдоль главных улиц города
-    if (streets && N >= 40) {
+    if (detail >= 1 && streets && N >= 40) {
       const T = streets, stepCells = Math.max(6, Math.round(LAMP_STEP / T.cell))
       let count = 0
       for (let q = 0; q < T.traffic.length && glows.length < 900; q++) {
@@ -3469,7 +3499,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   if (kranz) scene.add(clouds)
 
   // ---------- люди ----------
-  const life = createLife({ scene, streets, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
+  const market = bazaar(scene, opts.mobile, stalls3d, signs, laundry, barrels)
+  const skyLife = skyline(scene, opts.mobile, abandoned ? [] : flagSites, opts.heraldry, center, radius, deep || abandoned)
+  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
   let marksOn = false
 
   // ---------- дым из труб ----------
@@ -4078,20 +4110,26 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const boost = Math.max(1, Math.min(6, camH / 22))
     tmpFocus.set(cam.position.x, 0, cam.position.z)
     if (camH > 12) { cam.getWorldDirection(tmpDir); if (tmpDir.y < -0.05) { const f = camH / -tmpDir.y; tmpFocus.set(cam.position.x + tmpDir.x * f, 0, cam.position.z + tmpDir.z * f) } }
+    if (market.update(cam.position, nightNow)) dirty = true
+    skyLife.tick(t, nightNow, cam.position)
     life.tick(dt, t, nightNow, tmpFocus, boost)
     updateGates(cam.position.x, cam.position.z, camH, nightNow, dt)
 
     upgradeNear(cam, dt)
+    let puff = 0
+    const smokeRange = (opts.mobile ? 235 : 465) + camH
     for (let i = 0; i < smokeSrc.length; i++) {
       const [sx, sy, sz] = smokeSrc[i]
+      if ((sx-tmpFocus.x)**2 + (sz-tmpFocus.z)**2 > smokeRange**2) continue
       for (let p = 0; p < PUFFS; p++) {
         const f = (t * 0.16 + i * 0.37 + p / PUFFS) % 1
-        const q = (i * PUFFS + p) * 3
+        const q = puff++ * 3
         smokePos[q] = sx + f * f * 5 + Math.sin(t * 0.6 + i + f * 4) * 0.6 * f
         smokePos[q + 1] = sy + f * 8
         smokePos[q + 2] = sz + f * f * 2.4
       }
     }
+    smokeGeo.setDrawRange(0, puff)
     smokeGeo.attributes.position.needsUpdate = true
   }
 
@@ -4192,6 +4230,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     takeDirty: () => { const d = dirty; dirty = false; return d },
     dispose: () => {
       instanced.forEach((m) => m.dispose())
+      market.dispose()
+      skyLife.dispose()
       life.dispose()
       for (const h of cells.values()) for (const m of h.meshes) m.geometry.dispose()
       disposable.forEach((d) => d.dispose())

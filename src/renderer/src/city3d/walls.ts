@@ -205,6 +205,7 @@ export function buildWalls({
   bridgeAt, st, abandoned, detail, chunkAt, centerOf, mixHex, crenel, addStair,
   climbs, scene, solidMat, disposable, newBucket,
 }: WallOptions) {
+  const flagSites: [number, number, number][] = []
   const dwStyle = S.style === 'dwarf' || S.style === 'deep'
   const gnStyle = S.style === 'gnome'
   const elStyle = S.style === 'elf' || S.style === 'silva'
@@ -237,6 +238,7 @@ export function buildWalls({
     const LOGS = ['#4a3828', '#3f2f21', '#55402c', '#46352a']
     const roofW = mixHex(st.roof[0], '#000', 0.1)
     const tower = (x: number, z: number, y: number, s: number, h: number, rot: number, ch: Chunk): void => {
+      flagSites.push([x, y + h + 2.65, z])
       ch.solid.box(x, y - 1.5, z, s, h + 1.5, s, mixHex(st.wall, '#000', 0.1), rot)
       ch.solid.box(x, y + h, z, s + 0.6, 0.25, s + 0.6, st.timber, rot)
       ch.solid.cyl(x, y + h + 0.25, z, (s + 0.9) * 0.72, 2.4, 4, roofW, 0, false, rot + Math.PI / 4)
@@ -410,6 +412,7 @@ export function buildWalls({
         s.cyl(cx + ux * u, y + hh - 0.2, cz + uz * u, 2.35, 0.6, 14, stoneC)
         s.cyl(cx + ux * u, y + hh + 0.4, cz + uz * u, 2.5, 4.6, 14, roofC, 0, false)
         s.cyl(cx + ux * u, y + hh + 5.0, cz + uz * u, 0.12, 1.3, 5, '#d8c27a', 0.04)
+        flagSites.push([cx + ux*u, y + hh + 5, cz + uz*u])
         for (const v of [-1, 1]) bx(u, v * 1.9, wh * 0.5, 0.3, 1.6, 0.12, dk)
         // колонна-подпорка проезда, чтобы между круглой башней и аркой не было щели
         bx(sd * (pw + 0.7), 0, -3, 1.6, wh + 4.2, th + 1.6, wc)
@@ -423,9 +426,9 @@ export function buildWalls({
         if (kind === 'human' || kind === 'dark') {
           const rh = T * (kind === 'dark' ? 1.7 : 1.3)
           s.cyl(cx + ux * u, y + ht, cz + uz * u, (T + 0.9) * 0.71, rh, 4, roofC, 0, false, rot + Math.PI / 4)
-          s.cyl(cx + ux * u, y + ht + rh, cz + uz * u, 0.07, 1.6, 4, '#3a2a1a', 0.07)
-          bx(u + 0.7, 0, ht + rh + 0.9, 1.3, 0.7, 0.05, kind === 'dark' ? '#2a1a2a' : '#8f2f2f')
+          flagSites.push([cx + ux*u, y + ht + rh, cz + uz*u])
         } else {
+          flagSites.push([cx + ux*u, y + ht, cz + uz*u])
           for (const f of [-1, 1]) {
             crenel(chunkAt(cx, cz), [cx + ux * (u - T / 2 - 0.2) + nx * (D / 2 + 0.2) * f, cz + uz * (u - T / 2 - 0.2) + nz * (D / 2 + 0.2) * f], [cx + ux * (u + T / 2 + 0.2) + nx * (D / 2 + 0.2) * f, cz + uz * (u + T / 2 + 0.2) + nz * (D / 2 + 0.2) * f], y + ht + 0.1, wc, 0.5)
           }
@@ -589,7 +592,9 @@ export function buildWalls({
       if (!cornerTowers.has(a)) continue
       const ty = heightAt(a[0], a[1]), ch = chunkAt(a[0], a[1])
       ch.solid.cyl(a[0], ty - 2, a[1], towerR, wh + 4.5, detail ? 12 : 8, wallColor)
-      if (profile.earth || i % 3 === 0 && S.style !== 'south' && !noronado) ch.solid.cyl(a[0], ty + wh + 2.5, a[1], towerR * 1.15, towerR * 2.1, 12, st.tower, 0, false)
+      const pitched = profile.earth || i % 3 === 0 && S.style !== 'south' && !noronado
+      if (i % 3 === 0) flagSites.push([a[0],ty + wh + 2.5 + (pitched ? towerR * 2.1 : 0),a[1]])
+      if (pitched) ch.solid.cyl(a[0], ty + wh + 2.5, a[1], towerR * 1.15, towerR * 2.1, 12, st.tower, 0, false)
       else if (detail >= 1) for (let m = 0; m < 10; m++) { const q = (m / 10) * 6.283; ch.solid.box(a[0] + Math.cos(q) * towerR, ty + wh + 2.5, a[1] + Math.sin(q) * towerR, 1, 1.1, 0.5, wallColor, q + 1.57) }
     }
   })
@@ -621,5 +626,5 @@ export function buildWalls({
       }
       return false
     }
-  return { gateShut, updateGates, toggleGate }
+  return { gateShut, updateGates, toggleGate, flagSites }
 }

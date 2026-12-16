@@ -1,5 +1,5 @@
 // node_modules/.bin/electron scripts/bench-city3d-world.cjs <новая папка> [slug ...]
-// Снимки и счётчики для задачи 58. Программный WebGL 2, без открытия интерфейса и без записи мира.
+// Снимки и счётчики для задач 58 и 59. --life снимает площадь трижды за сутки. Программный WebGL 2, без открытия интерфейса и без записи мира.
 const { app, BrowserWindow } = require('electron')
 const { readFileSync, writeFileSync, mkdirSync } = require('node:fs')
 const { resolve, join } = require('node:path')
@@ -29,11 +29,11 @@ const cases = [
 ]
 
 // Весь код этой функции выполняется в изолированном окне без доступа к Node.
-function render(plan, opts, hour = 15, weather = 'clear') {
+async function render(plan, opts, hour = 15, weather = 'clear') {
   const { T, buildCity, pixelsPerMeter, renderer } = window
   const gl = renderer.getContext()
   const city = buildCity(plan, 'map-city-' + opts.slug, {
-    ...opts, mobile: true, maxTexture: renderer.capabilities.maxTextureSize, places: []
+    ...opts, mobile: !opts.desktop, maxTexture: renderer.capabilities.maxTextureSize, places: []
   })
   const cam = new T.PerspectiveCamera(58, 960 / 540, .25, 12000)
   const [cx, cz] = city.center, r = city.radius
@@ -44,9 +44,10 @@ function render(plan, opts, hour = 15, weather = 'clear') {
     city.setTime(hour, focus, weather, true)
     renderer.toneMappingExposure = city.exposure()
     renderer.shadowMap.needsUpdate = true
+    const warm = opts.life ? 2 : 5
     let start
-    for (let i = 0; i < frames + 5; i++) {
-      if (i === 5) start = performance.now()
+    for (let i = 0; i < frames + warm; i++) {
+      if (i === warm) start = performance.now()
       city.tick(1 / 30, 120 + i / 30, cam)
       if (city.takeDirty()) renderer.shadowMap.needsUpdate = true
       renderer.render(city.scene, cam)
@@ -59,6 +60,76 @@ function render(plan, opts, hour = 15, weather = 'clear') {
     return { fps, triangles, calls, lines, view, img: renderer.domElement.toDataURL('image/jpeg', .93).split(',')[1] }
   }
   try {
+    if (opts.life) {
+      const flags = city.scene.getObjectByName('Стяги')
+      if (opts.heraldry && flags.instanceMatrix.count) {
+        for (let i=0; i<100 && !flags.material.map; i++) await new Promise(resolve => setTimeout(resolve, 20))
+        if (!flags.material.map) throw Error('Нет рисунка флага ' + opts.slug)
+      }
+      const [x,z] = city.spawn()
+      cam.position.set(x,city.heightAt(x,z)+1.73,z)
+      city.streetView(cam)
+      city.tick(.033,120,cam)
+      const stalls = city.scene.getObjectByName('Прилавки')
+      if (stalls?.count) {
+        const mat = new T.Matrix4(), eye = new T.Vector3(), aim = new T.Vector3()
+        let best = -1
+        for (let i=0; i<stalls.count; i++) {
+          stalls.getMatrixAt(i,mat)
+          for (const side of [-1,1]) {
+            eye.set(side*3.65,0,5.4).applyMatrix4(mat)
+            aim.set(-side*.65,1.42,0).applyMatrix4(mat)
+            if (!city.walkable(eye.x,eye.z)) continue
+            let score = 0
+            for (let j=0;j<10;j++) {
+              const probe = eye.clone().lerp(aim,j/11)
+              if (city.walkable(probe.x,probe.z)) score++
+            }
+            if (score <= best) continue
+            best = score
+            cam.position.set(eye.x,city.heightAt(eye.x,eye.z)+1.77,eye.z)
+            cam.lookAt(aim)
+          }
+        }
+      }
+      const result = {}
+      if (opts.details) {
+        const mat = new T.Matrix4(), pos = new T.Vector3(), aim = new T.Vector3()
+        for (const [label,h,name] of [['flag',14,'Стяги'],['lighter',19.85,'Факелы'],['guard',23,'Факелы']]) {
+          hour = h
+          cam.position.set(x,city.heightAt(x,z)+1.73,z)
+          city.setTime(hour,cam.position.clone().setY(0),weather,true)
+          for (let i=0;i<15;i++) city.tick(.033,120+i/30,cam)
+          const mesh = city.scene.getObjectByName(name)
+          if (!mesh?.count) continue
+          mesh.getMatrixAt(label === 'lighter' ? mesh.count-1 : 0,mat)
+          aim.setFromMatrixPosition(mat)
+          if (label === 'flag') {
+            aim.add(new T.Vector3(1,1.3,.5))
+            cam.position.copy(aim).add(new T.Vector3(-4,1.6,9))
+          } else {
+            aim.y -= .79
+            for (const angle of [1.32,-1.32,.82,-.82,2.4,-2.4,0,3.14]) {
+              pos.set(aim.x+3.9*Math.sin(angle),aim.y,aim.z+3.9*Math.cos(angle))
+              if (![.33,.66,1].every(f => city.walkable(aim.x+(pos.x-aim.x)*f,aim.z+(pos.z-aim.z)*f))) continue
+              cam.position.set(pos.x,city.heightAt(pos.x,pos.z)+1.57,pos.z)
+              break
+            }
+          }
+          cam.lookAt(aim)
+          result[label] = { ...shot(cam.position.clone().setY(0),2), hour }
+        }
+        return result
+      }
+      for (const [label,h] of [['day',14],['dusk',19.85],['night',23]]) {
+        hour = h
+        const frame = shot(cam.position.clone().setY(0),2)
+        frame.hour = hour
+        frame.instances = Object.fromEntries(city.scene.children.filter(m => m.isInstancedMesh && m.name).map(m => [m.name,m.count]))
+        result[label] = frame
+      }
+      return result
+    }
     if (city.opening && !fixed) city.opening(cam, target)
     else {
       const x = cx + r * .65, z = cz + r * .95
@@ -157,20 +228,25 @@ app.whenReady().then(async () => {
   }
   // В локальном мире часть карт витрины ещё не зарегистрирована.
   const fallback = { holtsshtein: 4026, varutamura: 1020, targuzruk: 3705, hazkaran: 3266 }
-  const { provinces } = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
+  const { provinces, states } = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
   for (const [slug, state, hour = 15, weather = 'clear'] of cases) {
-    if (filter.length && !filter.includes(slug)) continue
+    if (filter.some(s => !s.startsWith('--')) && !filter.includes(slug)) continue
     const prov = provinces.find(p => p.cityMapId === 'map-city-' + slug) ?? provinces.find(p => p.id === fallback[slug])
-    const opts = { slug, state, settlement: prov?.settlement?.type, culture: prov?.culture ?? 'imperial' }
+    const country = states.find(q => q.base.name === state)?.base
+    const details = filter.includes('--details')
+    const life = filter.includes('--life') || details
+    const opts = { slug, state, life, details, desktop: filter.includes('--desktop'),
+      population: country?.population, good: prov?.res?.good, economy: country?.economy, heraldry: country?.heraldry, settlement: prov?.settlement?.type, culture: prov?.culture ?? 'imperial' }
     const plan = JSON.parse(readFileSync('resources/default-world/maps/cities/' + slug + '.plan.json', 'utf8'))
     const args = JSON.stringify([plan, opts, hour, weather])
     const result = await win.webContents.executeJavaScript('(' + render + ')(...' + args + ')')
     if (error) throw Error(error)
     for (const [key, frame] of Object.entries(result)) {
-      if (slug !== 'hausser') writeFileSync(join(dir, slug + '-' + key + '.jpg'), Buffer.from(frame.img, 'base64'))
+      if (life || slug !== 'hausser') writeFileSync(join(dir, slug + '-' + key + '.jpg'), Buffer.from(frame.img, 'base64'))
       delete frame.img
     }
-    console.log(slug, result.top.fps, result.street.fps)
+    console.log(slug, Object.values(result).map(q => q.fps), result.day?.instances ?? '')
+    if (life) { writeFileSync(join(dir, slug+'.json'), JSON.stringify({ slug, mobile: !opts.desktop, weather, ...result })); continue }
     writeFileSync(join(dir, slug + '.json'), JSON.stringify({ slug, hour, weather, ...result }))
   }
   app.exit()

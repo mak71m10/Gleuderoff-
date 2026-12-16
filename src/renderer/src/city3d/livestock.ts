@@ -9,6 +9,30 @@ function oval(b: Bucket, color: string, x: number, y: number, z: number, w: numb
   for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) b.quad(pt(i,j), pt(i+1,j), pt(i+1,j+1), pt(i,j+1), color)
 }
 
+export function cat(b: Bucket): void {
+  oval(b,'#bf7743',0,.23,0,.09,.102,.234)
+  oval(b,'#c68452',0,.324,.19,.099,.096,.091)
+  oval(b,'#f3d9b0',0,.296,.26,.062,.047,.045)
+  for (const s of [-1,1]) {
+    b.cyl(s*.058,.389,.18,.048,.077,4,'#7c4832',0)
+    b.box(s*.044,.326,.266,.022,.023,.02,'#20382e')
+    for (const z of [-.135,.145]) b.cyl(s*.055,0,z,.021,.214,5,'#f1dbc0',.037)
+  }
+  b.cyl(0,.213,-.206,.026,.29,5,'#b76638')
+  b.cyl(0,.494,-.206,.024,.075,5,'#f5d6b3')
+}
+
+export function pigeon(b: Bucket): void {
+  oval(b,'#82909d',0,.116,0,.073,.071,.139,.032)
+  b.cyl(0,.125,.082,.062,.105,7,'#36545b',.046)
+  b.cyl(0,.216,.088,.05,.058,7,'#526273',.039)
+  b.box(0,.231,.151,.018,.017,.056,'#ad7f54')
+  for (const s of [-1,1]) {
+    b.box(s*.039,0,.02,.012,.08,.019,'#99462f')
+    oval(b,'#536073',s*.055,.134,-.052,.033,.046,.138,.047)
+  }
+}
+
 export function hen(b: Bucket): void {
   oval(b, '#ffffff', 0, .195, 0, .116, .117, .177)
   oval(b, '#ffffff', 0, .308, .122, .06, .105, .062, .034)
