@@ -100,7 +100,7 @@ export function pass() {
   // 1) отложенные письма
   for (const m of mail.filter((m) => m.статус === 'ждёт')) {
     const deps = String(m.ждёт || '').split(/[,\s]+/).filter(Boolean)
-    if (deps.every((d) => done.has(d))) {
+    if (deps.every((d) => done.has(d) || [...done].some((x) => x.startsWith(d + "-")))) {
       edit(m.id, (t) => t.replace(/^статус:.*$/m, 'статус: новое'))
       journal(m.id, 'всё, чего ждало письмо, готово — письмо открыто')
       actions.push(`открыто ${m.id} (${m.кому}): ${m.тема}`)

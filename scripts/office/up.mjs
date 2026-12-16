@@ -7,7 +7,7 @@ import { existsSync, openSync } from 'node:fs'
 
 const ROOT = 'E:/Проект Gleuderoff'
 const dry = process.argv.includes('--dry')
-const ps = JSON.parse(execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process | ? { $_.CommandLine } | select ProcessId,Name,CommandLine | ConvertTo-Json -Compress"`, { maxBuffer: 64 << 20 }).toString() || '[]')
+const ps = JSON.parse(execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process | ? { $_.CommandLine } | select ProcessId,Name,CommandLine | ConvertTo-Json -Compress"`, { maxBuffer: 64 << 20 }).toString().replace(/[\u0000-\u001f]/g, " ") || '[]')
 const has = (re) => ps.some((p) => re.test(p.CommandLine))
 
 const FREELLM = 'C:/Users/mak71/AppData/Local/Programs/freellmapi-desktop/FreeLLMAPI.exe'
