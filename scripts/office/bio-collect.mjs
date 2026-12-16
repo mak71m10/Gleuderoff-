@@ -3,8 +3,9 @@
 import fs from 'node:fs'
 const DIR = 'docs/офис/почта', OUT = 'docs/правки-мира/биографии.json'
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : []
-const got = new Map(prev.map((f) => [f.id, f]))
+const got = new Map() // пересобираем с нуля из писем: правила отсева могли поменяться
 const bad = { латиница: 0, длина: 0, чужой: 0 }
+const FORBIDDEN = /(^|[^а-яё])(тайн|секрет|на самом деле|подмен[её]н|в действительности)/i
 let letters = 0
 for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
   const t = fs.readFileSync(`${DIR}/${f}`, 'utf8')
@@ -15,7 +16,9 @@ for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
   const ids = new Set([...ask.matchAll(/^### (\S+)$/gm)].map((m) => m[1]))
   const ans = answers.at(-1).replace(/^[^\n]*\n/, '')
   for (const m of ans.matchAll(/^#{2,4}\s*\**(lore-[\w-]+)\**\s*$\n([\s\S]*?)(?=^#{2,4}\s|$(?![\s\S]))/gm)) {
-    const id = m[1], text = m[2].trim().replace(/\n{2,}/g, '\n\n')
+    const id = m[1]
+    // тайны — только в поле secret: предложения с «тайна/секрет/на самом деле» вырезаем (правило мира, test-dynasties)
+    const text = m[2].trim().replace(/\n{2,}/g, '\n\n').split(/(?<=[.!?…])\s+/).filter((x) => !FORBIDDEN.test(x)).join(' ')
     if (!ids.has(id)) { bad.чужой++; continue }
     if (/[A-Za-z]{3,}/.test(text)) { bad.латиница++; continue }
     if (text.length < 250 || text.length > 1600) { bad.длина++; continue }

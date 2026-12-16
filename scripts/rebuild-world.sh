@@ -5,7 +5,7 @@
 # Перед запуском останови превью: оно держит world.json открытым.
 run() { # шаг падает на записи, если world.json кто-то читает, — тогда повторяем
   for try in 1 2 3 4; do
-    node --max-old-space-size=8192 "scripts/$1.mjs" 2>/tmp/rw-err && return 0
+    node --max-old-space-size=8192 --import ./scripts/lib/safe-write.mjs "scripts/$1.mjs" 2>/tmp/rw-err && return 0
     cat /tmp/rw-err
     grep -q "UNKNOWN: unknown error, open\|EBUSY" /tmp/rw-err || return 1
     echo "   файл занят, повтор $try"; sleep 5
