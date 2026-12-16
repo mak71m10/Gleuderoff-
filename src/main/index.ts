@@ -1437,6 +1437,26 @@ async function migrateWorld(dir: string): Promise<void> {
     const defStates = new Map<string, Json>(def.states.map((s: Json) => [s.id, s]))
     for (const s of user.states) if (!s.base.dynastyId && defStates.get(s.id)?.base.dynastyId) s.base.dynastyId = defStates.get(s.id)!.base.dynastyId
   }
+  // v106: «древо познаний» — общее древо мира и положение каждой страны (docs/технологии/7-древо.md). Если мастер уже менял уровни линий,
+  // статусы общих узлов этой линии пересчитываются по правилу; у ремёсел и учреждений остаются из стартового мира.
+  if ((user.version ?? 1) < 106 && (def as Json).techTree) {
+    ;(user as Json).techTree = structuredClone((def as Json).techTree)
+    const nodes = (def as Json).techTree.nodes as Json[]
+    const ds = new Map<string, Json>((def.states ?? []).map((st: Json) => [st.id, st]))
+    const byRule = (tier: number, level: number): string => (tier <= level ? 'знают' : tier === level + 1 ? 'слышали' : 'не знают')
+    for (const st of user.states ?? []) {
+      const d = ds.get(st.id)?.base?.tech
+      const t = st.base.tech
+      if (!d?.tree || !t) continue
+      t.tree = structuredClone(d.tree)
+      for (const n of nodes) {
+        const was = d.levels[n.line]
+        const now = t.levels?.[n.line]
+        if (n.only || was === undefined || now === undefined || was === now) continue
+        if (t.tree[n.id]?.s === byRule(n.tier, was)) t.tree[n.id] = { s: byRule(n.tier, now) }
+      }
+    }
+  }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше
   // v15: портреты из стартового мира — тем записям лора, у которых своей картинки нет
   const defImages = new Map<string, string>(def.entries.filter((e: Json) => e.base?.image).map((e: Json) => [e.id, e.base.image]))
