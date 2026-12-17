@@ -208,6 +208,7 @@ export interface TechLogEntry { year: number; line: TechLine; from: number; to: 
 export interface StateTech {
   /** уровни линий; у сохранений до v104 новых линий (металл, горное дело, осада, земледелие, алхимия) может не быть — читать через ?? 0 */
   levels: Record<TechLine, number>
+  tree?: import('./techTree').CountryTree
   /** отношение к пороху — ключ POWDER_ATTITUDES */
   attitude: string
   /** что движет и что держит технологии страны (1–3 абзаца) */

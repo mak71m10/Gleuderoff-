@@ -440,7 +440,7 @@ function StateCardBody({ id }: { id: string }) {
           </Disclosure>
         )}
 
-        {tab === 'tech' && <TechView tech={f.tech} onChange={(tech) => set({ tech })} />}
+        {tab === 'tech' && <TechView stateId={id} name={f.name} tech={f.tech} onChange={(tech) => set({ tech })} />}
 
         {tab === 'economy' && <EconomyView st={st} />}
 

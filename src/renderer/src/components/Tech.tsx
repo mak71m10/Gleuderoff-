@@ -1,7 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { toParts } from '../calendar'
 import { TECH_LINES, POWDER_ATTITUDES, type StateTech, type TechLine } from '../tech'
+import './tech-tree.css'
+
+const KnowledgeTree = lazy(() => import('./KnowledgeTree'))
 
 const bold = (s: string): ReactNode[] => s.split(/\*\*(.+?)\*\*/g).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 const ICON: Record<TechLine, string> = { powder: '💥', gear: '⚙', steam: '♨', print: '✒', money: '⚖', sea: '⚓', med: '⚕', magic: '✦', metal: '⚒', mining: '⛏', siege: '🏰', farm: '🌾', alch: '⚗' }
@@ -17,7 +20,7 @@ const EMPTY: StateTech = {
  * что движет страной и следующий шаг. Мастер поднимает и опускает уровни: каждое изменение
  * ложится в журнал страны с годом и причиной (docs/технологии/5-распространение.md — как игроки развивают мир).
  */
-export function TechView({ tech, onChange }: { tech?: StateTech; onChange: (t: StateTech) => void }) {
+export function TechView({ stateId, name, tech, onChange }: { stateId: string; name: string; tech?: StateTech; onChange: (t: StateTech) => void }) {
   const master = useStore((s) => s.masterMode)
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
@@ -25,9 +28,12 @@ export function TechView({ tech, onChange }: { tech?: StateTech; onChange: (t: S
   const t = tech ?? EMPTY
   const [open, setOpen] = useState<TechLine | null>(null)
   const [why, setWhy] = useState('')
+  const [brief, setBrief] = useState(false)
+  const nodes = world.techTree?.nodes
+  const available = !!nodes?.length && !!t.tree && nodes.some(n => t.tree![n.id])
 
   const step = (key: TechLine, d: number): void => {
-    const from = t.levels[key], to = Math.max(0, Math.min(5, from + d))
+    const from = t.levels[key] ?? 0, to = Math.max(0, Math.min(5, from + d))
     if (to === from) return
     onChange({ ...t, levels: { ...t.levels, [key]: to }, log: [...t.log, { year, line: key, from, to, note: why.trim() }] })
     setWhy('')
@@ -35,6 +41,16 @@ export function TechView({ tech, onChange }: { tech?: StateTech; onChange: (t: S
 
   return (
     <div className="tech">
+      {available && <div className="kt-tabs">
+        <button aria-pressed={!brief} onClick={() => setBrief(false)}>Древо познаний</button>
+        <button aria-pressed={brief} onClick={() => setBrief(true)}>Кратко</button>
+        <span>{name} · {year} г.</span>
+      </div>}
+      {available && !brief ? (
+        <Suspense fallback={<p>Распускается древо…</p>}>
+          <KnowledgeTree nodes={nodes} tree={t.tree!} stateId={stateId} name={name} />
+        </Suspense>
+      ) : <>
       <div className="tech-head">
         <div className="tech-epoch">Век Шестерни · {year} г.</div>
         <div className={`tech-att tech-att-${t.attitude}`} title={POWDER_ATTITUDES[t.attitude] ?? ''}>
@@ -94,6 +110,7 @@ export function TechView({ tech, onChange }: { tech?: StateTech; onChange: (t: S
           })}
         </div>
       )}
+      </>}
     </div>
   )
 }

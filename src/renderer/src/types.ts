@@ -785,6 +785,7 @@ export interface Bill {
 }
 
 export interface WorldData {
+  techTree?: { nodes: import('./techTree').Knowledge[] }
   /** Верховный совет, Сенат и другие собрания */
   legislatures?: Legislature[]
   version: number
