@@ -81,6 +81,24 @@ function sdRace(e) {
 async function prompt(e) {
   const b = e.base, p = b.props || {}
   // FAST_PROMPT=1: облик уже описан по-английски в props.look — без чат-модели (экономит 20–30 с на портрет)
+  if (process.env.FAST_PROMPT && e.kind === 'character' && p.look && IMG_MODEL === 'pollinations') {
+    // облик у династий заготовлен шаблоном («rich velvet coat with a brooch» у сотен) — разводим одежду, фон, свет и позу
+    // постоянным выбором по id, чтобы семья не выходила одинаковой
+    const h = (k) => [...(e.id + k)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7)
+    const pick = (k, a) => a[h(k) % a.length]
+    const f = /жен|female/i.test(String(p.gender || ''))
+    const color = pick('c', ['deep blue', 'forest green', 'rust red', 'mustard ochre', 'charcoal grey', 'plum', 'undyed linen and brown', 'black', 'teal', 'russet', 'slate blue', 'olive', 'burgundy', 'cream and gold'])
+    const cloth = f
+      ? pick('g', [`${color} wool gown with a laced bodice`, `${color} brocade dress with slashed sleeves`, `${color} surcoat over a linen chemise`, `${color} fur-trimmed mantle`, `simple ${color} kirtle and apron`, `${color} silk houppelande`, `${color} riding cloak with a hood`])
+      : pick('g', [`${color} doublet with a fur collar`, `${color} quilted gambeson`, `steel breastplate over a ${color} tunic`, `${color} wool cloak pinned at the shoulder`, `${color} long robe of a scholar`, `${color} leather jerkin`, `chainmail and a ${color} surcoat`, `${color} fur-lined houppelande`])
+    const extra = pick('x', [f ? 'linen veil' : 'bare head', 'simple circlet', 'no jewellery', 'a heavy chain of office', 'a ring on the hand', 'a small book in hand', f ? 'pearl hairnet' : 'felt cap', 'a sword hilt visible', 'gloves held in hand', 'a sprig of herbs'])
+    const bg = pick('b', ['plain dark background', 'stone wall and a narrow window', 'dark green drapery', 'candle-lit chamber', 'faint landscape through a window', 'warm brown backdrop', 'grey castle hall'])
+    const light = pick('l', ['soft window light from the left', 'warm candle light', 'cool daylight', 'dramatic chiaroscuro'])
+    const pose = pick('p', ['three-quarter view', 'facing the viewer', 'turned slightly to the right', 'looking aside'])
+    const look = String(p.look).replace(/rich velvet coat with a brooch|rich velvet coat/gi, cloth).slice(0, 400)
+    const rank = /корол|княз|импер|герцог|правит|king|queen|prince/i.test(String(b.title || p.occupation || '')) ? 'regal bearing, ' : /монах|аббат|жрец|епископ|клир|мать|сестра/i.test(String(p.occupation || '')) ? 'religious habit, ' : ''
+    return `${who(e)} ${rank}${look}, ${extra}, ${pose}. Half-length Renaissance oil portrait in the manner of Hans Holbein and Rembrandt, painterly brushwork, muted natural colours, the painting fills the whole image edge to edge with no frame, no border, no signature, no text, ${light}, ${bg}, detailed realistic face, natural asymmetry.`
+  }
   if (process.env.FAST_PROMPT && e.kind === 'character' && p.look) {
     const rank = /корол|княз|импер|герцог|граф|маркграф|правит|king|queen|prince/i.test(String(b.title || '')) ? 'noble ruler in rich garments, ' : /монах|аббат|жрец|епископ|клир/i.test(String(b.title || '')) ? 'cleric in plain robes, ' : ''
     return `${who(e)} ${rank}${String(p.look).slice(0, 400)}. ${STYLE.character} ${NEG}`
@@ -92,23 +110,34 @@ async function prompt(e) {
 }
 // IMG_MODEL=pollinations — бесплатный облачный FLUX без ключа (image.pollinations.ai): 1 картинка в 45 с на сеть,
 // ~1900 в сутки, видеокарта компьютера не нужна. Снизу справа — метка сервиса, её срезаем при обрезке.
-let lastPoll = 0
+// С ключом POLLINATIONS_KEY (E:/AI-data/office-keys.env) — gen.pollinations.ai без ожидания и метки, модель POLL_MODEL
+// (по умолчанию z-image-turbo — больше всех похож на живопись); параллельность — несколькими процессами --part i/n.
+const POLL_KEY = process.env.POLLINATIONS_KEY || (fs.readFileSync('E:/AI-data/office-keys.env', 'utf8').match(/^POLLINATIONS_KEY=(.+)$/m) || [])[1]?.trim()
+const POLL_MODEL = process.env.POLL_MODEL || 'z-image-turbo'
+// Бесплатный баланс ключа небольшой (~100 картинок), потом INSUFFICIENT_BALANCE — тогда на час уходим на путь без ключа
+// (FLUX, 1 картинка в 45 с) и снова пробуем ключ. Пополнять баланс деньгами — только автор.
+let lastPoll = 0, keyOffUntil = 0, lastKeyed = false
 async function drawPoll(text, seed) {
-  for (let i = 0; i < 6; i++) {
-    const wait = lastPoll + 46000 - Date.now(); if (wait > 0) await new Promise((s) => setTimeout(s, wait))
-    lastPoll = Date.now()
-    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(text.slice(0, 900)) + `?width=768&height=960&model=flux&nologo=true&seed=${seed}`
+  for (let i = 0; i < 8; i++) {
+    const keyed = POLL_KEY && Date.now() > keyOffUntil
+    const wait = keyed ? (i ? 10000 * i : 0) : lastPoll + 46000 - Date.now(); if (wait > 0) await new Promise((s) => setTimeout(s, wait))
+    if (!keyed) lastPoll = Date.now()
+    const q = encodeURIComponent(text.slice(0, 900))
+    const url = keyed ? `https://gen.pollinations.ai/image/${q}?model=${POLL_MODEL}&width=768&height=960&nologo=true&seed=${seed}`
+      : `https://image.pollinations.ai/prompt/${q}?width=768&height=960&model=flux&nologo=true&seed=${seed}`
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(180000) })
+      const r = await fetch(url, { signal: AbortSignal.timeout(180000), headers: keyed ? { Authorization: 'Bearer ' + POLL_KEY } : {} })
       const buf = Buffer.from(await r.arrayBuffer())
-      if (r.ok && /image/.test(r.headers.get('content-type') || '')) return buf
-      console.log('   повтор:', r.status, buf.toString('utf8', 0, 140))
+      if (r.ok && /image/.test(r.headers.get('content-type') || '')) return { buf, keyed }
+      const msg = buf.toString('utf8', 0, 300)
+      if (keyed && /INSUFFICIENT_BALANCE/.test(msg)) { keyOffUntil = Date.now() + 3600000; console.log('   баланс ключа кончился — час рисую без ключа'); continue }
+      console.log('   повтор:', r.status, msg.slice(0, 140))
     } catch (err) { console.log('   повтор:', err.message) }
   }
   return null
 }
 async function draw(text, seed = 1) {
-  if (IMG_MODEL === 'pollinations') return drawPoll(text, seed)
+  if (IMG_MODEL === 'pollinations') { const r = await drawPoll(text, seed); lastKeyed = !!r?.keyed; return r?.buf || null }
   for (let i = 0; i < 3; i++) {
     const r = await fetch(API + '/images/generations', { method: 'POST', headers: H, body: JSON.stringify({ model: IMG_MODEL, prompt: text, n: 1, size: '1024x1024', response_format: 'b64_json' }) })
     const j = await r.json().catch(() => ({}))
@@ -142,7 +171,8 @@ for (const [n, e] of todo.entries()) {
     if (IMG_MODEL === 'pollinations') {
       // 768×960: метка сервиса в правом нижнем углу — берём 720×900 сверху по центру
       const m = await sharp(png).metadata(), k = m.width / 768
-      await sharp(png).extract({ left: Math.round(24 * k), top: 0, width: Math.round(720 * k), height: Math.round(900 * k) }).resize(384, 480).webp({ quality: 88 }).toFile(file(e))
+      if (lastKeyed) await sharp(png).resize(384, 480).webp({ quality: 88 }).toFile(file(e))
+      else await sharp(png).extract({ left: Math.round(24 * k), top: 0, width: Math.round(720 * k), height: Math.round(900 * k) }).resize(384, 480).webp({ quality: 88 }).toFile(file(e))
       ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`); continue
     }
     // CogView: пометка «AI生成» в правом нижнем углу — берём 752×940 сверху по центру и сводим к 384×480
