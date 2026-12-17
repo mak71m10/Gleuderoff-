@@ -90,7 +90,25 @@ async function prompt(e) {
   const lead = e.kind === 'character' ? who(e) + ' ' : ''
   return `${lead}${t.split('\n')[0].slice(0, 600)} ${STYLE[e.kind] || STYLE.artifact} ${NEG}`
 }
-async function draw(text) {
+// IMG_MODEL=pollinations — бесплатный облачный FLUX без ключа (image.pollinations.ai): 1 картинка в 45 с на сеть,
+// ~1900 в сутки, видеокарта компьютера не нужна. Снизу справа — метка сервиса, её срезаем при обрезке.
+let lastPoll = 0
+async function drawPoll(text, seed) {
+  for (let i = 0; i < 6; i++) {
+    const wait = lastPoll + 46000 - Date.now(); if (wait > 0) await new Promise((s) => setTimeout(s, wait))
+    lastPoll = Date.now()
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(text.slice(0, 900)) + `?width=768&height=960&model=flux&nologo=true&seed=${seed}`
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(180000) })
+      const buf = Buffer.from(await r.arrayBuffer())
+      if (r.ok && /image/.test(r.headers.get('content-type') || '')) return buf
+      console.log('   повтор:', r.status, buf.toString('utf8', 0, 140))
+    } catch (err) { console.log('   повтор:', err.message) }
+  }
+  return null
+}
+async function draw(text, seed = 1) {
+  if (IMG_MODEL === 'pollinations') return drawPoll(text, seed)
   for (let i = 0; i < 3; i++) {
     const r = await fetch(API + '/images/generations', { method: 'POST', headers: H, body: JSON.stringify({ model: IMG_MODEL, prompt: text, n: 1, size: '1024x1024', response_format: 'b64_json' }) })
     const j = await r.json().catch(() => ({}))
@@ -119,8 +137,14 @@ for (const [n, e] of todo.entries()) {
       await sharp(png).resize(384, 480).webp({ quality: 86 }).toFile(file(e))
       ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`); continue
     }
-    const png = await draw(p)
+    const png = await draw(p, [...e.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1e9)
     if (!png) { fail++; console.log(`✗ ${e.id} ${e.base.name}`); continue }
+    if (IMG_MODEL === 'pollinations') {
+      // 768×960: метка сервиса в правом нижнем углу — берём 720×900 сверху по центру
+      const m = await sharp(png).metadata(), k = m.width / 768
+      await sharp(png).extract({ left: Math.round(24 * k), top: 0, width: Math.round(720 * k), height: Math.round(900 * k) }).resize(384, 480).webp({ quality: 88 }).toFile(file(e))
+      ok++; console.log(`✓ ${n + 1}/${todo.length} ${e.id} ${e.base.name} (${((Date.now() - t0) / 1000).toFixed(0)} с)`); continue
+    }
     // CogView: пометка «AI生成» в правом нижнем углу — берём 752×940 сверху по центру и сводим к 384×480
     // FLUX (Cloudflare): квадрат, снизу слева бывает каракуля-«подпись» — берём середину 4:5 без нижней полосы
     const m = await sharp(png).metadata(), k = m.width / 1024
