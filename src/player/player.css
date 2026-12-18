@@ -1,0 +1,84 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; font: 16px/1.48 'Segoe UI', sans-serif; color: #ede5d3; background: #10191e }
+body { margin: 0 }
+main { min-height: 100vh; padding: 0 max(18px, env(safe-area-inset-left), env(safe-area-inset-right)) 32px;
+  background: radial-gradient(ellipse at 86% 0, color-mix(in srgb, var(--country) 24%, transparent), transparent 58%) }
+header, .layout { max-width: 1440px; margin: auto }
+header, .heading, .row, .person, .home { display: flex; align-items: center; gap: 14px }
+header { padding: calc(15px + env(safe-area-inset-top)) 0 15px; border-bottom: 2px solid var(--country); flex-wrap: wrap }
+h1, h2, h3, .brand, .home { font: 400 24px/1.2 Kurale, Georgia, serif; margin: 0 }
+.brand { color: #f0cf93; font-size: 32px; letter-spacing: 1px }
+.date { margin-right: auto }
+button, select, input:not([type=checkbox]) { border: 1px solid #536363; color: inherit; background: #16252b;
+  font: inherit; padding: 9px 13px; border-radius: 6px; max-width: 100%; min-height: 42px }
+input:not([type=checkbox]), select { width: 100% }
+button, select, summary { cursor: pointer }
+button:hover, button[aria-pressed=true] { border-color: #e7c283; color: #ffdfa3; background: #334344 }
+button[aria-pressed=true] { box-shadow: inset 0 -3px var(--country) }
+button:disabled { opacity: .7; cursor: default }
+.home { display: inline-flex; background: #efd096; color: #1d2729; font: 18px Kurale, Georgia, serif; padding: 7px 17px; gap: 8px; border-color: #faddac }
+.home:hover { background: #f7ddac; color: #111 }
+.layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(395px, 1fr); gap: 26px; padding-top: 24px }
+aside, article { min-width: 0 }
+aside, dialog { background: #1b292f; border-radius: 12px; border: 1px solid #445356; padding: 22px; overflow-wrap: anywhere }
+aside { align-self: start; max-height: calc(100dvh - 130px); overflow: auto }
+aside.mine { border-top: 4px solid var(--country); background: linear-gradient(color-mix(in srgb, var(--country) 18%, #1b292f), #1b292f 240px) }
+.heading { justify-content: space-between; margin: 5px 0 14px }
+small, .heading span, .date, .hint, dt { color: #b3c2c2; font-size: 15px }
+small { color: #d7be92; display: block }
+h1 { font-size: 28px }
+h3 { font-size: 21px; margin: 10px 0 }
+.title { margin: 20px 0 16px }
+svg { flex-shrink: 0 }
+.leader { border-block: 1px solid #425256; padding: 15px 0 }
+.leader h3 { margin: 2px 0 }
+.portrait { display: block; padding: 0; border: 1px solid #b3986f; flex-shrink: 0; overflow: hidden }
+.portrait img { display: block; width: 75px; height: 91px; object-fit: cover }
+.person { padding: 10px 0; align-items: start }
+.person img { width: 48px; height: 56px }
+.person details { border: 0 }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 18px }
+dd { margin: 0 }
+.link { min-height: unset; border: 0; padding: 0; background: transparent; color: #f4d197; text-decoration: underline; text-underline-offset: 4px }
+.towns, nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 }
+.towns { gap: 14px }
+nav button { font-size: 15px; padding: 6px 11px }
+.map { position: relative; background: radial-gradient(ellipse at 48% 48%, #244550, #122930); border: 1px solid #54696b; border-radius: 10px; overflow: hidden }
+.map > div { max-height: 60vh; overflow: auto }
+.map canvas { display: block; cursor: pointer }
+.map button { position: absolute; right: 12px; bottom: 12px; font-size: 24px; padding: 0 13px }
+.hint { margin: 10px 0 20px }
+.chronicle div, details { padding: 10px 0; border-bottom: 1px solid #364549 }
+.chronicle div::before { content: '✦'; margin-right: 12px; color: #d4ae75 }
+section p { white-space: pre-line }
+label { display: block; margin: 12px 0 }
+dialog { width: min(94vw, 550px); max-height: 92dvh; color: inherit }
+dialog::backdrop { background: #050e13cb }
+dialog h2 { margin: 5px 42px 18px 0 }
+dialog button { margin: 0 6px 6px 0 }
+.close { float: right; font-size: 25px; padding: 0 12px; margin: 0 }
+.large, .plan { width: 100%; max-height: 68dvh; object-fit: contain }
+.plan { background: #d2bd8c; width: min(100%, 68dvh); display: block; margin: auto }
+@media (max-width: 850px) {
+  header { gap: 8px; padding-block: calc(10px + env(safe-area-inset-top)) 10px }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 10px }
+  aside { max-height: none; padding: 16px }
+  .brand { font-size: 25px }
+  .home { font-size: 17px; padding: 6px 12px }
+  main { padding-inline: max(12px, env(safe-area-inset-left), env(safe-area-inset-right)) }
+  .chronicle, article .hint { display: none }
+  h2 { font-size: 21px }
+  h1 { font-size: 24px }
+  .title { margin: 12px 0 }
+  .heading { margin: 0 0 8px }
+  .map > div { max-height: 36vh }
+  .map button { bottom: 6px; right: 6px }
+  .mine { grid-row: 1 }
+}
+@media (max-width: 560px) {
+  .date { margin: 0 0 0 auto }
+  .home { margin-right: auto }
+  header .brand { width: 50% }
+  header button { font-size: 15px; padding: 6px 9px }
+  .home svg { width: 21px }
+}

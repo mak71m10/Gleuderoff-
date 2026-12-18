@@ -1,5 +1,8 @@
 // Общий формат для Node (экспорт) и WebView. В сводке только add, remove, replace из RFC 6902.
 export interface Country {
+  color?: string
+  heraldry?: import('../types').Heraldry
+  rulerTitle?: string
   id: string
   name: string
   ruler?: string
@@ -20,7 +23,9 @@ export interface PublicWorld {
   portraits: Record<string, string>
   capitals: Record<string, { name: string }>
   events: { id: string; date: number; title: string }[]
-  provinces: unknown[]
+  provinces: { id: number; state?: string; owners: [number | null, string | null][] }[]
+  maps?: { provinceMap?: string }[]
+  relations?: { a: string; b: string; kind: 'war' | 'alliance' | 'vassal'; from?: number; to?: number }[]
 }
 export interface Snapshot {
   public: PublicWorld

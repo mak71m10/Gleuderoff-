@@ -1,6 +1,6 @@
 import { install, maxFile, readBytes, stamp, type Snapshot } from './updates'
 
-const pages = 'https://mak71m10.github.io/Gleuderoff-/player/'
+export const pages = 'https://mak71m10.github.io/Gleuderoff-/player/'
 
 async function download(name: string, limit: number) {
   const response = await fetch(pages + encodeURIComponent(name), {
@@ -42,6 +42,22 @@ export async function localWorld(): Promise<Snapshot | undefined> {
     const req = db.transaction('world').objectStore('world').get('current')
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
+    db.close()
+  })
+}
+
+// Ключ хранится как неэкспортируемый CryptoKey. Открытые данные страны остаются в памяти.
+interface Access { id: string; key: CryptoKey }
+export async function access(change?: Access | null) {
+  const db = await database()
+  return new Promise<Access | undefined>((resolve, reject) => {
+    const tx = db.transaction('world', change === undefined ? 'readonly' : 'readwrite')
+    const store = tx.objectStore('world')
+    if (change) store.put(change, 'access')
+    if (change === null) store.delete('access')
+    const result = store.get('access')
+    tx.oncomplete = () => resolve(result.result)
+    tx.onabort = () => reject(tx.error)
     db.close()
   })
 }
