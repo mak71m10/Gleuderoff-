@@ -6,6 +6,7 @@ import { milAt } from '../renderer/src/orders'
 import type { StateFields, Temporal } from '../renderer/src/types'
 import type { Domain } from '../renderer/src/player/unlock'
 import { Portrait, City } from './media'
+import { Treasury } from './Treasury'
 
 function prose(text?: string) {
   return text?.replace(/\[\[([^\]]+)\]\]/g, '$1').split('**').map((part, i) =>
@@ -97,9 +98,8 @@ export function Private({ domain, date, leader, rulerName }: { domain: Domain; d
           <details id={'o-' + e.id} key={e.id}><summary>{e.name}</summary><p>{prose(e.summary)}</p><p>{prose(e.body)}</p></details>)}
       </>}
       {tab === 'Казна' && <>
-        <h3>{treasury == null ? 'Казна' : treasury.toLocaleString('ru-RU') + ' мар.'}</h3>
+        {econ ? <Treasury econ={econ} date={date} /> : <h3>Казна</h3>}
         <p>{prose(b.treasury)}</p><p>{prose(b.economy)}</p>
-        {econ?.journal?.filter(j => j.date <= date).map((j, i) => <p key={i}>{j.note} · {j.amount} мар.</p>)}
       </>}
       {tab === 'Армия' && (army ? <Army army={army} /> : <p>{prose(b.army || 'Нет данных о войске.')}</p>)}
       {tab === 'Конструктор армии' && army && <Workshop army={army} country={b} />}

@@ -92,3 +92,16 @@ dialog button { margin: 0 6px 6px 0 }
 @keyframes tie-flow { to { stroke-dashoffset: -24; } }
 .ties-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; opacity: .85; }
 .ties-legend i { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.treasury svg { width: 100%; height: auto; display: block; margin: 6px 0; }
+.tr-sum { display: flex; gap: 16px; font-size: 14px; margin-bottom: 8px; }
+.tr-in { color: #6ac070; } .tr-out { color: #e07a6a; }
+.tr-row { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; font-size: 14px; border-radius: 6px; overflow: hidden; }
+.tr-row i { position: absolute; left: 0; top: 0; bottom: 0; opacity: .14; }
+.tr-row i.pos { background: #6ac070; } .tr-row i.neg { background: #e07a6a; }
+.tr-row span, .tr-row b { position: relative; }
+.tr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.treasury h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; font-weight: 400; }
+.tr-taxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.tr-taxes span { display: flex; flex-direction: column; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 13px; }
+.tr-taxes b { font-weight: 600; }
+.tr-pros p { margin: 4px 0; font-size: 14px; }
