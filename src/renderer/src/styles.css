@@ -3550,3 +3550,29 @@ button.pw-chip:hover { background: var(--panel-2); }
 .orb-ar { --acc: #d0584c; }
 .orb-mo { --acc: #c9964a; }
 .orb-at { --acc: #e0c060; }
+
+/* Карта связей (дипломатия графикой, задача 69) */
+.dm { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 45%, rgba(216,176,64,.08), var(--bg-2) 70%); }
+.dm-modes, .dm-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+.dm-modes button, .dm-filter button { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text-2, #bbb); cursor: pointer; font-size: 13px; }
+.dm-modes button.on, .dm-filter button.on { background: rgba(216,176,64,.16); border-color: var(--gold-2, #d8b040); color: var(--gold-2, #f0d58a); }
+.dm-filter b { margin-left: 4px; }
+.dm-svg { width: 100%; height: auto; max-height: 640px; }
+.dm-node { cursor: pointer; }
+.dm-node:hover .dm-label { fill: #f6dc8f; }
+.dm-label { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: rgba(8,10,14,.9); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.dm-label.on { font-weight: 700; fill: #f6dc8f; font-size: 13px; }
+.dm-score { font-size: 11px; font-weight: 700; paint-order: stroke; stroke: rgba(8,10,14,.9); stroke-width: 3px; pointer-events: none; }
+.dm-sector { font-size: 11px; letter-spacing: .14em; font-weight: 700; opacity: .75; pointer-events: none; }
+.dm-center { font-family: var(--serif); font-size: 18px; fill: var(--gold-2, #f0d58a); paint-order: stroke; stroke: rgba(8,10,14,.9); stroke-width: 4px; }
+.dm-more { font-size: 11px; fill: var(--text-3, #888); }
+.dm-flow { animation: dm-flow 1.4s linear infinite; }
+@keyframes dm-flow { to { stroke-dashoffset: -32; } }
+.dm-pulse { animation: dm-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dm-pulse { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+.dm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-2, #bbb); }
+.dm-legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.dp-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.dp-top .dp-list { max-height: 560px; overflow: auto; }
+.dp-bottom { grid-template-columns: 1fr; }
+.dm-mini { display: inline-flex; flex: none; } .dm-mini .coa-svg { display: block; }

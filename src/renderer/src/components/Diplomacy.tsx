@@ -5,39 +5,9 @@ import { fmtPeople } from '../economy'
 import { stateReport } from '../econCalc'
 import { REL, REL_BASE, TREATIES, bordersOf, diploNews, relationsOf, scoreWord, type RelKind, type RelView, type Relation } from '../diplomacy'
 import type { WorldState } from '../types'
+import { DiploMap, MiniCoat } from './DiploMap'
 
 const kindTag = (k: RelKind) => <span className="dp-tag" style={{ color: REL[k].color, borderColor: REL[k].color }}>{REL[k].icon} {REL[k].name}</span>
-
-/** звезда отношений: страна в центре, вокруг — соседи и те, с кем есть отношения; свежие перемены пульсируют */
-function Star({ st, list, sel, onPick }: { st: WorldState; list: RelView[]; sel: string | null; onPick: (id: string) => void }) {
-  const shown = list.slice(0, 18)
-  const W = 560, H = 440, cx = W / 2, cy = H / 2, R = 170
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="dp-star">
-      <defs><radialGradient id="dp-glow"><stop offset="0" stopColor={st.base.color} stopOpacity=".35" /><stop offset="1" stopColor={st.base.color} stopOpacity="0" /></radialGradient></defs>
-      {[0.45, 0.75, 1].map((k) => <circle key={k} cx={cx} cy={cy} r={R * k + 10} fill="none" stroke="rgba(216,176,64,.07)" strokeDasharray="2 6" />)}
-      <circle cx={cx} cy={cy} r={95} fill="url(#dp-glow)" />
-      {shown.map((r, i) => {
-        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / shown.length
-        const x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R
-        const c = REL[r.rec.kind].color, w = 1.5 + Math.abs(r.score) / 22
-        const on = sel === r.other.id
-        return (
-          <g key={r.other.id} className={`dp-node${r.recent ? ' recent' : ''}`} onClick={() => onPick(r.other.id)}>
-            <line x1={cx} y1={cy} x2={x} y2={y} stroke={c} strokeWidth={on ? w + 2 : w} strokeDasharray={r.rec.kind === 'war' ? '8 5' : r.rec.kind === 'tension' ? '3 4' : undefined} opacity={on || r.recent ? 1 : 0.7} className={r.recent ? 'dp-flow' : undefined} />
-            {r.recent && <circle cx={x} cy={y} r={22} fill="none" stroke={c} strokeWidth="2" className="dp-pulse" />}
-            <circle cx={x} cy={y} r={on ? 20 : 16} fill={r.other.base.color} stroke={on ? '#f6dc8f' : c} strokeWidth={on ? 3 : 2} />
-            <text x={x} y={y + 4} textAnchor="middle" className="dp-ico">{REL[r.rec.kind].icon}</text>
-            <text x={x} y={y + (y > cy ? 34 : -24)} textAnchor="middle" className={`dp-label${r.recent ? ' hot' : ''}`}>{r.other.base.name.length > 22 ? `${r.other.base.name.slice(0, 20)}…` : r.other.base.name}</text>
-            <text x={x} y={y + (y > cy ? 46 : -12)} textAnchor="middle" className="dp-score" fill={c}>{r.score > 0 ? '+' : ''}{r.score}</text>
-          </g>
-        )
-      })}
-      <circle cx={cx} cy={cy} r={34} fill={st.base.color} stroke="#f6dc8f" strokeWidth="3" />
-      <text x={cx} y={cy + 56} textAnchor="middle" className="dp-center">{st.base.name}</text>
-    </svg>
-  )
-}
 
 /** Дипломатия страны: сводка, перемены на первом плане, звезда отношений, карточка соседа, вести мира, правила; правка мастером с даты */
 export function DiplomacyView({ st }: { st: WorldState }) {
@@ -83,7 +53,7 @@ export function DiplomacyView({ st }: { st: WorldState }) {
           <div className="dp-changes-list">
             {recent.map((r) => (
               <button key={r.other.id} className="dp-change" onClick={() => setSel(r.other.id)} style={{ borderColor: REL[r.rec.kind].color }}>
-                <span className="dp-flag sm" style={{ background: r.other.base.color }} />
+                <MiniCoat st={r.other} date={date} />
                 <b>{r.other.base.name}</b>
                 <span className="dp-arrow">{r.prev ? kindTag(r.prev.kind) : <i>—</i>} <em>⟶</em> {kindTag(r.rec.kind)}</span>
                 <i>{formatDate(world.calendar, r.rec.from)}{r.rec.note ? ` · ${r.rec.note.split('\n').at(-1)}` : ''}</i>
@@ -93,15 +63,23 @@ export function DiplomacyView({ st }: { st: WorldState }) {
         </section>
       )}
 
+      <DiploMap world={world} st={st} list={list} sel={cur?.other.id ?? null} onPick={setSel} date={date} />
       <div className="dp-top">
-        <div className="dp-left">
-          <Star st={st} list={list} sel={cur?.other.id ?? null} onPick={setSel} />
-          <div className="dp-legend">{(Object.keys(REL) as RelKind[]).map((k) => <span key={k}><i style={{ background: REL[k].color }} />{REL[k].name}</span>)}</div>
+        <div className="dp-list">
+          {list.map((r) => (
+            <button key={r.other.id} className={`dp-row${cur?.other.id === r.other.id ? ' sel' : ''}${r.recent ? ' hot' : ''}`} onClick={() => setSel(r.other.id)}>
+              <MiniCoat st={r.other} date={date} />
+              <b>{r.recent ? '⚡ ' : ''}{r.other.base.name}</b>
+              <i style={{ color: REL[r.rec.kind].color }}>{REL[r.rec.kind].icon} {REL[r.rec.kind].name}</i>
+              <em>{r.score > 0 ? '+' : ''}{r.score}</em>
+              <span className="ew-muted small">{r.border ? `граница ${r.border}` : ''}{r.trade ? ` · торговля ${Math.round(r.trade)}` : ''}</span>
+            </button>
+          ))}
         </div>
         {cur && (
           <div className={`dp-card${cur.recent ? ' hot' : ''}`}>
             <div className="dp-card-head">
-              <span className="dp-flag" style={{ background: cur.other.base.color }} />
+              <MiniCoat st={cur.other} date={date} size={44} />
               <div><h3>{cur.other.base.name}</h3>{kindTag(cur.rec.kind)}{cur.rec.kind === 'vassal' && <i className="ew-muted small"> {cur.rec.overlord === st.id ? 'наш вассал' : 'наш сюзерен'}</i>}</div>
             </div>
             {cur.recent && cur.prev && <div className="dp-banner">Перемена {formatDate(world.calendar, cur.rec.from)}: {REL[cur.prev.kind].name} ({cur.prev.base > 0 ? '+' : ''}{cur.prev.base}) ⟶ {REL[cur.rec.kind].name} ({cur.rec.base > 0 ? '+' : ''}{cur.rec.base})</div>}
@@ -135,17 +113,6 @@ export function DiplomacyView({ st }: { st: WorldState }) {
       </div>
 
       <div className="dp-bottom">
-        <div className="dp-list">
-          {list.map((r) => (
-            <button key={r.other.id} className={`dp-row${cur?.other.id === r.other.id ? ' sel' : ''}${r.recent ? ' hot' : ''}`} onClick={() => setSel(r.other.id)}>
-              <span className="dp-flag sm" style={{ background: r.other.base.color }} />
-              <b>{r.recent ? '⚡ ' : ''}{r.other.base.name}</b>
-              <i style={{ color: REL[r.rec.kind].color }}>{REL[r.rec.kind].icon} {REL[r.rec.kind].name}</i>
-              <em>{r.score > 0 ? '+' : ''}{r.score}</em>
-              <span className="ew-muted small">{r.border ? `граница ${r.border}` : ''}{r.trade ? ` · торговля ${Math.round(r.trade)}` : ''}</span>
-            </button>
-          ))}
-        </div>
         <div className="dp-news">
           <h4>📯 Вести мира</h4>
           {news.length === 0 && <i className="ew-muted small">Пока тихо: перемен в отношениях не было.</i>}
