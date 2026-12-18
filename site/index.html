@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091822">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Gleuderoff · Атлас мира</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" href="./tiles/-3/0_0.webp" as="image">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 46" aria-hidden="true"><path d="M3 9 10 4 21 9 32 4 39 9v18L21 42 3 27Z M3 9l8 5 10-5 10 5 8-5M21 19V9M11 14v13l10 9 10-9V14"/><path fill="currentColor" d="m21 14 2 7 6 2-6 2-2 7-2-7-6-2 6-2Z"/></svg>
+      <div>Gleuderoff<small>Атлас мира</small></div>
+    </div>
+    <div id="finder">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="search" type="search" placeholder="Найти страну" aria-label="Найти страну" autocomplete="off">
+      <span id="count"></span>
+      <div id="results" hidden></div>
+    </div>
+    <button id="mode" aria-label="Политическая окраска" aria-pressed="true" title="Показать или скрыть границы">
+      <svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+      <span>Границы</span>
+    </button>
+  </header>
+  <main>
+    <canvas id="map" tabindex="0" aria-label="Карта мира. Стрелки перемещают карту, плюс и минус меняют масштаб. Для выбора страны доступен поиск."></canvas>
+    <div id="notice" role="status">Открываем атлас…</div>
+    <div id="tip" hidden></div>
+    <nav aria-label="Масштаб">
+      <button id="plus" aria-label="Приблизить">+</button>
+      <button id="minus" aria-label="Отдалить">−</button>
+      <button id="reset" title="Весь мир" aria-label="Весь мир"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </nav>
+    <svg id="rose" viewBox="-54 -62 108 116" aria-hidden="true">
+      <circle r="35"/><circle r="31" stroke-dasharray="1 3.06"/><circle r="25"/>
+      <path d="m-23-23 23 14 23-14L9 0l14 23L0 9l-23 14L-9 0Z"/>
+      <path fill="#102431" d="M0-45 8-8 45 0 8 8 0 45-8 8-45 0-8-8Z"/>
+      <path fill="currentColor" d="M0 0V-45L8-8ZM0 0H45L8 8ZM0 0V45L-8 8ZM0 0H-45L-8-8Z"/>
+      <circle r="4" fill="#102431"/><text x="0" y="-49" text-anchor="middle" fill="currentColor" stroke="none">С</text>
+    </svg>
+    <aside hidden aria-label="О стране"><button id="close" aria-label="Закрыть">×</button><article></article></aside>
+  </main>
+  <footer>
+    <button id="epoch" title="Выбрать точную дату" aria-haspopup="dialog"><strong></strong><small></small></button>
+    <div id="line">
+      <button id="back" title="Предыдущее изменение" aria-label="Предыдущее изменение">‹</button>
+      <div id="track"><input id="time" type="range" aria-label="Дата на карте"><div id="ticks"></div></div>
+      <button id="next" title="Следующее изменение" aria-label="Следующее изменение">›</button>
+    </div>
+    <button id="now" title="К последней сводке"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>Сегодня</button>
+  </footer>
+  <dialog aria-labelledby="date-title">
+    <form>
+      <h2 id="date-title">Дата на карте</h2>
+      <label>Год<input id="year" type="number" min="1" required></label>
+      <label>Летоисчисление<select id="era"></select></label>
+      <label>Месяц<select id="month"></select></label>
+      <label>День<input id="day" type="number" min="1" required></label>
+      <p role="alert"></p>
+      <div><button type="button" id="cancel">Отмена</button><button type="submit">Перейти</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
