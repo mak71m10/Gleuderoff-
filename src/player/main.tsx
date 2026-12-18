@@ -6,6 +6,7 @@ import { install, type Snapshot } from '../renderer/src/player/updates'
 import { importCode, locate, unlock, type Directory, type Domain } from '../renderer/src/player/unlock'
 import { Atlas } from './Map'
 import { Private } from './Domain'
+import { Ties } from './Ties'
 import { Library, Portrait, Popup, City } from './media'
 import '@fontsource/kurale/cyrillic-400.css'
 import '@fontsource/kurale/latin-400.css'
@@ -113,14 +114,12 @@ function Player({ snapshot, directory, own, warning }: {
           <dt>Правление</dt><dd>{current.government || '—'}</dd>
           <dt>Вера</dt><dd>{current.religion || '—'}</dd>
         </dl>
-        {mine && domain ? <Private domain={domain} date={date} /> : <>
-          {relations.length > 0 && <h3>Отношения</h3>}
-          {relations.map((r, i) => {
-            const peer = states.find(s => s.id === (r.a === current.id ? r.b : r.a))
-            return peer && <div className="relation" key={i}>
-              {{ alliance: 'Союз', war: 'Война', vassal: 'Вассалитет' }[r.kind]} · <button className="link" onClick={() => pick(peer.id)}>{peer.name}</button>
-            </div>
-          })}
+        {mine && domain ? <>
+          <Ties me={current} ties={relations} states={states} pick={pick} />
+          <Private domain={domain} date={date} rulerName={current.ruler} leader={current.rulerId && <Portrait id={current.rulerId} small={world.portraits[current.rulerId]} />} />
+        </> : <>
+          <h3>Связи</h3>
+          <Ties me={current} ties={relations} states={states} pick={pick} />
           {!home && <p className="hint">Для доступа к казне, армии и тайнам откройте «Моё государство» и введите код мастера.</p>}
         </>}
       </aside>}

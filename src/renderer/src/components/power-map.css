@@ -1,0 +1,28 @@
+/* Схема власти (задача 70) */
+.pwm { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--state, #d8b040) 22%, transparent), var(--bg-2, #12151c) 70%); }
+.pwm-head { align-self: stretch; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.pwm-head h3 { margin: 0; font-family: var(--serif, "Kurale", serif); color: var(--gold-2, #f0d58a); }
+.pwm-ruler { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; border: 2px solid #f6dc8f; background: rgba(10,12,18,.7); cursor: pointer; box-shadow: 0 0 24px rgba(246,220,143,.18); }
+.pwm-ruler img, .pwm-noimg { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 30px; background: #222; }
+.pwm-ruler i { display: block; font-size: 12px; color: var(--text-3, #999); font-style: normal; text-transform: uppercase; letter-spacing: .08em; }
+.pwm-ruler b { font-family: var(--serif, "Kurale", serif); font-size: 20px; color: var(--text, #e8e0cc); }
+.pwm-stem { width: 2px; height: 18px; background: linear-gradient(#f6dc8f, rgba(246,220,143,.2)); }
+.pwm-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; position: relative; padding-top: 10px; border-top: 2px solid rgba(246,220,143,.25); }
+.pwm-body { display: flex; flex-direction: column; gap: 2px; max-width: 240px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(216,176,64,.45); background: rgba(10,12,18,.6); color: var(--text, #e8e0cc); text-align: left; cursor: pointer; }
+.pwm-body:hover { border-color: #f6dc8f; }
+.pwm-body span { font-size: 12px; color: var(--text-3, #999); }
+.pwm-label { align-self: stretch; margin-top: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3, #999); }
+.pwm-bar { align-self: stretch; display: flex; height: 14px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line, rgba(255,255,255,.12)); }
+.pwm-bar i { display: block; height: 100%; }
+.pwm-forces { align-self: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.pwm-force { display: grid; grid-template-columns: 12px 1fr auto; gap: 2px 8px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.03); }
+.pwm-force .hint, .pwm-idea { grid-column: 2 / 4; font-size: 12px; }
+.pwm-idea { color: var(--text-2, #bbb); font-style: italic; }
+.pwm-dot { width: 10px; height: 10px; border-radius: 50%; }
+.pwm-force em { font-style: normal; font-weight: 700; color: var(--gold-2, #f0d58a); }
+.pwm-estates { align-self: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.pwm-estate { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(10,12,18,.5); text-align: center; }
+.pwm-estate span { font-size: 20px; }
+.pwm-estate i { font-size: 11px; color: var(--text-3, #999); font-style: normal; }
+.pwm-rulers { border-color: rgba(246,220,143,.5); }
+.pwm-unfree { opacity: .8; }

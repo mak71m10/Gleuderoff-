@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { PowerMap } from '../renderer/src/components/PowerMap'
 import { Soldier } from '../renderer/src/components/Designer'
 import { ARM, PARTS, SLOTS, KIT, STATS, companyStats, type StateMilitary, type Company } from '../renderer/src/military'
 import { milAt } from '../renderer/src/orders'
@@ -64,7 +65,14 @@ function Army({ army }: { army: StateMilitary }) {
   </>
 }
 
-export function Private({ domain, date }: { domain: Domain; date: number }) {
+// Только органы власти: сперва помеченные «Государственный орган», без повторов собраний
+function organs(entries: { id: string; kind: string; name: string; summary?: string; props?: Record<string, string> }[], skip: string[]) {
+  const all = entries.filter(e => e.kind === 'organization' && !skip.includes(e.name))
+  const gov = all.filter(e => e.props?.type === 'Государственный орган' || /совет|суд|канцел|палат|сенат|собрани|вече|курулта|круг|синод|конклав|дума|тинг/i.test(e.name))
+  return (gov.length ? gov : all).slice(0, 6).map(e => ({ id: e.id, name: e.name, summary: e.summary }))
+}
+
+export function Private({ domain, date, leader, rulerName }: { domain: Domain; date: number; leader?: ReactNode; rulerName?: string }) {
   const [tab, setTab] = useState('Власть')
   const [query, setQuery] = useState('')
   const b = at(domain.state, date)
@@ -80,11 +88,13 @@ export function Private({ domain, date }: { domain: Domain; date: number }) {
     <nav>{tabs.map(t => <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); setQuery('') }}>{t}</button>)}</nav>
     <section key={tab}>
       {tab === 'Власть' && <>
-        <h3>{b.government}</h3>
+        <PowerMap f={b} portrait={leader} ruler={{ name: rulerName || b.ruler }} legislatures={domain.legislatures}
+          organs={organs(entries, domain.legislatures.map(l => l.name))}
+          factions={domain.state.factions ?? []} onOpen={id => document.getElementById('o-' + id)?.setAttribute('open', '')} />
         <p>{prose(b.laws || b.description)}</p>
         {domain.legislatures.map(l => <details key={l.id}><summary>{l.name}</summary><p>{prose(l.description)}</p></details>)}
         {entries.filter(e => e.kind === 'organization' || e.kind === 'note').map(e =>
-          <details key={e.id}><summary>{e.name}</summary><p>{prose(e.summary)}</p><p>{prose(e.body)}</p></details>)}
+          <details id={'o-' + e.id} key={e.id}><summary>{e.name}</summary><p>{prose(e.summary)}</p><p>{prose(e.body)}</p></details>)}
       </>}
       {tab === 'Казна' && <>
         <h3>{treasury == null ? 'Казна' : treasury.toLocaleString('ru-RU') + ' мар.'}</h3>

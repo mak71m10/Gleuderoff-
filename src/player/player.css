@@ -82,3 +82,13 @@ dialog button { margin: 0 6px 6px 0 }
   header button { font-size: 15px; padding: 6px 9px }
   .home svg { width: 21px }
 }
+
+/* Связи графикой и схема власти */
+.ties svg { width: 100%; height: auto; display: block; }
+.ties text { fill: #e8e0cc; font-size: 11px; paint-order: stroke; stroke: #0b0d12; stroke-width: 3px; }
+.tie-node { cursor: pointer; }
+.tie-node:hover circle { stroke-width: 3; }
+.tie-war { animation: tie-flow 1.2s linear infinite; }
+@keyframes tie-flow { to { stroke-dashoffset: -24; } }
+.ties-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; opacity: .85; }
+.ties-legend i { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; }
