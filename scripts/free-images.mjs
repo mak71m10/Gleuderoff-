@@ -18,7 +18,7 @@ const DIR = 'resources/default-world/portraits/'
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1] }
 const kinds = arg('--kinds', 'character,artifact,religion,organization').split(',')
 const limit = +arg('--limit', 1e9)
-const ids = arg('--ids', '')?.split(',').filter(Boolean)
+const ids = (arg('--ids-file', '') ? fs.readFileSync(arg('--ids-file'), 'utf8') : arg('--ids', ''))?.split(',').map((x) => x.trim()).filter(Boolean)
 const dry = process.argv.includes('--dry')
 const local = process.argv.includes('--local')
 const [pi, pn] = arg('--part', '0/1').split('/').map(Number)
@@ -31,6 +31,7 @@ const file = (e) => DIR + String(e.id).replace(/^lore-/, '') + '.webp'
 const todo = w.entries
   .filter((e) => (ids.length ? ids.includes(e.id) && !(process.env.SKIP_DONE && fs.existsSync(file(e))) : kinds.includes(e.kind) && !e.base?.image && !fs.existsSync(file(e))))
   .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind))
+  .sort((a, b) => (ids.length ? ids.indexOf(a.id) - ids.indexOf(b.id) : 0))
   .filter((e, i) => i % pn === pi)
   .slice(0, limit)
 console.log(`Нарисовать: ${todo.length} (${kinds.join(', ')}), ${local ? 'своя видеокарта, порт ' + (process.env.SD_PORT || 'по умолчанию') : 'модель ' + IMG_MODEL}`)
@@ -52,12 +53,17 @@ async function chat(content) {
 function who(e) {
   const p = e.base.props || {}, r = String(p.race || ''), f = /жен|female|ж$/i.test(String(p.gender || ''))
   const sex = f ? 'woman' : 'man'
-  if (/полуорк/i.test(r)) return `A half-orc ${sex}: greenish skin, small tusks, heavy jaw, rounded ears.`
-  if (/орк/i.test(r)) return `An orc ${sex}: grey-green skin, two small lower tusks, heavy brow ridge, broad flat nose, small rounded ears (not elven).`
+  if (/полуорк/i.test(r)) return `Fantasy half-orc ${sex}, green-tinged skin, small tusks jutting from the lower jaw, heavy jaw.`
+  if (/орк/i.test(r)) return `Fantasy orc ${sex} (an orc, not a human): green skin, big lower tusks jutting up from the jaw, heavy brow ridge, broad flat nose, fierce face.`
   if (/дварф/i.test(r)) return `A dwarf ${sex}: short and stocky, broad weathered face, ${f ? 'braided hair' : 'long braided beard'}, rounded human ears.`
   if (/гном/i.test(r)) return `A gnome ${sex}: very small, large nose, bright eyes, rounded human ears.`
   if (/златай|златаец/i.test(r)) return `A human ${sex} of a mountain people: Northern European face, fair skin, hair with a golden sheen, amber or honey-coloured eyes, normal rounded human ears.`
   if (/тролл/i.test(r)) return `A troll ${sex}: huge, grey stony skin, long nose, small eyes.`
+  if (/огр/i.test(r)) return `An ogre ${sex}: huge brutish build, grey-brown warty skin, heavy jaw with small underbite tusks, small eyes.`
+  if (/гоблин/i.test(r)) return `A goblin ${sex}: small, green skin, large pointed ears, sharp teeth.`
+  if (/скугг/i.test(r)) return `A skugga ${sex}: tall gaunt humanlike being, very pale ashen skin, sharp cheekbones, clawed fingers${/высш/i.test(r) ? ', dark feathered wings folded like a cloak' : ''}.`
+  if (/ящер/i.test(r)) return `A lizardfolk ${sex}: reptilian scaled face, slit eyes, no hair.`
+  if (/тёмн.*эльф|дроу/i.test(r)) return `A dark elf ${sex}: ash-grey skin, white hair, long pointed ears.`
   if (/эльф|elf/i.test(r)) return `An elf ${sex} with long pointed ears.`
   if (/человек|норд|^$/i.test(r)) return `A human ${sex}, Northern European face, normal rounded human ears.`
   return `A ${sex}.`
@@ -81,7 +87,7 @@ function sdRace(e) {
 async function prompt(e) {
   const b = e.base, p = b.props || {}
   // FAST_PROMPT=1: облик уже описан по-английски в props.look — без чат-модели (экономит 20–30 с на портрет)
-  if (process.env.FAST_PROMPT && e.kind === 'character' && p.look && IMG_MODEL === 'pollinations') {
+  if (process.env.FAST_PROMPT && e.kind === 'character' && IMG_MODEL === 'pollinations') {
     // облик у династий заготовлен шаблоном («rich velvet coat with a brooch» у сотен) — разводим одежду, фон, свет и позу
     // постоянным выбором по id, чтобы семья не выходила одинаковой
     const h = (k) => [...(e.id + k)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7)
@@ -95,8 +101,10 @@ async function prompt(e) {
     const bg = pick('b', ['plain dark background', 'stone wall and a narrow window', 'dark green drapery', 'candle-lit chamber', 'faint landscape through a window', 'warm brown backdrop', 'grey castle hall'])
     const light = pick('l', ['soft window light from the left', 'warm candle light', 'cool daylight', 'dramatic chiaroscuro'])
     const pose = pick('p', ['three-quarter view', 'facing the viewer', 'turned slightly to the right', 'looking aside'])
-    const look = String(p.look).replace(/rich velvet coat with a brooch|rich velvet coat/gi, cloth).slice(0, 400)
+    const look = String(p.look || cloth).replace(/rich velvet coat with a brooch|rich velvet coat/gi, cloth).slice(0, 400)
     const rank = /корол|княз|импер|герцог|правит|king|queen|prince/i.test(String(b.title || p.occupation || '')) ? 'regal bearing, ' : /монах|аббат|жрец|епископ|клир|мать|сестра/i.test(String(p.occupation || '')) ? 'religious habit, ' : ''
+    const beast = /орк|огр|тролл|гоблин|скугг|ящер|дварф|гном/i.test(String(p.race || ''))
+    if (beast) return `${who(e)} ${rank}${look}, ${extra}, fully clothed, high collar, ${pose}. Dark fantasy character portrait, oil painting, painterly brushwork, ${light}, ${bg}, detailed non-human face, no text, no frame. ${who(e)}`
     return `${who(e)} ${rank}${look}, ${extra}, ${pose}. Half-length Renaissance oil portrait in the manner of Hans Holbein and Rembrandt, painterly brushwork, muted natural colours, the painting fills the whole image edge to edge with no frame, no border, no signature, no text, ${light}, ${bg}, detailed realistic face, natural asymmetry.`
   }
   if (process.env.FAST_PROMPT && e.kind === 'character' && p.look) {

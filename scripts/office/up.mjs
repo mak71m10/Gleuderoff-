@@ -19,8 +19,8 @@ const jobs = [
   { name: 'FreeLLM', re: /deepseek\.mjs freellm/, args: ['scripts/office/deepseek.mjs', 'freellm', 'loop'], log: 'office-freellm' },
   { name: 'OpenRouter', re: /deepseek\.mjs openrouter/, args: ['scripts/office/deepseek.mjs', 'openrouter', 'loop'], log: 'office-or' },
   { name: 'Gemini', re: /deepseek\.mjs gemini/, args: ['scripts/office/deepseek.mjs', 'gemini', 'loop'], log: 'office-gemini' },
-  { name: 'портреты AMD', re: /--gpu amd/, args: ['scripts/free-images.mjs', '--local', '--kinds', 'character', '--gpu', 'amd'], env: { SD_PORT: '7861', FAST_PROMPT: '1' }, log: 'fi-auto-amd' },
-  { name: 'портреты Intel', re: /--gpu intel/, args: ['scripts/free-images.mjs', '--local', '--kinds', 'character', '--part', '3/4', '--gpu', 'intel'], env: { SD_PORT: '7862', SD_BACKEND: 'diffusion=vulkan1,te=cpu,vae=vulkan1', FAST_PROMPT: '1' }, log: 'fi-auto-intel' },
+  // 18.12.2026: видеокарты под портреты больше не занимаем (ПК тормозит, качество плохое) — облачный Pollinations
+  { name: 'портреты (облако)', re: /free-images\.mjs.*--cloud/, args: ['scripts/free-images.mjs', '--kinds', 'character', '--cloud'], env: { IMG_MODEL: 'pollinations', FAST_PROMPT: '1' }, log: 'portraits-poll' },
 ]
 // ручные очереди портретов (без метки --gpu) занимают видеокарты по счёту: первая — AMD, вторая — Intel
 let manual = ps.filter((p) => /free-images\.mjs[^\n]*--local/.test(p.CommandLine) && !/--gpu/.test(p.CommandLine)).length
