@@ -14,6 +14,7 @@ import { PowerGuide } from './PowerGuide'
 import { mangeniumGuide } from './legislatureGuide'
 import { AdvisorsGrid } from './Advisors'
 import { PowerScreens, hasPowerScreen } from './PowerScreens'
+import { PowerMap } from './PowerMap'
 import { CoatOfArms, HeraldryEditor, defaultHeraldry } from './Heraldry'
 import { Icon, type IconName } from './Icon'
 import { TechView } from './Tech'
@@ -360,6 +361,11 @@ function StateCardBody({ id }: { id: string }) {
           </div>
         )}
 
+        {tab === 'power' && (
+          <PowerMap f={f} ruler={{ entry: rulerChar, name: rulerChar ? resolve(rulerChar, date).name : f.ruler }}
+            organs={organs.map((o) => { const of = resolve(o, date); return { id: o.id, name: of.name, summary: of.summary } })}
+            legislatures={legislatures} factions={st.factions} onOpen={openEntry} />
+        )}
         {/* органы власти, которые не парламент: сначала экраны-механики — это главное на вкладке */}
         {tab === 'power' &&
           [...organs].sort((a, b) => Number(hasPowerScreen(resolve(b, date))) - Number(hasPowerScreen(resolve(a, date)))).map((o) => {

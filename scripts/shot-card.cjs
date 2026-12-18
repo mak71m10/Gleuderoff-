@@ -58,7 +58,7 @@ if (!process.versions.electron) {
       const ok = await js(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim().endsWith(${JSON.stringify(tab)})); if (b) b.click(); return !!b })()`)
       if (!ok) throw Error('нет вкладки ' + tab)
       await pause(1500)
-      if (process.env.SHOT_SCROLL) await pause(0), console.log('прокрутка', await js('(() => { let e = document.querySelector(".dp, .kt-view, .sc-tab, main") || document.body; const r = []; while (e) { if (e.scrollHeight > e.clientHeight + 20) { e.scrollTop = ' + (+process.env.SHOT_SCROLL) + '; r.push(e.className + ":" + e.scrollTop) } e = e.parentElement } return r.join(" | ") })()'))
+      if (process.env.SHOT_SCROLL) console.log('прокрутка', await js('(() => { const e = [...document.querySelectorAll("*")].filter(e => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0]; if (!e) return "нет"; e.scrollTop = ' + (+process.env.SHOT_SCROLL) + '; return e.className + " " + e.scrollTop + "/" + e.scrollHeight })()'))
       if (process.env.SHOT_ZOOM) { web.setZoomFactor(+process.env.SHOT_ZOOM); await pause(1200) }
       if (process.env.SHOT_TALL) { await js('{ const st = document.createElement("style"); st.textContent = "* { max-height: none !important; overflow: visible !important; } #root, #root > *, .state-card { height: auto !important; position: static !important; }"; document.head.append(st) }'); await pause(600) }
       if (process.env.SHOT_SEL) { await js('document.querySelector(' + JSON.stringify(process.env.SHOT_SEL) + ')?.scrollIntoView({ block: "center" })'); await pause(400) }
