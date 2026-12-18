@@ -38241,10 +38241,10 @@
       "perMark": 1
      },
      "estates": {
-      "feeders": "крестьяне",
+      "feeders": "подворные",
       "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
+      "rulers": "знать Совета",
+      "servants": "клир Дома Света",
       "learned": "маги Кругов",
       "unfree": "кабальные"
      },
@@ -58099,12 +58099,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "пахари графства",
+      "makers": "мангенские цеха",
+      "rulers": "графская родня и Десятеро",
+      "servants": "графский клир",
+      "learned": "писцы Совета",
+      "unfree": "приписные"
      },
      "threshold": 30,
      "troubles": [
@@ -58153,14 +58153,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "застава",
-      "regiment": "стража",
-      "corps": "округ",
-      "army": "графская стража"
+      "company": "рота",
+      "battalion": "знамя",
+      "regiment": "полк Десяти",
+      "corps": "крыло",
+      "army": "войско графа"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Графская роспись дворов",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -71487,12 +71487,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "плотники",
+      "makers": "сплавщики",
+      "rulers": "светочи",
+      "servants": "хранители",
+      "learned": "аргенти",
+      "unfree": "заложники"
      },
      "threshold": 30,
      "troubles": [
@@ -71516,14 +71516,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "отряд",
-      "corps": "кольцо",
-      "army": "Кольцевое войско"
+      "company": "искра",
+      "battalion": "пламя",
+      "regiment": "костёр",
+      "corps": "венец",
+      "army": "войско светоча"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Засвечивание",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -73599,12 +73599,12 @@
       "perMark": 0.86
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "дымовники",
+      "makers": "меняльщики",
+      "rulers": "присяжные",
+      "servants": "воронницы",
+      "learned": "письменники",
+      "unfree": "бездомные"
      },
      "threshold": 30,
      "troubles": [
@@ -73635,14 +73635,14 @@
     },
     "military": {
      "ladder": {
-      "company": "дым",
-      "battalion": "двор",
-      "regiment": "дружина",
-      "corps": "ополчение Ворот",
-      "army": "войско Ворот"
+      "company": "очаг",
+      "battalion": "ворота",
+      "regiment": "копна",
+      "corps": "порог",
+      "army": "великий дым"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Дымовая роспись",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -76777,12 +76777,12 @@
       "perMark": 0.75
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "причалники",
+      "makers": "верфьмастера",
+      "rulers": "стягодержатели",
+      "servants": "лоцманы",
+      "learned": "дневники",
+      "unfree": "якорные"
      },
      "threshold": 30,
      "troubles": [
@@ -76807,14 +76807,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "стража",
-      "regiment": "стража полиса",
-      "corps": "флотилия",
-      "army": "общее войско"
+      "company": "яколь",
+      "battalion": "буй",
+      "regiment": "причал",
+      "corps": "конвой",
+      "army": "стойкое плечо"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Устав чистых дней",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -85230,12 +85230,12 @@
       "perMark": 0.64
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "ночники",
+      "makers": "менялы-вексельщики",
+      "rulers": "графская кровь",
+      "servants": "тенепряхи",
+      "learned": "травники-отравители",
+      "unfree": "ночной товар"
      },
      "threshold": 30,
      "troubles": [
@@ -85291,14 +85291,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "отряд",
-      "regiment": "вольная рота",
-      "corps": "крыло",
-      "army": "вольное войско графа"
+      "company": "стержень",
+      "battalion": "кулак",
+      "regiment": "плащ",
+      "corps": "тьма",
+      "army": "ночная стража"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Ночная роспись",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -88327,12 +88327,12 @@
       "perMark": 0.63
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "террасовики",
+      "makers": "каменщики",
+      "rulers": "именные",
+      "servants": "мнемейцы",
+      "learned": "стеночитатели",
+      "unfree": "безименные"
      },
      "threshold": 30,
      "troubles": [
@@ -88357,14 +88357,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "сотня",
-      "regiment": "когорта",
-      "corps": "легион",
-      "army": "войско Сотен"
+      "company": "имя",
+      "battalion": "стена",
+      "regiment": "цепь",
+      "corps": "пьедестал",
+      "army": "мраморное войско"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Устав Стены",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -90323,12 +90323,12 @@
       "perMark": 0.62
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "сеятели",
+      "makers": "цеховые",
+      "rulers": "домохозяева",
+      "servants": "светоносцы",
+      "learned": "архивариусы Разряда",
+      "unfree": "безземельные"
      },
      "threshold": 30,
      "troubles": [
@@ -90365,14 +90365,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
+      "company": "звено",
       "battalion": "знамя",
-      "regiment": "полк",
+      "regiment": "полк стола",
       "corps": "разряд",
-      "army": "войско князя"
+      "army": "княжеская дружина"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Порядок старшинства по Разрядной книге",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -96126,12 +96126,12 @@
       "perMark": 0.85
      },
      "estates": {
-      "feeders": "бонды",
-      "makers": "карлы-ремесленники",
-      "rulers": "ярлы и хёвдинги",
-      "servants": "годи и сейдконы",
-      "learned": "рунознатцы",
-      "unfree": "трэлли"
+      "feeders": "соледобытчики",
+      "makers": "гильдейцы",
+      "rulers": "советники совета двадцати",
+      "servants": "регистраторы урн",
+      "learned": "банкиры-счетоводы",
+      "unfree": "закладные"
      },
      "threshold": 42,
      "troubles": [
@@ -96171,14 +96171,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "сотня",
-      "regiment": "хоругвь",
-      "corps": "крыло",
-      "army": "вольное войско"
+      "company": "контуберний",
+      "battalion": "банковская рота",
+      "regiment": "гербовый полк",
+      "corps": "соляная гвардия",
+      "army": "советское ополчение"
      },
      "law": {
-      "name": "Право стрелы",
+      "name": "Урна выбора",
       "levy": 0.08,
       "standing": 0.003,
       "nobles": true,
@@ -101739,12 +101739,12 @@
       "perMark": 0.62
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "речники",
+      "makers": "мостовщики",
+      "rulers": "береговые правители",
+      "servants": "служители Кольца",
+      "learned": "исчислители потоков",
+      "unfree": "заложники"
      },
      "threshold": 30,
      "troubles": [
@@ -101776,14 +101776,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "сотня",
-      "regiment": "дружина дома",
-      "corps": "кольцо",
-      "army": "войско Бродов"
+      "company": "лодка",
+      "battalion": "переправа",
+      "regiment": "бродовая артель",
+      "corps": "кольцевое ополчение",
+      "army": "союз Семи"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Право ежегодного черепка",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -103749,12 +103749,12 @@
       "perMark": 0.76
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "паромщики",
+      "makers": "мытари",
+      "rulers": "мостовые наместники",
+      "servants": "звёздные чтецы",
+      "learned": "астрологи",
+      "unfree": "подмостовые"
      },
      "threshold": 30,
      "troubles": [
@@ -103792,14 +103792,14 @@
     },
     "military": {
      "ladder": {
-      "company": "стража моста",
-      "battalion": "застава",
-      "regiment": "полк переправ",
-      "corps": "войско короны",
+      "company": "дозор",
+      "battalion": "караул переправы",
+      "regiment": "устав моста",
+      "corps": "звёздная стража",
       "army": "королевская рать"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Звёздный призыв",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -105051,12 +105051,12 @@
       "perMark": 1.2
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "садовники",
+      "makers": "златайцы",
+      "rulers": "хранители слитков",
+      "servants": "служки Сингора",
+      "learned": "ревизоры планов",
+      "unfree": "исполнители"
      },
      "threshold": 30,
      "troubles": [
@@ -105093,14 +105093,14 @@
     },
     "military": {
      "ladder": {
-      "company": "разъезд",
-      "battalion": "застава",
-      "regiment": "патруль",
-      "corps": "кордон",
-      "army": "стража Грёз"
+      "company": "звено присмотра",
+      "battalion": "залог",
+      "regiment": "павильонный караул",
+      "corps": "кордон Грёз",
+      "army": "стража Сонного хранилища"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Подпись Ревизора",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -106033,12 +106033,12 @@
       "perMark": 0.77
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "погонщики",
+      "makers": "гильдейцы",
+      "rulers": "марковые господа",
+      "servants": "стражи врат",
+      "learned": "ценовые мастера",
+      "unfree": "должники пустоши"
      },
      "threshold": 30,
      "troubles": [
@@ -106083,13 +106083,13 @@
     "military": {
      "ladder": {
       "company": "копьё",
-      "battalion": "когорта",
-      "regiment": "Багряный полк",
-      "corps": "гвардия ворот",
-      "army": "армия Семи ворот"
+      "battalion": "взнос",
+      "regiment": "Багряная когорта",
+      "corps": "стража Семи ворот",
+      "army": "имперская армия марок"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Указ о покупном копье",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -107734,12 +107734,12 @@
       "perMark": 0.65
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "подкровные",
+      "makers": "ремесленники Очага",
+      "rulers": "владельцы Ключей",
+      "servants": "привратники",
+      "learned": "законники",
+      "unfree": "беглые"
      },
      "threshold": 30,
      "troubles": [
@@ -107771,14 +107771,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "сотня",
-      "regiment": "дружина",
-      "corps": "Очаг",
-      "army": "войско Порога"
+      "company": "отряд Очага",
+      "battalion": "застава Порога",
+      "regiment": "ключевая дружина",
+      "corps": "ополчение пяти домов",
+      "army": "войско Свободного порога"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Обход семи очагов",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -112838,12 +112838,12 @@
       "perMark": 0.63
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "собиратели",
+      "makers": "смолокуры",
+      "rulers": "паевые владельцы",
+      "servants": "лесные жрецы",
+      "learned": "древоведы",
+      "unfree": "заложенные"
      },
      "threshold": 30,
      "troubles": [
@@ -112887,14 +112887,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "сотня",
-      "regiment": "отряд",
+      "company": "ветвь",
+      "battalion": "лесной круг",
+      "regiment": "паевой отряд",
       "corps": "стрелковый лес",
-      "army": "королевские стрелки"
+      "army": "корона Тауртирита"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Хартия заложенного венца",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -114555,12 +114555,12 @@
       "perMark": 0.47
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "тагари",
+      "makers": "текотю",
+      "rulers": "дзисё",
+      "servants": "кандзаси",
+      "learned": "мондё",
+      "unfree": "яцудо"
      },
      "threshold": 30,
      "troubles": [
@@ -114586,14 +114586,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "сотня",
-      "regiment": "стража камня",
-      "corps": "племя",
-      "army": "войско Гряды"
+      "company": "иси",
+      "battalion": "куми",
+      "regiment": "иси-гуми",
+      "corps": "удза",
+      "army": "сягун-гун"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Поход дани по камням",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -117613,12 +117613,12 @@
       "perMark": 0.47
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "бортники",
+      "makers": "лесовики",
+      "rulers": "матери-роду",
+      "servants": "поясные",
+      "learned": "хранители-света",
+      "unfree": "безпоясные"
      },
      "threshold": 30,
      "troubles": [
@@ -117642,14 +117642,14 @@
     },
     "military": {
      "ladder": {
-      "company": "десяток",
-      "battalion": "сотня",
-      "regiment": "дружина",
-      "corps": "род",
-      "army": "войско Матерей"
+      "company": "узел",
+      "battalion": "дорога",
+      "regiment": "пояс",
+      "corps": "чугай",
+      "army": "войско матерей"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Сбор по семью узлам",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -118862,12 +118862,12 @@
       "perMark": 0.64
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "дневные",
+      "makers": "лаковары",
+      "rulers": "чистые",
+      "servants": "тень-касты",
+      "learned": "чашники",
+      "unfree": "нулевые"
      },
      "threshold": 30,
      "troubles": [
@@ -118891,14 +118891,14 @@
     },
     "military": {
      "ladder": {
-      "company": "тень",
-      "battalion": "клинок",
-      "regiment": "круг",
+      "company": "капля",
+      "battalion": "восьмушка",
+      "regiment": "круг-крови",
       "corps": "каста",
-      "army": "воинство Чаши"
+      "army": "воинство чаши"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Пересчёт капель",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -123479,12 +123479,12 @@
       "perMark": 0.62
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "пахари пепелищ",
+      "makers": "суконники",
+      "rulers": "огненосная знать",
+      "servants": "инквизиторы Свода",
+      "learned": "хранители галерей",
+      "unfree": "обречённые"
      },
      "threshold": 30,
      "troubles": [
@@ -123516,14 +123516,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "хоругвь",
-      "corps": "орден",
-      "army": "королевское войско"
+      "company": "искра",
+      "battalion": "хоругвь",
+      "regiment": "огненный полк",
+      "corps": "орден Свода",
+      "army": "королевское пламя"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Десятина вечного огня",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -126103,12 +126103,12 @@
       "perMark": 0.46
      },
      "estates": {
-      "feeders": "миряне-пахари",
-      "makers": "миряне-ремесленники",
-      "rulers": "князья церкви",
-      "servants": "клир и братия",
-      "learned": "маги Света",
-      "unfree": "послушники-должники"
+      "feeders": "могильщики",
+      "makers": "мастера свечи",
+      "rulers": "приоры Молчания",
+      "servants": "братия Тишины",
+      "learned": "звездочёты",
+      "unfree": "должники вечности"
      },
      "threshold": 26,
      "troubles": [
@@ -126132,14 +126132,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "орденский полк",
-      "corps": "святое воинство",
-      "army": "крестовое воинство"
+      "company": "свечной ряд",
+      "battalion": "тихий дозор",
+      "regiment": "полк Небосвода",
+      "corps": "молчащий легион",
+      "army": "армия Последнего слова"
      },
      "law": {
-      "name": "Обет служения",
+      "name": "Устав весов молчания",
       "levy": 0.01,
       "standing": 0.004,
       "nobles": true,
@@ -126867,12 +126867,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "миряне-пахари",
-      "makers": "миряне-ремесленники",
-      "rulers": "князья церкви",
-      "servants": "клир и братия",
-      "learned": "маги Света",
-      "unfree": "послушники-должники"
+      "feeders": "дорожные пахари",
+      "makers": "чашники",
+      "rulers": "приоры больниц",
+      "servants": "братия милосердия",
+      "learned": "врачи душ",
+      "unfree": "калеки по обету"
      },
      "threshold": 26,
      "troubles": [
@@ -126897,14 +126897,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "орденский полк",
-      "corps": "святое воинство",
-      "army": "крестовое воинство"
+      "company": "носилки",
+      "battalion": "белое знамя",
+      "regiment": "полк шести больниц",
+      "corps": "стража дороги",
+      "army": "великий сбор Мисеролии"
      },
      "law": {
-      "name": "Устав Чаши",
+      "name": "Устав семи врат",
       "levy": 0.01,
       "standing": 0.004,
       "nobles": true,
@@ -127952,12 +127952,12 @@
       "perMark": 0.59
      },
      "estates": {
-      "feeders": "миряне-пахари",
-      "makers": "миряне-ремесленники",
-      "rulers": "князья церкви",
-      "servants": "клир и братия",
-      "learned": "маги Света",
-      "unfree": "послушники-должники"
+      "feeders": "приходские пахари",
+      "makers": "мастера белой краски",
+      "rulers": "командор и судьи приходов",
+      "servants": "рыцари приходов",
+      "learned": "ересиологи",
+      "unfree": "окрашенные в чёрное"
      },
      "threshold": 26,
      "troubles": [
@@ -127982,14 +127982,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "орденский полк",
-      "corps": "святое воинство",
-      "army": "крестовое воинство"
+      "company": "приходская стенка",
+      "battalion": "белое знамя прихода",
+      "regiment": "полк одиннадцати цветов",
+      "corps": "меч ордена",
+      "army": "сбор Манананы"
      },
      "law": {
-      "name": "Устав пограничной стражи",
+      "name": "Закон одиннадцати приходов",
       "levy": 0.01,
       "standing": 0.004,
       "nobles": true,
@@ -128976,12 +128976,12 @@
       "perMark": 0.62
      },
      "estates": {
-      "feeders": "миряне-пахари",
-      "makers": "миряне-ремесленники",
-      "rulers": "князья церкви",
-      "servants": "клир и братия",
-      "learned": "маги Света",
-      "unfree": "послушники-должники"
+      "feeders": "горновые углежоги",
+      "makers": "кузнецы-клеймовщики",
+      "rulers": "мастера капитула",
+      "servants": "молотовая братия",
+      "learned": "алхимики горна",
+      "unfree": "душники"
      },
      "threshold": 26,
      "troubles": [
@@ -129005,14 +129005,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "орденский полк",
-      "corps": "святое воинство",
-      "army": "крестовое воинство"
+      "company": "молотовой ряд",
+      "battalion": "клеймёное знамя",
+      "regiment": "полк семи горнов",
+      "corps": "стража остывшего горна",
+      "army": "армия наковальни"
      },
      "law": {
-      "name": "Устав Наковальни",
+      "name": "Закон пробы наковальней",
       "levy": 0.01,
       "standing": 0.004,
       "nobles": true,
@@ -129955,12 +129955,12 @@
       "perMark": 0.58
      },
      "estates": {
-      "feeders": "миряне-пахари",
-      "makers": "миряне-ремесленники",
-      "rulers": "князья церкви",
-      "servants": "клир и братия",
-      "learned": "маги Света",
-      "unfree": "послушники-должники"
+      "feeders": "виноградари",
+      "makers": "восковщики",
+      "rulers": "инквизиторы пламени",
+      "servants": "стражи пастей",
+      "learned": "чтецы донесений",
+      "unfree": "пленники львиных пастей"
      },
      "threshold": 26,
      "troubles": [
@@ -129984,14 +129984,14 @@
     },
     "military": {
      "ladder": {
-      "company": "копьё",
-      "battalion": "знамя",
-      "regiment": "орденский полк",
-      "corps": "святое воинство",
-      "army": "крестовое воинство"
+      "company": "огненное копьё",
+      "battalion": "львиное знамя",
+      "regiment": "полк семи пастей",
+      "corps": "трибунальное воинство",
+      "army": "сорокодневная армия"
      },
      "law": {
-      "name": "Устав Пламени",
+      "name": "Закон львиных пастей",
       "levy": 0.01,
       "standing": 0.004,
       "nobles": true,
@@ -131079,12 +131079,12 @@
       "perMark": 0.58
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "лозоделы Тореццо",
+      "makers": "сыровары и виноделы",
+      "rulers": "сёстры Лозы и нобили Двух ключей",
+      "servants": "хранители грамоты",
+      "learned": "морские дотти",
+      "unfree": "должники дома Каяя"
      },
      "threshold": 36,
      "troubles": [
@@ -131110,14 +131110,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "гаванный ряд",
+      "battalion": "баталия сестёр",
+      "regiment": "кондотта Тореццо",
+      "corps": "терция Двух ключей",
+      "army": "армата Грамоты"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Грамота вольностей",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -139427,12 +139427,12 @@
       "perMark": 1.1
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "землепашцы",
+      "makers": "цеховики",
+      "rulers": "приоры",
+      "servants": "послушники",
+      "learned": "дотти",
+      "unfree": "закладные"
      },
      "threshold": 36,
      "troubles": [
@@ -139464,14 +139464,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
+      "company": "отряд",
       "battalion": "баталия",
       "regiment": "кондотта",
       "corps": "терция",
       "army": "армата"
      },
      "law": {
-      "name": "Кондотта на сто дней",
+      "name": "Жребий призыва",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -141533,12 +141533,12 @@
       "perMark": 0.78
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "осколочники",
+      "makers": "лавочники",
+      "rulers": "канцлеры диска",
+      "servants": "хранители света",
+      "learned": "грамотеи",
+      "unfree": "должники осколка"
      },
      "threshold": 36,
      "troubles": [
@@ -141570,11 +141570,11 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "звено",
+      "battalion": "сектор",
+      "regiment": "удел",
+      "corps": "округ",
+      "army": "диск"
      },
      "law": {
       "name": "Уговор о диске",
@@ -143646,12 +143646,12 @@
       "perMark": 0.77
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "щитоносцы",
+      "makers": "кузнецы стали",
+      "rulers": "генералы-стояльцы",
+      "servants": "звонари",
+      "learned": "измерители",
+      "unfree": "невольники поля"
      },
      "threshold": 36,
      "troubles": [
@@ -143683,11 +143683,11 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "сцепка",
+      "battalion": "клин",
+      "regiment": "щит",
+      "corps": "цитадель",
+      "army": "фаланга"
      },
      "law": {
       "name": "Устав Щита",
@@ -146814,11 +146814,12 @@
       "perMark": 0.49
      },
      "estates": {
-      "feeders": "Дети Корня",
+      "feeders": "дети корня",
       "makers": "резчики и травники",
-      "rulers": "старшие Дома",
+      "rulers": "старшие дома",
       "servants": "хранители рощ",
-      "learned": "маги"
+      "learned": "плетуны запретов",
+      "unfree": "безродные силва"
      },
      "threshold": 30,
      "troubles": [
@@ -146849,7 +146850,7 @@
       "army": "воинство Ивы"
      },
      "law": {
-      "name": "Зов Ивы",
+      "name": "Закон шнура",
       "levy": 0.04,
       "standing": 0.006,
       "nobles": true,
@@ -149281,12 +149282,12 @@
       "perMark": 0.64
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "рядовики",
+      "makers": "чеканщики",
+      "rulers": "короли-монетчики",
+      "servants": "обменники",
+      "learned": "летописцы ярмарок",
+      "unfree": "закладные душой"
      },
      "threshold": 36,
      "troubles": [
@@ -149310,14 +149311,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "лавка",
+      "battalion": "тракт",
+      "regiment": "казна",
+      "corps": "корона",
+      "army": "войско пяти корон"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Монетный набор",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -150484,12 +150485,12 @@
       "perMark": 0.65
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "рудокопы",
+      "makers": "мастера жил",
+      "rulers": "горные управители",
+      "servants": "подземные клирики",
+      "learned": "счетоводы",
+      "unfree": "подневольные штольни"
      },
      "threshold": 36,
      "troubles": [
@@ -150513,14 +150514,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "смена",
+      "battalion": "ущелье",
+      "regiment": "жила",
+      "corps": "рудник",
+      "army": "горное войско"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Указ о глубине",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -151402,6 +151403,7 @@
       "makers": "кузнецы клана",
       "rulers": "вожди",
       "servants": "шаманы",
+      "learned": "счётчики",
       "unfree": "рабы"
      },
      "threshold": 52,
@@ -151433,7 +151435,7 @@
       "army": "великая орда"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Закон меры",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -153881,11 +153883,12 @@
       "perMark": 0.51
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "кочевники",
+      "makers": "ковачи",
+      "rulers": "вожаки",
+      "servants": "вещуны",
+      "learned": "песнопевцы",
+      "unfree": "тягловые"
      },
      "threshold": 52,
      "troubles": [
@@ -153909,14 +153912,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "звено",
+      "battalion": "отряд",
+      "regiment": "рой",
+      "corps": "кулак",
+      "army": "орда"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Право трех кругов",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -155090,11 +155093,12 @@
       "perMark": 0.44
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "рыбаки",
+      "makers": "чеканщики",
+      "rulers": "зубные",
+      "servants": "счетчики",
+      "learned": "писцы паев",
+      "unfree": "закладные"
      },
      "threshold": 52,
      "troubles": [
@@ -155119,14 +155123,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "пай",
+      "battalion": "мерка",
+      "regiment": "засек",
+      "corps": "прилив",
+      "army": "океан зубов"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Устав приливного залога",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -157576,11 +157580,12 @@
       "perMark": 0.45
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "бортники",
+      "makers": "углежоги",
+      "rulers": "посошники",
+      "servants": "хранители дома",
+      "learned": "летописцы восьмилетия",
+      "unfree": "беспамятные"
      },
      "threshold": 52,
      "troubles": [
@@ -157603,14 +157608,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "десяток",
+      "battalion": "ряд",
+      "regiment": "посох",
+      "corps": "восьмерик",
+      "army": "великий строй"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Порядок сорока десятков",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -158922,11 +158927,12 @@
       "perMark": 0.52
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "зольники",
+      "makers": "кузнецы-топорники",
+      "rulers": "хозяева костра",
+      "servants": "жрецы тьмы",
+      "learned": "судьи круга",
+      "unfree": "изгои костра"
      },
      "threshold": 52,
      "troubles": [
@@ -158948,14 +158954,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "полено",
+      "battalion": "искра",
+      "regiment": "круг",
+      "corps": "пламя",
+      "army": "пожарище"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Вердикт пяти поленьев",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -160071,11 +160077,12 @@
       "perMark": 0.44
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "пахари",
+      "makers": "мастера зарубок",
+      "rulers": "наемные старшие",
+      "servants": "свидетели",
+      "learned": "зарубочники",
+      "unfree": "столбовые"
      },
      "threshold": 52,
      "troubles": [
@@ -160099,14 +160106,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "зарубка",
+      "battalion": "столб",
+      "regiment": "шестерня",
+      "corps": "гряда",
+      "army": "вольный фронт"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Договор шести столбов",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -162481,11 +162488,12 @@
       "perMark": 0.45
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "межевики",
+      "makers": "оружейники межи",
+      "rulers": "старшие границы",
+      "servants": "смотрители камней",
+      "learned": "скребцы копий",
+      "unfree": "недвижимые"
      },
      "threshold": 52,
      "troubles": [
@@ -162508,14 +162516,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "копье",
+      "battalion": "надел",
+      "regiment": "сектор",
+      "corps": "стража межи",
+      "army": "оборонный вал"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Кодекс копья и дощечки",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -164359,11 +164367,12 @@
       "perMark": 0.46
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "кормильцы",
+      "makers": "столяры лавок",
+      "rulers": "хозяева ложи",
+      "servants": "жрецы таргуза",
+      "learned": "именники",
+      "unfree": "приемыши"
      },
      "threshold": 52,
      "troubles": [
@@ -164387,14 +164396,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "лавка",
+      "battalion": "род",
+      "regiment": "ложа",
+      "corps": "храмовая рать",
+      "army": "великий сон"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Наказ о пустых местах",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -167743,11 +167752,12 @@
       "perMark": 0.5
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "соловары",
+      "makers": "байдарщики",
+      "rulers": "уступники",
+      "servants": "звездочёты",
+      "learned": "счётчики",
+      "unfree": "безгнездовые"
      },
      "threshold": 52,
      "troubles": [
@@ -167770,14 +167780,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "байдарка",
+      "battalion": "стык",
+      "regiment": "перо",
+      "corps": "скала",
+      "army": "звёздный клюв"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Устав Уступа",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -170361,11 +170371,12 @@
       "perMark": 0.49
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "приливники",
+      "makers": "знакорезцы",
+      "rulers": "старшие берега",
+      "servants": "хранительницы прилива",
+      "learned": "счётчики частей",
+      "unfree": "беззнаковые"
      },
      "threshold": 52,
      "troubles": [
@@ -170388,14 +170399,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "знак",
+      "battalion": "берег",
+      "regiment": "провинция",
+      "corps": "прилив",
+      "army": "великий прилив"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Устав приливных частей",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -171872,12 +171883,12 @@
       "perMark": 0.51
      },
      "estates": {
-      "feeders": "бонды",
-      "makers": "карлы-ремесленники",
-      "rulers": "ярлы и хёвдинги",
-      "servants": "годи и сейдконы",
-      "learned": "рунознатцы",
-      "unfree": "трэлли"
+      "feeders": "кормовые данники",
+      "makers": "обозники",
+      "rulers": "генералы ставки",
+      "servants": "капелланы легиона",
+      "learned": "архивариусы трона",
+      "unfree": "военнопленные"
      },
      "threshold": 42,
      "troubles": [
@@ -171914,14 +171925,14 @@
     },
     "military": {
      "ladder": {
-      "company": "центурия",
-      "battalion": "когорта",
-      "regiment": "легион",
-      "corps": "крыло ставки",
-      "army": "армия Пустого трона"
+      "company": "сабельная группа",
+      "battalion": "манипула",
+      "regiment": "легионная когорта",
+      "corps": "генеральский корпус",
+      "army": "верные пустому трону"
      },
      "law": {
-      "name": "Право стрелы",
+      "name": "Сабельный реестр",
       "levy": 0.08,
       "standing": 0.003,
       "nobles": true,
@@ -179804,12 +179815,12 @@
       "perMark": 0.58
      },
      "estates": {
-      "feeders": "бонды",
-      "makers": "карлы-ремесленники",
-      "rulers": "ярлы и хёвдинги",
-      "servants": "годи и сейдконы",
-      "learned": "рунознатцы",
-      "unfree": "трэлли"
+      "feeders": "дворовые бонды",
+      "makers": "хирдманы",
+      "rulers": "годы",
+      "servants": "сейдконы",
+      "learned": "скальды",
+      "unfree": "трэли-камнерезы"
      },
      "threshold": 42,
      "troubles": [
@@ -179835,14 +179846,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
+      "company": "лодочная дружина",
       "battalion": "хирд",
-      "regiment": "дружина ярла",
-      "corps": "ополчение кланов",
-      "army": "великий поход"
+      "regiment": "годорд",
+      "corps": "союз дворов",
+      "army": "великий тинг"
      },
      "law": {
-      "name": "Право стрелы",
+      "name": "Дворцовый наряд",
       "levy": 0.08,
       "standing": 0.003,
       "nobles": true,
@@ -180995,12 +181006,12 @@
       "perMark": 0.48
      },
      "estates": {
-      "feeders": "бонды",
-      "makers": "карлы-ремесленники",
-      "rulers": "ярлы и хёвдинги",
-      "servants": "годи и сейдконы",
-      "learned": "рунознатцы",
-      "unfree": "трэлли"
+      "feeders": "очажные младшие",
+      "makers": "судостроители",
+      "rulers": "морские старшие",
+      "servants": "хранители весел",
+      "learned": "летописцы приливов",
+      "unfree": "береговые невольники"
      },
      "threshold": 42,
      "troubles": [
@@ -181026,14 +181037,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "хирд",
-      "regiment": "дружина ярла",
-      "corps": "ополчение кланов",
-      "army": "великий поход"
+      "company": "экипаж",
+      "battalion": "очажный отряд",
+      "regiment": "морская дружина",
+      "corps": "конвой старших",
+      "army": "береговое братство"
      },
      "law": {
-      "name": "Право стрелы",
+      "name": "Устав прилива",
       "levy": 0.08,
       "standing": 0.003,
       "nobles": true,
@@ -181869,12 +181880,12 @@
       "perMark": 0.74
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "лаццарони",
+      "makers": "оценщики",
+      "rulers": "хозяева цены",
+      "servants": "служители северины",
+      "learned": "книжники цен",
+      "unfree": "купленные"
      },
      "threshold": 36,
      "troubles": [
@@ -181898,14 +181909,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "пай",
+      "battalion": "расценка",
+      "regiment": "балдахин",
+      "corps": "седиль",
+      "army": "рынок"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Право открытой ладони",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -183119,12 +183130,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "угольщики",
+      "makers": "литейщики",
+      "rulers": "хранители печатей",
+      "servants": "часовщики колокола",
+      "learned": "чертежники",
+      "unfree": "прикованные к печи"
      },
      "threshold": 36,
      "troubles": [
@@ -183150,14 +183161,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "залп",
+      "battalion": "расписка",
+      "regiment": "ложа",
+      "corps": "ствол",
+      "army": "орудие"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Закон порохового залпа",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -183972,12 +183983,12 @@
       "perMark": 0.6
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "пашенники",
+      "makers": "цеховые кварталов",
+      "rulers": "Пятеро",
+      "servants": "конторщики",
+      "learned": "реестровые маги",
+      "unfree": "подзалоговые"
      },
      "threshold": 36,
      "troubles": [
@@ -183999,14 +184010,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "артель",
+      "battalion": "контракт",
+      "regiment": "ферма",
+      "corps": "ворота",
+      "army": "варта"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Устав фермы",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -184811,12 +184822,12 @@
       "perMark": 0.62
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "солельщики",
+      "makers": "весовщики",
+      "rulers": "головы",
+      "servants": "молчальники",
+      "learned": "ценовщики",
+      "unfree": "недовесы"
      },
      "threshold": 36,
      "troubles": [
@@ -184840,14 +184851,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "мешок",
+      "battalion": "солонка",
+      "regiment": "голова",
+      "corps": "тело",
+      "army": "гидра"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Устав гири",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -185618,12 +185629,12 @@
       "perMark": 0.58
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "дымники",
+      "makers": "красильщики",
+      "rulers": "восемькрасные",
+      "servants": "переписчики",
+      "learned": "колористы",
+      "unfree": "тусклые"
      },
      "threshold": 36,
      "troubles": [
@@ -185645,14 +185656,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "краска",
+      "battalion": "конвой",
+      "regiment": "палитра",
+      "corps": "радуга",
+      "army": "хамелига"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Устав красок",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -186448,12 +186459,12 @@
       "perMark": 0.71
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "корешковые",
+      "makers": "путевые мастера",
+      "rulers": "служители трёх округов",
+      "servants": "хранители огня",
+      "learned": "весовщики",
+      "unfree": "недоимщики"
      },
      "threshold": 30,
      "troubles": [
@@ -186477,14 +186488,14 @@
     },
     "military": {
      "ladder": {
-      "company": "центурия",
-      "battalion": "когорта",
-      "regiment": "легион",
-      "corps": "крыло",
-      "army": "армия"
+      "company": "корешок",
+      "battalion": "маршрут",
+      "regiment": "округ",
+      "corps": "крыло расчёта",
+      "army": "армия встречной марки"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Устав встречной марки",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -188749,12 +188760,12 @@
       "perMark": 0.52
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "террасные пахари",
+      "makers": "мастера ремней",
+      "rulers": "держатели постов",
+      "servants": "братия открытой двери",
+      "learned": "солевые учёные",
+      "unfree": "бесприютные"
      },
      "threshold": 30,
      "troubles": [
@@ -188777,14 +188788,14 @@
     },
     "military": {
      "ladder": {
-      "company": "центурия",
-      "battalion": "когорта",
-      "regiment": "легион",
-      "corps": "крыло",
-      "army": "армия"
+      "company": "рукавица",
+      "battalion": "гостевая терраса",
+      "regiment": "красная кровля",
+      "corps": "долина",
+      "army": "войско обетной дороги"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Обет ночлега и соли",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -191226,12 +191237,12 @@
       "perMark": 0.71
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "соляри",
+      "makers": "бронзовики",
+      "rulers": "эфоры",
+      "servants": "пепелники",
+      "learned": "поэты",
+      "unfree": "бездворные"
      },
      "threshold": 40,
      "troubles": [
@@ -191256,14 +191267,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "лохия",
+      "battalion": "мора",
+      "regiment": "полис",
+      "corps": "стратегия",
+      "army": "симмахия"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Устав Свежей Раны",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -192204,12 +192215,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "светлые пахари",
+      "makers": "плавильщики",
+      "rulers": "княжичи",
+      "servants": "служители Света",
+      "learned": "пробудители",
+      "unfree": "теневые"
      },
      "threshold": 40,
      "troubles": [
@@ -192234,14 +192245,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "двор",
+      "battalion": "частокол",
+      "regiment": "удел",
+      "corps": "светлое знамя",
+      "army": "княжья рать"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Устав Тайного Ларца",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -193151,12 +193162,12 @@
       "perMark": 0.59
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "ключники",
+      "makers": "точильщики",
+      "rulers": "тёплые клинки",
+      "servants": "мировцы",
+      "learned": "законоговорители",
+      "unfree": "безмечные"
      },
      "threshold": 40,
      "troubles": [
@@ -193180,14 +193191,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "клинок",
+      "battalion": "колода",
+      "regiment": "круг",
+      "corps": "красные паруса",
+      "army": "жало мира"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Устав Остывающего Меча",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -194268,12 +194279,12 @@
       "perMark": 0.49
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "рудокопы гетманщины",
+      "makers": "пушкари",
+      "rulers": "котловые старшины",
+      "servants": "ковшевые",
+      "learned": "огневые мастера",
+      "unfree": "бескотельные"
      },
      "threshold": 40,
      "troubles": [
@@ -194298,14 +194309,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "пушка",
+      "battalion": "шанец",
+      "regiment": "котёл",
+      "corps": "сорок котлов",
+      "army": "булава гетмана"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Устав сорока котлов",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -195227,12 +195238,12 @@
       "perMark": 0.86
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "податные",
+      "makers": "цеховики",
+      "rulers": "архонты",
+      "servants": "хранители Света",
+      "learned": "счетоводы",
+      "unfree": "невольники"
      },
      "threshold": 40,
      "troubles": [
@@ -195256,14 +195267,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "звено",
+      "battalion": "караван",
+      "regiment": "гильдия",
+      "corps": "эскадра",
+      "army": "флот"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Устав о расторжении грамот",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -196049,12 +196060,12 @@
       "perMark": 0.59
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "сеятели",
+      "makers": "мастера",
+      "rulers": "старцы",
+      "servants": "глашатаи Холо",
+      "learned": "памятующие",
+      "unfree": "бездомные"
      },
      "threshold": 40,
      "troubles": [
@@ -196078,14 +196089,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "сход",
+      "battalion": "круговое",
+      "regiment": "соборное",
+      "corps": "щит",
+      "army": "ополчение"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Завет живой памяти",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -197085,12 +197096,12 @@
       "perMark": 0.58
      },
      "estates": {
-      "feeders": "смерды",
-      "makers": "посадские",
-      "rulers": "бояре и старшина",
-      "servants": "клир",
-      "learned": "ведуны",
-      "unfree": "холопы"
+      "feeders": "послушники",
+      "makers": "поставщики",
+      "rulers": "магистры",
+      "servants": "клирики",
+      "learned": "толкователи",
+      "unfree": "кающиеся"
      },
      "threshold": 40,
      "troubles": [
@@ -197115,14 +197126,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
-      "battalion": "курень",
-      "regiment": "полк",
-      "corps": "войско",
-      "army": "рать"
+      "company": "звено",
+      "battalion": "келья",
+      "regiment": "приход",
+      "corps": "орден",
+      "army": "сонм"
      },
      "law": {
-      "name": "Реестр и вольница",
+      "name": "Скрижаль милосердия",
       "levy": 0.06,
       "standing": 0.004,
       "nobles": true,
@@ -197898,11 +197909,12 @@
       "perMark": 0.3
      },
      "estates": {
-      "feeders": "стадо",
-      "makers": "кузнецы клана",
-      "rulers": "вожди",
-      "servants": "шаманы",
-      "unfree": "рабы"
+      "feeders": "мисколобы",
+      "makers": "дубильщики",
+      "rulers": "дубиновые",
+      "servants": "певцы бурдюка",
+      "learned": "считалки",
+      "unfree": "бескусочные"
      },
      "threshold": 52,
      "troubles": [
@@ -197925,14 +197937,14 @@
     },
     "military": {
      "ladder": {
-      "company": "кулак",
-      "battalion": "банда",
-      "regiment": "клан",
-      "corps": "орда",
-      "army": "великая орда"
+      "company": "пясть",
+      "battalion": "рёв",
+      "regiment": "стая",
+      "corps": "гром",
+      "army": "большая миска"
      },
      "law": {
-      "name": "Закон кулака",
+      "name": "Устав Большой Миски",
       "levy": 0.15,
       "standing": 0.01,
       "nobles": true,
@@ -198677,12 +198689,12 @@
       "perMark": 0.7
      },
      "estates": {
-      "feeders": "феллахи",
-      "makers": "базарные цеха",
-      "rulers": "шейхи и беки",
-      "servants": "улемы",
-      "learned": "звездочёты",
-      "unfree": "рабы"
+      "feeders": "пустынники",
+      "makers": "торговцы",
+      "rulers": "весовщики",
+      "servants": "чтецы Матри",
+      "learned": "измерители",
+      "unfree": "бесправные"
      },
      "threshold": 36,
      "troubles": [
@@ -198706,14 +198718,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ряд",
-      "battalion": "знамя",
-      "regiment": "полк",
-      "corps": "крыло",
-      "army": "войско"
+      "company": "узел",
+      "battalion": "весь",
+      "regiment": "отвес",
+      "corps": "рынок",
+      "army": "Караван Матри"
      },
      "law": {
-      "name": "Право шейха",
+      "name": "Поверка гирь",
       "levy": 0.05,
       "standing": 0.004,
       "nobles": true,
@@ -199524,12 +199536,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "феллахи",
-      "makers": "базарные цеха",
-      "rulers": "шейхи и беки",
-      "servants": "улемы",
-      "learned": "звездочёты",
-      "unfree": "рабы"
+      "feeders": "горцы",
+      "makers": "снабженцы",
+      "rulers": "эмиры-привратники",
+      "servants": "служители ворот",
+      "learned": "счетоводы мешков",
+      "unfree": "зависимые"
      },
      "threshold": 36,
      "troubles": [
@@ -199555,14 +199567,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ряд",
-      "battalion": "знамя",
-      "regiment": "полк",
-      "corps": "крыло",
-      "army": "войско"
+      "company": "дозор",
+      "battalion": "стража",
+      "regiment": "застава",
+      "corps": "перевал",
+      "army": "орда мешков"
      },
      "law": {
-      "name": "Право шейха",
+      "name": "Счет четырнадцати мешков",
       "levy": 0.05,
       "standing": 0.004,
       "nobles": true,
@@ -200382,12 +200394,12 @@
       "perMark": 0.74
      },
      "estates": {
-      "feeders": "феллахи",
-      "makers": "базарные цеха",
-      "rulers": "шейхи и беки",
-      "servants": "улемы",
-      "learned": "звездочёты",
-      "unfree": "рабы"
+      "feeders": "оазисники",
+      "makers": "хранители складов",
+      "rulers": "султаны парусов",
+      "servants": "надзиратели хлеба",
+      "learned": "устроители",
+      "unfree": "подневольные"
      },
      "threshold": 36,
      "troubles": [
@@ -200411,14 +200423,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ряд",
-      "battalion": "знамя",
-      "regiment": "полк",
-      "corps": "крыло",
-      "army": "войско"
+      "company": "парус",
+      "battalion": "вилайет",
+      "regiment": "караван",
+      "corps": "портовое",
+      "army": "флотилия"
      },
      "law": {
-      "name": "Право шейха",
+      "name": "Закон о сытости",
       "levy": 0.05,
       "standing": 0.004,
       "nobles": true,
@@ -201261,12 +201273,12 @@
       "perMark": 0.6
      },
      "estates": {
-      "feeders": "феллахи",
-      "makers": "базарные цеха",
-      "rulers": "шейхи и беки",
-      "servants": "улемы",
-      "learned": "звездочёты",
-      "unfree": "рабы"
+      "feeders": "проводники",
+      "makers": "каменотесы",
+      "rulers": "хозяева троп",
+      "servants": "голоса камней",
+      "learned": "разметчики",
+      "unfree": "немые"
      },
      "threshold": 36,
      "troubles": [
@@ -201290,14 +201302,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ряд",
-      "battalion": "знамя",
-      "regiment": "полк",
-      "corps": "крыло",
-      "army": "войско"
+      "company": "веха",
+      "battalion": "тропа",
+      "regiment": "пирамида",
+      "corps": "горы",
+      "army": "хозяева путей"
      },
      "law": {
-      "name": "Право шейха",
+      "name": "Оклик камней",
       "levy": 0.05,
       "standing": 0.004,
       "nobles": true,
@@ -202137,12 +202149,12 @@
       "perMark": 1
      },
      "estates": {
-      "feeders": "феллахи",
-      "makers": "базарные цеха",
-      "rulers": "шейхи и беки",
-      "servants": "улемы",
-      "learned": "звездочёты",
-      "unfree": "рабы"
+      "feeders": "солеварцы",
+      "makers": "путевые мастера",
+      "rulers": "мижмарные беки",
+      "servants": "хутбейцы",
+      "learned": "астролябные целители",
+      "unfree": "соляные немочные"
      },
      "threshold": 36,
      "troubles": [
@@ -202166,14 +202178,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ряд",
-      "battalion": "знамя",
-      "regiment": "полк",
-      "corps": "крыло",
-      "army": "войско"
+      "company": "акаба",
+      "battalion": "минбар",
+      "regiment": "бейлик",
+      "corps": "рука",
+      "army": "тьма джаки"
      },
      "law": {
-      "name": "Право шейха",
+      "name": "Завет девяти минбаров",
       "levy": 0.05,
       "standing": 0.004,
       "nobles": true,
@@ -203301,12 +203313,12 @@
       "perMark": 0.62
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "наргские пахари",
+      "makers": "гномьи артели",
+      "rulers": "держатели штолен",
+      "servants": "имперские чиновники",
+      "learned": "рудознатцы",
+      "unfree": "безголосые"
      },
      "threshold": 30,
      "troubles": [
@@ -203330,14 +203342,14 @@
     },
     "military": {
      "ladder": {
-      "company": "центурия",
-      "battalion": "когорта",
-      "regiment": "легион",
-      "corps": "крыло",
-      "army": "армия"
+      "company": "ведро",
+      "battalion": "штольня",
+      "regiment": "шахта",
+      "corps": "контора",
+      "army": "войско девяти голосов"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Статья о ведре и штольне",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -204618,12 +204630,12 @@
       "perMark": 0.73
      },
      "estates": {
-      "feeders": "контадини",
-      "makers": "пополаны",
-      "rulers": "нобили",
-      "servants": "клир",
-      "learned": "дотти и маги",
-      "unfree": "кабальные"
+      "feeders": "зерноводы",
+      "makers": "мельники",
+      "rulers": "мандатодержатели",
+      "servants": "амбарщики",
+      "learned": "уставники",
+      "unfree": "просроченные"
      },
      "threshold": 36,
      "troubles": [
@@ -204648,14 +204660,14 @@
     },
     "military": {
      "ladder": {
-      "company": "компания",
-      "battalion": "баталия",
-      "regiment": "кондотта",
-      "corps": "терция",
-      "army": "армата"
+      "company": "партия",
+      "battalion": "амбар",
+      "regiment": "мандат",
+      "corps": "терраса",
+      "army": "перевоз"
      },
      "law": {
-      "name": "Кондотта",
+      "name": "Устав мандата",
       "levy": 0.015,
       "standing": 0.003,
       "nobles": true,
@@ -206901,12 +206913,12 @@
       "perMark": 0.52
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "податные мореходы",
+      "makers": "цеховые мастера",
+      "rulers": "замковые архонты",
+      "servants": "павильонные жрецы",
+      "learned": "арканные геометры",
+      "unfree": "долговые холопы"
      },
      "threshold": 30,
      "troubles": [
@@ -206932,14 +206944,14 @@
     },
     "military": {
      "ladder": {
-      "company": "центурия",
-      "battalion": "когорта",
-      "regiment": "легион",
-      "corps": "крыло",
-      "army": "армия"
+      "company": "вахта",
+      "battalion": "отряд ширмы",
+      "regiment": "коку-легион",
+      "corps": "береговое крыло",
+      "army": "сёгунская сталь"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Пайковая роспись",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -208016,12 +208028,12 @@
       "perMark": 0.61
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "побережные ловцы",
+      "makers": "огнивщики",
+      "rulers": "коллегиальные магистры",
+      "servants": "хранители маяка",
+      "learned": "астролябы",
+      "unfree": "невольники камня"
      },
      "threshold": 30,
      "troubles": [
@@ -208046,14 +208058,14 @@
     },
     "military": {
      "ladder": {
-      "company": "центурия",
-      "battalion": "когорта",
-      "regiment": "легион",
-      "corps": "крыло",
-      "army": "армия"
+      "company": "смена",
+      "battalion": "вахтенный круг",
+      "regiment": "башенный расчет",
+      "corps": "навигационный корпус",
+      "army": "огни маяка"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Звездная сверка",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
@@ -209821,11 +209833,12 @@
       "perMark": 0.64
      },
      "estates": {
-      "feeders": "Дети Корня",
-      "makers": "резчики и травники",
-      "rulers": "старшие Дома",
-      "servants": "хранители рощ",
-      "learned": "маги"
+      "feeders": "побежники",
+      "makers": "книгоносцы",
+      "rulers": "корнестражи",
+      "servants": "ивожилы",
+      "learned": "книжники",
+      "unfree": "невписанные"
      },
      "threshold": 30,
      "troubles": [
@@ -209849,14 +209862,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ветвь",
-      "battalion": "роща",
-      "regiment": "дубрава",
-      "corps": "лес",
-      "army": "воинство Ивы"
+      "company": "побег",
+      "battalion": "корневище",
+      "regiment": "книга",
+      "corps": "плетень",
+      "army": "престол ивы"
      },
      "law": {
-      "name": "Зов Ивы",
+      "name": "Устав книги побегов",
       "levy": 0.04,
       "standing": 0.006,
       "nobles": true,
@@ -221071,12 +221084,12 @@
       "perMark": 0.46
      },
      "estates": {
-      "feeders": "бонды",
-      "makers": "карлы-ремесленники",
-      "rulers": "ярлы и хёвдинги",
-      "servants": "годи и сейдконы",
-      "learned": "рунознатцы",
-      "unfree": "трэлли"
+      "feeders": "скалоходы",
+      "makers": "огненные руки",
+      "rulers": "хёвдинги и седые",
+      "servants": "клятвенники",
+      "learned": "сказители",
+      "unfree": "каменные невольники"
      },
      "threshold": 42,
      "troubles": [
@@ -221107,14 +221120,14 @@
     },
     "military": {
      "ladder": {
-      "company": "сотня",
+      "company": "стенка",
       "battalion": "хирд",
-      "regiment": "дружина ярла",
-      "corps": "ополчение кланов",
-      "army": "великий поход"
+      "regiment": "знамя клана",
+      "corps": "сбор кругов",
+      "army": "великий сбор"
      },
      "law": {
-      "name": "Право стрелы",
+      "name": "Устав каменного круга",
       "levy": 0.08,
       "standing": 0.003,
       "nobles": true,
@@ -224694,12 +224707,12 @@
       "perMark": 0.5
      },
      "estates": {
-      "feeders": "крестьяне",
-      "makers": "бюргеры",
-      "rulers": "дворянство",
-      "servants": "клир",
-      "learned": "маги Кругов",
-      "unfree": "кабальные"
+      "feeders": "ярусные кормильцы",
+      "makers": "базальтовые резчики",
+      "rulers": "старшие спуска",
+      "servants": "глашатаи бездны",
+      "learned": "летописцы недр",
+      "unfree": "выкупные дети"
      },
      "threshold": 30,
      "troubles": [
@@ -224725,14 +224738,14 @@
     },
     "military": {
      "ladder": {
-      "company": "ступень",
-      "battalion": "лестница",
-      "regiment": "отряд",
-      "corps": "круг",
-      "army": "братство"
+      "company": "звено",
+      "battalion": "ярус",
+      "regiment": "поток",
+      "corps": "глубинная кладь",
+      "army": "орденский узел"
      },
      "law": {
-      "name": "Набор по податным дворам",
+      "name": "Семилетний оброк",
       "levy": 0.03,
       "standing": 0.004,
       "nobles": true,
