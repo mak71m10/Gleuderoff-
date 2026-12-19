@@ -9,7 +9,8 @@ import { Button, ColorField, DateField, EditModeSwitch, ImageField, Modal, RefFi
 import { HistoryList } from './Inspector'
 import { DynastyTree } from './DynastyTree'
 import { SuccessionCouncilView } from './Council'
-import { PowerButton } from './PowerView'
+import { PowerButton, PowerView } from './PowerView'
+import { IntelCard, fmtRange } from './IntelCard'
 import { PowerGuide } from './PowerGuide'
 import { mangeniumGuide } from './legislatureGuide'
 import { AdvisorsGrid } from './Advisors'
@@ -26,9 +27,9 @@ import { VpiLogView } from './VpiLog'
 import { DiplomacyView } from './Diplomacy'
 import { renderBody } from './prose'
 import { fmtMarks } from '../economy'
-import type { Faction, StateFields, WorldData, WorldDate, WorldState } from '../types'
+import type { Faction, Legislature, StateFields, WorldData, WorldDate, WorldState } from '../types'
 import './state-card.css'
-import { PLAYER, playerHome } from '../player/full'
+import { PLAYER, playerHome, intelOf } from '../player/full'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -63,6 +64,9 @@ function StateCardBody({ id }: { id: string }) {
   // в приложении игрока у чужой страны — только открытое: обзор, власть в общих чертах, дипломатия
   const shown = PLAYER && id !== playerHome() ? TABS.filter((t) => t.id === 'overview' || t.id === 'power' || t.id === 'diplomacy') : TABS
   const [heraldryOpen, setHeraldryOpen] = useState(false)
+  const [hall, setHall] = useState<Legislature | null>(null)
+  const foreign = PLAYER && id !== playerHome()
+  const intel = foreign ? intelOf(id) : undefined
   const [headerCloseVisible, setHeaderCloseVisible] = useState(true)
   const closeButton = useRef<HTMLButtonElement>(null)
   const tabs = useRef<HTMLDivElement>(null)
@@ -214,7 +218,11 @@ function StateCardBody({ id }: { id: string }) {
       <dl className="sc-facts">
         <Stat icon="pin" label="Столица" value={capital ? resolve(capital, date).name : ''} onClick={capitalPlan ? () => openMap(capitalPlan) : undefined} />
         <Stat icon="crown" label={f.rulerTitle || 'Правитель'} value={rulerChar ? resolve(rulerChar, date).name : f.ruler} onClick={rulerChar ? () => openEntry(rulerChar.id) : undefined} image={rulerChar?.base.image} />
-        {!(PLAYER && id !== playerHome()) && <>
+        {foreign && <>
+          <Stat icon="coins" label="Казна · разведка" value={intel ? fmtRange(intel.treasury, fmtMarks) : 'нет сведений'} />
+          <Stat icon="balance" label="Стабильность · разведка" value={intel ? fmtRange(intel.stability, (n) => n + '%') : 'нет сведений'} />
+        </>}
+        {!foreign && <>
           <Stat icon="coins" label="Казна" value={f.econ ? fmtMarks(treasuryAt(world, st, date)) : f.treasury} />
           <div className="sc-fact sc-stability">
             <dt><Icon name="balance" size={15} /> Стабильность</dt>
@@ -266,6 +274,7 @@ function StateCardBody({ id }: { id: string }) {
       </div>
 
       <div className="sc-content" ref={content} role="tabpanel" id="state-card-panel" aria-labelledby={`state-card-tab-${tab}`} tabIndex={0}>
+        {tab === 'overview' && foreign && <IntelCard intel={intel} name={f.name} />}
         {tab === 'overview' && (
           <div className="sc-overview">
             <section className="sc-article">
@@ -369,7 +378,7 @@ function StateCardBody({ id }: { id: string }) {
         {tab === 'power' && (
           <PowerMap f={f} ruler={{ entry: rulerChar, name: rulerChar ? resolve(rulerChar, date).name : f.ruler }}
             organs={organs.map((o) => { const of = resolve(o, date); return { id: o.id, name: of.name, summary: of.summary } })}
-            legislatures={legislatures} factions={st.factions} onOpen={openEntry} />
+            legislatures={legislatures} factions={st.factions} onOpen={openEntry} onHall={setHall} guess={foreign} />
         )}
         {/* органы власти, которые не парламент: сначала экраны-механики — это главное на вкладке */}
         {tab === 'power' &&
@@ -393,6 +402,7 @@ function StateCardBody({ id }: { id: string }) {
               </section>
             )
           })}
+        {hall && <PowerView legislature={hall} onClose={() => setHall(null)} />}
         {tab === 'power' && legislatures.map((l) => <PowerButton key={l.id} legislature={l} title={l.town ? `${l.name} (${l.town})` : undefined} />)}
         {tab === 'power' && dynastyCouncil && <SuccessionCouncilView council={dynastyCouncil} onOpen={openEntry} />}
         {tab === 'power' && (

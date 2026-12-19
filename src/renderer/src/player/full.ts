@@ -13,7 +13,14 @@ interface Country {
   provinces: NonNullable<WorldData['provinces']>
   adminRegions: unknown[]; places: WorldData['places']; entries: WorldData['entries']
   armies: unknown[]; legislatures: NonNullable<WorldData['legislatures']>; orders: unknown[]; trades: unknown[]
+  intel?: Record<string, Intel>
 }
+
+export type Range = [number, number]
+/** что своя разведка знает о чужой стране: вилки чисел (могут быть и ложными), уровень 1–100 */
+export interface Intel { level: number; treasury?: Range; income?: Range; soldiers?: Range; ships?: Range; stability: Range; factions: Record<string, number> }
+let intel: Record<string, Intel> = {}
+export const intelOf = (id: string): Intel | undefined => intel[id]
 
 async function decrypt(bytes: Uint8Array, id: string, code: CryptoKey): Promise<Country> {
   if (bytes.length < 48 || new TextDecoder().decode(bytes.slice(0, 4)) !== 'GCB1') throw Error('Неверный блок страны')
@@ -36,7 +43,8 @@ function merge(w: WorldData, c: Country): WorldData {
   const x = w as unknown as Record<string, unknown>
   return {
     ...w,
-    states: w.states.map((s) => (s.id === c.state.id ? c.state : s)),
+    // доли сил чужих стран — по своей разведке
+    states: w.states.map((s) => (s.id === c.state.id ? c.state : { ...s, factions: s.factions.map((x) => ({ ...x, influence: c.intel?.[s.id]?.factions[x.id] ?? 0 })) })),
     entries: byId(w.entries, c.entries),
     places: byId(w.places, c.places),
     provinces: byId(w.provinces, c.provinces),
@@ -57,7 +65,9 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
   if (!saved) return w
   try {
     const bytes = new Uint8Array(await (await fetch(base + 'private/' + saved.id + '.bin')).arrayBuffer())
-    const merged = merge(w, await decrypt(bytes, saved.id, saved.key))
+    const c = await decrypt(bytes, saved.id, saved.key)
+    const merged = merge(w, c)
+    intel = c.intel ?? {}
     home = saved.id
     return merged
   } catch {

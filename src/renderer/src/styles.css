@@ -3589,3 +3589,16 @@ button.pw-chip:hover { background: var(--panel-2); }
 .player-form { display: flex; flex-direction: column; gap: 12px; min-width: min(420px, 80vw); }
 .player-form label { display: flex; flex-direction: column; gap: 6px; }
 .player-form input { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-2, #12151c); color: var(--text); font: inherit; }
+
+/* приложение игрока: донесения разведки о чужой стране */
+.intel { margin: 0 0 16px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(120,160,200,.35); background: linear-gradient(160deg, rgba(20,30,44,.85), rgba(12,14,20,.85)); }
+.intel h3 { margin: 0; }
+.intel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.intel-grade { font-size: 12px; padding: 2px 10px; border-radius: 99px; border: 1px solid currentColor; }
+.intel-надёжные { color: #7fd08a; } .intel-неполные { color: #e0c060; } .intel-смутные { color: #e08a50; } .intel-слухи { color: #d05a5a; }
+.intel-meter { height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 10px; }
+.intel-meter i { display: block; height: 100%; background: linear-gradient(90deg, #d05a5a, #e0c060, #7fd08a); }
+.intel-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 14px; margin: 0 0 8px; }
+.intel-rows dt { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3, #999); }
+.intel-rows dd { margin: 2px 0 0; font-weight: 600; }
+.sc-fact .intel-tag { margin-left: 6px; font-size: 10px; color: #8fb0d0; }
