@@ -28,6 +28,7 @@ import { renderBody } from './prose'
 import { fmtMarks } from '../economy'
 import type { Faction, StateFields, WorldData, WorldDate, WorldState } from '../types'
 import './state-card.css'
+import { PLAYER, playerHome } from '../player/full'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -59,6 +60,8 @@ function StateCardBody({ id }: { id: string }) {
   const select = useStore((s) => s.select)
   const setView = useStore((s) => s.setView)
   const [tab, setTab] = useState<Tab>('overview')
+  // в приложении игрока у чужой страны — только открытое: обзор, власть в общих чертах, дипломатия
+  const shown = PLAYER && id !== playerHome() ? TABS.filter((t) => t.id === 'overview' || t.id === 'power' || t.id === 'diplomacy') : TABS
   const [heraldryOpen, setHeraldryOpen] = useState(false)
   const [headerCloseVisible, setHeaderCloseVisible] = useState(true)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -87,8 +90,8 @@ function StateCardBody({ id }: { id: string }) {
     }
   }
   const navigateTabs = (event: KeyboardEvent<HTMLButtonElement>): void => {
-    const current = TABS.findIndex((entry) => entry.id === tab)
-    const last = TABS.length - 1
+    const current = shown.findIndex((entry) => entry.id === tab)
+    const last = shown.length - 1
     let next: number
     switch (event.key) {
       case 'ArrowLeft': next = current === 0 ? last : current - 1; break
@@ -98,7 +101,7 @@ function StateCardBody({ id }: { id: string }) {
       default: return
     }
     event.preventDefault()
-    activateTab(TABS[next].id)
+    activateTab(shown[next].id)
     tabs.current?.querySelectorAll('button')[next]?.focus()
   }
   const keepFocus = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -211,11 +214,13 @@ function StateCardBody({ id }: { id: string }) {
       <dl className="sc-facts">
         <Stat icon="pin" label="Столица" value={capital ? resolve(capital, date).name : ''} onClick={capitalPlan ? () => openMap(capitalPlan) : undefined} />
         <Stat icon="crown" label={f.rulerTitle || 'Правитель'} value={rulerChar ? resolve(rulerChar, date).name : f.ruler} onClick={rulerChar ? () => openEntry(rulerChar.id) : undefined} image={rulerChar?.base.image} />
-        <Stat icon="coins" label="Казна" value={f.econ ? fmtMarks(treasuryAt(world, st, date)) : f.treasury} />
-        <div className="sc-fact sc-stability">
-          <dt><Icon name="balance" size={15} /> Стабильность</dt>
-          <dd><span>{f.stability}%</span><meter min={0} max={100} value={f.stability} aria-label="Стабильность" /></dd>
-        </div>
+        {!(PLAYER && id !== playerHome()) && <>
+          <Stat icon="coins" label="Казна" value={f.econ ? fmtMarks(treasuryAt(world, st, date)) : f.treasury} />
+          <div className="sc-fact sc-stability">
+            <dt><Icon name="balance" size={15} /> Стабильность</dt>
+            <dd><span>{f.stability}%</span><meter min={0} max={100} value={f.stability} aria-label="Стабильность" /></dd>
+          </div>
+        </>}
       </dl>
 
       {masterMode && (
@@ -249,7 +254,7 @@ function StateCardBody({ id }: { id: string }) {
 
       <div className="sc-navigation">
         <div className="sc-tabs" ref={tabs} role="tablist" aria-label="Разделы страны">
-          {TABS.map((t) => (
+          {shown.map((t) => (
             <button key={t.id} type="button" role="tab" id={`state-card-tab-${t.id}`} aria-controls="state-card-panel" aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'active' : ''} onClick={() => activateTab(t.id)} onKeyDown={navigateTabs}>
               <Icon name={t.icon} size={16} /> {t.label}
             </button>

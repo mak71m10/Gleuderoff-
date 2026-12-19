@@ -3577,3 +3577,15 @@ button.pw-chip:hover { background: var(--panel-2); }
 .dp-bottom { grid-template-columns: 1fr; }
 .dm-mini { display: inline-flex; flex: none; } .dm-mini .coa-svg { display: block; }
 
+
+/* Приложение игрока: «Моё государство» внизу меню */
+.player-home { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(216,176,64,.55); background: linear-gradient(180deg, rgba(216,176,64,.22), rgba(216,176,64,.08)); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.player-home:hover { border-color: #f6dc8f; }
+.player-home .coa-svg { flex: none; }
+.player-home span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-code { width: 100%; margin-top: 6px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text-2, #bbb); font: inherit; font-size: 13px; cursor: pointer; }
+.player-code:hover { color: var(--text); }
+.player-mode .save-state { display: none; }
+.player-form { display: flex; flex-direction: column; gap: 12px; min-width: min(420px, 80vw); }
+.player-form label { display: flex; flex-direction: column; gap: 6px; }
+.player-form input { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-2, #12151c); color: var(--text); font: inherit; }

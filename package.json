@@ -53,6 +53,7 @@
     "player:android": "node scripts/build-player.mjs android",
     "build:web": "vite build --config vite.web.config.ts && node scripts/prune-web.mjs",
     "test:cities": "node scripts/test-cities.mjs",
-    "office": "node scripts/office/server.mjs"
+    "office": "node scripts/office/server.mjs",
+    "player:full": "node --import ./scripts/lib/safe-write.mjs scripts/build-player-full.mjs"
   }
 }

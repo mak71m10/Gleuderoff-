@@ -18,6 +18,7 @@ import './books.css'
 import App from './App'
 import { useStore } from './store'
 import type { Api } from '../../preload'
+import { PLAYER, loadPlayerWorld } from './player/full'
 
 declare global {
   interface Window {
@@ -54,6 +55,12 @@ if (!window.api) {
     openWorldFolder: async () => '',
     onWorldExternal: () => {}
   }
+}
+
+// приложение игрока: общий мир + своя страна по коду, ничего не сохраняем
+if (PLAYER) {
+  window.api.loadWorld = async () => ({ dir: 'player', data: await loadPlayerWorld(window.api.assetBase) })
+  window.api.saveWorld = async () => true
 }
 
 // отладка в превью: window.__gl.getState().select(...)

@@ -1,0 +1,55 @@
+import { useState, type FormEvent } from 'react'
+import { useStore } from '../store'
+import { enterCode, forgetCode, playerHome } from '../player/full'
+import { resolve } from '../temporal'
+import { CoatOfArms, defaultHeraldry } from './Heraldry'
+import { Modal } from './ui'
+
+// Кнопка «Моё государство» приложения игрока: код мастера открывает свою страну целиком
+export function PlayerBar() {
+  const world = useStore((s) => s.world)
+  const date = useStore((s) => s.date)
+  const openStateCard = useStore((s) => s.openStateCard)
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const id = playerHome()
+  const st = id ? world?.states.find((s) => s.id === id) : undefined
+  const f = st && resolve(st, date)
+  const submit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
+    e.preventDefault()
+    const code = String(new FormData(e.currentTarget).get('code') ?? '')
+    setBusy(true)
+    setMsg('Проверяю код…')
+    try {
+      const got = await enterCode(window.api.assetBase, code)
+      if (!got) return setMsg('Код не подошёл. Проверьте раскладку и регистр.')
+      location.reload()
+    } catch {
+      setMsg('Не удалось открыть страну.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <button type="button" className="player-home" onClick={() => (st ? openStateCard(st.id) : setOpen(true))}>
+        {st && f && <CoatOfArms heraldry={f.heraldry ?? defaultHeraldry(st, f.color)} size={26} />}
+        <span>{f ? f.name : 'Моё государство'}</span>
+      </button>
+      <button type="button" className="player-code" onClick={() => setOpen(true)}>{st ? 'Код' : 'Ввести код'}</button>
+      {open && (
+        <Modal onClose={() => !busy && setOpen(false)}>
+          <form className="player-form" onSubmit={submit}>
+            <h2>Моё государство</h2>
+            <label>Код от мастера<input type="password" name="code" autoComplete="off" autoFocus required maxLength={1024} /></label>
+            <p className="hint">Доступ сохранится на этом устройстве. На общем устройстве после игры нажмите «Забыть код».</p>
+            <button disabled={busy} className="btn primary">{st ? 'Сменить страну' : 'Открыть'}</button>
+            {st && <button type="button" className="btn" disabled={busy} onClick={async () => { await forgetCode(); location.reload() }}>Забыть код</button>}
+            <p role="status">{msg}</p>
+          </form>
+        </Modal>
+      )}
+    </>
+  )
+}

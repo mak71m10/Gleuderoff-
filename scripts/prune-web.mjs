@@ -6,7 +6,8 @@ import sharp from 'sharp'
 // Windows не даёт удалить файл, который sharp держит в кэше, — читаем картинки в память и кэш выключаем
 sharp.cache(false)
 
-const DIR = 'out-web/default-world'
+const OUT = process.env.WEB_OUT ?? 'out-web'
+const DIR = OUT + '/default-world'
 for (const z of readdirSync(`${DIR}/maps/tiles`)) if (Number(z) > 1) rmSync(`${DIR}/maps/tiles/${z}`, { recursive: true, force: true })
 rmSync(`${DIR}/maps/terrain.png`, { force: true })
 // плитки открытого моря (почти пустые) на крупном масштабе не нужны: под ними видно превью карты — экономим файлы публикации
@@ -36,7 +37,7 @@ if (existsSync(DEP)) {
   }
   for (const l of world.legislatures ?? []) for (const m of l.members) if (m.image && at.has(m.image)) m.image = at.get(m.image)
   rmSync(DEP, { recursive: true, force: true })
-  console.log(`out-web: портреты депутатов (${files.length}) собраны в ${Math.ceil(files.length / (N * N))} листов`)
+  console.log(`${OUT}: портреты депутатов (${files.length}) собраны в ${Math.ceil(files.length / (N * N))} листов`)
 }
 // портреты персонажей: листы 5×4 в SVG со встроенной картинкой; в мире — «лист.svg#svgView(viewBox(…))»,
 // браузер сам вырезает нужный кусок в обычном <img>, так что интерфейс менять не нужно. Двести файлов → десяток
@@ -63,7 +64,7 @@ if (existsSync(DEP)) {
     else for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string' && at.has(v)) o[k] = at.get(v); else if (v && typeof v === 'object') swap(v) }
   }
   swap(world)
-  console.log(`out-web: портреты персонажей (${files.length}) собраны в ${Math.ceil(files.length / (C * R))} листов`)
+  console.log(`${OUT}: портреты персонажей (${files.length}) собраны в ${Math.ceil(files.length / (C * R))} листов`)
 }
 // планы городов: картинки вдвое меньше (на телефоне хватает), контуры зданий — одним файлом plans.json
 {
@@ -117,27 +118,27 @@ if (existsSync(DEP)) {
   }
   for (const [name, sheetPlans] of Object.entries(bundles)) writeFileSync(`${DIR}/${name}`, JSON.stringify(sheetPlans))
   writeFileSync(`${CD}/plans.json`, JSON.stringify(plans))
-  console.log(`out-web: планы городов (${Object.keys(plans).length}) — одним файлом; мелкие (${small.length}) — в ${Math.ceil(small.length / PER)} листах, остальные — 2048 px`)
+  console.log(`${OUT}: планы городов (${Object.keys(plans).length}) — одним файлом; мелкие (${small.length}) — в ${Math.ceil(small.length / PER)} листах, остальные — 2048 px`)
 }
 // метка сборки: телефон выбрасывает свою сохранённую копию мира, если вышла новая сборка
 world.build = Date.now()
 writeFileSync(`${DIR}/world.json`, JSON.stringify(world))
-console.log('out-web: плитки до z=1, мир сжат')
+console.log(OUT + ': плитки до z=1, мир сжат')
 
 // страница для публикации: без своего <html>/<head> (обёртку добавляет площадка), без CSP Electron
 const { unlinkSync } = await import('fs')
-for (const f of readdirSync('out-web/assets')) if (f.endsWith('.woff')) unlinkSync(`out-web/assets/${f}`)
+for (const f of readdirSync(OUT + '/assets')) if (f.endsWith('.woff')) unlinkSync(`${OUT}/assets/${f}`)
 // наборы шрифтов для алфавитов, которых в мире нет (браузер их и не запросит) — меньше файлов в публикации
-for (const f of readdirSync('out-web/assets')) if (/-(greek|greek-ext|vietnamese|devanagari|math)-\d+-/.test(f)) unlinkSync(`out-web/assets/${f}`)
-const html = readFileSync('out-web/index.html', 'utf8')
+for (const f of readdirSync(OUT + '/assets')) if (/-(greek|greek-ext|vietnamese|devanagari|math)-\d+-/.test(f)) unlinkSync(`${OUT}/assets/${f}`)
+const html = readFileSync(OUT + '/index.html', 'utf8')
 const js = html.match(/src="(\.\/assets\/[^"]+\.js)"/)[1]
 const css = html.match(/href="(\.\/assets\/[^"]+\.css)"/)[1]
 writeFileSync(
-  'out-web/gleuderoff.html',
+  OUT + '/gleuderoff.html',
   `<title>Gleuderoff</title>
 <link rel="stylesheet" href="${css}">
 <div id="root"></div>
 <script type="module" src="${js}"></script>
 `
 )
-console.log('out-web/gleuderoff.html готова к публикации')
+console.log(OUT + '/gleuderoff.html готова к публикации')

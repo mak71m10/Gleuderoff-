@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { PLAYER } from './player/full'
 import { produce, type Draft } from 'immer'
 import { nanoid } from 'nanoid'
 import type { EntryKind, PlaceType, Temporal, WorldData, WorldDate } from './types'
@@ -149,7 +150,7 @@ export const useStore = create<Store>((set, get) => {
     setRoutePreview: (routePreview) => set({ routePreview }),
     mapMode: 'political',
     // приложение — для мастера (с 23.11.2026): режим игрока убран, версия игрока будет отдельной
-    masterMode: true,
+    masterMode: !PLAYER,
     saveState: 'saved',
     past: [],
     future: [],
@@ -227,7 +228,7 @@ export const useStore = create<Store>((set, get) => {
     setVertexEdit: (vertexEdit) => set({ vertexEdit }),
     setMapMode: (mapMode) => set({ mapMode }),
     setMasterMode: () => {
-      set({ masterMode: true })
+      if (!PLAYER) set({ masterMode: true })
     }
   }
 })

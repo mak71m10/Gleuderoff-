@@ -1,4 +1,6 @@
 import logoUrl from './assets/logo.webp'
+import { PLAYER } from './player/full'
+import { PlayerBar } from './components/PlayerBar'
 import { useEffect, useRef, useState } from 'react'
 import { useStore, type View } from './store'
 import { KINDS, KIND_ORDER } from './constants'
@@ -130,7 +132,8 @@ export default function App() {
           </div>
         </div>
         <div className="nav-bottom">
-          <TurnButton />
+          {PLAYER && <PlayerBar />}
+          {!PLAYER && <TurnButton />}
           <div className="undo-row">
             <button type="button" onClick={undo} disabled={!canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить">
               <Icon name="undo" size={16} />
