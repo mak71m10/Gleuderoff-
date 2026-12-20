@@ -20,6 +20,7 @@ import { SHIP, squadronStats } from '../../src/renderer/src/fleet'
 import { ARM, PART, PARTS, SLOTS, KIT, companyStats, type CompanyTemplate, type Formation, type MeasureKind, type StateMilitary } from '../../src/renderer/src/military'
 import { formatDate, fromParts, toParts } from '../../src/renderer/src/calendar'
 import type { WorldData, WorldState } from '../../src/renderer/src/types'
+import { INTEL, intelLevel, opText, type IntelKind, type IntelOp } from '../../src/renderer/src/intel'
 
 type Json = any // eslint-disable-line @typescript-eslint/no-explicit-any
 const args = process.argv.slice(2)
@@ -103,6 +104,11 @@ function dossier(st: WorldState): string {
   const log = ((W.vpiLog ?? []) as Json[]).filter((x) => x.state === b.name).slice(-6)
   if (log.length) out.push('', '## Последние вердикты', ...log.map((x) => `- ${fd(x.date)}: ${x.title} — ${x.verdict.slice(0, 200)}`))
   const rels = relationsOf(W, st, DATE, rep ?? null, bordersOf(W, st.id, DATE))
+  // разведка: что мы знаем о соседях и кто копает под нас (видно игроку в его приложении вилками)
+  const others = new Set<string>([...rels.map((r) => r.other.id), ...((W.intel ?? []) as IntelOp[]).filter((o) => o.a === st.id && o.b).map((o) => o.b!)])
+  const spyLines = [...others].map((oid) => { const o = W.states.find((x) => x.id === oid); if (!o) return ''; const l = intelLevel(W, st.id, oid, DATE); return `- о стране ${o.base.name}: ${l.level}/100 (основа ${l.base}${l.ops.length ? '; ' + l.ops.map(opText).join(', ') : ''})` }).filter(Boolean)
+  const onUs = ((W.intel ?? []) as IntelOp[]).filter((o) => o.b === st.id && o.date <= DATE && (o.until == null || o.until > DATE)).map((o) => `- ${W.states.find((x) => x.id === o.a)?.base.name}: ${opText(o)}${o.note ? ' — ' + o.note : ''}`)
+  if (spyLines.length || onUs.length) out.push('', '## Разведка', ...spyLines, ...(onUs.length ? ['Под нас копают (тайна мастера):', ...onUs] : []))
   if (rels.length) out.push('', '## Дипломатия', ...rels.map((r) => `- ${r.other.base.name}: ${REL[r.rec.kind].name}, оценка ${r.score > 0 ? '+' : ''}${r.score}${r.rec.treaties.length ? `; договоры: ${r.rec.treaties.map((x) => TREATIES[x] ?? x).join(', ')}` : ''}${r.border ? `; граница ${r.border} обл.` : ''}`))
   return out.join('\n')
 }
@@ -261,6 +267,22 @@ function applyAction(a: Json, notes: string[]): void {
     case 'market': { // { good, mult, days, note } — потрясение рынка с текущей даты
       ((W.market ??= { shocks: [] }).shocks as Json[]).push({ id: id('sh'), good: a.good, mult: a.mult, from: DATE, to: DATE + (a.days ?? 200), note: a.note ?? '' })
       notes.push(`рынок: ${a.good} ×${a.mult} на ${a.days ?? 200} дн. — ${a.note ?? ''}`); break
+    }
+    case 'intel': { // { kind: spies|embassy|merchants|bribe|captured|scouts|counter|exposed, other?, cost?, days?, add?, note? } — разведка с текущей даты
+      const k = a.kind as IntelKind
+      const def = INTEL[k]
+      if (!def) throw new Error(`разведка: нет вида «${a.kind}» (${Object.keys(INTEL).join(', ')})`)
+      const o = k === 'counter' ? undefined : findState(a.other)
+      if (k !== 'counter' && !o) throw new Error('разведка: нужна other — о какой стране')
+      const list = ((W.intel ??= []) as IntelOp[])
+      if (k === 'exposed') { for (const x of list) if (x.a === st.id && x.b === o!.id && x.kind === 'spies' && (x.until == null || x.until > DATE)) x.until = DATE }
+      if (k === 'embassy') { for (const x of list) if (x.a === st.id && x.b === o!.id && x.kind === 'embassy' && x.until == null) x.until = DATE }
+      const days = a.days ?? def.days
+      list.push({ id: id('i'), a: st.id, ...(o ? { b: o.id } : {}), kind: k, date: DATE, ...(days ? { until: DATE + days } : {}), add: a.add ?? def.add, ...(a.note ? { note: a.note } : {}) })
+      const cost = a.cost ?? def.cost
+      if (cost) journalAdd(b.econ, DATE, -cost, `разведка: ${def.name}${o ? ' — ' + o.base.name : ''}`, 'other')
+      notes.push(`${b.name}: ${def.name}${o ? ' — ' + o.base.name : ''}, ${(a.add ?? def.add) > 0 ? '+' : ''}${a.add ?? def.add} к разведке${days ? ` на ${days} дн.` : ''}${cost ? `, ${cost} мар.` : ''}${o ? `; теперь ${intelLevel(W, st.id, o.id, DATE).level}/100` : ''}`)
+      break
     }
     case 'relation': { // { other, kind?, base?, add?: [договоры], remove?: [договоры], note? } — с текущей даты игры
       const o = findState(a.other)

@@ -18,7 +18,7 @@ interface Country {
 
 export type Range = [number, number]
 /** что своя разведка знает о чужой стране: вилки чисел (могут быть и ложными), уровень 1–100 */
-export interface Intel { level: number; treasury?: Range; income?: Range; soldiers?: Range; ships?: Range; stability: Range; factions: Record<string, number> }
+export interface Intel { level: number; sources?: string[]; treasury?: Range; income?: Range; soldiers?: Range; ships?: Range; stability: Range; factions: Record<string, number> }
 let intel: Record<string, Intel> = {}
 export const intelOf = (id: string): Intel | undefined => intel[id]
 

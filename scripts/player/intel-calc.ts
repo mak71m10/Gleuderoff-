@@ -2,17 +2,20 @@
 // truth — настоящие числа страны тем же кодом, что в редакторе; intelFor — что о других странах знает страна-зритель:
 // вилка вокруг числа (шире — чем хуже разведка), сдвиг, а при слабой разведке — порой ложные сведения.
 import { stateReport, treasuryAt } from '../../src/renderer/src/econCalc'
-import { relationAt } from '../../src/renderer/src/diplomacy'
+import { intelLevel, opText, rnd } from '../../src/renderer/src/intel'
 import { resolve } from '../../src/renderer/src/temporal'
 import type { WorldData } from '../../src/renderer/src/types'
 export { POWER_KEYS } from '../../src/renderer/src/powerKeys'
 
 export interface Truth { treasury: number; soldiers: number; ships: number; income: number; stability: number; factions: Record<string, number> }
 export type Range = [number, number]
-export interface Intel { level: number; treasury?: Range; income?: Range; soldiers?: Range; ships?: Range; stability: Range; factions: Record<string, number> }
+export interface Intel { level: number; sources: string[]; treasury?: Range; income?: Range; soldiers?: Range; ships?: Range; stability: Range; factions: Record<string, number> }
+
+/** дата игры ВПИ, иначе «сейчас» календаря */
+export const gameDate = (world: WorldData): number => world.vpi?.date ?? world.calendar.present
 
 export function truth(world: WorldData): Record<string, Truth> {
-  const date = world.calendar.present
+  const date = gameDate(world)
   const out: Record<string, Truth> = {}
   for (const st of world.states) {
     let r = null
@@ -32,27 +35,6 @@ export function truth(world: WorldData): Record<string, Truth> {
   return out
 }
 
-// детерминированный «случай»: одна и та же пара стран видит одно и то же от сборки к сборке
-function rnd(seed: string): () => number {
-  let h = 2166136261
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
-  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296 }
-}
-
-const BY_KIND: Record<string, number> = { alliance: 60, trade: 45, war: 40, hostile: 35, tension: 30, neutral: 25 }
-
-/** уровень разведки зрителя v о стране x, 5–95 */
-export function level(world: WorldData, v: string, x: string, override?: Record<string, Record<string, number>>): number {
-  const o = override?.[v]?.[x] ?? override?.[v]?.['*']
-  if (typeof o === 'number') return Math.max(1, Math.min(100, o))
-  const date = world.calendar.present
-  const r = relationAt(world, v, x, date)
-  let l = 10
-  if (r) l = r.kind === 'vassal' ? (r.overlord === v ? 75 : 55) : BY_KIND[r.kind] ?? 20
-  l += Math.round((rnd(v + '|' + x)() - 0.5) * 20)
-  return Math.max(5, Math.min(95, l))
-}
-
 const nice = (n: number): number => { if (n <= 0) return 0; const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p }
 
 /** вилка вокруг настоящего числа; при слабой разведке иногда — вилка вокруг неправды */
@@ -69,13 +51,14 @@ export function intelFor(world: WorldData, t: Record<string, Truth>, v: string, 
   for (const st of world.states) {
     if (st.id === v) continue
     const x = t[st.id]
-    const l = level(world, v, st.id, override)
+    const { level: l, ops } = intelLevel(world, v, st.id, gameDate(world), override)
     const r = rnd(v + '>' + st.id)
     const q = 1 - l / 100
     const fac: Record<string, number> = {}
     for (const [id, inf] of Object.entries(x.factions)) fac[id] = Math.max(1, Math.round(inf * (1 + (r() * 2 - 1) * q * 0.8)))
     out[st.id] = {
       level: l,
+      sources: ops.map((o) => (o.a === v ? 'наши: ' : 'у них: ') + opText(o)),
       ...(x.treasury ? { treasury: fuzz(x.treasury, l, r) } : {}),
       ...(x.income ? { income: fuzz(x.income, l, r) } : {}),
       ...(x.soldiers ? { soldiers: fuzz(x.soldiers, l, r) } : {}),

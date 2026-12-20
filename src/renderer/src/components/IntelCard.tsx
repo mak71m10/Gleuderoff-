@@ -30,6 +30,9 @@ export function IntelCard({ intel, name }: { intel?: Intel; name: string }) {
       <dl className="intel-rows">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
+      <div className="intel-sources">
+        {intel.sources?.length ? intel.sources.map((x) => <span key={x} className={x.startsWith('у них') ? 'intel-against' : ''}>{x}</span>) : <span>своих людей там нет — только то, что все знают по отношениям</span>}
+      </div>
       <p className="hint">Числа — то, что доносят ваши люди. Чем слабее разведка, тем шире вилка; при слабой разведке донесение может оказаться ложным.</p>
     </section>
   )

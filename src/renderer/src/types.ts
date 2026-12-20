@@ -798,6 +798,8 @@ export interface WorldData {
   vpiLog?: { id: string; date: WorldDate; at: string; state: string; title: string; order: string; verdict: string; public: string; changes: string[] }[]
   /** ВПИ: текущая дата игры */
   vpi?: { date?: WorldDate; lastTurn?: WorldDate }
+  /** разведка: действия стран друг против друга (intel.ts) — тайна, в мир игрока не попадает */
+  intel?: import('./intel').IntelOp[]
   /** дипломатия: отношения пар стран на даты (diplomacy.ts) */
   relations?: import('./diplomacy').Relation[]
   /** живой рынок: потрясения мастера (неурожай, блокада, рудник) — market.ts */

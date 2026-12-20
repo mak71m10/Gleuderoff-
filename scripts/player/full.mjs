@@ -49,7 +49,7 @@ export async function playerWorld(path, out, codesPath) {
     entries: w.entries.filter((e) => e.kind !== 'note').map((e) => ({ ...e, base: keep(e.base, ENTRY_OPEN), history: openHistory(e.history, ENTRY_OPEN) })),
     places: w.places,
     provinces: (w.provinces ?? []).map(({ econ, ...p }) => p),
-    adminRegions: [], armies: [], vpiLog: [], orders: [],
+    adminRegions: [], armies: [], vpiLog: [], orders: [], intel: [],
     market: w.market ? { ...w.market, trades: [] } : undefined,
     player: true
   }
