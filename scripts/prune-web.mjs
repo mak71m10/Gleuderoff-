@@ -71,6 +71,7 @@ if (existsSync(DEP)) {
   const CD = `${DIR}/maps/cities`
   const plans = {}
   const small = []
+  const big = []
   for (const m of world.maps.filter((m) => m.kind === 'city')) {
     const slug = m.id.replace(/^map-city-/, '')
     if (m.plan && existsSync(`${DIR}/${m.plan}`)) {
@@ -81,8 +82,10 @@ if (existsSync(DEP)) {
     if (!existsSync(`${DIR}/${m.image}`)) continue
     // деревни, замки и посёлки (меньше 150 зданий) — в листы, их сотни; города — отдельными картинками 2048 px
     if ((plans[slug]?.buildings.length ?? 999) < 150) small.push(m)
-    else writeFileSync(`${DIR}/${m.image}`, await sharp(readFileSync(`${DIR}/${m.image}`), { limitInputPixels: false }).resize({ width: 2048 }).webp({ quality: 80 }).toBuffer())
+    else big.push(async () => writeFileSync(`${DIR}/${m.image}`, await sharp(readFileSync(`${DIR}/${m.image}`), { limitInputPixels: false }).resize({ width: 2048 }).webp({ quality: 80 }).toBuffer()))
   }
+  // по четыре города сразу: картинки большие, больше четырёх не даём из-за памяти
+  await Promise.all(Array.from({ length: 4 }, async () => { while (big.length) await big.pop()() }))
   // листы мелких планов: по 16 картинок шириной 768 px в одном SVG; в мире — «лист.svg#svgView(viewBox(…))»,
   // Leaflet показывает их обычным <img>, браузер сам вырезает нужный кусок
   const TW = 768, PER = 16, COLS = 4
