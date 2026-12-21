@@ -22,7 +22,7 @@ function Paints({ u, c1, c2, skin, metal, hide }: { u: string; c1: string; c2: s
   return (
     <defs>
       {mat('steel', metal, 0.7, 0.5)}{mat('dark', '#4b5058', 0.4, 0.5)}{mat('wood', '#7c5230', 0.3, 0.45)}{mat('gold', '#d5a63c', 0.55, 0.45)}{mat('leather', '#6b4429', 0.28, 0.45)}
-      {mat('cloth', c1, 0.2, 0.45)}{mat('trim', c2, 0.3, 0.4)}{mat('skin', skin, 0.25, 0.3)}{mat('hide', hide, 0.24, 0.5)}{mat('bone', '#e6dcc2', 0.4, 0.35)}{mat('linen', '#c9b88f', 0.3, 0.35)}{mat('bark', '#6d5638', 0.25, 0.5)}{mat('leaf', '#5d8a43', 0.3, 0.45)}{mat('blue', '#6f93b8', 0.55, 0.5)}
+      {mat('cloth', c1, 0.2, 0.45)}{mat('trim', c2, 0.3, 0.4)}{mat('skin', skin, 0.25, 0.3)}{mat('hide', hide, 0.24, 0.5)}{mat('bone', '#e6dcc2', 0.4, 0.35)}{mat('linen', '#c9b88f', 0.3, 0.35)}{mat('hose', '#6b5b45', 0.25, 0.45)}{mat('bark', '#6d5638', 0.25, 0.5)}{mat('leaf', '#5d8a43', 0.3, 0.45)}{mat('blue', '#6f93b8', 0.55, 0.5)}
       <pattern id={u + 'mail'} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5a2.5 2 0 0 0 5 0M-2.5 5a2.5 2 0 0 0 5 0M2.5 5a2.5 2 0 0 0 5 0" fill="none" stroke="#14181d" strokeWidth=".9" opacity=".62" /></pattern>
       <pattern id={u + 'scale'} width="8" height="9" patternUnits="userSpaceOnUse"><path d="M0 0q0 7 4 7t4-7M-4 4.5q0 7 4 7t4-7M4 4.5q0 7 4 7t4-7" fill="none" stroke="#14100a" strokeWidth="1" opacity=".6" /></pattern>
       <pattern id={u + 'lamel'} width="6" height="11" patternUnits="userSpaceOnUse"><path d="M0 0v11M0 10.5h6" stroke="#170f08" strokeWidth="1.1" opacity=".62" fill="none" /><circle cx="3" cy="2.6" r=".8" fill="#170f08" opacity=".6" /></pattern>
@@ -271,7 +271,7 @@ export function Soldier({ t, c1, c2, size = 260, race, heraldry }: { t: CompanyT
       {!machine && flag}
       {both && !machine && !stand && SHIELD[S] && <g transform="translate(118 112) rotate(14)">{SHIELD[S](k, F('form'))}</g>}
       {(BOWS.has(W) || W === 'rockets') && <g transform="rotate(24 120 90)"><rect x="112" y="52" width="13" height="52" rx="5" fill={k.leather} />{[114, 118, 122].map((x) => <path key={x} d={`M${x} 54V34l-3 -6h6l-3 6`} stroke={k.wood} strokeWidth="1.8" fill={k.cloth} />)}</g>}
-      {!beast && A !== 'robes' && <><g transform={flip}><path d={LEG} fill={d.plate ? F(d.fill) : F('linen')} /><path d={BOOT} fill={d.plate ? F(d.fill) : F('leather')} /></g><path d={LEG} fill={d.plate ? F(d.fill) : F('linen')} /><path d={BOOT} fill={d.plate ? F(d.fill) : F('leather')} />{d.plate && <><circle cx="89" cy="194" r="7" fill={F(d.fill)} /><circle cx="111" cy="194" r="7" fill={F(d.fill)} /></>}</>}
+      {!beast && A !== 'robes' && <><g transform={flip}><path d={LEG} fill={d.plate ? F(d.fill) : F('hose')} /><path d={BOOT} fill={d.plate ? F(d.fill) : F('leather')} /></g><path d={LEG} fill={d.plate ? F(d.fill) : F('hose')} /><path d={BOOT} fill={d.plate ? F(d.fill) : F('leather')} />{d.plate && <><circle cx="89" cy="194" r="7" fill={F(d.fill)} /><circle cx="111" cy="194" r="7" fill={F(d.fill)} /></>}</>}
       {beast ? <><clipPath id={u + 'cut'}><rect x="0" y="-60" width="240" height="216" /></clipPath><g clipPath={`url(#${u}cut)`}><Body armor={A} k={k} F={F} /></g></> : <Body armor={A} k={k} F={F} />}
       <Head d={d} k={k} F={F} folk={folk} />
       {LONG.has(W) || HEAVY2.has(W) ? <>

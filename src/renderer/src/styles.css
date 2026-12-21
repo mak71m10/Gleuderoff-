@@ -2839,7 +2839,7 @@ button.pw-chip:hover { background: var(--panel-2); }
 .ds-list button > span { color: var(--gold-2); display: grid; }
 .ds .ds-card.own { grid-column: 1 / -1; grid-template-areas: "ico name" "ico own" "ico mods" "ico cost"; border-color: var(--gold-dim); background: linear-gradient(100deg, rgba(216, 176, 64, .16), transparent 70%); }
 .ds .ds-card.own b { font-family: var(--serif); font-size: 17px; color: var(--gold-2); }
-.ds-own { grid-area: own; font-style: normal; font-size: 13px; color: var(--text-2); line-height: 1.35; } .ds .ds-own b { font: inherit; color: var(--gold-2); }
+.ds-own { grid-area: own; font-style: normal; font-size: 13px; color: var(--text-2); line-height: 1.35; } .ds .ds-card.own .ds-own b { font: inherit; color: var(--gold-2); }
 .ds-call { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--gold-dim); background: rgba(216, 176, 64, .1); color: var(--gold-2); cursor: pointer; font: inherit; }
 .ds-call span { color: var(--text-2); font-size: 13px; } .ds-call b { display: block; font-size: 15px; color: var(--gold-2); }
 .ds-side { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); position: sticky; top: 8px; }
