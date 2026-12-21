@@ -1,86 +1,201 @@
+// Древо познаний как дерево: ствол с корой и корнями, сук на каждое дело, ветвь на каждый предмет, листва по знаниям.
+// Места узлов не зависят от страны, а длина ветвей зависит: чего не знают, то ещё не выросло.
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { lines, type Knowledge } from '../techTree'
+import type { Knowledge } from '../techTree'
+import { BRANCHES, SPROUT, type Branch } from '../techGrowth'
 
-const tau = Math.PI * 2
-const polar = (r: number, y: number, a: number) => new T.Vector3(r * Math.sin(a), y, r * Math.cos(a))
-const crown = lines.map(l => l.key).filter(l => !['magic', 'state', 'craft'].includes(l))
-const height = (tier: number) => -3.55 + tier * 1.48
-const vein = (y: number) => polar(.55 + (y + 4) * .065, y, 1.3 * y + 1)
-const root = (n: Knowledge) => n.line === 'craft' || n.line === 'state'
+const GROUND = -4.55
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
+const polar = (r: number, y: number, a: number) => V(r * Math.sin(a), y, r * Math.cos(a))
+/** постоянные случайные числа: дерево при каждом открытии одно и то же */
+const rnd = (seed: number) => { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+const isRoot = (n: Knowledge) => n.line === 'craft' || n.line === 'state'
 
-// Узлы одной линии и ступени разводим по глубине и высоте.
-// Национальные побеги занимают внешний край и не смещают общие при сравнении.
-function position(n: Knowledge, nodes: Knowledge[]) {
-  const group = nodes.filter(x => x.line === n.line && x.tier === n.tier && !!x.only === !!n.only)
-  const slot = group.indexOf(n) - (group.length - 1) / 2
-  const i = crown.indexOf(n.line)
-  const y = height(n.tier) + slot * .46 + (n.only ? .27 : 0)
-  if (root(n)) {
+// ---------- скелет ----------
+const groups = [...new Set(BRANCHES.map(b => b.group))]
+const side = groups.filter(g => g !== 'magic')
+const lineGroup = new Map<string, string>()
+for (const b of BRANCHES) if (!lineGroup.has(b.line)) lineGroup.set(b.line, b.group)
+
+const trunkAt = (y: number) => V(.2 * Math.sin(y * .55 + .4), y, .16 * Math.cos(y * .5 + 1))
+/** сук дела: t от ствола (0) к кончику (1), дальше единицы — рост на будущее */
+function bough(group: string, t: number): T.Vector3 {
+  if (group === 'magic') { const y = .7 + t * 4.4; return trunkAt(Math.min(y, 2)).setY(y).add(polar(.42 * t, 0, t * 3.4)) }
+  const i = side.indexOf(group), k = i / (side.length - 1)
+  const start = trunkAt(-1.75 + k * 2.75), a = i * 2.39996 + .5 * Math.sin(t * 2.2 + i) * t
+  const length = 6.5 - 2.5 * k, lift = .2 + .78 * k
+  const out = length * Math.cos(lift) * t
+  return start.add(polar(out, length * Math.sin(lift) * t + .55 * t * t - .5 * (1 - k) * Math.sin(t * Math.PI) + .13 * Math.sin(t * 7 + i * 2), a))
+}
+interface Rod { at: number; dir: T.Vector3; length: number; from: T.Vector3; seed: number }
+const rods = new Map<string, Rod>()
+for (const b of BRANCHES) {
+  const mates = BRANCHES.filter(x => x.group === b.group), j = mates.indexOf(b), at = .26 + .74 * j / (mates.length - 1)
+  const from = bough(b.group, at), tangent = bough(b.group, at + .04).sub(from).normalize(), seed = BRANCHES.indexOf(b) + 1
+  const roll = b.group === 'magic' ? j * 2.39996 : (j % 2 ? 1 : -1) * (1.15 + .5 * rnd(seed)) + (j % 4 > 1 ? .5 : -.1)
+  const across = V(0, 1, 0).applyAxisAngle(tangent, roll)
+  const open = b.group === 'magic' ? .8 : 1.02 - .62 * at
+  rods.set(b.id, { at, from, seed, dir: tangent.multiplyScalar(1 - open * .4).addScaledVector(across, open).add(V(0, .16, 0)).normalize(), length: 2.5 - .75 * at })
+}
+/** точка ветви предмета; f = 1 — предел нынешней эпохи */
+function twig(r: Rod, f: number): T.Vector3 {
+  const s = r.length * f, bend = Math.sin(f * 2.6 + r.seed) * .13 * f
+  const cross = V(0, 1, 0).cross(r.dir).normalize()
+  return r.from.clone().addScaledVector(r.dir, s).addScaledVector(cross, bend + (rnd(r.seed + 7) - .5) * .7 * f * f).add(V(0, .26 * f * f, 0))
+}
+const reach = (step: number) => (step + 1) / 10.5
+
+/** места прежних, общих и национальных, узлов: на своём суку, ремёсла и учреждения — у корней */
+function position(n: Knowledge, nodes: Knowledge[]): T.Vector3 {
+  const s = SPROUT.get(n.id)
+  if (s) { const r = rods.get(s.branch)!; return twig(r, reach(s.step)).add(V(.07 * Math.sin(s.step * 2.4 + r.seed), .06 * Math.cos(s.step * 2.4), .07 * Math.cos(s.step * 2.4 + r.seed))) }
+  const mates = nodes.filter(x => !SPROUT.has(x.id) && x.line === n.line && x.tier === n.tier && !!x.only === !!n.only)
+  const slot = mates.indexOf(n) - (mates.length - 1) / 2
+  if (isRoot(n)) {
     const a = (n.line === 'state' ? 1 : -1) * (1.3 + .73 * slot + n.tier * .41 + (n.only ? 1.8 : 0))
-    return polar((n.only ? 5.85 : 4.65) - .38 * n.tier, -4.18 + n.tier * .58 + slot * .09, a)
+    return polar((n.only ? 5.6 : 4.3) - .36 * n.tier, GROUND + .3 + n.tier * .1, a)
   }
-  if (n.line === 'magic') return polar((n.only ? 2.85 : 1.56) + slot * .6, y, 1.3 * y + 1)
-  const r = [2.4, 3.42, 4.42, 5.16, 5.55, 5.72][n.tier]
-  return polar(r + slot * 1.35 + (n.only ? 1.28 : 0), y + .24 * Math.sin(4 * i),
-    i * tau / crown.length + .16 * n.tier + slot * .17 + (n.only ? .24 : 0))
+  const g = lineGroup.get(n.line)!, t = .16 + .155 * n.tier + slot * .06 + (n.only ? .05 : 0)
+  const p = bough(g, t), ahead = bough(g, t + .03).sub(p).normalize()
+  const roll = (n.only ? 2.5 : .2) + slot * 1.5 + n.tier * .8
+  return p.add(V(0, 1, 0).applyAxisAngle(ahead, roll).multiplyScalar(n.only ? .74 : .5))
 }
 
-export function grow(scene: T.Scene, nodes: Knowledge[]) {
+// ---------- дерево ----------
+const bark = [new T.Color('#2f2118'), new T.Color('#6f4f36'), new T.Color('#a98560')]
+/** живая ветка: сужается к концу, кора идёт продольными бороздами */
+function limb(points: T.Vector3[], r0: number, r1: number, sides: number, rough: number, seed: number, flare?: (t: number, a: number) => number, moss = 0): T.BufferGeometry {
+  const curve = new T.CatmullRomCurve3(points), rings = Math.max(2, points.length * (sides > 7 ? 5 : 2)), frames = curve.computeFrenetFrames(rings)
+  const pos: number[] = [], col: number[] = [], idx: number[] = [], c = new T.Color(), green = new T.Color('#5c7337')
+  for (let i = 0; i <= rings; i++) {
+    const t = i / rings, p = curve.getPointAt(t), r = r0 + (r1 - r0) * Math.pow(t, .82)
+    for (let j = 0; j <= sides; j++) {
+      const a = (j % sides) / sides * Math.PI * 2
+      const ridge = .5 + .5 * Math.sin(a * Math.round(sides * .36) + Math.sin(t * 9 + seed) * 1.3 + seed), knot = rnd(seed + i * 1.7 + (j % sides) * 9.1)
+      const k = r * (1 + rough * (ridge - .5) + rough * .45 * (knot - .5)) * (flare ? flare(t, a) : 1)
+      const d = V().addScaledVector(frames.normals[i], Math.cos(a)).addScaledVector(frames.binormals[i], Math.sin(a))
+      pos.push(p.x + d.x * k, p.y + d.y * k, p.z + d.z * k)
+      const tone = ridge * .75 + knot * .25
+      c.copy(tone < .5 ? bark[0] : bark[1]).lerp(tone < .5 ? bark[1] : bark[2], tone < .5 ? tone * 2 : tone * 2 - 1)
+      if (moss) c.lerp(green, moss * Math.max(0, d.y * .6 + .35) * (.4 + .6 * knot))
+      col.push(c.r, c.g, c.b)
+      if (i < rings && j < sides) { const q = i * (sides + 1) + j; idx.push(q, q + sides + 1, q + 1, q + 1, q + sides + 1, q + sides + 2) }
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  // шов: первая и последняя грань делят одну нормаль
+  const n = g.attributes.normal
+  for (let i = 0; i <= rings; i++) { const q = i * (sides + 1); n.setXYZ(q + sides, n.getX(q), n.getY(q), n.getZ(q)) }
+  return g
+}
+
+/** лист: ромб, согнутый по жилке */
+function leafShape(): T.BufferGeometry {
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -.42, .5, .1, 0, .46, -.03, .42, .5, .1, 0, 1.15, .06], 3))
+  g.setIndex([0, 2, 1, 0, 3, 2, 1, 2, 4, 2, 3, 4])
+  g.computeVertexNormals()
+  return g
+}
+/** у каждого дела свой оттенок листвы: ветви различают издали */
+const TINT: Record<string, string> = { crop: '#8fb043', herd: '#a3a548', ore: '#7f9a72', alloy: '#c98a45', gun: '#c4603c', gear: '#d0a441', steam: '#a9b8a4', print: '#d9c678', money: '#dcb93f', ship: '#5fa596', med: '#7cc07a', magic: '#69d6e8', fort: '#8d9a5b', alch: '#b57fb0', cloth: '#c97f86', build: '#b9945c', food: '#d99a4e', state: '#7f94c9' }
+
+export interface Grown { positions: Map<string, T.Vector3>; foliage: T.MeshStandardMaterial }
+/** knows — сколько знают из ветви: от этого зависит густота листвы */
+export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => boolean, light: boolean): Grown {
   const positions = new Map(nodes.map(n => [n.id, position(n, nodes)]))
   const wood: T.BufferGeometry[] = [], magic: T.BufferGeometry[] = []
-  function branch(points: T.Vector3[], width: number, enchanted = false, trunk = false) {
-    const curve = new T.CatmullRomCurve3(points)
-    const segments = points.length * 3
-    const tube = new T.TubeGeometry(curve, segments, 1, 6)
-    const attr = tube.attributes.position
-    const v = new T.Vector3()
-    for (let j = 0; j <= segments; j++) {
-      const t = j / segments, p = curve.getPointAt(t)
-      const radius = width * (1 - .93 * t) * (trunk ? Math.min(1, .035 + t * 3.8) : 1)
-      for (let k = j * 7; k < (j + 1) * 7; k++) {
-        v.fromBufferAttribute(attr, k).sub(p).multiplyScalar(radius).add(p)
-        attr.setXYZ(k, v.x, v.y, v.z)
-      }
-    }
-    const group = enchanted ? magic : wood
-    group.push(tube)
+  // ствол расширяется к земле и переходит в корни
+  wood.push(limb([-4.75, -4.3, -3.5, -2.5, -1.4, -.2, 1, 2.1].map(trunkAt), .78, .3, 22, .2, 3,
+    (t, a) => 1 + 1.25 * Math.exp(-t * 11) * (.55 + .45 * Math.cos(a * 5 + .6)) + .09 * Math.sin(a * 3 + t * 6), .3))
+  for (let i = 0; i < 11; i++) {
+    const a = i * Math.PI * 2 / 11 + .3 * rnd(i + 3), l = 3.6 + 2.7 * rnd(i + 20), w = .17 + .15 * rnd(i + 40)
+    wood.push(limb([polar(.45, -3.75, a), polar(1.1, -4.2, a + .08), polar(l * .45, GROUND + .06, a + .24 * Math.sin(i)), polar(l * .75, GROUND + .02, a + .3 * Math.sin(i * 2)), polar(l, GROUND - .22, a + .38 * Math.sin(i * 3))], w * 1.75, w * .25, 9, .22, i + 11, undefined, .55))
   }
-
-  for (let i = 0; i < crown.length; i++) {
-    const a = i * tau / crown.length
-    branch([polar(5.1, -4.55, a - .7), polar(3.2, -4.46, a - .58), polar(1.35, -4.25, a - .3), polar(.5, -3.5, a),
-      polar(.31, -2.4, a + .6), polar(.38, -.85, a + 1), polar(1.45, .55, a + .8),
-      polar(3.75, 1.65, a + .65), polar(5.18, 3.05, a + .8)], .305, false, true)
-  }
-  const spiral = Array.from({ length: 28 }, (_, i) => vein(-4.42 + i * .32))
-  branch(spiral, .125, true)
-  branch(spiral.map(p => p.clone().multiply(new T.Vector3(.65, 1, .65))), .052, true)
+  const alive = new Map<string, { b: Branch; last: number; known: number }>()
   for (const n of nodes) {
-    const end = positions.get(n.id)!
-    const enchanted = n.line === 'magic' || n.kind === 'magic'
-    const y = root(n) ? -4.28 : Math.max(-4.15, end.y - 2.85)
-    const a = Math.atan2(end.x, end.z)
-    const start = enchanted ? vein(end.y - .51) : polar(.33, y, a + .52)
-    const mid = start.clone().lerp(end, .54)
-    mid.y += root(n) ? -.32 : .22
-    branch([start, start.clone().lerp(mid, .43).add(polar(.25, .26, a + 1.4)),
-      mid, mid.clone().lerp(end, .68).add(polar(.1, -.24, a)), end], enchanted ? .077 : root(n) ? .095 : .063, enchanted)
+    const s = SPROUT.get(n.id)
+    if (!s) continue
+    const x = alive.get(s.branch) ?? { b: BRANCHES[rods.get(s.branch)!.seed - 1], last: 0, known: 0 }
+    x.last = Math.max(x.last, s.step); if (knows(n.id)) x.known++
+    alive.set(s.branch, x)
   }
-  for (const [parts, color, emissive] of [[wood, 0x815e39, 0x251810], [magic, 0x72ffff, 0x259cba]] as const) {
-    const merged = mergeGeometries(parts)
-    scene.add(new T.Mesh(merged, new T.MeshPhongMaterial({ color, emissive, shininess: 17, specular: 0x997847 })))
-    parts.forEach(g => g.dispose())
+  // сук тянется до самой дальней живой ветви или узла
+  for (const [i, g] of groups.entries()) {
+    const old = nodes.filter(n => !SPROUT.has(n.id) && !isRoot(n) && lineGroup.get(n.line) === g)
+    const end = Math.max(.34, ...[...alive.values()].filter(x => x.b.group === g).map(x => rods.get(x.b.id)!.at), ...old.map(n => .18 + .155 * n.tier))
+    const load = [...alive.values()].filter(x => x.b.group === g).reduce((s, x) => s + x.known, 0)
+    const pts = Array.from({ length: 8 }, (_, k) => bough(g, end * k / 7)), w = g === 'magic' ? .3 : .15 + Math.min(.17, load / 700)
+    ;(g === 'magic' ? magic : wood).push(limb(pts, w, .035, 9, .2, i + 40, t => 1 + .55 * Math.exp(-t * 14), g === 'magic' ? 0 : .25))
   }
+  for (const { b, last, known } of alive.values()) {
+    const r = rods.get(b.id)!, f = reach(last)
+    ;(b.group === 'magic' ? magic : wood).push(limb([0, .25, .5, .75, 1].map(k => twig(r, f * k)), .035 + known * .005, .009, 5, .12, r.seed))
+  }
+  // прежние узлы сидят на коротких побегах, а ремёсла и учреждения — на корнях
+  for (const n of nodes) {
+    if (SPROUT.has(n.id)) continue
+    const end = positions.get(n.id)!, a = Math.atan2(end.x, end.z)
+    if (isRoot(n)) { wood.push(limb([polar(.8, -4.1, a), polar(Math.hypot(end.x, end.z) * .5, GROUND + .1, a + .12), end.clone().setY(GROUND + .02)], .1, .03, 5, .15, n.tier + 5, undefined, .5)); continue }
+    const g = lineGroup.get(n.line)!, base = bough(g, Math.max(.05, .1 + .155 * n.tier))
+    ;(g === 'magic' ? magic : wood).push(limb([base, base.clone().lerp(end, .5).add(V(0, .1, 0)), end], .042, .014, 5, .1, n.tier + 9))
+  }
+  const add = (parts: T.BufferGeometry[], m: T.MeshStandardMaterial) => {
+    if (!parts.length) return
+    const mesh = new T.Mesh(mergeGeometries(parts), m)
+    mesh.castShadow = mesh.receiveShadow = true
+    scene.add(mesh); parts.forEach(g => g.dispose())
+  }
+  add(wood, new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }))
+  add(magic, new T.MeshStandardMaterial({ vertexColors: true, color: '#9fd8e6', roughness: .55, emissive: '#1f7d96', emissiveIntensity: .85 }))
 
-  // Градуированная роза под корнями.
-  const engraving: T.Vector3[] = []
-  for (let i = 0; i < 180; i++) {
-    const a = i * tau / 180
-    for (const r of [2.9, 5.12, 5.38]) engraving.push(polar(r, -4.56, a), polar(r, -4.56, a + tau / 180))
-    engraving.push(polar(i % 15 ? 5.22 : 4.94, -4.56, a), polar(5.38, -4.56, a))
+  // листва: гуще там, где больше знают
+  const spots: { p: T.Vector3; c: string; s: number }[] = []
+  for (const { b, last, known } of alive.values()) {
+    const r = rods.get(b.id)!, f = reach(last), count = Math.round((16 + known * 9) * (light ? .5 : 1))
+    for (let i = 0; i < count; i++) {
+      const q = r.seed * 31 + i, k = .22 + .85 * Math.sqrt(rnd(q)), spread = .12 + .42 * rnd(q + .3)
+      const p = twig(r, f * Math.min(1.05, k)).add(V(rnd(q + .1) - .5, rnd(q + .2) - .42, rnd(q + .4) - .5).normalize().multiplyScalar(spread))
+      spots.push({ p, c: TINT[b.group], s: (light ? .2 : .16) + .13 * rnd(q + .6) })
+    }
   }
-  scene.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(engraving),
-    new T.LineBasicMaterial({ color: 0xcea368, transparent: true, opacity: .46 })))
-  return positions
+  const foliage = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .7, emissive: '#273414', emissiveIntensity: .55 })
+  const leaves = new T.InstancedMesh(leafShape(), foliage, Math.max(1, spots.length)), o = new T.Object3D(), c = new T.Color(), tint = new T.Color()
+  leaves.count = spots.length
+  spots.forEach((s, i) => {
+    o.position.copy(s.p); o.rotation.set(rnd(i + .5) * 2.4 - .6, rnd(i + .7) * 6.28, rnd(i + .9) * 2 - 1); o.scale.setScalar(s.s); o.updateMatrix()
+    leaves.setMatrixAt(i, o.matrix)
+    leaves.setColorAt(i, c.set('#6f9a3c').lerp(tint.set(s.c), .5).offsetHSL((rnd(i + 5) - .5) * .05, 0, (rnd(i + 8) - .5) * .17))
+  })
+  leaves.frustumCulled = false; leaves.castShadow = !light; leaves.receiveShadow = true
+  scene.add(leaves)
+
+  // поляна у корней: трава темнеет к краю и растворяется
+  const lawn = new T.CircleGeometry(9.2, 72, 0, Math.PI * 2), rich = new T.RingGeometry(.01, 9.2, 72, 14)
+  lawn.dispose()
+  const lp = rich.attributes.position, shade: number[] = [], g1 = new T.Color('#4d6532'), g2 = new T.Color('#1d2c22')
+  for (let i = 0; i < lp.count; i++) {
+    const r = Math.hypot(lp.getX(i), lp.getY(i)) / 9.2
+    lp.setZ(i, .3 * Math.exp(-r * 5) + .09 * Math.sin(lp.getX(i) * 1.7) * Math.cos(lp.getY(i) * 1.4))
+    c.copy(g1).lerp(g2, r).multiplyScalar(.82 + .36 * rnd(i))
+    shade.push(c.r, c.g, c.b, Math.max(0, 1 - Math.pow(r, 3.2)))
+  }
+  rich.setAttribute('color', new T.Float32BufferAttribute(shade, 4)); rich.computeVertexNormals()
+  const ground = new T.Mesh(rich, new T.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: 1 }))
+  ground.rotation.x = -Math.PI / 2; ground.position.y = GROUND - .08; ground.receiveShadow = true
+  scene.add(ground)
+  const blades = light ? 500 : 1500, grass = new T.InstancedMesh(new T.ConeGeometry(.018, .26, 3), new T.MeshStandardMaterial({ roughness: 1 }), blades)
+  for (let i = 0; i < blades; i++) {
+    const r = 1 + 6.4 * Math.sqrt(rnd(i + .11)), a = rnd(i + .22) * 6.283
+    o.position.copy(polar(r, GROUND + .05, a)); o.rotation.set((rnd(i + .3) - .5) * .7, 0, (rnd(i + .4) - .5) * .7); o.scale.setScalar(.6 + .8 * rnd(i + .5)); o.updateMatrix()
+    grass.setMatrixAt(i, o.matrix); grass.setColorAt(i, c.set('#5d7a38').offsetHSL((rnd(i) - .5) * .06, 0, (rnd(i + 2) - .6) * .2 - .12 * r / 7))
+  }
+  grass.frustumCulled = false
+  scene.add(grass)
+  return { positions, foliage }
 }

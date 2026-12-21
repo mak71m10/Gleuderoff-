@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { PowerMap } from '../renderer/src/components/PowerMap'
-import { Soldier } from '../renderer/src/components/Designer'
+import { Soldier } from '../renderer/src/components/Soldier'
 import { ARM, PARTS, SLOTS, KIT, STATS, companyStats, type StateMilitary, type Company } from '../renderer/src/military'
 import { milAt } from '../renderer/src/orders'
 import type { StateFields, Temporal } from '../renderer/src/types'

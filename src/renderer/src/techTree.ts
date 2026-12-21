@@ -30,7 +30,7 @@ export const marks = {
   'отвергли': ['#f188aa', 'M4 4l8 8M12 4l-8 8']
 }
 export type Status = keyof typeof marks
-export type Attainment = { s: Status; how?: string; who?: string; since?: number }
+export type Attainment = { s: Status; how?: string; who?: string; since?: number; until?: number }
 export type CountryTree = Partial<Record<string, Attainment>>
 export const owns = (a?: Attainment) => a && ['знают', 'тайна', 'осваивают'].includes(a.s)
 

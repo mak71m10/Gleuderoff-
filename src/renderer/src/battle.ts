@@ -1,7 +1,8 @@
 // Расчёт сражения для мастера (docs/впи-армия.md § 6): виды боя, фазы, замыслы сторон, ролевые поправки мастера, удача.
 // Приложение предлагает ход боя по фазам, потери и исход; мастер правит поправками и утверждает (Battle.tsx).
 import { companiesUnder, companyAt } from './orders'
-import { ARM, type StateMilitary } from './military'
+import { ARM, PART, type StateMilitary, type Stat } from './military'
+import { doctrineBonus, type BattleSpot } from './doctrines'
 import { squadronStats, type StateNavy } from './fleet'
 import type { WorldDate } from './types'
 
@@ -68,14 +69,16 @@ export interface BattleResult { phases: PhaseResult[]; a: SideState; b: SideStat
 
 // ---------- силы стороны ----------
 interface Force { men: number; line: number; missile: number; horse: number; support: number; scouts: number; atk: number; fire: number; hold: number; def: number; mov: number; mor: number; dis: number; siege: number; sappers: number; units: { id: string; men: number; role: string }[]; ships: number; hull: number; board: number; nfire: number; speed: number; shipList: { id: string; count: number }[] }
-export function sideForce(mil: StateMilitary | undefined, navy: StateNavy | undefined, s: SideInput, date: WorldDate): Force {
+export function sideForce(mil: StateMilitary | undefined, navy: StateNavy | undefined, s: SideInput, date: WorldDate, spot?: BattleSpot): Force {
   const f: Force = { men: 0, line: 0, missile: 0, horse: 0, support: 0, scouts: 0, atk: 0, fire: 0, hold: 0, def: 0, mov: 0, mor: 0, dis: 0, siege: 0, sappers: 0, units: [], ships: 0, hull: 0, board: 0, nfire: 0, speed: 0, shipList: [] }
   if (mil) {
     const ids = new Set<string>()
     for (const fid of s.formations) { const x = mil.formations.find((y) => y.id === fid); if (x) for (const c of companiesUnder(mil, x)) ids.add(c) }
     for (const c of mil.companies) {
       if (!ids.has(c.id)) continue
-      const r = companyAt(mil, c, date), arm = ARM[r.tpl?.arm ?? 'line'], n = c.men, st = r.stats
+      const r = companyAt(mil, c, date), arm = ARM[r.tpl?.arm ?? 'line'], n = c.men, st = { ...r.stats }
+      const gain = spot && doctrineBonus(PART[r.tpl?.parts.doctrine ?? ''], spot)
+      if (gain) for (const [k, v] of Object.entries(gain) as [Stat, number][]) st[k] = Math.max(0, Math.min(20, st[k] + v))
       const role = arm?.key === 'scouts' ? 'scouts' : arm?.role === 'missile' ? 'missile' : arm?.role === 'horse' ? 'horse' : arm?.role === 'support' ? 'support' : 'line'
       f.men += n; (f as unknown as Record<string, number>)[role] += n
       f.atk += st.atk * n; f.fire += st.fire * (0.6 + st.rng / 25) * n; f.hold += st.hold * n; f.def += st.def * n; f.mov += st.mov * n; f.mor += st.mor * n; f.dis += st.dis * n

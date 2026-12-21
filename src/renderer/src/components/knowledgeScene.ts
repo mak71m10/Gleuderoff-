@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { kinds, marks, type CountryTree, type Knowledge, type Status } from '../techTree'
+import { SPROUT } from '../techGrowth'
 import { grow } from './knowledgeWood'
 
 type Point = { n: Knowledge; x: number; y: number; z: number; radius: number }
@@ -17,26 +18,39 @@ const shapes = {
   ], 6)
 }
 
-export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTree, second: CountryTree | undefined,
+export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTree, second: CountryTree | undefined, buds: Set<string>,
   choose: (id: string) => void) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
   const scene = new T.Scene()
-  const fog = new T.Fog(0x102029, 15, 36)
+  const fog = new T.Fog(0x14262b, 20, 48)
   scene.fog = fog
-  scene.add(new T.HemisphereLight(0xfff3da, 0x74617d, 1.7))
-  const sun = new T.DirectionalLight(0xffe6bc, 2.45)
-  sun.position.set(-5, 9, 5)
-  const moon = new T.DirectionalLight(0x8bcfff, 2.1)
+  scene.add(new T.HemisphereLight(0xdfeaf2, 0x4a3b2a, 1.5))
+  const sun = new T.DirectionalLight(0xffdca6, 3.3)
+  sun.position.set(-7, 12, 7)
+  sun.castShadow = true
+  sun.shadow.mapSize.setScalar(host.clientWidth < 600 ? 1024 : 2048)
+  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -8, near: 1, far: 34 })
+  sun.shadow.bias = -.0012
+  sun.shadow.normalBias = .03
+  const moon = new T.DirectionalLight(0x8bcfff, 1.5)
   moon.position.set(3, 5, -4)
   scene.add(sun, moon)
-  const positions = grow(scene, nodes)
+  const small = host.clientWidth < 600
+  const knows = (id: string) => ['знают', 'тайна'].includes((tree[id] ?? second?.[id])?.s ?? '')
+  const { positions, foliage } = grow(scene, nodes, knows, small)
+  // свет и дерево неподвижны: тени считаем один раз
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  const status = (id: string): Status | undefined => (tree[id] ?? second?.[id])?.s
   const camera = new T.PerspectiveCamera(36, 1, .1, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
   controls.dampingFactor = .15
   controls.minPolarAngle = .18
-  controls.maxPolarAngle = Math.PI * .72
-  controls.minDistance = 3.5
+  controls.maxPolarAngle = Math.PI * .53
+  controls.minDistance = 2.2
   controls.maxDistance = 44
   controls.zoomToCursor = true
   controls.rotateSpeed = .65
@@ -56,7 +70,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
   // Один экземпляр геометрии на вид и страну, фильтр меняет только буферы.
   const groups = [tree, second].flatMap((data, layer) => !data ? [] :
     (Object.keys(kinds) as Knowledge['kind'][]).map(kind => {
-      const members = nodes.filter(n => n.kind === kind && data[n.id])
+      const members = nodes.filter(n => n.kind === kind && data[n.id] && !SPROUT.has(n.id))
       const mesh = new T.InstancedMesh(shapes[kind](), new T.MeshPhongMaterial(layer
         ? { transparent: true, depthWrite: false, opacity: .43, side: T.BackSide }
         : { flatShading: true, shininess: 22 }), members.length)
@@ -64,9 +78,15 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
       scene.add(mesh)
       return { mesh, members, data, layer }
     }))
+  // плоды выросших ветвей: золотой — знают, иной цвет — по статусу; почка зелёная и острая
+  const sprouts = nodes.filter(n => SPROUT.has(n.id))
+  const fruit = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ roughness: .3, emissive: 0x5a4218, emissiveIntensity: .8 }), Math.max(1, sprouts.length))
+  const bud = new T.InstancedMesh(new T.OctahedronGeometry(1).scale(.62, 1.5, .62), new T.MeshStandardMaterial({ roughness: .4, emissive: 0x3f8f2c, emissiveIntensity: .9 }), Math.max(1, sprouts.length))
+  fruit.frustumCulled = bud.frustumCulled = false
+  scene.add(fruit, bud)
   let visible = new Set(nodes.map(n => n.id)), selected = '', hover = '', focus = ''
   let near = new Set<string>()
-  const size = (n: Knowledge) => (n.only ? .26 : .194) * (n.id === focus ? 1.42 : 1)
+  const size = (n: Knowledge) => (SPROUT.has(n.id) ? (buds.has(n.id) ? .075 : .045) : n.only ? .2 : .15) * (n.id === focus ? 1.42 : 1)
   function stones() {
     focus = hover || selected
     near = new Set([focus])
@@ -91,6 +111,21 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
       mesh.instanceMatrix.needsUpdate = true
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
+    fruit.count = bud.count = 0
+    for (const n of sprouts) {
+      if (!visible.has(n.id)) continue
+      const b = buds.has(n.id), mesh = b ? bud : fruit
+      obj.position.copy(positions.get(n.id)!)
+      obj.rotation.set(0, 0, 0)
+      obj.scale.setScalar(size(n) * (n.id === focus ? 1.5 : 1))
+      obj.updateMatrix()
+      const c = new T.Color(b ? '#8fe06a' : color(status(n.id)))
+      if (focus && !near.has(n.id)) c.multiplyScalar(.45)
+      mesh.setMatrixAt(mesh.count, obj.matrix)
+      mesh.setColorAt(mesh.count++, c)
+    }
+    for (const mesh of [fruit, bud]) { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true }
+    foliage.color.set(visible.size < nodes.length ? '#6f7a6c' : focus ? '#b4bbae' : '#ffffff')
     invalidate()
   }
 
@@ -110,7 +145,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
 
   function paint() {
     // Сохраняем глубину и при отдалении на узком экране.
-    fog.near = Math.max(2, controls.getDistance() - 3)
+    fog.near = Math.max(4, controls.getDistance() - 1)
     fog.far = fog.near + 18
     renderer.render(scene, camera)
     ctx.clearRect(0, 0, width, height)
@@ -128,10 +163,10 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     }
     // Кривые проецируются из пространства дерева. Острие нити указывает на следствие.
     for (const { a, b, mid, magic } of edges) {
-      if (moving && width < 600 && !focus && !magic) continue
       if (!visible.has(a.n.id) || !visible.has(b.n.id) || Math.max(Math.abs(a.z), Math.abs(b.z)) >= 1) continue
       const incoming = b.n.id === focus, active = incoming || a.n.id === focus
-      if (focus && !active) continue
+      // нити видны только у выбранного: дерево не должно прятаться за паутиной
+      if (!active) continue
       const m = project(mid)
       const ink = active ? (incoming ? '#73fbe5' : '#ffca69') : magic ? '#5fecea' : '#d8b478'
       ctx.strokeStyle = ctx.fillStyle = ink
@@ -157,13 +192,14 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     drawn.sort((a, b) => b.z - a.z)
     for (const p of drawn) {
       const { x, y, radius: r, n } = p
-      const status = (tree[n.id] ?? second?.[n.id])!.s
+      const mark = status(n.id)
+      if (SPROUT.has(n.id) && !near.has(n.id) && r < 9) continue
       const lit = !focus || near.has(n.id)
-      const tint = color(status)
-      const special = n.only || status === 'тайна' || status === 'запрет'
+      const tint = buds.has(n.id) ? '#9be87a' : color(mark)
+      const special = n.only || mark === 'тайна' || mark === 'запрет'
       if (lit && (special || n.kind === 'magic' || near.has(n.id))) {
         const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 2.9)
-        glow.addColorStop(0, (n.kind === 'magic' ? '#54faff' : tint) + 'ab')
+        glow.addColorStop(0, (n.kind === 'magic' ? '#54faff' : tint) + (near.has(n.id) ? 'ab' : '55'))
         glow.addColorStop(1, 'transparent')
         ctx.fillStyle = glow
         ctx.fillRect(x - 3 * r, y - 3 * r, 6 * r, 6 * r)
@@ -184,7 +220,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
       ctx.lineCap = ctx.lineJoin = 'round'
       ctx.lineWidth = 2.1
       ctx.strokeStyle = '#0c1820'
-      ctx.stroke(paths.get(status)!)
+      if (mark) ctx.stroke(paths.get(mark)!)
       ctx.restore()
     }
     caption()
@@ -192,15 +228,16 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
 
   function caption() {
     labels = []
-    const rank = ({ n }: Point) => n.id === focus ? 4 : near.has(n.id) ? 3 : n.only ? 2 : tree[n.id]?.how ? 1 : 0
+    const rank = ({ n }: Point) => n.id === focus ? 4 : near.has(n.id) ? 3 : n.only ? 2 : SPROUT.has(n.id) ? -1 : tree[n.id]?.how ? 1 : 0
     const order = drawn.slice().reverse().sort((a, b) => rank(b) - rank(a))
     ctx.textBaseline = 'middle'
     ctx.font = '600 14px "Alegreya Sans", sans-serif'
     for (const p of order) {
       const { x, y, n } = p
       if (focus && !near.has(n.id)) continue
+      if (SPROUT.has(n.id) && !near.has(n.id) && p.radius < 7) break
       const main = n.id === focus
-      const title = n.name + (main ? ' · ' + (tree[n.id] ?? second?.[n.id])!.s : '')
+      const title = n.name + (main ? ' · ' + (status(n.id) ?? 'почка') : '')
       if (!widths.has(title)) widths.set(title, Math.ceil(ctx.measureText(title).width) + 18)
       const w = Math.min(width - 16, widths.get(title)!)
       const gap = Math.max(12, p.radius * 1.5 + 5)
@@ -238,7 +275,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
       if (!label) continue
       const { x: left, y: cy } = label
       labels.push({ p, x: left, y: cy, w })
-      const tint = color((tree[n.id] ?? second?.[n.id])?.s)
+      const tint = buds.has(n.id) ? '#9be87a' : color(status(n.id))
       ctx.beginPath()
       ctx.moveTo(x, y)
       ctx.lineTo(Math.max(left, Math.min(left + w, x)), cy)
@@ -274,11 +311,11 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
   }
   function move(center: T.Vector3, distance: number, reset = false) {
     lastFrame = performance.now()
-    const dir = reset ? new T.Vector3(.27, .32, 1) : camera.position.clone().sub(controls.target)
-    goal = { center, eye: dir.setLength(T.MathUtils.clamp(distance, 3.5, 44)).add(center) }
+    const dir = reset ? new T.Vector3(.27, .17, 1) : camera.position.clone().sub(controls.target)
+    goal = { center, eye: dir.setLength(T.MathUtils.clamp(distance, 2.2, 44)).add(center) }
     invalidate()
   }
-  function reset() { move(new T.Vector3(0, -.94, 0), home, true) }
+  function reset() { move(new T.Vector3(0, .6, 0), home, true) }
   // В системе координат камеры вписываем обе стороны пути, сохраняя угол обзора.
   function focusPath(pos: T.Vector3) {
     const inverse = camera.quaternion.clone().invert()
@@ -290,8 +327,8 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
         (Math.abs(p.x - center.x) + .55) / camera.aspect, Math.abs(p.y - center.y) + .55
       ) / (tan * .83)))
     }
-    if (fit() > 15) new T.Box3().setFromPoints(path).getCenter(center)
-    const distance = Math.max(15, fit())
+    if (fit() > 13) new T.Box3().setFromPoints(path).getCenter(center)
+    const distance = Math.max(SPROUT.has(focus) ? 6.5 : 13, fit())
     move(center.applyQuaternion(camera.quaternion), distance)
   }
   function resize() {
@@ -306,9 +343,9 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
-    home = Math.min(44, Math.max(21.3, 24.8 / camera.aspect))
-    controls.target.set(0, -.94, 0)
-    camera.position.set(.27, .32, 1).setLength(home).add(controls.target)
+    home = Math.min(44, Math.max(21, 24 / camera.aspect))
+    controls.target.set(0, .6, 0)
+    camera.position.set(.27, .17, 1).setLength(home).add(controls.target)
     goal = null
     invalidate()
   }
@@ -326,7 +363,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     let best = Infinity, id = ''
     for (const p of drawn) {
       const d = Math.hypot(x - p.x, y - p.y)
-      if (d <= best && d < Math.max(e.pointerType === 'touch' ? 18 : 10, p.radius * 1.35)) {
+      if (d <= best && d < Math.max(e.pointerType === 'touch' ? 18 : 10, p.radius * 1.35) && (d < best || !SPROUT.has(p.n.id))) {
         best = d
         id = p.n.id
       }

@@ -55,6 +55,15 @@
 .kt-seal { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; font-weight: 500; font-size: 14px; white-space: nowrap; }
 .kt-seal svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .kt-key { justify-content: center; gap: 20px; font-size: 14px; color: var(--sheet-muted); }
+.kt-bud { color: #9be87a; display: inline-flex; align-items: center; gap: 4px; }
+.kt-study { border: 1px solid #5f8f4c; border-radius: 7px; padding: 6px 12px 12px; background: #1e3022; }
+.kt .kt-study button { padding: 8px 14px; margin-right: 8px; border-radius: 6px; background: #8fcf6c; color: #14240e; font-weight: 700; }
+.kt .kt-study button:disabled { opacity: .45; }
+.kt-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.kt .kt-sum > * { display: grid; text-align: center; padding: 8px 4px; border-radius: 6px; background: #1a2326; font-size: 13px; color: #c1c8b9; }
+.kt .kt-sum b { font: 700 22px/1.1 var(--serif); color: #ffe3ab; } .kt .kt-sum button b { color: #9be87a; }
+.kt-more { font-size: 14px; color: #c1c8b9; }
+.kt-set { display: flex; gap: 8px; align-items: center; font-size: 14px; } .kt-set select { background: #202625; color: #eee6d4; border: 1px solid #444d46; border-radius: 5px; padding: 5px; }
 .kt-in { color: #73fbe5; }
 .kt-out { color: #ffca69; }
 @media (max-width: 760px) {

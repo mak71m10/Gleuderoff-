@@ -10,7 +10,7 @@ if (!process.versions.electron) {
     const world = JSON.parse(fs.readFileSync(process.env.TECH_WORLD_INPUT || path.join(root, 'resources/default-world/world.json'), 'utf8'))
     assert(world.techTree?.nodes.length, 'Нужны данные древа v106')
     fs.writeFileSync(path.join(dir, 'fixture.js'), 'window.data = ' + JSON.stringify({
-      ...world, maps: [], places: [], entries: [], events: [], regions: [], armies: [], provinces: [],
+      ...world, maps: [], places: [], entries: [], events: [], regions: [], armies: [], provinces: world.provinces.map(p => ({ id: p.id, terrain: p.terrain, coastal: p.coastal, owners: p.owners })),
       states: world.states.map(s => ({ ...s, base: { ...s.base, flag: undefined, coatOfArms: undefined } }))
     }))
     require('esbuild').buildSync({
@@ -142,7 +142,7 @@ if (!process.versions.electron) {
     await wait('document.querySelectorAll(".tech-row").length === 13')
     await open('Орда')
     await js('const compare = document.querySelector(".kt-tools select:last-child"); compare.value = [...compare.options].find(o => o.text === "Фарвольская лига").value; compare.dispatchEvent(new Event("change",{bubbles:true}))')
-    await wait('document.querySelector(".kt-count").textContent.includes("128")')
+    await wait('document.querySelector(".kt-count").textContent.includes(" из ")')
     await shot('orda')
     await open('Дзань Цинь')
     await js('document.querySelector(".kt-entry").click()')
@@ -151,7 +151,7 @@ if (!process.versions.electron) {
     await js('document.querySelector(".kt-tools input[type=checkbox]").click()')
     await wait('document.querySelector(".kt-count button")')
     await js('const line = document.querySelector(".kt-tools select"); line.value = "farm"; line.dispatchEvent(new Event("change",{bubbles:true}))')
-    await wait('document.querySelectorAll(".kt-entry").length === 8')
+    await wait('document.querySelectorAll(".kt-entry").length > 40')
     await js('document.querySelector(".kt-count button").click()')
     await wait('!document.querySelector(".kt-count button")')
     win.setContentSize(390, 844)

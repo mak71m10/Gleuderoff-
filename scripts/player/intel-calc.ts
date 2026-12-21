@@ -1,6 +1,7 @@
 // Разведка для приложения игрока. Собирается esbuild-ом при сборке (node не читает TS редактора).
 // truth — настоящие числа страны тем же кодом, что в редакторе; intelFor — что о других странах знает страна-зритель:
 // вилка вокруг числа (шире — чем хуже разведка), сдвиг, а при слабой разведке — порой ложные сведения.
+import type { MarketGood, MarketReport } from '../../src/renderer/src/market'
 import { econKey, marketAt, stateReport, treasuryAt, worldReports, type EconReport } from '../../src/renderer/src/econCalc'
 import { intelLevel, opText, rnd } from '../../src/renderer/src/intel'
 import { resolve } from '../../src/renderer/src/temporal'
@@ -71,6 +72,15 @@ export function intelFor(world: WorldData, t: Record<string, Truth>, v: string, 
 }
 
 /** Готовые отчёты за восемь месяцев: приложение игрока не знает чужих хозяйств и само их не посчитает. Нераскрытое воровство в отчёт не попадает */
+/** что о рынке знают все: цены точно, объёмы округлённо, чужие излишки и сделки без чисел и имён */
+const rough = (v: number): number => { const n = Math.abs(v); if (n < 1) return 0; const p = 10 ** Math.floor(Math.log10(n)); return Math.sign(v) * Math.round(n / p) * p }
+const publicMarket = (m: MarketReport): MarketReport => ({
+  ...m,
+  goods: m.goods.map((g) => {
+    const share = (list: MarketGood['sellers']): MarketGood['sellers'] => { const top = Math.max(1, ...list.map((x) => Math.abs(x.amount))); return list.map((x) => ({ ...x, amount: Math.abs(x.amount) > top * 0.6 ? 3 : Math.abs(x.amount) > top * 0.25 ? 2 : 1 })).sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'ru')) }
+    return { ...g, supply: rough(g.supply), demand: rough(g.demand), volume: rough(g.volume), deals: [], sellers: share(g.sellers), buyers: share(g.buyers) }
+  })
+})
 export function econPack(world: WorldData): { market: Record<number, unknown>; reports: Record<string, Record<number, EconReport>> } {
   const market: Record<number, unknown> = {}, reports: Record<string, Record<number, EconReport>> = {}
   for (let i = 0; i < 8; i++) {
@@ -79,7 +89,7 @@ export function econPack(world: WorldData): { market: Record<number, unknown>; r
       const L = r.ledger
       ;(reports[id] ??= {})[k] = L && !L.leak.revealed ? { ...r, ledger: { ...L, leak: { ...L.leak, amount: 0, rate: 0, byLine: {}, through: '', who: '', note: '' } } } : r
     }
-    market[k] = marketAt(world, d)
+    market[k] = publicMarket(marketAt(world, d))
   }
   return { market, reports }
 }

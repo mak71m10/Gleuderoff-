@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import { useMemo } from 'react'
 import { useStore } from '../store'
 import { GOOD, GOODS, ROLES, fmtMarks, fmtPeople, type Role } from '../economy'
@@ -10,8 +11,8 @@ import { PLAYER } from '../player/full'
 
 const round = (v: number): string => Math.round(v).toLocaleString('ru-RU')
 const word = (c: number): string => (c >= 75 ? 'довольны' : c >= 60 ? 'спокойны' : c >= 45 ? 'ропщут' : c >= 30 ? 'злы' : 'на грани бунта')
-const BY: Record<string, string> = { 'суша': '⛰ по суше', 'море': '⚓ морем', 'рынок Каяи': '⚖ через конторы Каяи' }
-const KIND_ICON: Record<string, string> = { war: '⚔', raid: '🔥', unrest: '✊', disaster: '☠', boom: '⚒', deal: '🤝' }
+const BY: Record<string, string> = { 'суша': 'по суше', 'море': 'морем', 'рынок Каяи': 'через конторы Каяи' }
+const KIND_ICON: Record<string, string> = { war: 'war', raid: 'oil', unrest: 'people', disaster: 'curse', boom: 'craft', deal: 'budget' }
 const LEVELS = Object.keys(TAX_MULT)
 
 /**
@@ -64,7 +65,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
         <div className="ed-events">
           {r.events.slice(0, 5).map((ev) => (
             <span key={ev.id} className={`ed-ev ed-ev-${ev.kind}`} title={ev.age > 0 ? `началось в ${ev.year} г., след ещё виден` : 'идёт сейчас'}>
-              {KIND_ICON[ev.kind]} {ev.word}: {ev.name}{ev.age > 0 ? ` (${ev.year})` : ''}
+              <Glyph name={KIND_ICON[ev.kind] ?? 'star'} size={16} /> {ev.word}: {ev.name}{ev.age > 0 ? ` (${ev.year})` : ''}
             </span>
           ))}
         </div>
@@ -128,8 +129,8 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
               </div>
               <div className="ew-bar gold"><i style={{ width: `${(100 * p.value) / maxTrade}%` }} /></div>
               <div className="ed-tp-goods">
-                {p.exports.length > 0 && <span className="out">→ {p.exports.map((x) => `${GOOD[x.good].icon} ${GOOD[x.good].name.toLowerCase()} ${round(x.amount)}`).join(', ')}</span>}
-                {p.imports.length > 0 && <span className="in">← {p.imports.map((x) => `${GOOD[x.good].icon} ${GOOD[x.good].name.toLowerCase()} ${round(x.amount)}`).join(', ')}</span>}
+                {p.exports.length > 0 && <span className="out">→ {p.exports.map((x) => `${GOOD[x.good].name.toLowerCase()} ${round(x.amount)}`).join(', ')}</span>}
+                {p.imports.length > 0 && <span className="in">← {p.imports.map((x) => `${GOOD[x.good].name.toLowerCase()} ${round(x.amount)}`).join(', ')}</span>}
               </div>
             </div>
           )) : <p className="ew-muted">Торгует только на местных ярмарках.</p>}
@@ -139,7 +140,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
         <section className="ew-sec">
           <h3>Деньги и банки</h3>
           <div className="ed-coin">
-            <div className="ed-coin-face">🪙</div>
+            <div className="ed-coin-face"><Glyph name="money" size={44} /></div>
             <div>
               <b>{e.coin.name}</b>
               <div className="ew-muted small">1 {e.coin.name} = {String(e.coin.perMark).replace('.', ',')} имперской марки · 1 марка = 20 серебряников = 240 медяков</div>
@@ -170,14 +171,14 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
             ))}
           </div>
           <p className="ew-muted small">Свой выпуск еды за месяц к нужде. Зимой и весной едят из амбаров, в Лаций — урожай года.</p>
-          {r.food.kinds.map((k) => <div key={k.good} className="ew-row"><span>{GOOD[k.good].icon} {GOOD[k.good].name}</span><div className="ew-bar gold"><i style={{ width: `${Math.min(100, (100 * k.amount) / Math.max(1, r.food.need))}%` }} /></div><span className="ew-num">{round(k.amount)}</span></div>)}
+          {r.food.kinds.map((k) => <div key={k.good} className="ew-row"><span><Glyph name={k.good} size={16} /> {GOOD[k.good].name}</span><div className="ew-bar gold"><i style={{ width: `${Math.min(100, (100 * k.amount) / Math.max(1, r.food.need))}%` }} /></div><span className="ew-num">{round(k.amount)}</span></div>)}
         </section>
 
         <section className="ew-sec">
           <h3>Товары за ход</h3>
           <table className="ew-table">
             <thead><tr><th>Товар</th><th>Делают</th><th>Тратят</th><th>Остаток</th></tr></thead>
-            <tbody>{balance.slice(0, full ? 30 : 12).map(({ g, made, used }) => { const d = made - used; return <tr key={g.key}><td>{g.icon} {g.name}</td><td>{round(made)}</td><td>{round(used)}</td><td className={d < 0 ? 'bad' : 'good'}>{d >= 0 ? '+' : ''}{round(d)}</td></tr> })}</tbody>
+            <tbody>{balance.slice(0, full ? 30 : 12).map(({ g, made, used }) => { const d = made - used; return <tr key={g.key}><td><Glyph name={g.key} size={16} /> {g.name}</td><td>{round(made)}</td><td>{round(used)}</td><td className={d < 0 ? 'bad' : 'good'}>{d >= 0 ? '+' : ''}{round(d)}</td></tr> })}</tbody>
           </table>
         </section>
 

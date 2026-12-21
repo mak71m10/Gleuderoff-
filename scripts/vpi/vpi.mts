@@ -17,7 +17,9 @@ import { ownerAt } from '../../src/renderer/src/provinces'
 import { REL, REL_BASE, TREATIES, bordersOf, relationsOf, relationAt, type RelKind, type Relation } from '../../src/renderer/src/diplomacy'
 import { fight, sideForce, KINDS, PLAN, TERRAINS, type BattleInput, type SideInput } from '../../src/renderer/src/battle'
 import { SHIP, squadronStats } from '../../src/renderer/src/fleet'
-import { ARM, PART, PARTS, SLOTS, KIT, companyStats, type CompanyTemplate, type Formation, type MeasureKind, type StateMilitary } from '../../src/renderer/src/military'
+import { SPROUT, SPROUTS, growTree, landsOf, studyCost, studyDays } from '../../src/renderer/src/techGrowth'
+import { whenText } from '../../src/renderer/src/doctrines'
+import { ARM, PART, PARTS, SLOTS, KIT, companyStats, partFor, type CompanyTemplate, type Formation, type MeasureKind, type StateMilitary } from '../../src/renderer/src/military'
 import { formatDate, fromParts, toParts } from '../../src/renderer/src/calendar'
 import type { WorldData, WorldState } from '../../src/renderer/src/types'
 import { decodeOrder } from '../../src/renderer/src/player/orderCode'
@@ -93,12 +95,19 @@ function dossier(st: WorldState): string {
     const tech = (b.tech?.levels ?? {}) as Record<string, number>
     const locked = (req?: Record<string, number>): boolean => !!req && Object.entries(req).some(([k, v]) => (tech[k] ?? 0) < v)
     out.push('Детали для перевооружения (parts: ячейка → id):')
-    for (const s of SLOTS) out.push(`  ${s.key} (${s.name}): ${PARTS.filter((x) => x.slot === s.key).map((x) => `${x.id}=${x.name}${locked(x.req) ? ' [закрыто]' : ''}`).join(', ')}`)
+    for (const s of SLOTS) out.push(`  ${s.key} (${s.name}): ${PARTS.filter((x) => x.slot === s.key && partFor(x, b.name)).map((x) => `${x.id}=${x.name}${x.only ? ` (своё; ${x.note}${x.when ? ` Прибавка ${whenText(x)}` : ''})` : ''}${locked(x.req) ? ' [закрыто]' : ''}`).join(', ')}`)
     out.push(`  kit: ${KIT.map((k) => `${k.id}=${k.name}${locked(k.req) ? ' [закрыто]' : ''}`).join(', ')}`)
     const act = (m.orders ?? []).filter((o) => orderEnd(o) > DATE)
     if (act.length) out.push(`Приказы в работе: ${act.map((o) => `${o.kind === 'rearm' ? 'перевооружение' : 'учения'} ${o.note} до ${fd(orderEnd(o))}`).join('; ')}`)
     if ((m.measures ?? []).length) out.push(`Меры: ${m.measures!.map((x) => `${MEASURES[x.kind].name} с ${fd(x.from)}`).join('; ')}`)
     if (m.navy) out.push(`Флот: ${m.navy.squadrons.map((s) => `${s.name} ${s.count}×${SHIP[s.ship]?.name}${s.merchant ? ' (торговые)' : ''}`).join('; ')} — содержание ${marks(m.navy.squadrons.reduce((s, q) => s + squadronStats(q).cost, 0))}`)
+  }
+  if (!b.tech?.tree) out.push('', '## Древо познаний', 'Мир старой версии: откройте его в приложении, древо появится после обновления.')
+  else {
+    const g = growTree(st.id, b.tech.levels as Record<string, number>, b.tech.tree ?? {}, landsOf(W, st.id, DATE), DATE)
+    const going = Object.entries(g.tree).filter(([, x]) => x?.s === 'осваивают' && x.until != null)
+    out.push('', '## Древо познаний', `Осваивают: ${going.length ? going.map(([k, x]) => `${SPROUT.get(k)?.name ?? k} до ${fd(x!.until!)}`).join('; ') : 'ничего'} (не больше трёх дел сразу)`,
+      `Можно начать (study → id), ${g.buds.size}: ${[...g.buds].map((k) => `${k}=${SPROUT.get(k)!.name}`).join('; ')}`)
   }
   const dec = (b.decisions ?? []).slice(-8)
   if (dec.length) out.push('', '## Решения', ...dec.map((d) => `- ${d.title} — ${d.status} (${d.body}, решится ${fd(d.due)})`))
@@ -125,7 +134,7 @@ function battleOf(a: Json) {
   const pr = pid != null ? (W.provinces ?? []).find((x) => x.id === pid) : undefined
   const inp: BattleInput = { kind, terrain: a.terrain ?? pr?.terrain ?? 1, weather: a.weather ?? 'ясно', fort: a.fort ?? (kind === 'siege' ? 2 : 0), river: a.river ?? (kind === 'crossing' ? 2 : 0), seed: a.seed ?? Math.floor(Math.random() * 1e9), date: DATE, place: a.place,
     a: side(sa, ma, a.aUnits, a.aPlan, a.aRp, pr ? ownerAt(pr, DATE) === sa.id : false), b: side(sb, mb, a.bUnits, a.bPlan, a.bRp, pr ? ownerAt(pr, DATE) === sb.id : a.bHome !== false) }
-  const fa = sideForce(ma, ma.navy, inp.a, DATE), fb = sideForce(mb, mb.navy, inp.b, DATE)
+  const fa = sideForce(ma, ma.navy, inp.a, DATE, { ...inp, home: inp.a.home }), fb = sideForce(mb, mb.navy, inp.b, DATE, { ...inp, home: inp.b.home })
   return { inp, fa, fb, r: fight(inp, fa, fb), sa, sb, pr }
 }
 const battleText = (x: ReturnType<typeof battleOf>): string => [`${KINDS[x.inp.kind].name}${x.pr ? ` — ${x.pr.name} (${TERRAINS[x.inp.terrain]?.name})` : ''}: ${x.inp.a.name} (${x.fa.men}${x.fa.ships ? `, ${x.fa.ships} кор.` : ''}; ${PLAN[x.inp.a.plan]?.name}) против ${x.inp.b.name} (${x.fb.men}${x.fb.ships ? `, ${x.fb.ships} кор.` : ''}; ${PLAN[x.inp.b.plan]?.name}) → ${x.r.word}`,
@@ -184,7 +193,7 @@ function applyAction(a: Json, notes: string[]): void {
           const base = v ?? t
           const neu: CompanyTemplate = { ...structuredClone(base), id: vid, name: v ? v.name : `${t.name} — ${f.name}`, unique: t.unique, parts: { ...base.parts, ...(a.parts ?? {}) }, kit: a.kit ?? base.kit }
           if (!a.arm && JSON.stringify(neu.parts) === JSON.stringify(base.parts) && neu.kit.join() === base.kit.join()) continue
-          for (const pid of Object.values(neu.parts)) if (pid && !PART[pid]) throw new Error(`нет детали ${pid}`)
+          for (const pid of Object.values(neu.parts)) if (pid && (!PART[pid] || !partFor(PART[pid], b.name))) throw new Error(PART[pid] ? `«${PART[pid].name}» умеют только в стране ${PART[pid].only}` : `нет детали ${pid}`)
           const days = rearmDays(base, neu), cost = rearmCost(base, neu, cids.length)
           total += cost; maxDays = Math.max(maxDays, days)
           if (!v) { m.templates.push(neu); for (const c of m.companies) if (cids.includes(c.id)) c.t = vid } else Object.assign(v, neu)
@@ -195,7 +204,7 @@ function applyAction(a: Json, notes: string[]): void {
       const t = m.templates.find((x) => x.id === a.template || x.name === a.template) as CompanyTemplate
       if (!t) throw new Error(`нет устава ${a.template}`)
       const neu: CompanyTemplate = { ...structuredClone(t), ...(a.name ? { name: a.name } : {}), ...(a.arm ? { arm: a.arm } : {}), parts: { ...t.parts, ...(a.parts ?? {}) }, kit: a.kit ?? t.kit }
-      for (const pid of Object.values(neu.parts)) if (pid && !PART[pid]) throw new Error(`нет детали ${pid}`)
+      for (const pid of Object.values(neu.parts)) if (pid && (!PART[pid] || !partFor(PART[pid], b.name))) throw new Error(PART[pid] ? `«${PART[pid].name}» умеют только в стране ${PART[pid].only}` : `нет детали ${pid}`)
       const users = m.companies.filter((c) => c.t === t.id).length
       const days = rearmDays(t, neu), cost = rearmCost(t, neu, users)
       ;(m.orders ??= []).push({ id: id('o'), kind: 'rearm', from: DATE, days, cost, template: t.id, old: { arm: t.arm, parts: structuredClone(t.parts), kit: [...t.kit], name: t.name }, note: `${neu.name} (${users} рот)` })
@@ -206,11 +215,24 @@ function applyAction(a: Json, notes: string[]): void {
       const parts = Object.fromEntries(Object.entries(a.parts ?? {}).filter(([, v]) => v)) as CompanyTemplate['parts']
       const lv = (b.tech?.levels ?? {}) as Record<string, number>, kit = (a.kit ?? []) as string[]
       for (const [k, pid] of Object.entries(parts)) if (PART[pid as string]?.slot !== k) throw new Error(`деталь ${pid} не подходит в слот ${k}`)
+      for (const pid of Object.values(parts)) if (!partFor(PART[pid as string], b.name)) throw new Error(`«${PART[pid as string].name}» умеют только в стране ${PART[pid as string].only}`)
       for (const k of kit) if (!KIT.some((x) => x.id === k)) throw new Error(`нет снаряжения ${k}`)
       for (const x of [ARM[a.arm], ...Object.values(parts).map((p) => PART[p as string]), ...KIT.filter((k) => kit.includes(k.id))]) for (const [t, need] of Object.entries(x.req ?? {})) if ((lv[t] ?? 0) < (need as number) && !a.force) throw new Error(`${b.name}: «${x.name}» требует ${t} ${need}, а у страны ${lv[t] ?? 0}`)
       const tid = a.id && !m.templates.some((x) => x.id === a.id) ? String(a.id) : id('t')
       m.templates.push({ id: tid, name: String(a.name || 'Новый устав').slice(0, 60), arm: a.arm, parts, kit, unique: false } as CompanyTemplate)
       notes.push(`${b.name}: новый устав «${a.name}»`); break
+    }
+    case 'study': { // { id | name, force? } — начать изучение почки древа познаний: цена и срок по ступени, не больше трёх дел сразу
+      const t = b.tech; if (!t?.tree) throw new Error(`${b.name}: нет древа познаний (мир старой версии: откройте его в приложении, он обновится)`)
+      const n = SPROUTS.find((x) => x.id === a.id || x.name === a.name); if (!n) throw new Error(`нет знания ${a.id ?? a.name}`)
+      const g = growTree(st.id, t.levels as Record<string, number>, t.tree ?? {}, landsOf(W, st.id, DATE), DATE)
+      if (!g.buds.has(n.id) && !a.force) throw new Error(g.tree[n.id] ? `${b.name}: «${n.name}» уже ${g.tree[n.id]!.s}` : `${b.name}: до «${n.name}» ещё не дошли`)
+      const going = Object.values(g.tree).filter((x) => x?.s === 'осваивают' && x.until != null).length
+      if (going >= 3 && !a.force) throw new Error(`${b.name}: уже осваивают три дела`)
+      const cost = studyCost(n), days = studyDays(n)
+      t.tree = { ...(t.tree ?? {}), [n.id]: { s: 'осваивают', since: toParts(cal, DATE).year, until: DATE + days } }
+      journalAdd(b.econ, DATE, -cost, `изучают: ${n.name}`, 'other')
+      notes.push(`${b.name}: изучают «${n.name}», ${cost} мар., до ${fd(DATE + days)}`); break
     }
     case 'train': {
       const f = fByName(m, a.formation); if (!f) throw new Error(`нет соединения ${a.formation}`)
@@ -356,7 +378,7 @@ if (cmd === 'досье' || cmd === 'dossier') {
   const text = existsSync(src) ? readFileSync(src, 'utf8') : src
   const p = decodeOrder(text)
   if (!p) { console.error('В сообщении нет кода приказа (GLP1.…) — разбирайте словами, как обычно.'); process.exit(1) }
-  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade']
+  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade', 'study']
   const st = findState(p.state), out: Json[] = []
   console.log(`Приказ страны «${st.base.name}». Проверьте, что его прислал игрок этой страны.${p.words ? `\nСлова игрока: ${p.words}` : ''}`)
   for (const raw of p.actions as Json[]) {

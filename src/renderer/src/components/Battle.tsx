@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import { useMemo, useState } from 'react'
 import { milAt, recordBattle } from '../orders'
 import { useStore } from '../store'
@@ -77,7 +78,7 @@ export function BattleView() {
   const ready = !!stA && !!stB && (kind === 'naval' ? a.squadrons.length && b.squadrons.length : a.formations.length && b.formations.length)
   const res = useMemo(() => {
     if (!ready) return null
-    const fa = sideForce(milAt(stA!.base.military, date), milAt(stA!.base.military, date)?.navy as StateNavy, a, date), fb = sideForce(milAt(stB!.base.military, date), milAt(stB!.base.military, date)?.navy as StateNavy, b, date)
+    const fa = sideForce(milAt(stA!.base.military, date), milAt(stA!.base.military, date)?.navy as StateNavy, a, date, { terrain, weather, kind, home: a.home }), fb = sideForce(milAt(stB!.base.military, date), milAt(stB!.base.military, date)?.navy as StateNavy, b, date, { terrain, weather, kind, home: b.home })
     return { fa, fb, r: fight(inp, fa, fb) }
   }, [ready, stA, stB, a, b, date, kind, terrain, weather, fort, river, seed]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -116,13 +117,13 @@ export function BattleView() {
   return (
     <div className="bt">
       <div className="bt-head">
-        <h2>⚔ Сражение</h2>
+        <h2><Glyph name="war" size={24} /> Сражение</h2>
         <p className="ew-muted">Калькулятор мастера: приложение предлагает ход боя по фазам, потери и исход. Замыслы сторон бьют друг друга; ролевые поправки — то, что решает рассказ (речь, знамение, предательство, подкуп).</p>
       </div>
       <div className="bt-kinds">
         {(Object.keys(KINDS) as BattleKind[]).map((k) => (
           <button key={k} className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setA({ ...a, plan: PLANS.find((p) => p.kinds.includes(k))!.key }); setB({ ...b, plan: k === 'siege' ? 'hold' : PLANS.find((p) => p.kinds.includes(k))!.key }) }}>
-            <span>{KINDS[k].icon}</span><b>{KINDS[k].name}</b><i>{KINDS[k].text}</i>
+            <span><Glyph name={k === 'siege' ? 'castle' : k} size={26} /></span><b>{KINDS[k].name}</b><i>{KINDS[k].text}</i>
           </button>
         ))}
       </div>
@@ -138,7 +139,7 @@ export function BattleView() {
           {kind !== 'naval' && fortHint && fortHint.lv !== inp.fort && <button className="link-btn" onClick={() => setFort(fortHint.lv)}>По поселению: {FORT[fortHint.lv]} ({fortHint.name})</button>}
           {kind === 'crossing' && <label className="bt-field"><span>Река</span><select className="ed-select" value={inp.river} onChange={(e) => setRiver(Number(e.target.value))}>{['—', 'речка', 'река', 'большая река'].map((f, i) => <option key={i} value={i}>{f}</option>)}</select></label>}
           <div className="bt-dice">
-            <button className="mil-go" onClick={() => setSeed(1 + Math.floor(Math.random() * 1e9))}>🎲 Бросить кости</button>
+            <button className="mil-go" onClick={() => setSeed(1 + Math.floor(Math.random() * 1e9))}>Бросить кости</button>
             <span className="ew-muted small">удача: каждая фаза ±15 %</span>
           </div>
           <p className="ew-muted small">Дата — по шкале: {formatDate(world.calendar, date)}.</p>
@@ -176,7 +177,7 @@ export function BattleView() {
             ))}
           </div>
           {master && !done && <button className="eco-open" onClick={confirm}>Утвердить исход и внести потери</button>}
-          {done && <p className="mil-state">✔ {done}</p>}
+          {done && <p className="mil-state"><Glyph name="check" size={16} /> {done}</p>}
         </section>
       )}
     </div>

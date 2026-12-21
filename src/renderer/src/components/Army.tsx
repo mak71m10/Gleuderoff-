@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { provincesOf, stateReport, type EconReport } from '../econCalc'
@@ -124,7 +125,7 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
         <section className="ew-sec">
           <h3>Состав по родам войск</h3>
           {Object.entries(calc.byArm).sort((a, b) => b[1] - a[1]).map(([a, n]) => (
-            <div key={a} className="ew-row"><span>{ARM[a]?.icon} {ARM[a]?.name ?? a}</span><div className="ew-bar"><i style={{ width: `${(100 * n) / Math.max(1, calc.men)}%` }} /></div><span className="ew-num">{fmtPeople(n)}</span></div>
+            <div key={a} className="ew-row"><span><Glyph name={a} size={17} /> {ARM[a]?.name ?? a}</span><div className="ew-bar"><i style={{ width: `${(100 * n) / Math.max(1, calc.men)}%` }} /></div><span className="ew-num">{fmtPeople(n)}</span></div>
           ))}
           <h4 className="ed-h4">Народы в войске</h4>
           {Object.entries(calc.byRace).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([r, n]) => (
@@ -139,7 +140,7 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
           ))}
           <h4 className="ed-h4">Товары на содержание за ход</h4>
           <p className="ew-muted small">Хлеб солдат уже входит в общую нужду страны (солдаты — её жители); здесь — сколько уходит на войско. {rep?.away ? `От работы оторвано ${fmtPeople(rep.away)} — дома осталось ${Math.round((rep.work ?? 1) * 100)} % рабочих рук: выпуск и подати кормильцев и мастеров ниже.` : ''}</p>
-          <div className="chip-list">{goodsList.map(([g, v]) => <span key={g} className="chip">{GOOD[g].icon} {GOOD[g].name.toLowerCase()} {Math.round(v)}</span>)}</div>
+          <div className="chip-list">{goodsList.map(([g, v]) => <span key={g} className="chip"><Glyph name={g} size={16} /> {GOOD[g].name.toLowerCase()} {Math.round(v)}</span>)}</div>
         </section>
 
         <section className="ew-sec">
@@ -148,7 +149,7 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
             const t = tpl.get(c.t)
             return (
               <div key={c.id} className="mil-best">
-                <span className="mil-chip-ico">{ARM[t?.arm ?? 'line']?.icon}</span>
+                <span className="mil-chip-ico"><Glyph name={t?.arm ?? 'line'} /></span>
                 <div><b>{t?.name}</b><div className="ew-muted small">{c.name} · {c.race} · {c.traits.map((x) => TRAIT[x]?.name).filter(Boolean).join(', ') || 'без черт'}</div></div>
                 <span className="ed-tp-val">{p}</span>
               </div>
@@ -200,7 +201,7 @@ function Tree({ st, m }: { st: WorldState; m: StateMilitary }) {
           const t = tpl.get(c.t)
           return (
             <div key={cid} className={`mil-node lvl-company ${sel?.kind === 'c' && sel.id === cid ? 'sel' : ''}`} style={{ paddingLeft: 20 + (depth + 1) * 14 }}>
-              <span className="mil-chip-ico">{ARM[t?.arm ?? 'line']?.icon}</span>
+              <span className="mil-chip-ico"><Glyph name={t?.arm ?? 'line'} /></span>
               <button className="mil-node-name" onClick={() => setSel({ kind: 'c', id: cid })}>{c.name} · {t?.name}</button>
               <span className="mil-node-men">{c.men}</span>
             </div>
@@ -238,8 +239,8 @@ function FormationCard({ st, m, f, men, onPick }: { st: WorldState; m: StateMili
   const openEntry = (id: string): void => { const e = world.entries.find((x) => x.id === id); useStore.getState().select({ type: 'entry', id }); useStore.getState().setView(e?.kind ?? 'character'); useStore.getState().openStateCard(null) }
   // для батальона — роты по местам; для крупных — дочерние части по местам (по умолчанию — по очереди)
   const units = f.companies?.length
-    ? f.companies.map((id) => { const c = cById.get(id)!; const t = tpl.get(c.t); return { id, name: t?.name ?? c.name, sub: c.name, icon: ARM[t?.arm ?? 'line']?.icon ?? '🛡', men: c.men, company: true } })
-    : f.children.map((id) => { const ch = m.formations.find((x) => x.id === id)!; return { id, name: ch.name, sub: m.ladder[ch.level as keyof typeof m.ladder], icon: '⚑', men: 0, company: false } })
+    ? f.companies.map((id) => { const c = cById.get(id)!; const t = tpl.get(c.t); return { id, name: t?.name ?? c.name, sub: c.name, icon: t?.arm ?? 'line', men: c.men, company: true } })
+    : f.children.map((id) => { const ch = m.formations.find((x) => x.id === id)!; return { id, name: ch.name, sub: m.ladder[ch.level as keyof typeof m.ladder], icon: 'banner', men: 0, company: false } })
   // по умолчанию боевые части — в линию и резерв, обоз пуст (туда ставит мастер)
   const DEFAULT: Place[] = ['center', 'left', 'right', 'van', 'reserve', 'center', 'left', 'right']
   const placeOf = (id: string, i: number): Place => (f.slots?.[id] as Place) ?? DEFAULT[i % DEFAULT.length]
@@ -265,7 +266,7 @@ function FormationCard({ st, m, f, men, onPick }: { st: WorldState; m: StateMili
                 <div key={u.id} className={`mil-unit ${held === u.id ? 'held' : ''}`} draggable={master} onDragStart={(e) => e.dataTransfer.setData('text/plain', u.id)}
                   onClick={(e) => { e.stopPropagation(); if (master && !held) setHeld(u.id); else if (held === u.id) setHeld(null); else if (u.company) onPick(u.id) }}
                   onDoubleClick={() => u.company && onPick(u.id)} title={u.company ? 'Двойное нажатие — открыть роту' : u.name}>
-                  <span>{u.icon}</span><b>{u.name}</b><i>{u.company ? `${u.men} чел.` : u.sub}</i>
+                  <span><Glyph name={u.icon} size={20} /></span><b>{u.name}</b><i>{u.company ? `${u.men} чел.` : u.sub}</i>
                 </div>
               ))}
             </div>
@@ -293,7 +294,7 @@ function Training({ st, m, f }: { st: WorldState; m: StateMilitary; f: Formation
     <div className="mil-train">
       <h4 className="ed-h4">Учения</h4>
       {now ? (
-        <p className="mil-state">🎯 {now.note}: до {formatDate(world.calendar, orderEnd(now))}, опыт +{now.xp} у {ids.length} рот.</p>
+        <p className="mil-state"><Glyph name="training" size={16} /> {now.note}: до {formatDate(world.calendar, orderEnd(now))}, опыт +{now.xp} у {ids.length} рот.</p>
       ) : master ? (
         <div className="dec-actions">
           {PLANS.map((p) => <button key={p.days} className="mil-go" onClick={() => start(p.days, p.xp, p.name)}>{p.name}: {p.days} дн., опыт +{p.xp}, ≈ {fmtMarks(trainCost(m, ids, p.days))}</button>)}
@@ -340,17 +341,17 @@ function CompanyCard({ st, m, c }: { st: WorldState; m: StateMilitary; c: Compan
       <div className="mil-card-head">
         <span className="mil-flag big" style={{ background: `linear-gradient(90deg, ${c.colors[0]} 50%, ${c.colors[1]} 50%)` }} />
         <div>
-          <h3>{arm?.icon} {t?.name ?? 'Рота'} <span className="ew-muted">· {c.name}</span></h3>
+          <h3><Glyph name={t?.arm ?? 'line'} /> {t?.name ?? 'Рота'} <span className="ew-muted">· {c.name}</span></h3>
           <div className="ew-muted">{arm?.name} · {c.men} чел. · {c.race} · {REGION_KINDS[c.region ?? 'plain']?.name}{area ? ` из «${area.name}»` : ''}</div>
         </div>
       </div>
       {t?.note && <p className="mil-lore">{t.note}</p>}
-      {r.rearm && <p className="mil-state">⚒ В переучке до {formatDate(world.calendar, orderEnd(r.rearm))}: дисциплина −3, дух и стойкость −1.</p>}
-      {r.train && <p className="mil-state">🎯 На учениях до {formatDate(world.calendar, orderEnd(r.train))}: опыт +{r.train.xp} после окончания.</p>}
+      {r.rearm && <p className="mil-state"><Glyph name="rearm" size={16} /> В переучке до {formatDate(world.calendar, orderEnd(r.rearm))}: дисциплина −3, дух и стойкость −1.</p>}
+      {r.train && <p className="mil-state"><Glyph name="training" size={16} /> На учениях до {formatDate(world.calendar, orderEnd(r.train))}: опыт +{r.train.xp} после окончания.</p>}
       <div className="mil-card-grid">
         <div>
           <StatBars stats={r.stats} />
-          <div className="mil-cost">Сила <b>{companyPower(r.stats, c.men)}</b> · содержание <b>{fmtMarks(r.cost)}</b> за ход · {Object.entries(r.goods).filter(([, v]) => v! > 0.05).map(([g, v]) => `${GOOD[g as Good].icon} ${v}`).join(' ')}</div>
+          <div className="mil-cost">Сила <b>{companyPower(r.stats, c.men)}</b> · содержание <b>{fmtMarks(r.cost)}</b> за ход · {Object.entries(r.goods).filter(([, v]) => v! > 0.05).map(([g, v]) => <span key={g} className="mil-good" title={GOOD[g as Good].name}><Glyph name={g} size={15} /> {v} </span>)}</div>
           <h4 className="ed-h4">Командир</h4>
           <p>{c.cmd.name} — {c.cmd.trait}. Опыт роты: {r.xp}{r.xp !== c.xp ? ` (с учениями; было ${c.xp})` : ''}.</p>
         </div>
@@ -468,7 +469,7 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
           <div key={a.id} className="mil-base">
             <b>{a.name}</b>
             <span>{fmtPeople(a.men)}</span>
-            <span>📍 {a.baseName ?? 'без базы'}{a.hops ? ` · ${a.hops} обл. от столицы` : ' · у столицы'}</span>
+            <span>{a.baseName ?? 'без базы'}{a.hops ? ` · ${a.hops} обл. от столицы` : ' · у столицы'}</span>
             <span>{fmtMarks(a.total)} за ход</span>
           </div>
         ))}
@@ -483,7 +484,7 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
           <div className="mil-measures-on">
             {m.measures!.map((x) => (
               <div key={x.id} className={`mil-measure-on${measureOn(x, date) ? ' on' : ''}`}>
-                <span>{MEASURES[x.kind].icon} {MEASURES[x.kind].name}{x.scope?.length ? `: ${x.scope.map((id) => fName.get(id) ?? id).join(', ')}` : ''}</span>
+                <span><Glyph name={x.kind} size={16} /> {MEASURES[x.kind].name}{x.scope?.length ? `: ${x.scope.map((id) => fName.get(id) ?? id).join(', ')}` : ''}</span>
                 <i>
                   с {formatDate(world.calendar, x.from)}{x.to != null ? ` по ${formatDate(world.calendar, x.to)}` : ''}
                   {measureOn(x, date) ? ' · действует' : x.from > date ? ' · ещё не началась' : ' · закончилась'}
@@ -500,7 +501,7 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
             return (
               <div key={k} className={`mil-measure${on ? ' on' : ''}`}>
                 <div className="mil-measure-head">
-                  <span>{d.icon}</span><b>{d.name}</b>
+                  <span><Glyph name={k} size={22} /></span><b>{d.name}</b>
                   {gain != null && <em className={gain >= 0 ? 'up' : 'down'}>{gain >= 0 ? '+' : ''}{fmtMarks(gain)} за ход</em>}
                   {on && <em>действует</em>}
                 </div>
@@ -552,7 +553,7 @@ function Orders({ st, m }: { st: WorldState; m: StateMilitary }) {
         return (
           <div key={o.id} className={`mil-order${done ? ' done' : ''}`}>
             <div className="mil-order-head">
-              <span>{o.kind === 'rearm' ? '⚒' : '🎯'}</span>
+              <span><Glyph name={o.kind === 'rearm' ? 'rearm' : 'training'} /></span>
               <b>{o.kind === 'rearm' ? 'Перевооружение' : 'Учения'}: {o.note}</b>
               <em>{waiting ? 'ещё не начато' : done ? 'завершено' : `идёт, ${pct} %`}</em>
             </div>

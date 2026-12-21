@@ -2804,9 +2804,10 @@ button.pw-chip:hover { background: var(--panel-2); }
 .ds-list i { font-style: normal; font-size: 11px; color: var(--gold-2); }
 .ds-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ds-head { display: flex; gap: 8px; flex-wrap: wrap; }
-.ds-stage { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+.ds-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 200px) minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
   background: radial-gradient(ellipse at 50% 45%, rgba(216, 176, 64, .10), transparent 60%), linear-gradient(180deg, var(--bg-2), var(--panel)); }
-.ds-col { display: flex; flex-direction: column; gap: 6px; }
+.ds-soldier { max-width: 100%; height: auto; }
+.ds-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ds-slot { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); color: var(--text); cursor: pointer; text-align: left; min-height: 44px; }
 .ds-slot:hover { border-color: var(--gold-dim); }
 .ds-slot.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
@@ -2814,7 +2815,7 @@ button.pw-chip:hover { background: var(--panel-2); }
 .ds-slot-ico { font-size: 22px; width: 30px; text-align: center; flex: none; }
 .ds-slot-text { display: flex; flex-direction: column; min-width: 0; }
 .ds-slot-text i { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.ds-slot-text b { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-slot-text b { font-weight: 600; font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
 .ds-figure { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ds-soldier { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
 .ds-figure-cap { font-size: 12px; color: var(--text-2); }
@@ -2831,6 +2832,16 @@ button.pw-chip:hover { background: var(--panel-2); }
 .ds-mod { font-size: 11px; padding: 0 5px; border-radius: 8px; background: rgba(255, 255, 255, .06); color: var(--text-2); }
 .ds-mod.up { color: #9fd08a; background: rgba(90, 154, 80, .15); }
 .ds-mod.down { color: #e08a6a; background: rgba(176, 80, 58, .15); }
+.glyph { flex: none; vertical-align: -.2em; }
+.ds-slot-ico, .ds-card-ico { display: grid; place-items: center; color: var(--gold-2); }
+.ds .ds-slot-ico { width: 38px; } .ds .ds-card { grid-template-columns: 48px 1fr; } .ds-art { display: block; }
+.ds .ds-picker { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ds-list button > span { color: var(--gold-2); display: grid; }
+.ds .ds-card.own { grid-column: 1 / -1; grid-template-areas: "ico name" "ico own" "ico mods" "ico cost"; border-color: var(--gold-dim); background: linear-gradient(100deg, rgba(216, 176, 64, .16), transparent 70%); }
+.ds .ds-card.own b { font-family: var(--serif); font-size: 17px; color: var(--gold-2); }
+.ds-own { grid-area: own; font-style: normal; font-size: 13px; color: var(--text-2); line-height: 1.35; } .ds .ds-own b { font: inherit; color: var(--gold-2); }
+.ds-call { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--gold-dim); background: rgba(216, 176, 64, .1); color: var(--gold-2); cursor: pointer; font: inherit; }
+.ds-call span { color: var(--text-2); font-size: 13px; } .ds-call b { display: block; font-size: 15px; color: var(--gold-2); }
 .ds-side { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); position: sticky; top: 8px; }
 .ds-radar { align-self: center; overflow: visible; }
 .ds-radar-label { font-size: 9.5px; fill: var(--text-2); }
@@ -2845,7 +2856,7 @@ button.pw-chip:hover { background: var(--panel-2); }
   .ds { grid-template-columns: 1fr; }
   .ds-list { flex-direction: row; overflow-x: auto; max-height: none; }
   .ds-list button { flex: none; }
-  .ds-stage { grid-template-columns: 1fr 1fr; }
+  .ds-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ds-figure { grid-column: 1 / -1; order: -1; }
 }
 /* кнопки действий ВПИ (учения, меры, поход, решения) */

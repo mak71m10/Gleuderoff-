@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { formatDate } from '../calendar'
@@ -41,6 +42,9 @@ function Candle({ o, c, hi, lo }: { o: number; c: number; hi: number; lo: number
     </svg>
   )
 }
+
+/** игроку: сколько чужая страна вывозит, на глаз купца; точные излишки знает только мастер */
+const ROUGH: Record<number, string> = { 1: 'понемногу', 2: 'заметно', 3: 'больше всех' }
 
 /** Биржа Каяи: котировки, индекс, лента, стакан, сделки, договоры, потрясения, правила */
 export function MarketView() {
@@ -101,7 +105,7 @@ export function MarketView() {
     <div className="bx">
       <div className="bx-top">
         <div className="bx-title">
-          <span className="bx-logo">⚖</span>
+          <span className="bx-logo"><Glyph name="budget" size={26} /></span>
           <div><h2>Биржа Каяи</h2><i>{formatDate(world.calendar, date)} · комиссия контор {Math.round(KAYA_FEE * 100)} % · {now.wars} стран воюют</i></div>
         </div>
         <div className="bx-index">
@@ -123,7 +127,7 @@ export function MarketView() {
           <div className="bx-tr bx-th"><span>Бумага</span><span>Цена</span><span>За месяц</span><span>К норме</span><span>Свеча</span><span>Полгода</span><span>Объём</span></div>
           {rows.map((r) => (
             <button key={r.good} className={`bx-tr${sel === r.good ? ' sel' : ''}`} onClick={() => setSel(r.good)}>
-              <span className="bx-name"><i>{GOOD[r.good].icon}</i><b>{TICKER[r.good]}</b><small>{GOOD[r.good].name}</small></span>
+              <span className="bx-name"><i><Glyph name={r.good} size={18} /></i><b>{TICKER[r.good]}</b><small>{GOOD[r.good].name}</small></span>
               <span className="bx-price">{num(r.price)}</span>
               <span className={r.ch >= 0 ? 'up' : 'down'}>{r.ch >= 0 ? '▲' : '▼'} {sgn(r.ch)}</span>
               <span className={r.norm >= 0 ? 'up dim' : 'down dim'}>{sgn(r.norm)}</span>
@@ -136,15 +140,15 @@ export function MarketView() {
 
         <div className="bx-side">
           <div className="bx-sel-head">
-            <span className="bx-big-ico">{GOOD[cur.good].icon}</span>
-            <div><h3>{TICKER[cur.good]} · {GOOD[cur.good].name}</h3><i>обычная цена {num(cur.base)} · добыча {cur.supply.toLocaleString('ru-RU')} · спрос {cur.demand.toLocaleString('ru-RU')}</i></div>
+            <span className="bx-big-ico"><Glyph name={cur.good} size={32} /></span>
+            <div><h3>{TICKER[cur.good]} · {GOOD[cur.good].name}</h3><i>обычная цена {num(cur.base)} · добыча {home ? 'около ' : ''}{cur.supply.toLocaleString('ru-RU')} · спрос {home ? 'около ' : ''}{cur.demand.toLocaleString('ru-RU')}</i></div>
             <b className={cur.ch >= 0 ? 'up' : 'down'}>{num(cur.price)}</b>
           </div>
           <Chart vals={cur.series} base={cur.base} w={320} h={110} big />
           {cur.why.length > 0 && <div className="bx-why">{cur.why.map((w2, i) => <span key={i}>{w2}</span>)}</div>}
           <div className="bx-book">
-            <div><h4>Продают</h4>{cur.sellers.length ? cur.sellers.map((s) => <div key={s.id} className="bx-book-row sell"><span>{s.name}</span><b>{s.amount.toLocaleString('ru-RU')}</b></div>) : <i className="ew-muted small">никто</i>}</div>
-            <div><h4>Покупают</h4>{cur.buyers.length ? cur.buyers.map((s) => <div key={s.id} className="bx-book-row buy"><span>{s.name}</span><b>{Math.abs(s.amount).toLocaleString('ru-RU')}</b></div>) : <i className="ew-muted small">никто</i>}</div>
+            <div><h4>Продают</h4>{cur.sellers.length ? cur.sellers.map((s) => <div key={s.id} className="bx-book-row sell"><span>{s.name}</span><b>{home ? ROUGH[s.amount] ?? '' : s.amount.toLocaleString('ru-RU')}</b></div>) : <i className="ew-muted small">никто</i>}</div>
+            <div><h4>Покупают</h4>{cur.buyers.length ? cur.buyers.map((s) => <div key={s.id} className="bx-book-row buy"><span>{s.name}</span><b>{home ? ROUGH[s.amount] ?? '' : Math.abs(s.amount).toLocaleString('ru-RU')}</b></div>) : <i className="ew-muted small">никто</i>}</div>
           </div>
           {deals.length > 0 && (
             <div className="bx-deals"><h4>Сделки</h4>{deals.map((d) => <div key={d.id} className={d.qty > 0 ? 'buy' : 'sell'}><span>{world.states.find((s) => s.id === d.stateId)?.base.name}</span><b>{d.qty > 0 ? 'купила' : 'продала'} {Math.abs(d.qty)}{d.kind === 'contract' ? ` /мес × ${d.months}` : ''}</b><i>по {num(d.price)} · {formatDate(world.calendar, d.date)}</i></div>)}</div>
@@ -164,7 +168,7 @@ export function MarketView() {
                 {st && side === 'sell' && <span className={qty > canSell ? 'down' : ''}>Излишек на продажу: {canSell.toLocaleString('ru-RU')}</span>}
               </div>
               <button className="eco-open" disabled={!st || (kind === 'deal' && side === 'buy' && cash < sum) || (side === 'sell' && qty > canSell)} onClick={doTrade}>{home ? 'В приказ' : 'Провести через конторы Каяи'}</button>
-              {msg && <p className="mil-state">✔ {msg}</p>}
+              {msg && <p className="mil-state"><Glyph name="check" size={16} /> {msg}</p>}
             </div>
           )}
         </div>
@@ -174,7 +178,7 @@ export function MarketView() {
         <div><h4>▲ Лидеры роста</h4>{movers.slice(0, 5).map((r) => <button key={r.good} onClick={() => setSel(r.good)}><b>{TICKER[r.good]}</b><span>{GOOD[r.good].name}</span><em className="up">{sgn(r.ch)}</em></button>)}</div>
         <div><h4>▼ Лидеры падения</h4>{movers.slice(-5).reverse().map((r) => <button key={r.good} onClick={() => setSel(r.good)}><b>{TICKER[r.good]}</b><span>{GOOD[r.good].name}</span><em className="down">{sgn(r.ch)}</em></button>)}</div>
         <div>
-          <h4>⚡ Потрясения</h4>
+          <h4>Потрясения</h4>
           {shocks.length === 0 && <i className="ew-muted small">нет</i>}
           {shocks.map((s) => <div key={s.id} className={`bx-shock${s.from <= date && date < s.to ? ' on' : ''}`}><b>{TICKER[s.good]} ×{String(s.mult).replace('.', ',')}</b><span>{s.note}</span><i>до {formatDate(world.calendar, s.to)}</i>{master && <button className="link-btn" onClick={() => mutate((w) => { if (w.market) w.market.shocks = w.market.shocks.filter((x) => x.id !== s.id) })}>×</button>}</div>)}
           {master && (
@@ -189,7 +193,7 @@ export function MarketView() {
       </div>
 
       <details className="bx-rules">
-        <summary>📖 Как работает рынок и что с ним можно делать</summary>
+        <summary>Как работает рынок и что с ним можно делать</summary>
         <div>
           <p><b>Цена</b> каждого товара считается на дату: сколько его добывают и делают все страны мира и сколько потребляют. Не хватает — дорожает, избыток — дешевеет (в пределах от 0,6 до 1,8 обычной цены).
             Хлеб, рыба и скот дорожают к весне и дешевеют после жатвы. Войны поднимают цены на оружие, коней, порох, железо и ткани. Индекс Каяи — цена всей корзины товаров мира к обычной (100).</p>

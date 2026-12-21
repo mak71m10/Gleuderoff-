@@ -5,6 +5,7 @@
  */
 import type { Good } from './economy'
 import type { TechLine } from './tech'
+import { nationalParts } from './doctrines'
 
 export type Stat = 'atk' | 'fire' | 'rng' | 'hold' | 'def' | 'mov' | 'mor' | 'dis'
 export const STATS: { key: Stat; name: string; about: string }[] = [
@@ -48,12 +49,15 @@ export const ARMS: ArmDef[] = [
 ]
 export const ARM = Object.fromEntries(ARMS.map((a) => [a.key, a])) as Record<string, ArmDef>
 
-export type Slot = 'weapon' | 'armor' | 'shield' | 'mount' | 'training' | 'formation' | 'banner' | 'train'
+export type Slot = 'weapon' | 'armor' | 'shield' | 'mount' | 'training' | 'formation' | 'banner' | 'train' | 'doctrine'
 export const SLOTS: { key: Slot; name: string }[] = [
   { key: 'weapon', name: 'Оружие' }, { key: 'armor', name: 'Доспех' }, { key: 'shield', name: 'Щит' }, { key: 'mount', name: 'Конь или зверь' },
-  { key: 'training', name: 'Выучка' }, { key: 'formation', name: 'Построение' }, { key: 'banner', name: 'Знамя и традиция' }, { key: 'train', name: 'Обоз' }
+  { key: 'training', name: 'Выучка' }, { key: 'formation', name: 'Построение' }, { key: 'banner', name: 'Знамя и традиция' }, { key: 'train', name: 'Обоз' },
+  { key: 'doctrine', name: 'Приём страны' }
 ]
-export interface Part { id: string; slot: Slot; name: string; mods: Mods; cost: number; goods?: Partial<Record<Good, number>>; req?: Req; for?: string[]; note?: string }
+export interface Part { id: string; slot: Slot; name: string; mods: Mods; cost: number; goods?: Partial<Record<Good, number>>; req?: Req; for?: string[]; note?: string
+  /** только у этой страны; look — общая деталь, по которой рисуется модель; when и bonus — прибавка приёма в своих условиях боя */
+  only?: string; look?: string; when?: string[]; bonus?: Mods }
 const P = (slot: Slot, id: string, name: string, mods: Mods, cost: number, extra: Partial<Part> = {}): Part => ({ id, slot, name, mods, cost, ...extra })
 const FOOT = ['line', 'light', 'marines', 'templars']
 const HORSE = ['heavycav', 'lightcav', 'horsearch', 'beasts']
@@ -182,6 +186,9 @@ export const PARTS: Part[] = [
   P('train', 'forager', 'Кормятся с земли', { mov: 1, mor: -1 }, -1, { note: 'грабят округу: довольство в области падает' }),
   P('train', 'river', 'Речные ладьи', { mov: 2 }, 0.5, { note: 'только вдоль рек' })
 ]
+/** доступна ли деталь стране: чужие приёмы и снаряжение не перенять */
+export const partFor = (p: Part, state: string): boolean => !p.only || p.only === state
+PARTS.push(...nationalParts(Object.fromEntries(PARTS.map((p) => [p.id, p]))))
 export const PART = Object.fromEntries(PARTS.map((p) => [p.id, p])) as Record<string, Part>
 
 export interface Kit { id: string; name: string; mods: Mods; cost: number; req?: Req; magic?: boolean; note?: string }

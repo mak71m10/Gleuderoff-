@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import { useMemo } from 'react'
 import { useStore } from '../store'
 import { fmtMarks, fmtPeople } from '../economy'
@@ -101,7 +102,7 @@ export function NavyView({ st, m }: { st: WorldState; m: StateMilitary }) {
       {navy.fleets.map((f) => (
         <section key={f.id} className="nv-fleet">
           <div className="nv-fleet-head">
-            <h3>⚓ {f.name}</h3>
+            <h3><Glyph name="naval" size={20} /> {f.name}</h3>
             <span className="ew-muted">{f.base != null ? `база: ${prov.get(f.base)?.name ?? '—'}` : ''}{f.cmd ? ` · командует ${f.cmd.name} (${f.cmd.trait})` : ''}</span>
           </div>
           {f.note && <p className="mil-lore">{f.note}</p>}
@@ -117,14 +118,14 @@ export function NavyView({ st, m }: { st: WorldState; m: StateMilitary }) {
                   </div>
                   <div className="nv-sq-body">
                     <div className="nv-sq-name">{s.name}</div>
-                    <div className="ew-muted small">{t.icon} {t.name} · {ARMAMENT[s.arm]?.name ?? s.arm} · команда {CREW[s.crew]?.name ?? s.crew}{s.merchant ? ' · торговые, по найму' : ''}</div>
+                    <div className="ew-muted small">{t.name} · {ARMAMENT[s.arm]?.name ?? s.arm} · команда {CREW[s.crew]?.name ?? s.crew}{s.merchant ? ' · торговые, по найму' : ''}</div>
                     <Bars stats={r.stats} />
                     <div className="nv-sq-facts">
-                      <span>⛵ {milesPerDay(r.stats.speed)} миль/день</span>
-                      <span>👥 {r.crew.toLocaleString('ru-RU')} моряков</span>
-                      {r.troops > 0 && <span>🪖 берёт {r.troops.toLocaleString('ru-RU')} солдат</span>}
-                      <span>💰 {fmtMarks(r.cost)}/ход</span>
-                      <span>📍 {prov.get(s.base ?? -1)?.name ?? '—'}</span>
+                      <span><Glyph name="sea" size={16} /> {milesPerDay(r.stats.speed)} миль/день</span>
+                      <span><Glyph name="people" size={16} /> {r.crew.toLocaleString('ru-RU')} моряков</span>
+                      {r.troops > 0 && <span><Glyph name="line" size={16} /> берёт {r.troops.toLocaleString('ru-RU')} солдат</span>}
+                      <span><Glyph name="money" size={16} /> {fmtMarks(r.cost)}/ход</span>
+                      <span>База: {prov.get(s.base ?? -1)?.name ?? '—'}</span>
                     </div>
                     <div className="ew-muted small">{t.note}. Капитан: {s.cmd.name} ({s.cmd.trait}).</div>
                     {master && (

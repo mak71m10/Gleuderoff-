@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { formatDate } from '../calendar'
@@ -73,7 +74,7 @@ export function DecisionsView({ st }: { st: WorldState }) {
         <div className="dec-profile">
           {(Object.keys(TOPICS) as Topic[]).map((k) => (
             <div key={k} className="dec-row">
-              <span>{TOPICS[k].icon} {TOPICS[k].name}</span>
+              <span><Glyph name={k} size={17} /> {TOPICS[k].name}</span>
               <b>{profile[k].name}</b>
               <i>{kindWord(profile[k].kind)} · {profile[k].days} дн.</i>
             </div>
@@ -87,11 +88,11 @@ export function DecisionsView({ st }: { st: WorldState }) {
           <h4 className="ed-h4">Внести решение</h4>
           <div className="dec-form">
             <select className="ed-select" value={topic} onChange={(e) => setTopic(e.target.value as Topic)}>
-              {(Object.keys(TOPICS) as Topic[]).map((k) => <option key={k} value={k}>{TOPICS[k].icon} {TOPICS[k].name}</option>)}
+              {(Object.keys(TOPICS) as Topic[]).map((k) => <option key={k} value={k}>{TOPICS[k].name}</option>)}
             </select>
             {topic === 'budget' && (
               <select className="ed-select" value={measure} onChange={(e) => setMeasure(e.target.value as MeasureKind)}>
-                {(Object.keys(MEASURES) as MeasureKind[]).filter((k) => k !== 'audit').map((k) => <option key={k} value={k}>{MEASURES[k].icon} {MEASURES[k].name}</option>)}
+                {(Object.keys(MEASURES) as MeasureKind[]).filter((k) => k !== 'audit').map((k) => <option key={k} value={k}>{MEASURES[k].name}</option>)}
               </select>
             )}
             {topic === 'budget' && measure === 'settle' && mil && (
@@ -141,7 +142,7 @@ export function DecisionsView({ st }: { st: WorldState }) {
           return (
             <div key={d.id} className={`dec-item s-${d.status === 'принято' ? 'yes' : d.status === 'отклонено' ? 'no' : 'wait'}`}>
               <div className="dec-item-head">
-                <span>{TOPICS[d.topic].icon}</span>
+                <span><Glyph name={d.topic} /></span>
                 <b>{d.title}</b>
                 <em>{d.status}{live ? ' · действует' : d.status === 'принято' ? ' · вступит в силу' : ''}{d.resisted ? ' · встретил сопротивление' : ''}</em>
               </div>
