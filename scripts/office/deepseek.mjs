@@ -60,8 +60,10 @@ async function ask(text) {
       model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 8192,
       // OpenRouter сам переходит к запасной модели, если первая занята или снята
       ...(cloud.spare && !process.env[cloud.name.toUpperCase() + '_MODEL'] ? { models: [cloud.model, ...cloud.spare] } : {}),
+      // рассуждающие модели тратили весь лимит на мысли и присылали пустой ответ
+      ...(cloud.name === 'OpenRouter' ? { max_tokens: 16000, reasoning: { effort: 'low', exclude: true } } : {}),
       messages: [
-        { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. Помечай допущения и приводи основания из материалов поручения.' },
+        { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. ' + (/^Задача 64/m.test(text) ? 'Дай только готовый литературный текст: без допущений, оснований, примечаний и пояснений.' : 'Помечай допущения и приводи основания из материалов поручения.') },
         { role: 'user', content: text },
       ],
     }),

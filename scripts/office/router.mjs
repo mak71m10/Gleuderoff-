@@ -60,7 +60,7 @@ ${people || '—'}`, '51')
   thin.sort((a, b) => houseSize[group(b)] - houseSize[group(a)] || group(a).localeCompare(group(b)) || a.id.localeCompare(b.id))
   let at = 0
   const nm = (id) => byId.get(id)?.base.name
-  for (let n = 0; n < Math.min(8, N) && !stock.очередь.length && at < thin.length; n++) {
+  for (let n = 0; W !== 'OpenRouter' && n < Math.min(8, N) && !stock.очередь.length && at < thin.length; n++) {
     const hid = group(thin[at]), house = byId.get(hid)?.base ?? { name: hid.slice(7), tags: [hid.slice(7)], body: world.states.find((x) => x.base.name === hid.slice(7))?.base.summary }
     const batch = []
     while (batch.length < 6 && at < thin.length && group(thin[at]) === hid) batch.push(thin[at++])
@@ -81,7 +81,7 @@ ${text}`, '64')
     actions.push(`запас: биографии ${house.name} (${batch.length}) → ${W}`)
   }
   // государства кончились — сверяем людей: по 10 карточек персонажей одной страны в письме (задача 53)
-  if (thin.length) { if (!dry) fs.writeFileSync(STOCK, JSON.stringify(stock, null, 1) + '\n'); return }
+  if (thin.length && W !== 'OpenRouter') { if (!dry) fs.writeFileSync(STOCK, JSON.stringify(stock, null, 1) + '\n'); return }
   const lands = new Set(world.states.map((x) => x.base.name))
   const chars = world.entries.filter((e) => e.kind === 'character' && lands.has(e.base.tags?.[0])).sort((a, b) => String(a.base.tags?.[0] || '').localeCompare(String(b.base.tags?.[0] || '')) || a.id.localeCompare(b.id))
   stock.людиСдвиг ||= 0
