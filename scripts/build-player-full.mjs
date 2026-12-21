@@ -52,7 +52,7 @@ if (fast) {
   if (SRC !== PROJECT) {
     copyFileSync(SRC, `${OUT}/default-world/world.json`) // мир — мастера, картинки — из проекта
     // портреты и книги, которые мастер добавил сам, — докладываем (свои файлы проекта не трогаем)
-    for (const d of ['portraits', 'books']) if (existsSync(join(dirname(SRC), d))) cpSync(join(dirname(SRC), d), `${OUT}/default-world/${d}`, { recursive: true, force: false })
+    for (const d of ['portraits', 'books', 'assets']) if (existsSync(join(dirname(SRC), d))) cpSync(join(dirname(SRC), d), `${OUT}/default-world/${d}`, { recursive: true, force: false })
   }
   run('node scripts/prune-web.mjs', { WEB_OUT: OUT })
   copyFileSync(`${OUT}/default-world/world.json`, MASTER)

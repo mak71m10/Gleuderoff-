@@ -1,14 +1,16 @@
 import { execSync } from 'node:child_process'
-import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { build as vite } from 'vite'
 import react from '@vitejs/plugin-react'
 import builder from 'electron-builder'
 import { assets } from './player/assets.mjs'
 
-const stage = resolve('release/player-stage')
+// --full: упаковать полную версию (out-player из build-player-full.mjs) вместо лёгкой
+const full = process.argv.includes('--full')
+const stage = resolve(full ? 'release/player-full-stage' : 'release/player-stage')
 const www = join(stage, 'content/public')
-const output = resolve('release/player')
+const output = resolve(full ? 'release/player-full' : 'release/player')
 const read = p => readFileSync(p, 'utf8')
 const write = (p, obj) => writeFileSync(p, JSON.stringify(obj))
 const { version, author } = JSON.parse(read('package.json'))
@@ -19,6 +21,11 @@ const target = process.argv[2] ?? 'all'
 if (!['all', 'pc', 'android', 'web'].includes(target)) throw Error('Нужна цель pc, android, web или all')
 mkdirSync(output, { recursive: true })
 
+if (full) {
+  if (!existsSync('out-player/default-world/directory.json')) throw Error('Сначала: npm run player:full -- <коды.json>')
+  rmSync(www, { recursive: true, force: true })
+  cpSync('out-player', www, { recursive: true })
+} else {
 // Никакой publicDir редактора. Каждая сборка начинается с пустой папки.
 await vite({
   configFile: false, root: 'src/player', base: './', publicDir: false, plugins: [react()],
@@ -30,6 +37,7 @@ await vite({
 })
 await assets(www, process.env.PLAYER_WORLD ?? 'resources/default-world/world.json',
   process.env.PLAYER_CODES, process.env.PLAYER_ORIGINALS)
+}
 
 if (target === 'android' || target === 'all') android()
 if (target === 'pc' || target === 'all') await pc()

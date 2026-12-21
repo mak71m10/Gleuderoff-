@@ -73,6 +73,16 @@ async function migrateWorld(dir: string): Promise<void> {
 
   await fs.copyFile(file, join(dir, `world-before-v${def.version}.json`))
   await fs.cp(join(defaultWorldSource(), 'maps'), join(dir, 'maps'), { recursive: true, force: true })
+  // v107: портреты перерисованы — старые файлы с тем же именем откладываются в portraits-before-v107, ничего не пропадает
+  if ((user.version ?? 1) < 107) {
+    const from = join(defaultWorldSource(), 'portraits'), to = join(dir, 'portraits'), old = join(dir, 'portraits-before-v107')
+    for (const f of await fs.readdir(from).catch(() => [] as string[])) {
+      const [a, b] = await Promise.all([fs.stat(join(from, f)), fs.stat(join(to, f)).catch(() => null)])
+      if (!a.isFile() || !b || a.size === b.size) continue
+      await fs.mkdir(old, { recursive: true })
+      await fs.rename(join(to, f), join(old, f))
+    }
+  }
   // портреты персонажей (если есть) — копируются, не затирая картинки автора
   await fs.cp(join(defaultWorldSource(), 'portraits'), join(dir, 'portraits'), { recursive: true, force: false }).catch(() => undefined)
   // иллюстрации книг
@@ -1455,6 +1465,35 @@ async function migrateWorld(dir: string): Promise<void> {
         if (n.only || was === undefined || now === undefined || was === now) continue
         if (t.tree[n.id]?.s === byRule(n.tier, was)) t.tree[n.id] = { s: byRule(n.tier, now) }
       }
+    }
+  }
+  // v107: баланс казны — особые статьи по лору у 90 с лишним стран (docs/правки-мира/статьи-казны.txt), без повторов бед и сильных сторон;
+  // южные государства 126 года живут до перехода последней своей провинции. Журнал казны и свои статьи мастера не трогаются
+  if ((user.version ?? 1) < 107) {
+    const ds = new Map<string, Json>((def.states ?? []).map((st: Json) => [st.id, st]))
+    const have = new Set((user.states ?? []).map((st: Json) => st.id))
+    user.states = [...(user.states ?? []), ...structuredClone((def.states ?? []).filter((st: Json) => !have.has(st.id)))]
+    for (const st of user.states ?? []) {
+      const d = ds.get(st.id)
+      if (!d) continue
+      if (st.to === 62750 && d.to > st.to) st.to = d.to
+      const e = st.base.econ, de = d.base.econ
+      if (!e || !de) continue
+      for (const x of de.special ?? []) {
+        const old = (e.special ??= []).find((y: Json) => y.name === x.name)
+        if (old) old.amount = x.amount
+        else e.special.push(structuredClone(x))
+      }
+      for (const k of ['troubles', 'strengths']) if (e[k]) e[k] = [...new Set(e[k])]
+      if (st.base.name === 'Таварвайт' && e.treasury === 4000 && !e.journal?.length) e.treasury = de.treasury
+    }
+  }
+  // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
+  if ((user.version ?? 1) < 107) {
+    const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))
+    for (const e of user.entries) {
+      const next = bio.get(e.id), was = String(e.base.body ?? '').trim()
+      if (next && next.length > was.length && next.startsWith(was)) e.base.body = next
     }
   }
   // v11–v12: перерисована подложка (пашни, лес, берега, дороги, тени гор) — новые плитки уже скопированы вместе с maps выше

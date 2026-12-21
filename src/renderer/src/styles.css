@@ -3605,3 +3605,5 @@ button.pw-chip:hover { background: var(--panel-2); }
 .intel-sources { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .intel-sources span { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: rgba(120,160,200,.14); color: #b8d0e8; }
 .intel-sources span.intel-against { background: rgba(208,90,90,.16); color: #e8a0a0; }
+
+.player-form { padding: 22px 26px 18px; }

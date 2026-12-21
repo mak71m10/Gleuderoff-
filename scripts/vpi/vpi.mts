@@ -166,7 +166,7 @@ function applyAction(a: Json, notes: string[]): void {
       notes.push(`${b.name}: ${a.type === 'level' ? `уровень сбора — ${a.level}` : `подати «${b.econ.estates[a.role] ?? a.role}» — ${a.level}`} с ${fd(DATE)}`); break
     }
     case 'treasury': journalAdd(b.econ, DATE, a.amount, a.note ?? 'вердикт', 'other'); notes.push(`${b.name}: казна ${a.amount >= 0 ? '+' : ''}${a.amount} — ${a.note ?? ''}`); break
-    case 'debt': (b.econ.debts ??= []).push({ to: a.to, sum: a.sum, rate: a.rate ?? 0.08, due: a.due ?? toParts(cal, DATE).year + 5 }); journalAdd(b.econ, DATE, a.sum, `заём у ${a.to}`, 'debt'); notes.push(`${b.name}: заём у ${a.to} на ${a.sum} под ${Math.round((a.rate ?? 0.08) * 100)} %`); break
+    case 'debt': (b.econ.debts ??= []).push({ to: a.to, sum: a.sum, rate: a.rate ?? 0.008, due: a.due ?? toParts(cal, DATE).year + 5 }); journalAdd(b.econ, DATE, a.sum, `заём у ${a.to}`, 'debt'); notes.push(`${b.name}: заём у ${a.to} на ${a.sum} под ${+((a.rate ?? 0.008) * 100).toFixed(2)} % в месяц`); break
     case 'rearm': {
       // перевооружение соединения: у каждого устава внутри — свой вариант с новыми деталями; меняются только роты этого соединения
       if (a.formation) {

@@ -12,7 +12,7 @@ const CLOUD = {
   gemini: { name: 'GeminiAPI', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: 'GEMINI_API_KEY', model: 'gemini-3.5-flash' },
   // FreeLLMAPI — программа автора (порт 31415): сама раздаёт бесплатные модели разных сервисов по одному ключу
   freellm: { name: 'FreeLLM', url: 'http://127.0.0.1:31415/v1/chat/completions', key: 'FREELLMAPI_KEY', model: 'auto' },
-  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
+  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: 'OPENROUTER_API_KEY', model: 'z-ai/glm-5.3:free', spare: ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free'] },
 }
 const args = process.argv.slice(2)
 const local = args[0] === 'qwen'
@@ -58,6 +58,8 @@ async function ask(text) {
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: process.env[cloud.name.toUpperCase() + '_MODEL'] || cloud.model, max_tokens: 8192,
+      // OpenRouter сам переходит к запасной модели, если первая занята или снята
+      ...(cloud.spare && !process.env[cloud.name.toUpperCase() + '_MODEL'] ? { models: [cloud.model, ...cloud.spare] } : {}),
       messages: [
         { role: 'system', content: 'Ты редактор и проверяющий проекта Gleuderoff. Пиши по-русски. Помечай допущения и приводи основания из материалов поручения.' },
         { role: 'user', content: text },

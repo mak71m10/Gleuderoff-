@@ -5,7 +5,7 @@ import { access } from './local'
 import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
 
-export const PLAYER = import.meta.env.VITE_PLAYER === '1'
+export const PLAYER = import.meta.env?.VITE_PLAYER === '1'
 const utf8 = new TextEncoder()
 
 interface Country {

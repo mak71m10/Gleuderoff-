@@ -18,7 +18,8 @@ app.whenReady().then(() => {
   const win = new BrowserWindow({ width: 1366, height: 900, backgroundColor: '#0e191e',
     webPreferences: { sandbox: true, nodeIntegration: false, contextIsolation: true } })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  win.webContents.on('will-navigate', event => event.preventDefault())
+  // своя страница перезагружается после ввода кода; чужие адреса закрыты
+  win.webContents.on('will-navigate', (event, url) => { if (!url.startsWith('player://local/')) event.preventDefault() })
   win.loadURL('player://local/index.html')
 })
 app.on('window-all-closed', () => app.quit())
