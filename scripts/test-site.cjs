@@ -41,14 +41,14 @@ if (!process.versions.electron) {
     web.on('render-process-gone', (_, e) => { console.error(e); app.exit(1) })
     web.on('console-message', (_, level, msg) => { if (level >= 2) console.log(msg.slice(0, 180)) })
     web.on('will-navigate', e => e.preventDefault())
-    await test(win, web, address, requests)
+    await test(win, web, address, requests, errors)
     assert.deepEqual(errors, [])
     server.close()
     app.exit(0)
   }).catch(e => { console.error(e); app.exit(1) })
 }
 
-async function test(win, web, address, requests) {
+async function test(win, web, address, requests, errors) {
   const js = code => web.executeJavaScript(code)
   const wait = n => new Promise(resolve => setTimeout(resolve, n))
   const until = async code => {
@@ -140,5 +140,41 @@ async function test(win, web, address, requests) {
     await touch('touchEnd')
     await until('document.querySelector("#map").toDataURL()!==window.beforeDrag')
     web.debugger.detach()
+    // страницы стран: список, статья без вопроса, система власти, история, возврат на карту
+    const go = async (hash, ready) => { await js(`location.hash='${hash}';true`); await until(ready) }
+    const pageShot = async name => {
+      await js('document.querySelectorAll("#page img").forEach(i=>i.loading="eager");true')
+      await until('[...document.querySelectorAll("#page img")].every(i=>i.naturalWidth)')
+      assert.ok(await js('document.querySelector("#page").scrollWidth<=document.querySelector("#page").clientWidth'), 'вширь: ' + name)
+      await wait(300)
+      await web.capturePage()
+      await wait(500)
+      fs.writeFileSync(path.join(folder, mode + '-' + name + '.png'), (await web.capturePage()).toPNG())
+    }
+    await go('#/strany', 'document.querySelectorAll(".land").length>=90')
+    await pageShot('list')
+    await go('#/strana/kreit', 'document.querySelector(".hero h1")?.textContent==="Креит"')
+    assert.ok(!await js('/Вопрос|#Gleuderoff|Картинки/.test(document.querySelector("#page").textContent)'))
+    await pageShot('article')
+    await go('#/strana/kreit/vlast', '!!document.querySelector(".scheme")')
+    await pageShot('power')
+    await go('#/strana/imperiya/vlast', '!!document.querySelector(".hall .bar")')
+    await js('document.querySelector(".hall").scrollIntoView();true')
+    await pageShot('halls')
+    await go('#/strana/kreit/istoriya', '!!document.querySelector(".events")')
+    await pageShot('history')
+    await go('#/strana/nyet-takoy', '!!document.querySelector(".empty")')
+    errors.splice(0)
+    await go('#/strana/kreit', '!!document.querySelector(".onmap")')
+    await click('.onmap')
+    await until('document.querySelector("#page").hidden && document.querySelector("article h1")?.textContent==="Креит"')
+    assert.ok(await js('document.querySelector(".full").hash==="#/strana/kreit"'))
+    if (mode === 'desktop') for (const c of require(path.join(root, 'countries.json'))) {
+      for (const tab of ['o-strane', 'vlast', 'istoriya']) {
+        await js(`document.querySelector('.hero')?.remove();location.hash='#/strana/${c.slug}/${tab}';true`)
+        await until(`document.querySelector('.hero h1')?.textContent===${JSON.stringify(c.name)}`)
+        assert.ok(await js('document.querySelector(".wrap").textContent.length>300'), c.name + ' ' + tab)
+      }
+    }
   }
 }

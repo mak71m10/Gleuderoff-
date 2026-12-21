@@ -7,6 +7,7 @@ import { companiesUnder, recordMarch } from '../orders'
 import { planMarch } from '../marches'
 import type { StateMilitary } from '../military'
 import type { WorldState } from '../types'
+import { addOrder, canOrder } from '../player/orders'
 
 /** Калькулятор похода: соединение → цель; путь по дорогам и местности, дни, хлеб, марки, потери; на карте и в поход */
 export function MarchView({ st, m }: { st: WorldState; m: StateMilitary }) {
@@ -101,6 +102,7 @@ export function MarchView({ st, m }: { st: WorldState; m: StateMilitary }) {
             <p className="small">Скорость войска ×{plan.speedK.toFixed(2)}{plan.speedWhy.length ? `: ${plan.speedWhy.join('; ')}` : ''}.{plan.rivers ? ` Переправ без моста: ${plan.rivers}.` : ''}{plan.foreign.length ? ` Через чужие земли: ${plan.foreign.join(', ')} — разрешение на проход или война.` : ''}</p>
             <div className="dec-actions">
               <button className="mil-go" onClick={show}>Показать путь на карте</button>
+              {canOrder(st.id) && <button className="mil-go" onClick={() => { const to = q.replace(/ \((город|область)\)$/, '') || prov.get(dest!)?.name || ''; addOrder(`Поход: «${f!.name}» → ${to}, ${plan.days} дн., хлеба ${plan.grain} т, отстанут около ${plan.losses} чел.`, [{ type: 'march', formation: f!.id, to, toId: dest }], `march-${f!.id}`) }}>В приказ: выступить</button>}
               {master && <button className="mil-go" onClick={send}>Отправить в поход с {formatDate(world.calendar, date)}</button>}
             </div>
             <h4 className="ed-h4">Путь по областям</h4>

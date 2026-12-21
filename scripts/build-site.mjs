@@ -5,6 +5,7 @@ import { build } from 'esbuild'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
+import { countries } from './site-countries.mjs'
 
 // В каталог выпуска попадают только явно перечисленные данные и файлы.
 const input = process.argv[2]
@@ -98,5 +99,6 @@ for (const lang of ['cyrillic', 'latin']) {
 await copyFile('node_modules/@fontsource/kurale/LICENSE', join(out, 'kurale-license.txt'))
 for (const file of ['index.html', 'style.css']) await copyFile(join('site', file), join(out, file))
 await build({ entryPoints: ['site/app.js'], outfile: join(out, 'app.js'), bundle: true, format: 'esm', minify: true })
+await countries(out, process.argv[4])
 await writeFile(join(out, '.nojekyll'), '')
 console.log(out, states.length, 'стран с учётом истории, гербов', shields.length, 'портретов', Object.keys(portraits).length)

@@ -20,6 +20,7 @@ import { SHIP, squadronStats } from '../../src/renderer/src/fleet'
 import { ARM, PART, PARTS, SLOTS, KIT, companyStats, type CompanyTemplate, type Formation, type MeasureKind, type StateMilitary } from '../../src/renderer/src/military'
 import { formatDate, fromParts, toParts } from '../../src/renderer/src/calendar'
 import type { WorldData, WorldState } from '../../src/renderer/src/types'
+import { decodeOrder } from '../../src/renderer/src/player/orderCode'
 import { INTEL, intelLevel, opText, type IntelKind, type IntelOp } from '../../src/renderer/src/intel'
 
 type Json = any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -200,6 +201,17 @@ function applyAction(a: Json, notes: string[]): void {
       ;(m.orders ??= []).push({ id: id('o'), kind: 'rearm', from: DATE, days, cost, template: t.id, old: { arm: t.arm, parts: structuredClone(t.parts), kit: [...t.kit], name: t.name }, note: `${neu.name} (${users} рот)` })
       Object.assign(t, neu); notes.push(`${b.name}: перевооружение «${neu.name}» — ${users} рот, ${days} дн., ${cost} мар.`); break
     }
+    case 'template': { // новый устав: { id?, name, arm, parts, kit } — детали и порог технологий проверяются
+      if (!ARM[a.arm]) throw new Error(`нет рода войск ${a.arm}`)
+      const parts = Object.fromEntries(Object.entries(a.parts ?? {}).filter(([, v]) => v)) as CompanyTemplate['parts']
+      const lv = (b.tech?.levels ?? {}) as Record<string, number>, kit = (a.kit ?? []) as string[]
+      for (const [k, pid] of Object.entries(parts)) if (PART[pid as string]?.slot !== k) throw new Error(`деталь ${pid} не подходит в слот ${k}`)
+      for (const k of kit) if (!KIT.some((x) => x.id === k)) throw new Error(`нет снаряжения ${k}`)
+      for (const x of [ARM[a.arm], ...Object.values(parts).map((p) => PART[p as string]), ...KIT.filter((k) => kit.includes(k.id))]) for (const [t, need] of Object.entries(x.req ?? {})) if ((lv[t] ?? 0) < (need as number) && !a.force) throw new Error(`${b.name}: «${x.name}» требует ${t} ${need}, а у страны ${lv[t] ?? 0}`)
+      const tid = a.id && !m.templates.some((x) => x.id === a.id) ? String(a.id) : id('t')
+      m.templates.push({ id: tid, name: String(a.name || 'Новый устав').slice(0, 60), arm: a.arm, parts, kit, unique: false } as CompanyTemplate)
+      notes.push(`${b.name}: новый устав «${a.name}»`); break
+    }
     case 'train': {
       const f = fByName(m, a.formation); if (!f) throw new Error(`нет соединения ${a.formation}`)
       const ids = companiesUnder(m, f), days = a.days ?? 35, xp = Math.round(days / 5)
@@ -209,7 +221,7 @@ function applyAction(a: Json, notes: string[]): void {
     case 'march': {
       const mNow = milAt(m, DATE)
       const f0 = fByName(m, a.formation), f = f0 && mNow.formations.find((x) => x.id === f0.id); if (!f0 || !f || f.base == null) throw new Error(`нет соединения или базы ${a.formation}`)
-      const to = provByName(a.to); if (to == null) throw new Error(`нет цели ${a.to}`)
+      const to = (W.provinces ?? []).some((x) => x.id === a.toId) ? (a.toId as number) : provByName(a.to); if (to == null) throw new Error(`нет цели ${a.to}`)
       const ids = companiesUnder(mNow, f), men = ids.reduce((s, x) => s + (mNow.companies.find((c) => c.id === x)?.men ?? 0), 0)
       const L = worldReports(W, DATE).get(st.id)?.ledger
       const plan = planMarch(W, st.id, mNow, ids, f.base, to, DATE, men, (L?.total ?? 0) * (men / Math.max(1, L?.men ?? men)))
@@ -338,6 +350,22 @@ if (cmd === 'досье' || cmd === 'dossier') {
   const sample = { id: 's', name: '', t: t.id, race: '', region: 'plain', quality: 'common', traits: [], cmd: { name: '', trait: '' }, men: ARM[t.arm]?.men ?? 120, xp: 0, colors: ['#000', '#fff'] as [string, string] }
   const a = companyStats(sample, t).stats, z = companyStats(sample, neu).stats
   console.log(`${t.name}: ${users} рот, ${rearmDays(t, neu)} дн., ${rearmCost(t, neu, users)} мар.; ${Object.keys(a).map((k) => `${k} ${(a as Json)[k]}→${(z as Json)[k]}`).join(', ')}`)
+} else if (cmd === 'приказ' || cmd === 'order') {
+  // приказ <файл с сообщением игрока | сам текст> [файл вердикта] — разобрать код GLP1 и примерить действия, мир не меняется
+  const src = positional[1] ?? ''
+  const text = existsSync(src) ? readFileSync(src, 'utf8') : src
+  const p = decodeOrder(text)
+  if (!p) { console.error('В сообщении нет кода приказа (GLP1.…) — разбирайте словами, как обычно.'); process.exit(1) }
+  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade']
+  const st = findState(p.state), out: Json[] = []
+  console.log(`Приказ страны «${st.base.name}». Проверьте, что его прислал игрок этой страны.${p.words ? `\nСлова игрока: ${p.words}` : ''}`)
+  for (const raw of p.actions as Json[]) {
+    if (!allowed.includes(raw.type)) { console.log(`✗ ${raw.type}: игроку нельзя`); continue }
+    const { force, state, status, ...a } = raw // силой, за чужую страну и сразу «принято» игрок не приказывает
+    const notes: string[] = []
+    try { applyAction({ ...a, state: st.base.name }, notes); out.push(a); console.log('✓ ' + notes.join('; ')) } catch (e) { console.log(`✗ ${a.type}: ${(e as Error).message}`) }
+  }
+  if (positional[2]) { writeFileSync(positional[2], JSON.stringify({ state: st.base.name, title: 'Приказ игрока', order: text.replace(/\s*Код для мастера:[\s\S]*/, ''), verdict: '', actions: out }, null, 1)); console.log(`Заготовка вердикта: ${positional[2]}. Допишите verdict и внесите командой «внести».`) }
 } else if (cmd === 'внести' || cmd === 'apply') {
   // файл вердикта: { state, order, verdict, public?, actions: [...] }
   const v = JSON.parse(readFileSync(positional[1], 'utf8'))
@@ -372,5 +400,5 @@ if (cmd === 'досье' || cmd === 'dossier') {
 } else if (cmd === 'дата' || cmd === 'date') {
   if (positional[1]) { (W.vpi ??= {}).date = parseDate(positional[1]); save(); console.log(`Дата игры: ${fd(W.vpi.date)}`) } else console.log(`Дата игры: ${fd(DATE)}`)
 } else {
-  console.log('Команды: досье <страна> | бой <A> <B> \'{"aUnits":[…],"bUnits":[…],"place":"…"}\' | оценка <страна> <устав> \'{"armor":"mail"}\' | прогноз <страна> <тема> <act JSON> | поход <страна> <соединение> <цель> | внести <вердикт.json> [--проба] | сводка [--since 1010.1.1] | дата [1010.2.1]\nФлаги: --world <путь> | --dev | --date 1010.1.1')
+  console.log('Команды: досье <страна> | бой <A> <B> \'{"aUnits":[…],"bUnits":[…],"place":"…"}\' | оценка <страна> <устав> \'{"armor":"mail"}\' | прогноз <страна> <тема> <act JSON> | поход <страна> <соединение> <цель> | приказ <файл сообщения> [вердикт.json] | внести <вердикт.json> [--проба] | сводка [--since 1010.1.1] | дата [1010.2.1]\nФлаги: --world <путь> | --dev | --date 1010.1.1')
 }

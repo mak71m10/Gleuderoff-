@@ -3,6 +3,8 @@ import { useStore } from '../store'
 import { formatDate } from '../calendar'
 import { GOOD, GOODS, fmtMarks, journalAdd, type Good } from '../economy'
 import { marketAt, sellable, treasuryAt } from '../econCalc'
+import { addOrder } from '../player/orders'
+import { playerHome } from '../player/full'
 import { KAYA_FEE, MONTH, dealSum, type MarketShock, type MarketTrade } from '../market'
 
 const TICKER: Record<Good, string> = { grain: 'ХЛБ', fish: 'РЫБ', cattle: 'СКТ', wood: 'ЛЕС', stone: 'КМН', iron: 'ЖЛЗ', copper: 'МДЬ', silver: 'СРБ', salt: 'СОЛ', coal: 'УГЛ', saltpetre: 'СЛТ', furs: 'МЕХ', horses: 'КОН', cloth: 'ТКН', tools: 'ИНС', arms: 'ОРЖ', powder: 'ПРХ', wine: 'ВИН', luxury: 'РСК', reagents: 'РЕА' }
@@ -51,7 +53,8 @@ export function MarketView() {
   const now = hist[N - 1], prev = hist[N - 2]
   const [sel, setSel] = useState<Good>('grain')
   const states = useMemo(() => world.states.filter((s) => s.base.econ && s.base.military).sort((a, b) => a.base.name.localeCompare(b.base.name, 'ru')), [world.states])
-  const [who, setWho] = useState('')
+  const home = playerHome()
+  const [who, setWho] = useState(home ?? '')
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [qty, setQty] = useState(500)
   const [kind, setKind] = useState<'deal' | 'contract'>('deal')
@@ -76,6 +79,11 @@ export function MarketView() {
   const canSell = st && side === 'sell' ? sellable(world, st.id, sel, date) : Infinity
   const doTrade = (): void => {
     if (!st) return
+    if (home) {
+      addOrder(`${side === 'buy' ? 'Купить' : 'Продать'}: ${GOOD[sel].name.toLowerCase()}, ${qty}${kind === 'contract' ? ` в месяц на ${months} мес.` : ''}, около ${fmtMarks(sum)}`, [{ type: 'trade', good: sel, qty: qtySigned, kind, ...(kind === 'contract' ? { months } : {}) }])
+      setMsg('Заявка добавлена в приказ')
+      return
+    }
     const t: MarketTrade = { id: `t${Date.now().toString(36)}`, stateId: st.id, good: sel, qty: qtySigned, price: cur.price, date, kind, ...(kind === 'contract' ? { months } : {}) }
     mutate((w) => {
       ;((w.market ??= { shocks: [] }).trades ??= []).push(t)
@@ -141,10 +149,10 @@ export function MarketView() {
           {deals.length > 0 && (
             <div className="bx-deals"><h4>Сделки</h4>{deals.map((d) => <div key={d.id} className={d.qty > 0 ? 'buy' : 'sell'}><span>{world.states.find((s) => s.id === d.stateId)?.base.name}</span><b>{d.qty > 0 ? 'купила' : 'продала'} {Math.abs(d.qty)}{d.kind === 'contract' ? ` /мес × ${d.months}` : ''}</b><i>по {num(d.price)} · {formatDate(world.calendar, d.date)}</i></div>)}</div>
           )}
-          {master && (
+          {(master || home) && (
             <div className="bx-order">
               <h4>Заявка</h4>
-              <select className="ed-select" value={who} onChange={(e) => setWho(e.target.value)}><option value="">— страна —</option>{states.map((s) => <option key={s.id} value={s.id}>{s.base.name}</option>)}</select>
+              {!home && <select className="ed-select" value={who} onChange={(e) => setWho(e.target.value)}><option value="">— страна —</option>{states.map((s) => <option key={s.id} value={s.id}>{s.base.name}</option>)}</select>}
               <div className="bx-seg"><button className={side === 'buy' ? 'on buy' : ''} onClick={() => setSide('buy')}>Купить</button><button className={side === 'sell' ? 'on sell' : ''} onClick={() => setSide('sell')}>Продать</button></div>
               <div className="bx-seg"><button className={kind === 'deal' ? 'on' : ''} onClick={() => setKind('deal')}>Разовая сделка</button><button className={kind === 'contract' ? 'on' : ''} onClick={() => setKind('contract')}>Договор поставки</button></div>
               <label className="bt-field"><span>Количество{kind === 'contract' ? ' в месяц' : ''}</span><input className="dec-text" type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} /></label>
@@ -155,7 +163,7 @@ export function MarketView() {
                 {st && kind === 'deal' && side === 'buy' && cash < sum && <span className="down">В казне только {fmtMarks(cash)}</span>}
                 {st && side === 'sell' && <span className={qty > canSell ? 'down' : ''}>Излишек на продажу: {canSell.toLocaleString('ru-RU')}</span>}
               </div>
-              <button className="eco-open" disabled={!st || (kind === 'deal' && side === 'buy' && cash < sum) || (side === 'sell' && qty > canSell)} onClick={doTrade}>Провести через конторы Каяи</button>
+              <button className="eco-open" disabled={!st || (kind === 'deal' && side === 'buy' && cash < sum) || (side === 'sell' && qty > canSell)} onClick={doTrade}>{home ? 'В приказ' : 'Провести через конторы Каяи'}</button>
               {msg && <p className="mil-state">✔ {msg}</p>}
             </div>
           )}

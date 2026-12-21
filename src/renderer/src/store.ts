@@ -160,7 +160,7 @@ export const useStore = create<Store>((set, get) => {
       const { dir, data } = await window.api.loadWorld()
       const world = data as WorldData
       const worldMap = world.maps.find((m) => m.kind === 'world') ?? world.maps[0]
-      set({ world, worldDir: dir, date: world.calendar.present, mapId: worldMap?.id ?? '' })
+      set({ world, worldDir: dir, date: (PLAYER && world.vpi?.date) || world.calendar.present, mapId: worldMap?.id ?? '' })
       // вердикты ВПИ правят файл мира снаружи: перечитываем, сохраняя дату и вид; несохранённое своё не теряем — правки снаружи главнее
       if (!externalHooked) {
         externalHooked = true

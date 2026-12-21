@@ -1,6 +1,7 @@
 // Полное приложение игрока: интерфейс редактора, общий мир + своя страна по коду.
 // Сборка: VITE_PLAYER=1 (scripts/build-player-full.mjs). Код хранится как неэкспортируемый ключ в IndexedDB.
 import type { WorldData } from '../types'
+import { setFixedEcon, type FixedEcon } from '../econCalc'
 import { access } from './local'
 import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
@@ -14,6 +15,7 @@ interface Country {
   adminRegions: unknown[]; places: WorldData['places']; entries: WorldData['entries']
   armies: unknown[]; legislatures: NonNullable<WorldData['legislatures']>; orders: unknown[]; trades: unknown[]
   intel?: Record<string, Intel>
+  reports?: FixedEcon['reports']
 }
 
 export type Range = [number, number]
@@ -61,6 +63,8 @@ export const playerHome = () => home
 
 export async function loadPlayerWorld(base: string): Promise<WorldData> {
   const w: WorldData = await (await fetch(base + 'world.json', { cache: 'no-cache' })).json()
+  const market = (w as unknown as { marketReports?: FixedEcon['market'] }).marketReports
+  setFixedEcon({ market })
   const saved = await access().catch(() => undefined)
   if (!saved) return w
   try {
@@ -69,6 +73,7 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
     const merged = merge(w, c)
     intel = c.intel ?? {}
     home = saved.id
+    setFixedEcon({ market, home, reports: c.reports })
     return merged
   } catch {
     return w // код не подходит к этой сборке: остаётся общий мир, игрок вводит код заново

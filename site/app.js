@@ -1,6 +1,7 @@
 import { eraOf, formatDate, fromParts, toParts, yearStart } from '../src/renderer/src/calendar.ts'
 import { changes, decode, snapshot } from './model.mjs'
 import { createMap } from './map.js'
+import { createPages } from './pages.js'
 
 const $ = selector => document.querySelector(selector)
 function element(tag, text = '', className = '') {
@@ -31,7 +32,7 @@ async function start() {
   const time = $('#time'), finder = $('#finder'), search = $('#search'), results = $('#results')
   const panel = $('aside'), article = $('article')
   const renderMap = createMap($('#map'), w, decode(buffer, w.rows * w.cols), shields, choose)
-  let world, selected
+  let world, selected, slugs = new Map()
 
   function link(s, kind) {
     const button = element('button')
@@ -68,6 +69,11 @@ async function start() {
     const order = ['Война', 'Союз', 'Сюзерен', 'Вассал']
     for (const [other, type] of [...s.links].sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]))) {
       article.append(link(other, type))
+    }
+    if (slugs.has(s.id)) {
+      const more = element('a', 'Подробнее о стране', 'full')
+      more.href = '#/strana/' + slugs.get(s.id)
+      leader.after(more)
     }
     panel.scrollTop = 0
   }
@@ -107,6 +113,7 @@ async function start() {
   document.addEventListener('focusin', e => { if (!finder.contains(e.target)) results.hidden = true })
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return
+    if (!$('#page').hidden) { location.hash = '#/'; return }
     if (results.hidden) choose(null)
     results.hidden = true
     $('#map').focus()
@@ -166,6 +173,22 @@ async function start() {
   $('#now').onclick = () => setDate(w.date)
   setDate(w.date)
   $('#notice').hidden = true
+  const today = snapshot(w, w.date).states
+  const pages = createPages({
+    load,
+    shieldOf: id => shields[today.get(id)?.shield],
+    showOnMap: id => {
+      location.hash = '#/'
+      $('#page').hidden = true
+      setDate(w.date)
+      choose(world.states.get(id), true)
+    }
+  })
+  // ссылка «Подробнее» появляется, когда список страниц загружен; без него карта работает как прежде
+  pages.getIndex().then(list => {
+    slugs = new Map(list.map(c => [c.id, c.slug]))
+    if (selected) card(selected)
+  }).catch(console.error)
 }
 
 start().catch(error => {

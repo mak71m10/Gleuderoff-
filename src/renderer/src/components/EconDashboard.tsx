@@ -6,6 +6,7 @@ import { TECH_LINES } from '../tech'
 import { decreeAt, taxesAt } from '../decisions'
 import { formatDate } from '../calendar'
 import type { WorldState } from '../types'
+import { PLAYER } from '../player/full'
 
 const round = (v: number): string => Math.round(v).toLocaleString('ru-RU')
 const word = (c: number): string => (c >= 75 ? 'довольны' : c >= 60 ? 'спокойны' : c >= 45 ? 'ропщут' : c >= 30 ? 'злы' : 'на грани бунта')
@@ -27,6 +28,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
   const taxNow = useMemo(() => taxesAt(st, date), [st, date])
   // продовольствие по месяцам этого года
   const months = useMemo(() => foodByMonth(world, st, date), [world, st, date])
+  if (e && !r && PLAYER) return <p className="ew-muted">На эту дату отчёта нет: казначеи прислали книги только за последние восемь месяцев. Вернитесь к дате игры.</p>
   if (!e || !r) return <p className="ew-muted">На эту дату у страны нет земли — экономики нет.</p>
 
   const setTax = (role: Role, level: string): void =>

@@ -38,11 +38,12 @@ export async function playerWorld(path, out, codesPath) {
   const w = JSON.parse(await readFile(path, 'utf8'))
   const codes = await codesFrom(codesPath)
   const countries = countryData(w)
-  const { truth, intelFor, POWER_KEYS } = await calc()
+  const { truth, intelFor, POWER_KEYS, econPack } = await calc()
   const ENTRY_OPEN = [...ENTRY_BASE, ...POWER_KEYS]
   const overPath = new URL('../../docs/игрок/разведка.json', import.meta.url)
   const override = existsSync(overPath) ? JSON.parse(await readFile(overPath, 'utf8')) : undefined
   const t = truth(w)
+  const econ = econPack(w)
   const pub = {
     ...w,
     states: w.states.map((s) => ({ ...s, base: { ...CLOSED, ...keep(s.base, STATE_OPEN) }, history: openHistory(s.history, STATE_OPEN), factions: (s.factions ?? []).map(({ influence, ...x }) => ({ ...x, influence: 0 })) })),
@@ -51,6 +52,7 @@ export async function playerWorld(path, out, codesPath) {
     provinces: (w.provinces ?? []).map(({ econ, ...p }) => p),
     adminRegions: [], armies: [], vpiLog: [], orders: [], intel: [],
     market: w.market ? { ...w.market, trades: [] } : undefined,
+    marketReports: econ.market,
     player: true
   }
   const open = noSecrets(pub)
@@ -63,7 +65,7 @@ export async function playerWorld(path, out, codesPath) {
     const code = codes[id]
     if (typeof code !== 'string' || !code.trim()) throw Error('Нет кода страны ' + id)
     ids[pbkdf2Sync(code, salt, 600000, 32, 'sha256').toString('base64')] = id
-    await writeFile(join(out, 'private', id + '.bin'), encrypt(id, JSON.stringify({ ...c, intel: intelFor(w, t, id, override) }), code))
+    await writeFile(join(out, 'private', id + '.bin'), encrypt(id, JSON.stringify({ ...c, intel: intelFor(w, t, id, override), reports: econ.reports[id] ?? {} }), code))
   }
   await writeFile(join(out, 'directory.json'), JSON.stringify({ salt: salt.toString('base64'), ids }))
   open.build = Date.now()

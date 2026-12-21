@@ -187,10 +187,20 @@ let cacheWorld: WorldData | null = null
 const cache = new Map<number, Map<string, EconReport>>()
 const marketOf = new WeakMap<Map<string, EconReport>, MarketReport>()
 /** рынок на дату (цены, спрос и предложение, кто продаёт и покупает) */
-export function marketAt(world: WorldData, date: WorldDate): MarketReport { return marketOf.get(worldReports(world, date))! }
+export function marketAt(world: WorldData, date: WorldDate): MarketReport {
+  if (fixed?.market) { const k = econKey(world, date), m = fixed.market; return m[k] ?? m[Object.keys(m).map(Number).sort((a, b) => Math.abs(a - k) - Math.abs(b - k))[0]] }
+  return marketOf.get(worldReports(world, date))!
+}
+
+/** Приложение игрока не знает чужих хозяйств, поэтому сам мир посчитать не может: отчёты своей страны и цены рынка приходят готовыми от мастера */
+export interface FixedEcon { home?: string; reports?: Record<number, EconReport>; market?: Record<number, MarketReport> }
+let fixed: FixedEcon | null = null
+export const setFixedEcon = (f: FixedEcon | null): void => { fixed = f }
+export const econKey = (world: WorldData, date: WorldDate): number => { const p = toParts(world.calendar, date); return p.year * 10 + p.month }
 
 /** отчёт по стране на дату (по умолчанию — 1010 г., Ячори) */
 export function stateReport(world: WorldData, st: WorldState, date?: WorldDate): EconReport | null {
+  if (fixed) return st.id === fixed.home ? fixed.reports?.[econKey(world, date ?? 1009 * 500)] ?? null : null
   return worldReports(world, date ?? 1009 * 500).get(st.id) ?? null
 }
 
@@ -506,7 +516,8 @@ export function foodByMonth(world: WorldData, st: WorldState, date: WorldDate): 
 
 /** сколько страна может продать на бирже в этот ход: излишек минус уже проданное (сделки этого хода и действующие договоры) */
 export function sellable(world: WorldData, stateId: string, good: Good, date: WorldDate): number {
-  const r = worldReports(world, date).get(stateId)
+  const st = world.states.find((s) => s.id === stateId)
+  const r = st && stateReport(world, st, date)
   if (!r) return 0
   const sold = (world.market?.trades ?? []).filter((x) => x.stateId === stateId && x.good === good && x.qty < 0 && x.date <= date && (x.kind === 'deal' ? date - x.date < 100 : contractOn(x, date))).reduce((s, x) => s - x.qty, 0)
   return Math.max(0, Math.floor(surplusOf(r, good) - sold))

@@ -13,7 +13,7 @@ assert.equal(w.date, source.date)
 assert.equal(w.states.length, source.states.length)
 assert.equal(w.provinces.length, source.provinces.length)
 const files = await readdir(dir, { recursive: true, withFileTypes: true })
-const allowed = /^(index\.html|app\.js|style\.css|atlas\.json|borders\.bin|\.nojekyll|kurale-license\.txt|(latin|cyrillic)\.woff2|portraits\/\d+\.webp|tiles\/(-[123]|0)\/\d+_\d+\.webp)$/
+const allowed = /^(index\.html|app\.js|style\.css|atlas\.json|borders\.bin|\.nojekyll|kurale-license\.txt|(latin|cyrillic)\.woff2|portraits\/\d+\.webp|countries\.json|countries\/[a-z0-9-]+\.json|faces\/\d+\.webp|tiles\/(-[123]|0)\/\d+_\d+\.webp)$/
 let bytes = 0
 for (const file of files) {
   assert.ok(!file.isSymbolicLink())

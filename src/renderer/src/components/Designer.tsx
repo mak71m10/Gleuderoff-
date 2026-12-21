@@ -5,6 +5,11 @@ import { GOOD, fmtMarks, type Good } from '../economy'
 import { ARM, ARMS, KIT, PART, PARTS, SLOTS, STATS, companyPower, companyStats, type Company, type CompanyTemplate, type Mods, type Part, type Slot, type Stat, type StateMilitary } from '../military'
 import { rearmCost, rearmDays } from '../orders'
 import type { WorldState } from '../types'
+import { addOrder, canOrder } from '../player/orders'
+import { stateReport } from '../econCalc'
+import { recruitRoom } from '../armyLedger'
+import { levelAt } from '../decisions'
+import { fmtPeople } from '../economy'
 
 // ---------- значки деталей ----------
 const ICON: Record<string, string> = {
@@ -168,6 +173,8 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
   const date = useStore((s) => s.date)
   const master = useStore((s) => s.masterMode)
   const mutate = useStore((s) => s.mutate)
+  const player = canOrder(st.id)
+  const can = master || player
   const edit = (fn: (mm: StateMilitary) => void): void => mutate((w) => { const s = w.states.find((x) => x.id === st.id); if (s?.base.military) fn(s.base.military) })
   const [id, setId] = useState(m.templates[0]?.id ?? '')
   const saved = m.templates.find((t) => t.id === id)
@@ -191,12 +198,13 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
     if (!saved) return
     edit((mm) => {
       const i = mm.templates.findIndex((x) => x.id === draft.id)
-      mm.orders = [...(mm.orders ?? []), { id: `o${Date.now().toString(36)}`, kind: 'rearm', from: date, days, cost: price, template: draft.id, old: { arm: saved.arm, parts: structuredClone(saved.parts), kit: [...saved.kit], name: saved.name }, note: `${draft.name} (${users} рот)` }]
+      mm.orders = [...(mm.orders ?? []), { id: `o${Date.now().toString(36)}`, kind: 'rearm', from: date, days, cost: price, template: draft.id, old: { arm: saved.arm, parts: structuredClone(saved.parts), kit: [...saved.kit], name: saved.name }, note: `${draft.name} (${rot(users)})` }]
       mm.templates[i] = structuredClone(draft)
     })
     onOrders()
   }
   const copy = (): void => { const n = { ...structuredClone(draft), id: `${draft.id}-${Date.now().toString(36)}`, name: `${draft.name} (новый)`, unique: false }; edit((mm) => { mm.templates.push(n) }); setId(n.id); setDraft(n) }
+  const fresh = (): void => { const n = { ...structuredClone(draft), id: `${draft.id.split('~')[0]}-${Date.now().toString(36)}`, name: `${draft.name} (новый)`, unique: false }; setId(n.id); setDraft(n) }
   const setPart = (s: Slot, pid: string | undefined): void => setDraft({ ...draft, parts: { ...draft.parts, [s]: pid } })
   const curPart = (s: Slot): Part | undefined => (draft.parts[s] ? PART[draft.parts[s]!] : undefined)
   const arm = ARM[draft.arm]
@@ -224,8 +232,8 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
 
       <div className="ds-main">
         <div className="ds-head">
-          <input className="mil-name" value={draft.name} disabled={!master} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-          <select className="ed-select" value={draft.arm} disabled={!master} onChange={(e) => setDraft({ ...draft, arm: e.target.value })}>
+          <input className="mil-name" value={draft.name} disabled={!can} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <select className="ed-select" value={draft.arm} disabled={!can} onChange={(e) => setDraft({ ...draft, arm: e.target.value })}>
             {ARMS.map((a) => { const l = lockOf(a.req); return <option key={a.key} value={a.key} disabled={!!l}>{a.icon} {a.name}{l ? ` (${l})` : ''}</option> })}
           </select>
         </div>
@@ -249,7 +257,7 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
             {fits(slot).map((p) => {
               const l = lockOf(p.req), on = draft.parts[slot] === p.id
               return (
-                <button key={p.id} className={`ds-card${on ? ' on' : ''}${l ? ' locked' : ''}`} disabled={!master || !!l} onClick={() => setPart(slot, p.id)} title={p.note ?? ''}>
+                <button key={p.id} className={`ds-card${on ? ' on' : ''}${l ? ' locked' : ''}`} disabled={!can || !!l} onClick={() => setPart(slot, p.id)} title={p.note ?? ''}>
                   <span className="ds-card-ico">{ICON[p.id] ?? SLOT_ICON[slot]}</span>
                   <b>{p.name}</b>
                   <span className="ds-mods">{modsChips(p.mods)}{!Object.values(p.mods).some(Boolean) && <span className="ds-mod">без изменений</span>}</span>
@@ -257,7 +265,7 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
                 </button>
               )
             })}
-            {master && draft.parts[slot] && <button className="ds-card" onClick={() => setPart(slot, undefined)}><span className="ds-card-ico">✖</span><b>Снять</b></button>}
+            {can && draft.parts[slot] && <button className="ds-card" onClick={() => setPart(slot, undefined)}><span className="ds-card-ico">✖</span><b>Снять</b></button>}
           </div>
         )}
         {slot === 'kit' && (
@@ -265,7 +273,7 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
             {KIT.map((k) => {
               const l = lockOf(k.req), on = draft.kit.includes(k.id)
               return (
-                <button key={k.id} className={`ds-card${on ? ' on' : ''}${l ? ' locked' : ''}${k.magic ? ' magic' : ''}`} disabled={!master || !!l} onClick={() => setDraft({ ...draft, kit: on ? draft.kit.filter((x) => x !== k.id) : [...draft.kit, k.id] })} title={k.note ?? ''}>
+                <button key={k.id} className={`ds-card${on ? ' on' : ''}${l ? ' locked' : ''}${k.magic ? ' magic' : ''}`} disabled={!can || !!l} onClick={() => setDraft({ ...draft, kit: on ? draft.kit.filter((x) => x !== k.id) : [...draft.kit, k.id] })} title={k.note ?? ''}>
                   <span className="ds-card-ico">{k.magic ? '✦' : on ? '✔' : '＋'}</span>
                   <b>{k.name}</b>
                   <span className="ds-mods">{modsChips(k.mods)}</span>
@@ -298,8 +306,65 @@ export function Designer({ st, m, onOrders }: { st: WorldState; m: StateMilitary
             {changed && <button className="link-btn" onClick={() => saved && setDraft(structuredClone(saved))}>Вернуть как было</button>}
           </div>
         )}
+        {player && <PlayerActions key={draft.id} st={st} m={m} draft={draft} saved={saved} users={users} days={days} price={price} cost={now.cost} onFresh={fresh} onReset={() => saved ? setDraft(structuredClone(saved)) : pickT(m.templates[0].id)} />}
         <p className="ew-muted small">Рота по уставу — с обычным снаряжением, без черт. Каждая настоящая рота ещё получает своё: народ, край набора, качество, черты и опыт.</p>
       </div>
+    </div>
+  )
+}
+
+// ---------- игрок: приказ вместо правки ----------
+const rot = (n: number): string => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'роту' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'роты' : 'рот'}`
+
+function PlayerActions({ st, m, draft, saved, users, days, price, cost, onFresh, onReset }: {
+  st: WorldState; m: StateMilitary; draft: CompanyTemplate; saved?: CompanyTemplate; users: number; days: number; price: number; cost: number; onFresh: () => void; onReset: () => void
+}) {
+  const world = useStore((s) => s.world!)
+  const date = useStore((s) => s.date)
+  const places = m.formations.filter((f) => f.level !== 'battalion')
+  const [where, setWhere] = useState(places[0]?.id ?? '')
+  const [n, setN] = useState(4)
+  const [ok, setOk] = useState('')
+  const men = n * (ARM[draft.arm]?.men ?? 120)
+  const rep = useMemo(() => stateReport(world, st, date), [world, st, date])
+  const room = rep?.ledger ? Math.max(0, recruitRoom(rep.ledger, m.law, levelAt(st, date), rep.pop, rep.byRole)) : 0
+  // отличия от прежнего устава; снятая деталь передаётся как null
+  const parts = Object.fromEntries(SLOTS.map((s) => s.key).filter((k) => saved?.parts[k] !== draft.parts[k]).map((k) => [k, draft.parts[k] ?? null]))
+  const armed = !!saved && (saved.arm !== draft.arm || Object.keys(parts).length > 0 || saved.kit.join() !== draft.kit.join())
+  const what = Object.values(parts).map((id) => id && PART[id]?.name).filter(Boolean).join(', ')
+  const done = (t: string): void => { setOk(t); setTimeout(() => setOk(''), 4000) }
+  const rearm = (): void => {
+    addOrder(`Перевооружить «${saved!.name}» (${rot(users)})${what ? `: ${what}` : ''}. Срок ${days} дн., около ${fmtMarks(price)}`,
+      [{ type: 'rearm', template: saved!.id, parts, kit: draft.kit, ...(saved!.arm !== draft.arm ? { arm: draft.arm } : {}), ...(saved!.name !== draft.name ? { name: draft.name } : {}) }], `rearm-${saved!.id}`)
+    done('Перевооружение добавлено в приказ')
+  }
+  const recruit = (): void => {
+    const f = m.formations.find((x) => x.id === where)
+    if (!f) return
+    const neu = !saved
+    addOrder(`Набрать ${rot(n)} «${draft.name}»${neu ? ' (новый устав)' : ''} в «${f.name}»: ${men} чел., разово около ${fmtMarks(cost * 3 * n)}, потом ${fmtMarks(cost * n)} за ход`,
+      [...(neu ? [{ type: 'template', id: draft.id, name: draft.name, arm: draft.arm, parts: draft.parts, kit: draft.kit }] : []), { type: 'recruit', formation: f.id, template: draft.id, companies: n }], `recruit-${draft.id}-${f.id}`)
+    done('Набор добавлен в приказ')
+  }
+  return (
+    <div className="ds-actions">
+      {armed && users > 0 && <>
+        <button className="eco-open" onClick={rearm}>⚒ В приказ: перевооружить {rot(users)}</button>
+        <p className="ew-muted small">{days} дн., ≈ {fmtMarks(price)}; пока переучиваются, дисциплина −3.</p>
+      </>}
+      {armed && <p className="ew-muted small">Чтобы собрать такие роты отдельно, а старые не трогать, сделайте новый устав.</p>}
+      {!armed && <>
+        <label className="bt-field"><span>Куда набрать</span>
+          <select className="ed-select" value={where} onChange={(e) => setWhere(e.target.value)}>{places.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
+        <label className="bt-field"><span>Сколько рот</span>
+          <input className="dec-text" type="number" min={1} max={40} value={n} onChange={(e) => setN(Math.max(1, Math.min(40, Number(e.target.value) || 1)))} /></label>
+        <p className="ew-muted small">{men} чел. из {fmtPeople(room)} доступных. Разово ≈ {fmtMarks(cost * 3 * n)}, содержание {fmtMarks(cost * n)} за ход.
+          {men > room && <b className="down"> Людей не хватает: сначала поднимите уровень сбора во вкладке «Решения власти».</b>}</p>
+        <button className="eco-open" disabled={men > room || !where} onClick={recruit}>＋ В приказ: набрать {rot(n)}</button>
+      </>}
+      <button className="link-btn" onClick={onFresh}>Новый устав из этого</button>
+      {(armed || !saved) && <button className="link-btn" onClick={onReset}>Вернуть как было</button>}
+      {ok && <p className="mil-state" role="status">✔ {ok}</p>}
     </div>
   )
 }

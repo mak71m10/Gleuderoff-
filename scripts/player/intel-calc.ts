@@ -1,7 +1,7 @@
 // Разведка для приложения игрока. Собирается esbuild-ом при сборке (node не читает TS редактора).
 // truth — настоящие числа страны тем же кодом, что в редакторе; intelFor — что о других странах знает страна-зритель:
 // вилка вокруг числа (шире — чем хуже разведка), сдвиг, а при слабой разведке — порой ложные сведения.
-import { stateReport, treasuryAt } from '../../src/renderer/src/econCalc'
+import { econKey, marketAt, stateReport, treasuryAt, worldReports, type EconReport } from '../../src/renderer/src/econCalc'
 import { intelLevel, opText, rnd } from '../../src/renderer/src/intel'
 import { resolve } from '../../src/renderer/src/temporal'
 import type { WorldData } from '../../src/renderer/src/types'
@@ -68,4 +68,18 @@ export function intelFor(world: WorldData, t: Record<string, Truth>, v: string, 
     }
   }
   return out
+}
+
+/** Готовые отчёты за восемь месяцев: приложение игрока не знает чужих хозяйств и само их не посчитает. Нераскрытое воровство в отчёт не попадает */
+export function econPack(world: WorldData): { market: Record<number, unknown>; reports: Record<string, Record<number, EconReport>> } {
+  const market: Record<number, unknown> = {}, reports: Record<string, Record<number, EconReport>> = {}
+  for (let i = 0; i < 8; i++) {
+    const d = gameDate(world) - i * 100, k = econKey(world, d)
+    for (const [id, r] of worldReports(world, d)) {
+      const L = r.ledger
+      ;(reports[id] ??= {})[k] = L && !L.leak.revealed ? { ...r, ledger: { ...L, leak: { ...L.leak, amount: 0, rate: 0, byLine: {}, through: '', who: '', note: '' } } } : r
+    }
+    market[k] = marketAt(world, d)
+  }
+  return { market, reports }
 }

@@ -15,6 +15,7 @@ import {
   type Company, type CompanyTemplate, type Formation, type MeasureKind, type Mods, type Slot, type Stat, type StateMilitary
 } from '../military'
 import type { WorldState } from '../types'
+import { addOrder, canOrder } from '../player/orders'
 
 type Place = 'van' | 'left' | 'center' | 'right' | 'reserve' | 'train'
 const PLACES: { key: Place; name: string }[] = [
@@ -297,6 +298,10 @@ function Training({ st, m, f }: { st: WorldState; m: StateMilitary; f: Formation
         <div className="dec-actions">
           {PLANS.map((p) => <button key={p.days} className="mil-go" onClick={() => start(p.days, p.xp, p.name)}>{p.name}: {p.days} дн., опыт +{p.xp}, ≈ {fmtMarks(trainCost(m, ids, p.days))}</button>)}
         </div>
+      ) : canOrder(st.id) ? (
+        <div className="dec-actions">
+          {PLANS.map((p) => <button key={p.days} className="mil-go" onClick={() => addOrder(`${p.name}: «${f.name}», ${p.days} дн., около ${fmtMarks(trainCost(m, ids, p.days))}`, [{ type: 'train', formation: f.id, days: p.days }], `train-${f.id}`)}>В приказ · {p.name}: {p.days} дн., опыт +{p.xp}, ≈ {fmtMarks(trainCost(m, ids, p.days))}</button>)}
+        </div>
       ) : <p className="ew-muted">Учений нет.</p>}
     </div>
   )
@@ -505,6 +510,9 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
                   <select className="ed-select" value={scope || m.roots[0]} onChange={(e) => setScope(e.target.value)}>
                     {targets.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
+                )}
+                {canOrder(st.id) && !on && (
+                  <button className="mil-go" onClick={() => { const act = { kind: 'measure' as const, measure: k, scope: k === 'settle' ? [scope || m.roots[0]] : undefined }; propose(k === 'audit' ? 'audit' : 'budget', act, actTitle(act, st, (id) => fName.get(id) ?? id)) }}>В приказ</button>
                 )}
                 {master && !on && (
                   <div className="dec-actions">
