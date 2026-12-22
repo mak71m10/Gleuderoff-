@@ -30,7 +30,7 @@ import { fmtMarks } from '../economy'
 import type { Faction, Legislature, StateFields, WorldData, WorldDate, WorldState } from '../types'
 import './state-card.css'
 import { StateArticle } from './StateArticle'
-import { PLAYER, playerHome, intelOf } from '../player/full'
+import { PLAYER, SITE, playerHome, intelOf } from '../player/full'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -219,9 +219,13 @@ function StateCardBody({ id }: { id: string }) {
       <dl className="sc-facts">
         <Stat icon="pin" label="Столица" value={capital ? resolve(capital, date).name : ''} onClick={capitalPlan ? () => openMap(capitalPlan) : undefined} />
         <Stat icon="crown" label={f.rulerTitle || 'Правитель'} value={rulerChar ? resolve(rulerChar, date).name : f.ruler} onClick={rulerChar ? () => openEntry(rulerChar.id) : undefined} image={rulerChar?.base.image} />
-        {foreign && <>
-          <Stat icon="coins" label="Казна · разведка" value={intel ? fmtRange(intel.treasury, fmtMarks) : 'нет сведений'} />
-          <Stat icon="balance" label="Стабильность · разведка" value={intel ? fmtRange(intel.stability, (n) => n + '%') : 'нет сведений'} />
+        {foreign && !intel && <>
+          <Stat icon="people" label="Народ" value={f.culture} />
+          <Stat icon="flame" label="Вера" value={f.religion} />
+        </>}
+        {foreign && intel && <>
+          <Stat icon="coins" label="Казна · разведка" value={fmtRange(intel.treasury, fmtMarks)} />
+          <Stat icon="balance" label="Стабильность · разведка" value={fmtRange(intel.stability, (n) => n + '%')} />
         </>}
         {!foreign && <>
           <Stat icon="coins" label="Казна" value={f.econ ? fmtMarks(treasuryAt(world, st, date)) : f.treasury} />
@@ -275,7 +279,7 @@ function StateCardBody({ id }: { id: string }) {
       </div>
 
       <div className="sc-content" ref={content} role="tabpanel" id="state-card-panel" aria-labelledby={`state-card-tab-${tab}`} tabIndex={0}>
-        {tab === 'overview' && foreign && <IntelCard intel={intel} name={f.name} />}
+        {tab === 'overview' && foreign && !SITE && <IntelCard intel={intel} name={f.name} />}
         {tab === 'overview' && (
           <div className="sc-overview">
             <section className="sc-article">

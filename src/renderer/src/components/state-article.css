@@ -1,4 +1,4 @@
-.sa { grid-column: 1 / -1; width: 100%; max-width: 880px; margin-inline: auto; font-size: 17px; line-height: 1.68; display: flow-root; }
+.sa { grid-column: 1 / -1; width: 100%; max-width: 880px; font-size: 17px; line-height: 1.68; display: flow-root; }
 .sa > h3 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
 .sa-lead { font-size: 18px; opacity: .85; max-width: 62ch; margin: 0 0 18px; }
 
