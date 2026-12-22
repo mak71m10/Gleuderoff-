@@ -1,10 +1,10 @@
 // Большие картинки к статьям о странах: сцены из scripts/data/сцены-статей.txt → src/renderer/src/articles/img/<id>.webp
-//   node scripts/article-scenes.mjs [--ids a,b] [--force]
+//   node scripts/article-scenes.mjs [--ids a,b] [--force] [--bright: светлый общий план вместо масляной картины]
 // Рисует Pollinations (облако, видеокарта не нужна), одна картинка в 45 с. Готовые пропускает, строку в статью ставит сам.
 import fs from 'node:fs'
 import sharp from 'sharp'
 const DIR = 'src/renderer/src/articles/', LIST = 'scripts/data/сцены-статей.txt'
-const only = process.argv.includes('--ids') ? process.argv[process.argv.indexOf('--ids') + 1].split(',') : null, force = process.argv.includes('--force')
+const only = process.argv.includes('--ids') ? process.argv[process.argv.indexOf('--ids') + 1].split(',') : null, force = process.argv.includes('--force'), bright = process.argv.includes('--bright')
 const STYLE = 'Many detailed people in the foreground, sharp focus, rich warm colours, golden hour light, masterpiece in the manner of Repin, Bierstadt and Alma-Tadema, full bleed.'
 fs.mkdirSync(DIR + 'img', { recursive: true })
 let last = 0
@@ -18,7 +18,7 @@ for (const [n, [id, scene]] of list.entries()) {
     for (let i = 0; i < 6 && !buf; i++) {
       await new Promise((r) => setTimeout(r, Math.max(0, last + 46000 - Date.now()))); last = Date.now()
       try {
-        const r = await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent('Epic 19th century historical oil painting: ' + scene + '. ' + STYLE)}?width=1216&height=832&model=flux&nologo=true&seed=${seedOf(id) + i}`, { signal: AbortSignal.timeout(180000) })
+        const r = await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent((bright ? 'Epic medieval fantasy matte painting, wide establishing shot: ' + scene + '. Highly detailed, bright vivid colours, sharp focus, no frame, no modern clothes.' : 'Epic 19th century historical oil painting: ' + scene + '. ' + STYLE))}?width=1216&height=832&model=flux&nologo=true&seed=${seedOf(id) + i}`, { signal: AbortSignal.timeout(180000) })
         if (r.ok && /image/.test(r.headers.get('content-type') ?? '')) buf = Buffer.from(await r.arrayBuffer()); else console.log('  повтор', r.status)
       } catch (e) { console.log('  повтор', e.message) }
     }

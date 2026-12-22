@@ -16,7 +16,7 @@ import { mangeniumGuide } from './legislatureGuide'
 import { AdvisorsGrid } from './Advisors'
 import { PowerScreens, hasPowerScreen } from './PowerScreens'
 import { PowerMap } from './PowerMap'
-import { CoatOfArms, HeraldryEditor, defaultHeraldry } from './Heraldry'
+import { CoatOfArms, Flag, HeraldryEditor, defaultHeraldry } from './Heraldry'
 import { Icon, type IconName } from './Icon'
 import { TechView } from './Tech'
 import { EconomyView } from './Economy'
@@ -212,6 +212,7 @@ function StateCardBody({ id }: { id: string }) {
           </div>
         </div>
         <div className="sc-header-actions">
+          {!f.flag && <div className="sc-standard" aria-hidden="true"><Flag heraldry={heraldry} width={186} /></div>}
           <button type="button" className="sc-map-link" onClick={() => openMap()}><Icon name="map" size={16} /> На карте</button>
         </div>
       </header>
