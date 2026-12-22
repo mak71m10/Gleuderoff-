@@ -10,7 +10,8 @@ export default defineConfig({
   root: 'src/renderer',
   // свой кэш зависимостей на рабочее дерево: общий node_modules/.vite у разных деревьев путает копии React
   cacheDir: resolve(tmpdir(), `gleuderoff-vite-${Buffer.from(process.cwd()).toString('hex').slice(-16)}`),
-  publicDir: resolve('resources'),
+  // сайт берёт картинки из готовой сборки игрока
+  publicDir: process.env.VITE_NO_PUBLIC ? false : resolve('resources'),
   resolve: { alias: { '@': resolve('src/renderer/src') } },
   plugins: [react()],
   base: './',

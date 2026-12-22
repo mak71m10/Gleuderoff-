@@ -1,0 +1,349 @@
+/* Только после открытия своей страны. Палитры панелей и текста задаёт theme.ts. */
+:root[data-realm] {
+  --heading: var(--serif);
+  --tracking: .015em;
+  --case: none;
+  --round: 3px;
+  --portrait: 50%;
+  --cut: none;
+  --frame: 1px solid;
+  --rule: 1px solid;
+  --thread: color-mix(in srgb, var(--realm-edge) 8%, transparent);
+  --weave: none;
+  --text-dim: var(--muted);
+  --radius: var(--round);
+  --ok: #b7dfa1;
+  --danger: #ffaba2;
+}
+
+/* Кромка, профиль плашки, ткань и почерк каждой традиции. */
+:root[data-family="imperial"] {
+  --heading: var(--sc);
+  --frame: 4px double;
+  --rule: 3px double;
+  --portrait: 50% / 42%;
+  --weave: repeating-linear-gradient(90deg, var(--thread) 0 1px, transparent 1px 5px);
+  --cut: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%, 3% 50%);
+}
+:root[data-family="republic"] {
+  --heading: 'Old Standard TT', Georgia, serif;
+  --round: 1px;
+  --portrait: 50% 50% 3px 3px;
+  --frame: 3px double;
+  --rule: 2px solid;
+  --weave: repeating-linear-gradient(90deg, var(--thread) 0 2px, transparent 2px 9px, var(--thread) 9px 10px, transparent 10px 24px);
+}
+:root[data-family="north"] {
+  --heading: 'Kurale', serif;
+  --portrait: 5px;
+  --rule: 2px dashed;
+  --weave: repeating-linear-gradient(48deg, var(--thread) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(-48deg, var(--thread) 0 1px, transparent 1px 10px);
+  --cut: polygon(0 50%, 10px 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 10px 100%);
+}
+:root[data-family="forge"] {
+  --heading: 'Kurale', serif;
+  --round: 0px;
+  --portrait: 0;
+  --frame: 3px ridge;
+  --rule: 4px double;
+  --weave: repeating-linear-gradient(0deg, var(--thread) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(90deg, var(--thread) 0 2px, transparent 2px 44px);
+  --cut: polygon(0 7px, 7px 7px, 7px 0, calc(100% - 7px) 0, calc(100% - 7px) 7px, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 7px calc(100% - 7px), 0 calc(100% - 7px));
+}
+:root[data-family="clan"] {
+  --heading: 'Ruslan Display', 'Kurale', serif;
+  --round: 0px;
+  --portrait: 12px 1px 12px 1px;
+  --frame: 3px solid;
+  --rule: 3px dashed;
+  --weave: repeating-linear-gradient(116deg, transparent 0 12px, var(--thread) 12px 15px, transparent 15px 19px, var(--thread) 19px 20px);
+  --cut: polygon(4% 5%, 68% 0, 66% 8%, 100% 3%, 96% 33%, 100% 30%, 94% 100%, 36% 93%, 32% 100%, 0 96%, 3% 65%, 0 68%);
+}
+:root[data-family="elven"] {
+  --heading: 'Cormorant Garamond', Georgia, serif;
+  --tracking: .045em;
+  --round: 24px 4px;
+  --portrait: 52% 12%;
+  --frame: 1px solid;
+  --weave: repeating-radial-gradient(ellipse at 0 0, var(--thread) 0 1px, transparent 2px 16px);
+}
+:root[data-family="oasis"] {
+  --heading: 'Kurale', serif;
+  --round: 18px 18px 5px 5px;
+  --portrait: 50% 50% 15% 15%;
+  --frame: 3px double;
+  --rule: 2px dotted;
+  --weave: repeating-linear-gradient(30deg, var(--thread) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-30deg, var(--thread) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(90deg, var(--thread) 0 1px, transparent 1px 24px);
+  --cut: polygon(0 20%, 4% 20%, 4% 10%, 44% 10%, 50% 0, 56% 10%, 96% 10%, 96% 20%, 100% 20%, 100% 80%, 96% 80%, 96% 90%, 56% 90%, 50% 100%, 44% 90%, 4% 90%, 4% 80%, 0 80%);
+}
+:root[data-family="east"] {
+  --heading: 'Old Standard TT', Georgia, serif;
+  --tracking: .12em;
+  --case: uppercase;
+  --round: 0px;
+  --portrait: 3px;
+  --frame: 4px double;
+  --rule: 1px solid;
+  --weave: repeating-linear-gradient(0deg, transparent 0 6px, var(--thread) 6px 7px),
+    repeating-linear-gradient(90deg, transparent 0 18px, var(--thread) 18px 20px);
+  --cut: polygon(0 0, 6% 9%, 94% 9%, 100% 0, 99% 100%, 94% 91%, 6% 91%, 0 100%);
+}
+:root[data-family="river"] {
+  --heading: 'Kurale', serif;
+  --round: 4px 24px 24px 4px;
+  --portrait: 38%;
+  --rule: 3px double;
+  --weave: repeating-radial-gradient(ellipse 180% 24% at 0 0, transparent 0 7px, var(--thread) 8px 9px);
+}
+:root[data-family="forest"] {
+  --heading: 'Kurale', serif;
+  --round: 6px 20px;
+  --portrait: 8% 45%;
+  --rule: 2px dotted;
+  --weave: repeating-linear-gradient(75deg, var(--thread) 0 1px, transparent 1px 7px, var(--thread) 7px 9px, transparent 9px 22px);
+}
+:root[data-family="steppe"] {
+  --heading: 'Ruslan Display', serif;
+  --round: 6px;
+  --portrait: 22%;
+  --frame: 2px dashed;
+  --rule: 2px dashed;
+  --weave: repeating-linear-gradient(0deg, var(--thread) 0 4px, transparent 4px 9px, var(--thread) 9px 10px, transparent 10px 24px);
+  --cut: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+}
+:root[data-family="sanctuary"] {
+  --heading: var(--sc);
+  --tracking: .05em;
+  --round: 32px 32px 2px 2px;
+  --portrait: 50% 50% 0 0;
+  --frame: 4px double;
+  --rule: 3px double;
+  --weave: repeating-linear-gradient(90deg, var(--thread) 0 1px, transparent 1px 30px);
+}
+:root[data-family="golden"] {
+  --heading: 'Ruslan Display', serif;
+  --round: 3px;
+  --portrait: 16%;
+  --frame: 2px solid;
+  --rule: 3px dotted;
+  --weave: repeating-linear-gradient(45deg, var(--thread) 0 2px, transparent 2px 17px),
+    repeating-linear-gradient(-45deg, var(--thread) 0 2px, transparent 2px 17px);
+  --cut: polygon(0 50%, 6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%);
+}
+:root[data-family="tide"] {
+  --heading: 'Old Standard TT', serif;
+  --round: 3px 3px 24px 24px;
+  --frame: 2px solid;
+  --rule: 2px dashed;
+  --weave: repeating-linear-gradient(165deg, transparent 0 12px, var(--thread) 12px 14px);
+}
+:root[data-family="arcane"] {
+  --heading: var(--sc);
+  --round: 40px;
+  --tracking: .08em;
+  --frame: 3px double;
+  --rule: 2px dotted;
+  --weave: repeating-radial-gradient(circle at 50% 40px, var(--thread) 0 1px, transparent 1px 17px);
+}
+:root[data-family="night"] {
+  --heading: 'Old Standard TT', serif;
+  --portrait: 5% 5% 50% 50%;
+  --round: 2px 2px 12px 12px;
+  --rule: 1px dashed;
+  --weave: repeating-linear-gradient(63deg, var(--thread) 0 1px, transparent 1px 13px);
+  --cut: polygon(0 0, 100% 0, 96% 82%, 58% 82%, 50% 100%, 42% 82%, 4% 82%);
+}
+
+[data-realm] .workspace {
+  --workspace-ink: var(--text);
+  --workspace-muted: var(--muted);
+  --workspace-brass: var(--realm-light);
+  --workspace-panel: var(--panel);
+  --workspace-line: var(--line-2);
+  --workspace-focus: var(--gold-2);
+}
+[data-realm] .workspace .sidebar {
+  background: var(--weave), linear-gradient(var(--bg-2), var(--bg) 60%, var(--bg-2));
+  border-right: var(--frame) var(--realm-edge);
+}
+[data-realm] .workspace .brand {
+  position: relative;
+  padding: 0;
+  flex: none;
+  border-bottom: var(--frame) var(--realm-edge);
+  background: radial-gradient(ellipse 75% 110px at 50% 0, var(--realm-dye), transparent), var(--weave), var(--panel);
+}
+[data-realm] .brand > :is(.brand-logo, .brand-name) { display: none; }
+[data-realm] .workspace .workspace-nav-close {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: var(--round);
+  background: var(--bg-2);
+}
+.realm-header {
+  width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 12px 15px;
+}
+.realm-crest { position: relative; display: grid; place-items: center; color: var(--gold); }
+.realm-crest > svg:first-child { position: absolute; width: 100%; max-width: 240px; }
+.realm-crest > .coa-svg { position: relative; }
+.realm-name {
+  font: 700 23px/1.04 var(--heading);
+  color: var(--text);
+  text-transform: var(--case);
+  letter-spacing: var(--tracking);
+  text-wrap: balance;
+  margin-top: 4px;
+}
+[data-family="clan"] .realm-name, [data-family="golden"] .realm-name, [data-family="steppe"] .realm-name {
+  font-weight: 400;
+  font-size: 22px;
+}
+[data-family="elven"] .realm-name, [data-family="river"] .realm-name { font-style: italic; }
+.realm-motto {
+  margin-top: 6px;
+  color: var(--gold);
+  font: italic 15px/1.22 'Old Standard TT', Georgia, serif;
+  text-wrap: balance;
+}
+.realm-rule { display: block; width: 100%; height: 16px; margin: 7px auto; color: var(--realm-light); }
+.realm-ruler { display: flex; align-items: center; justify-content: center; text-align: left; gap: 11px; }
+.realm-ruler img {
+  flex: none;
+  width: 52px;
+  height: 56px;
+  object-fit: cover;
+  object-position: 50% 23%;
+  border-radius: var(--portrait);
+  border: var(--frame) var(--gold);
+}
+.realm-title { color: var(--realm-light); font: 600 13px/1.2 var(--workspace-sans); margin-bottom: 3px; }
+.realm-ruler strong { display: block; font: 700 18px/1.05 var(--serif); color: var(--text); }
+[data-realm] .workspace-nav-label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--realm-light);
+}
+[data-realm] .workspace-nav-label::after { content: ''; flex: 1; border-top: var(--rule) var(--realm-edge); }
+[data-realm] .workspace .nav-item { border-radius: var(--round); padding-inline: 16px; }
+[data-realm] .workspace .nav-item:hover { background: var(--panel-3); }
+[data-realm] .workspace .nav-item.active {
+  background: linear-gradient(110deg, var(--realm-active), var(--realm-light));
+  color: var(--bg);
+  border: none;
+  font-weight: 700;
+  clip-path: var(--cut);
+}
+[data-realm] .workspace .nav-item.active > svg { color: inherit; }
+[data-realm] .workspace .nav-item.active:focus-visible { outline: 2px solid var(--bg); outline-offset: -5px; }
+:is([data-family="republic"], [data-family="imperial"], [data-family="east"], [data-family="north"]) .workspace .nav-item.active {
+  color: var(--text);
+  background: linear-gradient(110deg, var(--realm-dye), var(--realm-deep));
+  box-shadow: inset 0 0 0 1px var(--realm-edge), inset 5px 0 var(--gold);
+  outline-color: var(--text);
+}
+[data-family="forge"] .workspace .nav-item.active { box-shadow: inset 0 0 0 4px var(--realm-edge); }
+[data-family="republic"] .workspace .player-home { background: linear-gradient(110deg, var(--realm-dye), var(--panel)); }
+[data-realm] .workspace .nav-bottom { border-top: var(--frame) var(--realm-edge); background: var(--bg-2); }
+[data-realm] :is(.player-home, .player-orders, .player-code, .nav-burger) {
+  border-radius: var(--round);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+}
+[data-realm] .player-home {
+  background: linear-gradient(110deg, var(--realm-deep), var(--panel));
+  border: var(--frame) var(--realm-edge);
+}
+[data-realm] :is(.player-home, .player-orders, .player-code, .nav-burger):hover {
+  background: var(--panel-3);
+  border-color: var(--gold);
+}
+[data-realm] .workspace .timeline { background: var(--bg-2); border-top: var(--frame) var(--realm-edge); }
+[data-realm] .workspace .tl-controls { border-color: var(--line); }
+[data-realm] .workspace .tl-controls .tl-date,
+[data-realm] .workspace .layers-toggle:is(:hover, [aria-expanded="true"]),
+[data-realm] .workspace .layer-row:hover { background: var(--realm-deep); border-color: var(--realm-edge); }
+[data-realm] .workspace .tl-date-main { color: var(--gold-2); }
+[data-realm] .workspace .map-options :is(.map-modes, .layers-panel, .layers-body),
+[data-realm] :is(.modal, .state-tile, .codex-item, .tl-controls > button, .btn) { border-radius: var(--round); }
+[data-realm] .workspace .map-options :is(.map-modes, .layers-panel) { border-color: var(--realm-edge); }
+[data-realm] .modal { border: var(--frame) var(--realm-edge); }
+[data-realm] .page-head { border-bottom: var(--rule) var(--realm-edge); padding-bottom: 12px; }
+[data-realm] :is(.page-head h1, .codex-list h1, .modal h2, .sc-tabs button:not(.sc-collapse)) {
+  font-family: var(--heading);
+  letter-spacing: var(--tracking);
+}
+[data-realm] :is(.btn.active, .sc-tabs button.active, .codex-item.active) {
+  background: var(--realm-deep);
+  color: var(--gold-2);
+  border-color: var(--realm-light);
+}
+[data-realm] :is(.btn-primary, .btn.primary) {
+  color: var(--bg);
+  background: var(--realm-active);
+  border-color: var(--realm-light);
+}
+[data-realm] .sc-banner { background: linear-gradient(115deg, var(--realm-deep), var(--bg-2) 85%); }
+[data-realm] .sc-banner::after { background: linear-gradient(90deg, var(--state), var(--realm-light), transparent); }
+[data-realm] .state-tile { background: linear-gradient(115deg, var(--panel-2), var(--bg-2)); }
+[data-realm] :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+
+.realm-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  gap: 10px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, var(--realm-deep), var(--bg) 72%);
+  animation: realm-welcome 1.25s ease-out both;
+}
+.realm-intro .realm-crest { width: min(320px, 85vw); }
+.realm-intro .realm-crest > svg:first-child { max-width: none; }
+.realm-intro .realm-name { max-width: 23em; font-size: clamp(24px, 5vw, 40px); }
+.realm-intro .realm-rule { max-width: 300px; }
+@keyframes realm-welcome {
+  0%, 62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .realm-intro { display: none; animation: none; }
+}
+
+@media (min-width: 1011px) and (min-height: 521px) {
+  [data-realm] .workspace { grid-template-columns: clamp(244px, 20vw, 288px) minmax(0, 1fr); }
+}
+@media (max-width: 760px) and (min-height: 521px) {
+  [data-realm] .workspace .sidebar { width: min(330px, 86vw); }
+  .realm-header { padding: 14px 18px; }
+  .realm-header .realm-crest { margin-inline: 34px; }
+  [data-realm] .workspace .nav-bottom :is(.player-code, .player-orders) { min-height: 40px; }
+}
+@media (min-height: 521px) and (max-height: 740px) {
+  .realm-header { max-height: 38dvh; overflow-y: auto; padding-block: 6px; }
+  .realm-header .coa-svg { width: 46px; height: 48px; }
+  .realm-rule { margin-block: 3px; }
+}
+@media (761px <= width <= 1010px) and (height > 520px), (max-height: 520px) and (orientation: landscape) {
+  .realm-header { padding: 0; }
+  .realm-header > :not(.realm-crest), .realm-header .realm-crest > svg:first-child,
+  [data-realm] .workspace-nav-label, [data-realm] .player-home span { display: none; }
+  .realm-header .coa-svg { width: 40px; height: 42px; }
+  [data-realm] .workspace .nav-item, [data-realm] .player-home { padding-inline: 0; justify-content: center; }
+  [data-realm] .player-orders { font-size: 11px; padding-inline: 0; flex-wrap: wrap; gap: 2px; }
+  [data-realm] .player-code { padding-inline: 0; }
+  [data-realm] .workspace .nav-bottom { overflow-y: auto; max-height: 52dvh; }
+}

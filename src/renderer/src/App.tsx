@@ -17,6 +17,7 @@ import { CodexView, StatesView } from './components/Codex'
 import { SettingsView } from './components/Settings'
 import { Icon, type IconName } from './components/Icon'
 import './workspace.css'
+import { RealmHeader, useRealmTheme } from './player/RealmHeader'
 
 type Destination = { view: View; label: string; icon: IconName }
 
@@ -41,6 +42,7 @@ const SETTINGS: Destination = { view: 'settings', label: 'Настройки', i
 
 export default function App() {
   const world = useStore((s) => s.world)
+  const realm = useRealmTheme(world)
   const load = useStore((s) => s.load)
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
@@ -126,6 +128,7 @@ export default function App() {
       <div className="nav-backdrop" aria-hidden="true" onClick={closeNavigation} />
       <nav id="workspace-navigation" className="sidebar" aria-label="Разделы Gleuderoff">
         <div className="brand">
+          {realm && <RealmHeader key={realm.id} theme={realm} />}
           <img className="brand-logo" src={logoUrl} alt="" />
           <span className="brand-name">Gleuderoff</span>
           <button ref={navClose} type="button" className="workspace-nav-close" onClick={closeNavigation} aria-label="Закрыть меню">
