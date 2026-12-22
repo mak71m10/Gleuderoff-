@@ -786,6 +786,8 @@ export interface Bill {
 
 export interface WorldData {
   techTree?: { nodes: import('./techTree').Knowledge[] }
+  /** с кем страна познакомилась по ходу игры: id записей сверх общеизвестных (действие ВПИ meet) */
+  known?: Record<string, string[]>
   /** Верховный совет, Сенат и другие собрания */
   legislatures?: Legislature[]
   version: number

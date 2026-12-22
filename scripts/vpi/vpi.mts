@@ -17,6 +17,7 @@ import { ownerAt } from '../../src/renderer/src/provinces'
 import { REL, REL_BASE, TREATIES, bordersOf, relationsOf, relationAt, type RelKind, type Relation } from '../../src/renderer/src/diplomacy'
 import { fight, sideForce, KINDS, PLAN, TERRAINS, type BattleInput, type SideInput } from '../../src/renderer/src/battle'
 import { SHIP, squadronStats } from '../../src/renderer/src/fleet'
+import { allKnowledge, boonText, graft, outcomeOf, spread, weigh, type Idea, type Outcome } from '../../src/renderer/src/invent'
 import { SPROUT, SPROUTS, growTree, landsOf, studyCost, studyDays } from '../../src/renderer/src/techGrowth'
 import { whenText } from '../../src/renderer/src/doctrines'
 import { ARM, PART, PARTS, SLOTS, KIT, companyStats, partFor, type CompanyTemplate, type Formation, type MeasureKind, type StateMilitary } from '../../src/renderer/src/military'
@@ -234,6 +235,31 @@ function applyAction(a: Json, notes: string[]): void {
       journalAdd(b.econ, DATE, -cost, `изучают: ${n.name}`, 'other')
       notes.push(`${b.name}: изучают «${n.name}», ${cost} мар., до ${fd(DATE + days)}`); break
     }
+    case 'invent': { // { name, what, from: [id | название опоры], reach?: near|step|leap, gives?, boon?: {kind: good|army|content, good?, pct}, money?, helper?, roll? (1–100), outcome? } — изобретение игрока: новая ветвь древа
+      const t = b.tech; if (!t?.tree) throw new Error(`${b.name}: нет древа познаний`)
+      const idea = { ...a, from: [a.from].flat().filter(Boolean) } as unknown as Idea
+      if (!idea.name || !idea.what) throw new Error('у изобретения нужны name и what')
+      const v = weigh(W, st, idea, DATE)
+      if (!v.ok && !a.force) throw new Error(`${b.name}: «${idea.name}» — ${v.why.join(' ')}`)
+      if (!v.parents.length) throw new Error('не к чему привить')
+      const going = Object.values(growTree(st.id, t.levels as Record<string, number>, t.tree, landsOf(W, st.id, DATE), DATE).tree).filter((x) => x?.s === 'осваивают' && x.until != null).length
+      if (going >= 3 && !a.force) throw new Error(`${b.name}: уже осваивают три дела`)
+      const roll = Number(a.roll ?? 1 + Math.floor(Math.random() * 100)), res = (a.outcome ?? outcomeOf(roll, v.chance)) as Outcome
+      const node = graft(W, st, idea, v, res, DATE, toParts(cal, DATE).year), cost = res === 'провал' ? Math.round(v.cost / 2) : v.cost
+      journalAdd(b.econ, DATE, -cost, `изобретают: ${idea.name}`, 'other')
+      notes.push(`${b.name}: «${idea.name}», ступень ${v.tier}, шанс ${v.chance} % (${v.reasons.map(([k, n]) => `${k} ${n > 0 ? '+' : ''}${n}`).join(', ')}), выпало ${roll}: ${res}. ${cost} мар.${node ? ` Новая ветвь ${node.id} от «${v.parents[0].name}»${node.boon ? `, ${boonText(node.boon)}` : ''}, освоят ${fd(t.tree![node.id]?.until ?? b.tech!.tree![node.id]!.until!)}` : ''}`); break
+    }
+    case 'spread': { // { id | name, how, learn? } — знание дошло до страны: слышали или (learn) осваивают
+      const n = allKnowledge(W).find((x) => x.id === a.id || x.name === a.name); if (!n) throw new Error(`нет знания ${a.id ?? a.name}`)
+      const have = b.tech?.tree?.[n.id]?.s; if (have && ['знают', 'тайна', 'осваивают'].includes(have)) throw new Error(`${b.name}: «${n.name}» уже ${have}`)
+      spread(st, n, DATE, toParts(cal, DATE).year, String(a.how ?? ''), !!a.learn)
+      notes.push(`${b.name}: «${n.name}» — ${a.learn ? 'осваивают' : 'слышали'}`); break
+    }
+    case 'meet': { // { who: имя или id, либо список } — правитель познакомился: запись появится у игрока в «Известных лицах»
+      const list = [a.who].flat().map((q) => { const e = W.entries.find((x) => x.kind !== 'note' && (x.id === q || x.base.name === q)); if (!e) throw new Error(`нет записи ${q}`); return e })
+      const known = ((W.known ??= {})[st.id] ??= []); for (const e of list) if (!known.includes(e.id)) known.push(e.id)
+      notes.push(`${b.name}: теперь известны ${list.map((e) => e.base.name).join(', ')}`); break
+    }
     case 'train': {
       const f = fByName(m, a.formation); if (!f) throw new Error(`нет соединения ${a.formation}`)
       const ids = companiesUnder(m, f), days = a.days ?? 35, xp = Math.round(days / 5)
@@ -378,12 +404,12 @@ if (cmd === 'досье' || cmd === 'dossier') {
   const text = existsSync(src) ? readFileSync(src, 'utf8') : src
   const p = decodeOrder(text)
   if (!p) { console.error('В сообщении нет кода приказа (GLP1.…) — разбирайте словами, как обычно.'); process.exit(1) }
-  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade', 'study']
+  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade', 'study', 'invent']
   const st = findState(p.state), out: Json[] = []
   console.log(`Приказ страны «${st.base.name}». Проверьте, что его прислал игрок этой страны.${p.words ? `\nСлова игрока: ${p.words}` : ''}`)
   for (const raw of p.actions as Json[]) {
     if (!allowed.includes(raw.type)) { console.log(`✗ ${raw.type}: игроку нельзя`); continue }
-    const { force, state, status, ...a } = raw // силой, за чужую страну и сразу «принято» игрок не приказывает
+    const { force, state, status, roll, outcome, ...a } = raw // силой, за чужую страну и сразу «принято» игрок не приказывает
     const notes: string[] = []
     try { applyAction({ ...a, state: st.base.name }, notes); out.push(a); console.log('✓ ' + notes.join('; ')) } catch (e) { console.log(`✗ ${a.type}: ${(e as Error).message}`) }
   }

@@ -1,5 +1,6 @@
 import logoUrl from './assets/logo.webp'
-import { PLAYER } from './player/full'
+import { PLAYER, SITE, playerHome } from './player/full'
+import { PublicWorld } from './player/PublicWorld'
 import { PlayerBar } from './components/PlayerBar'
 import { useEffect, useRef, useState } from 'react'
 import { useStore, type View } from './store'
@@ -26,6 +27,16 @@ const WORLD: Destination[] = [
   { view: 'market', label: 'Рынок', icon: 'balance' }
 ]
 const REFERENCE: Destination[] = KIND_ORDER.map((kind) => ({ view: kind, label: KINDS[kind].plural, icon: KINDS[kind].icon }))
+// Приложение игрока: вместо справочника мастера — то, что известно самому правителю; без кода — только общеизвестное
+const ABOUT: Destination = { view: 'world', label: 'О мире', icon: 'eye' }
+const OPEN: Destination[] = [WORLD[0], WORLD[1], ABOUT]
+const KNOWN: Destination[] = [
+  { view: 'character', label: 'Известные лица', icon: KINDS.character.icon },
+  { view: 'dynasty', label: 'Известные дома', icon: KINDS.dynasty.icon },
+  { view: 'organization', label: 'Ордена и ведомства', icon: KINDS.organization.icon },
+  { view: 'artifact', label: 'Реликвии', icon: KINDS.artifact.icon },
+  ABOUT
+]
 const SETTINGS: Destination = { view: 'settings', label: 'Настройки', icon: 'gear' }
 
 export default function App() {
@@ -124,17 +135,17 @@ export default function App() {
         <div className="nav-items">
           <div className="workspace-nav-group" role="group" aria-label="Мир">
             <span className="workspace-nav-label" aria-hidden="true">Мир</span>
-            {WORLD.map(destination)}
+            {(PLAYER && !playerHome() ? OPEN : WORLD).map(destination)}
           </div>
-          <div className="workspace-nav-group" role="group" aria-label="Справочник">
-            <span className="workspace-nav-label" aria-hidden="true">Справочник</span>
-            {REFERENCE.map(destination)}
-          </div>
+          {(!PLAYER || playerHome()) && <div className="workspace-nav-group" role="group" aria-label={PLAYER ? 'Что нам известно' : 'Справочник'}>
+            <span className="workspace-nav-label" aria-hidden="true">{PLAYER ? 'Что нам известно' : 'Справочник'}</span>
+            {(PLAYER ? KNOWN : REFERENCE).map(destination)}
+          </div>}
         </div>
         <div className="nav-bottom">
-          {PLAYER && <PlayerBar />}
+          {PLAYER && !SITE && <PlayerBar />}
           {!PLAYER && <TurnButton />}
-          <div className="undo-row">
+          {!PLAYER && <div className="undo-row">
             <button type="button" onClick={undo} disabled={!canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить">
               <Icon name="undo" size={16} />
             </button>
@@ -144,7 +155,7 @@ export default function App() {
             <span className={`save-state ${saveState}`} role="status">
               {{ saved: 'Сохранено', dirty: 'Есть правки', saving: 'Сохраняю…', error: 'Ошибка сохранения' }[saveState]}
             </span>
-          </div>
+          </div>}
           {destination(SETTINGS)}
         </div>
       </nav>
@@ -164,6 +175,7 @@ export default function App() {
           {view === 'states' && <StatesView />}
           {view === 'battle' && <BattleView />}
           {view === 'market' && <MarketView />}
+          {view === 'world' && <PublicWorld />}
           {view === 'settings' && <SettingsView />}
           {view in KINDS && <CodexView key={view} kind={view as keyof typeof KINDS} />}
         </div>

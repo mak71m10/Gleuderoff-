@@ -29,6 +29,7 @@ import { renderBody } from './prose'
 import { fmtMarks } from '../economy'
 import type { Faction, Legislature, StateFields, WorldData, WorldDate, WorldState } from '../types'
 import './state-card.css'
+import { StateArticle } from './StateArticle'
 import { PLAYER, playerHome, intelOf } from '../player/full'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
@@ -288,6 +289,7 @@ function StateCardBody({ id }: { id: string }) {
               )}
               <VpiLogView st={st} />
             </section>
+            <StateArticle id={id} onOpen={openEntry} />
             <section className="sc-profile">
               <h3>Сведения</h3>
               <dl className="sc-definitions">

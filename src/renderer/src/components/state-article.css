@@ -1,0 +1,13 @@
+.sa { grid-column: 1 / -1; font-size: 17px; line-height: 1.68; display: flow-root; }
+.sa > h3 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.sa-lead { font-size: 18px; opacity: .85; max-width: 62ch; margin: 0 0 18px; }
+.sa .prose { max-width: 72ch; }
+.sa .prose h3 { font-size: 22px; margin: 26px 0 8px; }
+.sa figure { margin: 6px 0 18px; }
+.sa figure img { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--line); }
+.sa figcaption { font-size: 14px; line-height: 1.4; margin-top: 6px; opacity: .85; }
+.sa figcaption button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; border-bottom: 1px solid var(--gold); }
+.sa-face { float: right; clear: right; width: 190px; margin: 4px 0 18px 28px !important; }
+.sa-face img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
+.sa-wide { clear: both; max-width: 900px; }
+@media (max-width: 640px) { .sa { font-size: 16px; } .sa-face { width: 42%; margin-left: 16px !important; } .sa > h3 { font-size: 23px; } }

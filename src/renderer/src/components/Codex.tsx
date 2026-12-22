@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore, applyTemporal } from '../store'
 import { existsAt, resolve } from '../temporal'
 import { KINDS } from '../constants'
@@ -17,6 +17,7 @@ import { AdvisorsGrid } from './Advisors'
 import { PowerScreens } from './PowerScreens'
 import { renderBody } from './prose'
 import { PowerView } from './PowerView'
+import { EntryPage } from './EntryPage'
 import { DOC_LABEL, DOC_OPEN, bookTheme, docKind, isSheet } from '../books'
 import type { Entry, EntryFields, EntryKind, WorldData } from '../types'
 
@@ -85,13 +86,16 @@ export function CodexView({ kind }: { kind: EntryKind }) {
   const mutate = useStore((s) => s.mutate)
   const selection = useStore((s) => s.selection)
   const select = useStore((s) => s.select)
+  const masterMode = useStore((s) => s.masterMode)
   const meta = KINDS[kind]
   const [q, setQ] = useState('')
-  const list = world.entries
+  // людей в мире тысячи: разбираем и сортируем один раз, а не при каждом выборе
+  const everyone = useMemo(() => world.entries
     .filter((e) => e.kind === kind)
     .map((e) => ({ e, f: resolve(e, date) }))
-    .filter(({ f }) => (f.name + ' ' + f.title + ' ' + f.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => (kind === 'event' ? (a.e.from ?? 0) - (b.e.from ?? 0) : a.f.name.localeCompare(b.f.name, 'ru')))
+    .sort((a, b) => (kind === 'event' ? (a.e.from ?? 0) - (b.e.from ?? 0) : ruOrder.compare(a.f.name, b.f.name))), [world.entries, kind, date])
+  const list = useMemo(() => everyone.filter(({ f }) => (f.name + ' ' + f.title + ' ' + f.tags.join(' ')).toLowerCase().includes(q.toLowerCase())), [everyone, q])
+  const rows = useMemo(() => grouped(kind, list, world), [kind, list, world])
   const picked = selection?.type === 'entry' && world.entries.find((e) => e.id === selection.id)?.kind === kind
   const selectedId = picked ? selection.id : list[0]?.e.id
 
@@ -122,28 +126,43 @@ export function CodexView({ kind }: { kind: EntryKind }) {
           <Icon name="search" size={16} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск..." />
         </div>
-        <div className="codex-items">
-          {grouped(kind, list, world).map(({ e, f, group, sub }) => (
+        <Rows rows={rows} empty={<p className="muted pad">{masterMode ? 'Пусто. Нажмите «+», чтобы добавить.' : 'Ничего не известно.'}</p>}>
+          {({ e, f, group, sub }) => (
             <div key={e.id}>
             {group && <div className="codex-group">{group}</div>}
             <button className={`codex-item ${sub ? 'sub' : ''} ${e.id === selectedId ? 'active' : ''} ${existsAt(e, date) ? '' : 'dead'}`} onClick={() => select({ type: 'entry', id: e.id })}>
-              <span className="ci-thumb">{f.image ? <img src={assetUrl(f.image)} alt="" /> : <Icon name={meta.icon} size={16} />}</span>
+              <span className="ci-thumb">{f.image ? <img src={assetUrl(f.image)} alt="" loading="lazy" decoding="async" /> : <Icon name={meta.icon} size={16} />}</span>
               <span className="ci-text">
                 <span className="ci-name">{f.name}</span>
                 <span className="ci-sub">{kind === 'event' ? formatDate(world.calendar, e.from) : f.title}</span>
               </span>
             </button>
             </div>
-          ))}
-          {!list.length && <p className="muted pad">Пусто. Нажмите «+», чтобы добавить.</p>}
-        </div>
+          )}
+        </Rows>
       </aside>
       <main className="codex-detail">
         <button className="codex-back" onClick={() => select(null)}>
           <Icon name="back" size={16} /> {KINDS[kind].plural}
         </button>
-        {selectedId ? <EntryEditor key={selectedId} id={selectedId} /> : <EmptyCodex kind={kind} />}
+        {selectedId ? masterMode ? <EntryEditor key={selectedId} id={selectedId} /> : <EntryPage key={selectedId} id={selectedId} /> : <EmptyCodex kind={kind} />}
       </main>
+    </div>
+  )
+}
+
+const ruOrder = new Intl.Collator('ru')
+type Row = { e: Entry; f: EntryFields; group?: string; sub?: boolean }
+const ROW = 56
+/** Длинный список рисует только видимые строки: тысячи портретов разом съедали гигабайты памяти */
+function Rows({ rows, children, empty }: { rows: Row[]; children: (r: Row) => ReactNode; empty: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [top, setTop] = useState(0)
+  if (rows.length < 80 || rows.some((r) => r.group)) return <div className="codex-items">{rows.map(children)}{!rows.length && empty}</div>
+  const first = Math.max(0, Math.min(Math.floor(top / ROW), rows.length - 10) - 6), last = Math.min(rows.length, first + Math.ceil((box.current?.clientHeight || 900) / ROW) + 14)
+  return (
+    <div className="codex-items codex-long" ref={box} onScroll={(e) => { const y = e.currentTarget.scrollTop; if (Math.abs(y - top) >= ROW * 3 || y < ROW) setTop(y) }}>
+      <div style={{ height: rows.length * ROW, paddingTop: first * ROW, boxSizing: 'border-box' }}>{rows.slice(first, last).map(children)}</div>
     </div>
   )
 }
@@ -156,7 +175,6 @@ const rankIndex = (r: string): number => {
 
 /** Боги — по Домам и статусу, народы — ветви под родительским народом. */
 function grouped(kind: EntryKind, list: { e: Entry; f: EntryFields }[], world: WorldData) {
-  type Row = { e: Entry; f: EntryFields; group?: string; sub?: boolean }
   if (kind === 'god') {
     const houseName = (id: string): string => world.entries.find((x) => x.id === id)?.base.name ?? 'Вне Домов'
     const sorted = [...list].sort(

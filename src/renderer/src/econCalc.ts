@@ -17,6 +17,7 @@ import { taxesAt } from './decisions'
 import { squadronStats } from './fleet'
 import { computeMarket, contractsOf, contractOn, type MarketReport } from './market'
 import { fromParts, toParts } from './calendar'
+import { boonsOf } from './invent'
 import type { AdminRegion, Entry, Province, WorldData, WorldDate, WorldState } from './types'
 
 /** выпуск меры товара на 1000 жителей провинции за ход при богатстве 1 (в среднем за год) */
@@ -293,6 +294,9 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   for (const [g, v] of Object.entries(craftOut) as [Good, number][]) production[g] = (production[g] ?? 0) + v * work
   production.grain = (production.grain ?? 0) + farmYearAll * work * S.grain
   grainYear += farmYearAll * work
+  // изобретения страны: прибавка к выпуску
+  const boons = boonsOf(world, st, date)
+  for (const [g, k] of Object.entries(boons.goods) as [Good, number][]) if (production[g]) production[g] = production[g]! * (1 + k)
   const need = pop * EAT
   const produced = (Object.entries(FOOD) as [Good, number][]).reduce((s, [g, kk]) => s + (production[g] ?? 0) * kk, 0)
   const yearAvg = grainYear + ((production.fish ?? 0) / Math.max(0.01, S.fish)) * 0.9 + ((production.cattle ?? 0) / Math.max(0.01, S.cattle)) * 1.6
@@ -310,7 +314,7 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
 
   // ставки податей на дату: исходные + принятые решения власти
   const taxes = taxesAt(st, date)
-  const content = Object.fromEntries(Object.entries(contentW).map(([r, w]) => [r, Math.max(0, Math.min(100, Math.round(w! / Math.max(1, byRole[r as Role] ?? 1) + cond.content + (TAX[r as Role] ? TAX_CONTENT[taxes[r as Role] ?? 'обычные'] ?? 0 : 0))))])) as Partial<Record<Role, number>>
+  const content = Object.fromEntries(Object.entries(contentW).map(([r, w]) => [r, Math.max(0, Math.min(100, Math.round(w! / Math.max(1, byRole[r as Role] ?? 1) + cond.content + boons.content + (TAX[r as Role] ? TAX_CONTENT[taxes[r as Role] ?? 'обычные'] ?? 0 : 0))))])) as Partial<Record<Role, number>>
 
   const income: Line[] = [], expense: Line[] = []
   let taxSum = 0
@@ -336,7 +340,7 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   }
   const soldiers = Math.round((mil ? milMen : armySize(st.base.army)) * Math.min(2, cond.army))
   const ships = shipCount(st.base.navy)
-  if (soldiers) expense.push({ name: cond.army > 1.2 ? 'Армия (военное время)' : 'Армия', amount: ledger ? ledger.total : Math.round(soldiers * 0.045 * Math.max(1, cond.army * 0.8)), note: `≈ ${soldiers.toLocaleString('ru-RU')} человек${ledger ? `, ${mil!.companies.length} рот; на жалованье ${ledger.standing.toLocaleString('ru-RU')}, остальные — ${ledger.level === 'мир' ? 'по домам' : ledger.level}` : ''}` })
+  if (soldiers) expense.push({ name: cond.army > 1.2 ? 'Армия (военное время)' : 'Армия', amount: Math.round((ledger ? ledger.total : Math.round(soldiers * 0.045 * Math.max(1, cond.army * 0.8))) * boons.army), note: `≈ ${soldiers.toLocaleString('ru-RU')} человек${ledger ? `, ${mil!.companies.length} рот; на жалованье ${ledger.standing.toLocaleString('ru-RU')}, остальные — ${ledger.level === 'мир' ? 'по домам' : ledger.level}` : ''}` })
   // флот: эскадры страны (fleet.ts); торговые суда по найму в мирное время почти даром; утечки — как у войска
   const navy = mil?.navy
   if (navy?.squadrons.length) {

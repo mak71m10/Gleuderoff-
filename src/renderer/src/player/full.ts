@@ -7,6 +7,8 @@ import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
 
 export const PLAYER = import.meta.env?.VITE_PLAYER === '1'
+/** открытый сайт: тот же вид, но без входа по коду */
+export const SITE = import.meta.env?.VITE_SITE === '1'
 const utf8 = new TextEncoder()
 
 interface Country {
@@ -16,6 +18,7 @@ interface Country {
   armies: unknown[]; legislatures: NonNullable<WorldData['legislatures']>; orders: unknown[]; trades: unknown[]
   intel?: Record<string, Intel>
   reports?: FixedEcon['reports']
+  inventions?: NonNullable<WorldData['techTree']>['nodes']
 }
 
 export type Range = [number, number]
@@ -53,6 +56,7 @@ function merge(w: WorldData, c: Country): WorldData {
     legislatures: byId(w.legislatures, c.legislatures),
     ...(x.armies ? { armies: byId(x.armies as { id: string }[], c.armies as { id: string }[]) } : {}),
     ...(x.adminRegions ? { adminRegions: byId(x.adminRegions as { id: string }[], c.adminRegions as { id: string }[]) } : {}),
+    ...(w.techTree ? { techTree: { ...w.techTree, nodes: [...w.techTree.nodes, ...(c.inventions ?? [])] } } : {}),
     vpiLog: c.orders,
     ...(w.market ? { market: { ...w.market, trades: c.trades } } : {})
   } as unknown as WorldData
@@ -65,7 +69,7 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
   const w: WorldData = await (await fetch(base + 'world.json', { cache: 'no-cache' })).json()
   const market = (w as unknown as { marketReports?: FixedEcon['market'] }).marketReports
   setFixedEcon({ market })
-  const saved = await access().catch(() => undefined)
+  const saved = SITE ? undefined : await access().catch(() => undefined)
   if (!saved) return w
   try {
     const bytes = new Uint8Array(await (await fetch(base + 'private/' + saved.id + '.bin')).arrayBuffer())

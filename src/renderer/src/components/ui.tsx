@@ -8,6 +8,7 @@ import { renderBody } from './prose'
 /** Значки кнопок, которые что-то меняют в мире — их прячет режим игрока */
 const EDIT_ICONS = new Set<IconName>(['trash', 'plus', 'image', 'pen', 'shield', 'brush'])
 
+const ruOrder = new Intl.Collator('ru')
 export const assetUrl = (rel: string | undefined | null): string => {
   if (!rel) return ''
   // «лист.svg#svgView(viewBox(…))» — кусок листа портретов в веб-сборке: фрагмент после # не кодируем
@@ -369,11 +370,13 @@ export function RefField({
   emptyLabel?: string
 }) {
   const ro = useStore((s) => !s.masterMode)
-  const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+  // список на тысячи имён строим, только когда его открывают
+  const [open, setOpen] = useState(false)
+  const sorted = open || items.length < 200 ? [...items].sort((a, b) => ruOrder.compare(a.name, b.name)) : items.filter((i) => i.id === value)
   return (
     <label className="field">
       {label && <span className="field-label">{label}</span>}
-      <select value={value || ''} disabled={ro} onChange={(e) => onChange(e.target.value)}>
+      <select value={value || ''} disabled={ro} onPointerDown={() => setOpen(true)} onFocus={() => setOpen(true)} onChange={(e) => onChange(e.target.value)}>
         <option value="">{emptyLabel}</option>
         {sorted.map((i) => (
           <option key={i.id} value={i.id}>

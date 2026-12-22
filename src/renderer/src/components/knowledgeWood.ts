@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 const polar = (r: number, y: number, a: number) => V(r * Math.sin(a), y, r * Math.cos(a))
 /** постоянные случайные числа: дерево при каждом открытии одно и то же */
 const rnd = (seed: number) => { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
-const isRoot = (n: Knowledge) => n.line === 'craft' || n.line === 'state'
+const isRoot = (n: Knowledge) => !n.graft && (n.line === 'craft' || n.line === 'state')
 
 // ---------- скелет ----------
 const groups = [...new Set(BRANCHES.map(b => b.group))]
@@ -49,6 +49,15 @@ const reach = (step: number) => (step + 1) / 10.5
 /** места прежних, общих и национальных, узлов: на своём суку, ремёсла и учреждения — у корней */
 function position(n: Knowledge, nodes: Knowledge[]): T.Vector3 {
   const s = SPROUT.get(n.id)
+  // изобретение растёт от своего знания в свою сторону: новая ветвь, а не место в общем ряду
+  if (n.graft) {
+    const root = nodes.find(x => x.id === n.graft)
+    if (root) {
+      const from = position(root, nodes), h = [...n.id].reduce((x, c) => x * 31 + c.charCodeAt(0) | 0, 7), out = V(from.x, 0, from.z).normalize()
+      const turn = (rnd(h) - .5) * 1.9
+      return from.clone().addScaledVector(out.applyAxisAngle(V(0, 1, 0), turn), .75 + .3 * rnd(h + 1)).add(V(0, .3 + .4 * rnd(h + 2), 0))
+    }
+  }
   if (s) { const r = rods.get(s.branch)!; return twig(r, reach(s.step)).add(V(.07 * Math.sin(s.step * 2.4 + r.seed), .06 * Math.cos(s.step * 2.4), .07 * Math.cos(s.step * 2.4 + r.seed))) }
   const mates = nodes.filter(x => !SPROUT.has(x.id) && x.line === n.line && x.tier === n.tier && !!x.only === !!n.only)
   const slot = mates.indexOf(n) - (mates.length - 1) / 2
@@ -56,7 +65,7 @@ function position(n: Knowledge, nodes: Knowledge[]): T.Vector3 {
     const a = (n.line === 'state' ? 1 : -1) * (1.3 + .73 * slot + n.tier * .41 + (n.only ? 1.8 : 0))
     return polar((n.only ? 5.6 : 4.3) - .36 * n.tier, GROUND + .3 + n.tier * .1, a)
   }
-  const g = lineGroup.get(n.line)!, t = .16 + .155 * n.tier + slot * .06 + (n.only ? .05 : 0)
+  const g = lineGroup.get(n.line) ?? 'state', t = .16 + .155 * n.tier + slot * .06 + (n.only ? .05 : 0)
   const p = bough(g, t), ahead = bough(g, t + .03).sub(p).normalize()
   const roll = (n.only ? 2.5 : .2) + slot * 1.5 + n.tier * .8
   return p.add(V(0, 1, 0).applyAxisAngle(ahead, roll).multiplyScalar(n.only ? .74 : .5))
@@ -135,7 +144,7 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
   }
   // сук тянется до самой дальней живой ветви или узла; дела, где не знают ничего, ещё не проросли
   for (const [i, g] of groups.entries()) {
-    const old = nodes.filter(n => !SPROUT.has(n.id) && !isRoot(n) && lineGroup.get(n.line) === g)
+    const old = nodes.filter(n => !SPROUT.has(n.id) && !n.graft && !isRoot(n) && lineGroup.get(n.line) === g)
     if (!old.length && ![...alive.values()].some(x => x.b.group === g)) continue
     const end = Math.max(.2, ...[...alive.values()].filter(x => x.b.group === g).map(x => rods.get(x.b.id)!.at), ...old.map(n => .18 + .155 * n.tier))
     const load = [...alive.values()].filter(x => x.b.group === g).reduce((s, x) => s + x.known, 0)
@@ -146,10 +155,16 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
     const r = rods.get(b.id)!, f = reach(last)
     ;(b.group === 'magic' ? magic : wood).push(limb([0, .25, .5, .75, 1].map(k => twig(r, f * k)), .035 + known * .005, .009, 5, .12, r.seed))
   }
+  const grafts: [T.Vector3, T.Vector3, string][] = []
   // прежние узлы сидят на коротких побегах, а ремёсла и учреждения — на корнях
   for (const n of nodes) {
     if (SPROUT.has(n.id)) continue
-    const end = positions.get(n.id)!, a = Math.atan2(end.x, end.z)
+    if (n.graft) {
+      const root = nodes.find(x => x.id === n.graft)
+      if (root) { const a = position(root, nodes), b = position(n, nodes); wood.push(limb([a, a.clone().lerp(b, .5).add(V(0, .12, 0)), b], .05, .02, 6, .12, n.tier + 21)); grafts.push([a, b, TINT[lineGroup.get(n.line) ?? 'state']]) }
+      continue
+    }
+    const end = position(n, nodes), a = Math.atan2(end.x, end.z)
     if (isRoot(n)) { wood.push(limb([polar(.8, -4.1, a), polar(Math.hypot(end.x, end.z) * .5, GROUND + .1, a + .12), end.clone().setY(GROUND + .02)], .1, .03, 5, .15, n.tier + 5, undefined, .5)); continue }
     const g = lineGroup.get(n.line)!, base = bough(g, Math.max(.05, .1 + .155 * n.tier))
     ;(g === 'magic' ? magic : wood).push(limb([base, base.clone().lerp(end, .5).add(V(0, .1, 0)), end], .042, .014, 5, .1, n.tier + 9))
@@ -173,6 +188,7 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
       spots.push({ p, c: TINT[b.group], s: (light ? .2 : .16) + .13 * rnd(q + .6) })
     }
   }
+  for (const [j, [a, b, c]] of grafts.entries()) for (let i = 0; i < 22; i++) { const q = 9000 + j * 40 + i; spots.push({ p: a.clone().lerp(b, .25 + .85 * rnd(q)).add(V(rnd(q + .1) - .5, rnd(q + .2) - .4, rnd(q + .4) - .5).multiplyScalar(.5)), c, s: .15 + .1 * rnd(q + .6) }) }
   const foliage = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .7, emissive: '#273414', emissiveIntensity: .55 })
   const leaves = new T.InstancedMesh(leafShape(), foliage, Math.max(1, spots.length)), o = new T.Object3D(), c = new T.Color(), tint = new T.Color()
   leaves.count = spots.length

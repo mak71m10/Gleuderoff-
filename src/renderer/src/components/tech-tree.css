@@ -82,3 +82,9 @@
   .kt-legend { gap: 5px 10px; }
   .kt-key { gap: 5px; }
 }
+.kt-invent-open { margin: 10px 0; }
+.kt-invent { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0 14px; margin: 12px 0; display: grid; gap: 9px; }
+.kt-invent label { display: grid; gap: 3px; font-size: 13px; }
+.kt-invent input, .kt-invent textarea, .kt-invent select { width: 100%; font-size: 15px; }
+.kt-invent p, .kt-invent h4 { margin: 0; }
+.kt-invent-no { margin: 0; padding-left: 18px; color: #f0a58a; }

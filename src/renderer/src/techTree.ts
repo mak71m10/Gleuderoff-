@@ -13,6 +13,10 @@ export interface Knowledge {
   year?: number
   where?: string
   only?: string[]
+  /** изобретение по ходу игры: к какому знанию привито */
+  graft?: string
+  /** польза изобретения в числах (invent.ts) */
+  boon?: import('./invent').Boon
 }
 
 export const lines = [...TECH_LINES, { key: 'craft', name: 'Ремёсла' }, { key: 'state', name: 'Учреждения' }]

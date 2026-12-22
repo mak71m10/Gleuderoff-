@@ -41,7 +41,14 @@ if (existsSync(DEP)) {
 }
 // портреты персонажей: листы 5×4 в SVG со встроенной картинкой; в мире — «лист.svg#svgView(viewBox(…))»,
 // браузер сам вырезает нужный кусок в обычном <img>, так что интерфейс менять не нужно. Двести файлов → десяток
-{
+if (process.env.WEB_FACES === 'files') {
+  // приложение игрока: каждый портрет своим файлом. Лист в SVG браузер распаковывает целиком для каждого лица — гигабайты памяти
+  const files = readdirSync(`${DIR}/portraits`).filter((f) => f.endsWith('.webp'))
+  const small = async (f) => { const p = `${DIR}/portraits/${f}`; writeFileSync(p, await sharp(readFileSync(p)).resize(320, 400, { fit: 'cover', position: 'top', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()) }
+  const left = [...files]
+  await Promise.all(Array.from({ length: 6 }, async () => { while (left.length) await small(left.pop()) }))
+  console.log(`${OUT}: портреты персонажей (${files.length}) — отдельными файлами 320×400`)
+} else {
   const files = readdirSync(`${DIR}/portraits`).filter((f) => f.endsWith('.webp')).sort()
   const at = new Map()
   const TW = 320, TH = 400, C = 5, R = 4

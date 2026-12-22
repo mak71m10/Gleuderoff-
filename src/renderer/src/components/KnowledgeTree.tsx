@@ -8,6 +8,7 @@ import { formatDate, toParts } from '../calendar'
 import { addOrder, canOrder, usePlayerOrders } from '../player/orders'
 import { Glyph } from './Glyph'
 import { mountTree } from './knowledgeScene'
+import { Invent } from './Invent'
 
 /** одновременно в стране осваивают не больше трёх новых дел: мастеров на всех не хватит */
 export const STUDY_SLOTS = 3
@@ -195,6 +196,7 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
               <option value="">по уровню страны</option>{(Object.keys(marks) as Status[]).map(s => <option key={s}>{s}</option>)}
             </select></label>}
           {other && <Local info={other.tree?.[selected]} name={other.name} />}
+          {(home || master) && ['знают', 'тайна'].includes(tree[selected]?.s ?? '') && <Invent key={selected} root={active} stateId={stateId} busy={busy} />}
           {active.blocks && <><h4>Что мешает</h4><p>{active.blocks}</p></>}
           <h4>Что нужно</h4>
           {active.needs.length ? active.needs.map(p => {
@@ -204,6 +206,7 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
           <h4>Что откроет</h4>
           <ul>{active.gives.map(g => <li key={g}>{g}</li>)}</ul>
           {successors?.map(n => entry(n, n.needs.find(p => p.id === selected)?.why))}
+          {active.graft && <p className="kt-meta">Своё изобретение: ветвь, которой нет ни у кого.</p>}
           {(active.year != null || active.where) && <p className="kt-meta">Впервые · {[active.where, active.year != null && active.year + ' г.'].filter(Boolean).join(' · ')}</p>}
         </> : results ? <>
           {(!failed || filtered) && <button className="kt-back" onClick={clear}>{filtered ? 'Сбросить фильтры' : '‹ К обзору'}</button>}
