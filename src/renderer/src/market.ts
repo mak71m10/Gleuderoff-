@@ -7,7 +7,7 @@ import type { WorldData, WorldDate } from './types'
 
 export interface MarketShock { id: string; good: Good; mult: number; from: WorldDate; to: WorldDate; note: string }
 /** сделка страны на рынке Каяи: qty > 0 — купила, < 0 — продала; deal — разовая, contract — поставка qty в месяц на months месяцев по зафиксированной цене */
-export interface MarketTrade { id: string; stateId: string; good: Good; qty: number; price: number; date: WorldDate; kind: 'deal' | 'contract'; months?: number; note?: string }
+export interface MarketTrade { warehouse?: boolean; turn?: number; id: string; stateId: string; good: Good; qty: number; price: number; date: WorldDate; kind: 'deal' | 'contract'; months?: number; note?: string }
 /** комиссия контор Каяи */
 export const KAYA_FEE = 0.04
 export const MONTH = 100

@@ -1,7 +1,7 @@
-.sa { grid-column: 1 / -1; font-size: 17px; line-height: 1.68; display: flow-root; }
+.sa { grid-column: 1 / -1; width: 100%; max-width: 880px; margin-inline: auto; font-size: 17px; line-height: 1.68; display: flow-root; }
 .sa > h3 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
 .sa-lead { font-size: 18px; opacity: .85; max-width: 62ch; margin: 0 0 18px; }
-.sa .prose { max-width: 72ch; }
+
 .sa .prose h3 { font-size: 22px; margin: 26px 0 8px; }
 .sa figure { margin: 6px 0 18px; }
 .sa figure img { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--line); }
@@ -11,3 +11,6 @@
 .sa-face img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
 .sa-wide { clear: both; max-width: 900px; }
 @media (max-width: 640px) { .sa { font-size: 16px; } .sa-face { width: 42%; margin-left: 16px !important; } .sa > h3 { font-size: 23px; } }
+.sa .prose h2, .sa .prose h3, .ep-text h2, .ep-text h3 { color: var(--gold-2); }
+.sa-lead { font-family: inherit; }
+.sa .prose .wiki-link, .ep-text .wiki-link { color: var(--gold-2); }

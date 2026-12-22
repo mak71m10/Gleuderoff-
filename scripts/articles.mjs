@@ -1,4 +1,4 @@
-// Статьи о государствах: resources/default-world/articles/<id страны>.md — их показывает карточка страны и сайт.
+// Статьи о государствах: src/renderer/src/articles/<id страны>.md — их показывает карточка страны и сайт.
 //   node scripts/articles.mjs import            — перенести готовые статьи ВК (vk/ только читаем)
 //   node scripts/articles.mjs write [потоков]   — дописать недостающие через Codex по открытым сведениям о стране
 //   node scripts/articles.mjs check             — проверить все статьи
@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { countries } from './site-countries.mjs'
 
-const ROOT = 'resources/default-world', DIR = ROOT + '/articles', TMP = join(process.env.TEMP ?? '.', 'gleuderoff-articles')
+const ROOT = 'resources/default-world', DIR = 'src/renderer/src/articles', TMP = join(process.env.TEMP ?? '.', 'gleuderoff-articles')
 mkdirSync(DIR, { recursive: true }); mkdirSync(TMP, { recursive: true })
 const w = JSON.parse(readFileSync(ROOT + '/world.json', 'utf8'))
 const byName = new Map(w.entries.filter((e) => e.kind === 'character').map((e) => [e.base.name, e]))

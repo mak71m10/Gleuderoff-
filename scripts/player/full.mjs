@@ -94,7 +94,7 @@ export async function playerWorld(path, out, codesPath) {
     places: w.places,
     provinces: (w.provinces ?? []).map(({ econ, ...p }) => p),
     adminRegions: [], armies: [], vpiLog: [], orders: [], intel: [],
-    market: w.market ? { ...w.market, trades: [] } : undefined,
+    market: w.market ? { shocks: w.market.shocks, trades: [] } : undefined,
     marketReports: econ.market,
     player: true
   }

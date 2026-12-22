@@ -805,7 +805,7 @@ export interface WorldData {
   /** дипломатия: отношения пар стран на даты (diplomacy.ts) */
   relations?: import('./diplomacy').Relation[]
   /** живой рынок: потрясения мастера (неурожай, блокада, рудник) — market.ts */
-  market?: { shocks: import('./market').MarketShock[]; trades?: import('./market').MarketTrade[] }
+  market?: { shocks: import('./market').MarketShock[]; trades?: import('./market').MarketTrade[]; direct?: import('./tradeRules').Direct[]; bans?: import('./tradeRules').Ban[] }
   name: string
   calendar: Calendar
   maps: MapDef[]

@@ -6,7 +6,8 @@ import { readFileSync, writeFileSync, renameSync, copyFileSync, existsSync, mkdi
 import { join, dirname } from 'path'
 import { homedir } from 'os'
 import { execSync } from 'child_process'
-import { worldReports, provincesOf, marketAt, treasuryAt, monthStart, sellable } from '../../src/renderer/src/econCalc'
+import { commerceAction } from '../../src/renderer/src/commerce'
+import { invalidateEconomy, worldReports, provincesOf, treasuryAt, monthStart } from '../../src/renderer/src/econCalc'
 import { journalAdd } from '../../src/renderer/src/economy'
 import { applyTurn, nextTurn, turnPreview } from '../../src/renderer/src/turn'
 import { forecast, decideProfile, TOPICS, actTitle, levelAt, taxesAt, type Decision, type Topic, type Act } from '../../src/renderer/src/decisions'
@@ -155,6 +156,7 @@ function applyAction(a: Json, notes: string[]): void {
   const b = st.base as Json
   const m = b.military as StateMilitary
   const id = (p: string): string => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`
+  invalidateEconomy()
   switch (a.type) {
     case 'decision': {
       const prof = decideProfile(W, st)[a.topic as Topic]
@@ -314,16 +316,9 @@ function applyAction(a: Json, notes: string[]): void {
     }
     case 'law': b.laws = `${b.laws ?? ''}\n${a.text}`.trim(); notes.push(`${b.name}: закон — ${a.text.slice(0, 80)}`); break
     case 'note': notes.push(`${b.name}: ${a.text}`); break
-    case 'trade': { // { good, qty (+купить / −продать), kind: 'deal'|'contract', months?, note? } — по рыночной цене на дату, комиссия Каяи
-      const mk = marketAt(W, DATE)
-      const price = mk.price[a.good as keyof typeof mk.price]
-      const kind = a.kind ?? 'deal'
-      const sum = Math.round(Math.abs(a.qty) * price * (a.qty > 0 ? 1.04 : 0.96))
-      if (a.qty < 0) { const can = sellable(W, st.id, a.good, DATE); if (-a.qty > can && !a.force) throw new Error(`продать можно только излишек: ${can} «${a.good}» в этот ход`) }
-      if (kind === 'deal') { if (a.qty > 0 && treasuryAt(W, st, DATE) < sum) throw new Error(`не хватает казны: нужно ${sum}, есть ${treasuryAt(W, st, DATE)}`); journalAdd(b.econ, DATE, a.qty > 0 ? -sum : sum, `биржа: ${a.qty > 0 ? 'покупка' : 'продажа'} ${Math.abs(a.qty)} «${a.good}»`, 'deal') }
-      ;((W.market ??= { shocks: [] }).trades ??= []).push({ id: id('t'), stateId: st.id, good: a.good, qty: a.qty, price, date: DATE, kind, months: a.months, note: a.note })
-      notes.push(`${b.name}: ${kind === 'contract' ? `договор на ${a.months ?? 1} мес.: ` : ''}${a.qty > 0 ? 'купила' : 'продала'} ${Math.abs(a.qty)} «${a.good}» по ${price} — ${sum} мар.${kind === 'contract' ? ' в месяц' : ''}`); break
-    }
+    case 'trade': case 'limit': case 'supply': case 'acceptSupply': case 'tariff':
+    case 'embargo': case 'build': case 'warehouse': case 'store':
+      notes.push(commerceAction(W,st,DATE,a)); break
     case 'market': { // { good, mult, days, note } — потрясение рынка с текущей даты
       ((W.market ??= { shocks: [] }).shocks as Json[]).push({ id: id('sh'), good: a.good, mult: a.mult, from: DATE, to: DATE + (a.days ?? 200), note: a.note ?? '' })
       notes.push(`рынок: ${a.good} ×${a.mult} на ${a.days ?? 200} дн. — ${a.note ?? ''}`); break
@@ -404,7 +399,7 @@ if (cmd === 'досье' || cmd === 'dossier') {
   const text = existsSync(src) ? readFileSync(src, 'utf8') : src
   const p = decodeOrder(text)
   if (!p) { console.error('В сообщении нет кода приказа (GLP1.…) — разбирайте словами, как обычно.'); process.exit(1) }
-  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade', 'study', 'invent']
+  const allowed = ['rearm', 'template', 'recruit', 'train', 'decision', 'march', 'trade', 'limit', 'supply', 'tariff', 'embargo', 'build', 'warehouse', 'store', 'study', 'invent']
   const st = findState(p.state), out: Json[] = []
   console.log(`Приказ страны «${st.base.name}». Проверьте, что его прислал игрок этой страны.${p.words ? `\nСлова игрока: ${p.words}` : ''}`)
   for (const raw of p.actions as Json[]) {

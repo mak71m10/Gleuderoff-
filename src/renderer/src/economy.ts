@@ -59,12 +59,15 @@ export interface AreaEcon {
   /** запас хлеба в мерах */
   granary: number
   buildings: string[]
+  /** У построек по приказу есть место и срок. Ключ — индекс в buildings. */
+  construction?: Record<number, { province: number; start: number; ready: number }>
 }
 
 export interface EconHistoryRow { year: number; title: string; pop: number; treasury: number; goods: Good[]; note: string }
 
 /** Экономика страны */
 export interface StateEcon {
+  commerce?: import("./tradeRules").Commerce
   coin: { name: string; perMark: number }
   /** местные названия ролей; роли, которой в стране нет, нет и здесь */
   estates: Partial<Record<Role, string>>

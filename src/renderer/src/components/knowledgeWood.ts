@@ -55,7 +55,7 @@ function position(n: Knowledge, nodes: Knowledge[]): T.Vector3 {
     if (root) {
       const from = position(root, nodes), h = [...n.id].reduce((x, c) => x * 31 + c.charCodeAt(0) | 0, 7), out = V(from.x, 0, from.z).normalize()
       const turn = (rnd(h) - .5) * 1.9
-      return from.clone().addScaledVector(out.applyAxisAngle(V(0, 1, 0), turn), .75 + .3 * rnd(h + 1)).add(V(0, .3 + .4 * rnd(h + 2), 0))
+      return from.clone().addScaledVector(out.applyAxisAngle(V(0, 1, 0), turn), 1.25 + .4 * rnd(h + 1)).add(V(0, .35 + .4 * rnd(h + 2), 0))
     }
   }
   if (s) { const r = rods.get(s.branch)!; return twig(r, reach(s.step)).add(V(.07 * Math.sin(s.step * 2.4 + r.seed), .06 * Math.cos(s.step * 2.4), .07 * Math.cos(s.step * 2.4 + r.seed))) }

@@ -8,6 +8,7 @@
  *  - месяц (сезон): хлеб приходит с жатвой в Лаций, скот — в Драгос, рыба круглый год, амбары пустеют к Алпрасу.
  * Всё в имперских марках и «мерах» товара.
  */
+import { banned, outputOf, reserved, tariffs, works } from './tradeRules'
 import { relationAt } from './diplomacy'
 import { milAt } from './orders'
 import { GOOD, GOODS, type Good, type Role } from './economy'
@@ -186,6 +187,7 @@ function ownerIndex(owned: Map<string, Province[]>): Map<number, string> {
 // кэш отчётов на дату: все страны мира считаются вместе (нужно для торговли)
 let cacheWorld: WorldData | null = null
 const cache = new Map<number, Map<string, EconReport>>()
+export function invalidateEconomy() { cacheWorld = null; cache.clear() }
 const marketOf = new WeakMap<Map<string, EconReport>, MarketReport>()
 /** рынок на дату (цены, спрос и предложение, кто продаёт и покупает) */
 export function marketAt(world: WorldData, date: WorldDate): MarketReport {
@@ -256,6 +258,7 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
     production[p.res.good] = (production[p.res.good] ?? 0) + v * (seasonK[p.res.good] ?? 1)
     if (p.res.good === 'grain') grainYear += v
   }
+  const businesses: (typeof works)[number][] = []
   let nb = 0, farmYearAll = 0
   const craftOut: Partial<Record<Good, number>> = {}
   for (const [aid, ownPop] of share) {
@@ -275,7 +278,20 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
       if (r === 'makers') for (const [g, v] of Object.entries(CRAFT) as [Good, number][]) craftOut[g] = (craftOut[g] ?? 0) + (v * n * gearMul * cond.prod) / 1000
     }
     farmYearAll += (farm * feeders * cond.prod) / 1000
-    if (k > 0.5) for (const b of a.econ.buildings) { nb++; for (const [g, v] of Object.entries(BUILD_OUT[b] ?? {}) as [Good, number][]) production[g] = (production[g] ?? 0) + v * gearMul * cond.prod }
+    for (const [i,name] of a.econ.buildings.entries()) {
+      const job = a.econ.construction?.[i]
+      let out = BUILD_OUT[name]
+      if (job) {
+        const p = ap.find(p => p.id === job.province), b = works.find(v => v.name === name)
+        if (!p || !b || job.ready > date) continue
+        businesses.push(b)
+        out = outputOf(b,p)
+      } else {
+        if (k <= 0.5) continue
+        nb++
+      }
+      for (const [g,v] of Object.entries(out ?? {}) as [Good,number][]) production[g] = (production[g] ?? 0) + v * gearMul * cond.prod
+    }
     stock += a.econ.granary * k
   }
   // убитые в боях и походах с начала игры — меньше кормильцев
@@ -302,7 +318,7 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   const yearAvg = grainYear + ((production.fish ?? 0) / Math.max(0.01, S.fish)) * 0.9 + ((production.cattle ?? 0) / Math.max(0.01, S.cattle)) * 1.6
   const kinds = (Object.keys(FOOD) as Good[]).map((g) => ({ good: g, amount: Math.round((production[g] ?? 0) * (FOOD[g] ?? 1)) })).filter((x) => x.amount > 0)
   // купленная на рынке еда ложится в амбары (за последний год; рыба и скот — по пищевой ценности)
-  const bought = (world.market?.trades ?? []).filter((x) => x.stateId === st.id && x.date <= date && FOOD[x.good]).reduce((s, x) => {
+  const bought = (world.market?.trades ?? []).filter((x) => x.stateId === st.id && x.date <= date && !x.warehouse && FOOD[x.good]).reduce((s, x) => {
     // разовая сделка: запас съедается за два хода; договор: каждый месяц — новая поставка, пока действует
     if (x.kind === 'deal') return date - x.date < 200 ? s + x.qty * (FOOD[x.good] ?? 1) * (1 - (date - x.date) / 200) : s
     return contractOn(x, date) ? s + x.qty * (FOOD[x.good] ?? 1) : s
@@ -348,6 +364,10 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
     const cost = navy.squadrons.reduce((s, q) => s + squadronStats(q).cost, 0) * (1 + (ledger?.leak.rate ?? 0) * 0.8)
     expense.push({ name: 'Флот', amount: Math.round(cost), note: `${n} кораблей в ${navy.squadrons.length} эскадрах${war.length < navy.squadrons.length ? ', с торговыми по найму' : ''}` })
   } else if (ships) expense.push({ name: 'Флот', amount: Math.round(ships * 4), note: `≈ ${ships} кораблей` })
+  for (const b of businesses) {
+    income.push({ name: 'Аренда · ' + b.name, amount: b.rent, note: 'Плата за месяц работы' })
+    expense.push({ name: 'Содержание · ' + b.name, amount: b.upkeep })
+  }
   if (nb) expense.push({ name: 'Постройки и мануфактуры', amount: nb * 6, note: `${nb} построек` })
   // договоры поставки на рынке Каяи (покупка — расход, продажа — доход)
   for (const c of contractsOf(world, st.id, date)) (c.income ? income : expense).push({ name: c.name, amount: c.amount, note: c.note })
@@ -370,6 +390,7 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
 // ---------- торговля: излишки уходят соседям, морем и на рынок Каяи ----------
 /** торговля с учётом дипломатии: война обрывает, вражда и напряжённость урезают, торговый договор и союз — расширяют */
 export function tradeFactor(world: WorldData, a: string, b: string, date: WorldDate): number {
+  if (banned(world,a,b,date)) return 0
   const r = relationAt(world, a, b, date)
   if (!r) return 1
   if (r.kind === 'war') return 0
@@ -406,7 +427,8 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
   for (const [id, r] of reports) {
     const s: Partial<Record<Good, number>> = {}, d: Partial<Record<Good, number>> = {}
     for (const g of GOODS) {
-      const made = surplusOf(r, g.key)
+      const e = world.states.find(st => st.id === id)?.base.econ
+      const made = surplusOf(r, g.key) - (e?.commerce ? reserved(e,g.key,monthStart(world,date),date) : 0)
       const want = g.key === 'grain' ? (r.food.yearPct < 95 ? (r.food.need * (100 - r.food.yearPct)) / 100 : 0) : (g.key === 'fish' || g.key === 'cattle') ? 0 : (r.consumption[g.key] ?? 0) - (r.production[g.key] ?? 0)
       if (made > 0.5) s[g.key] = made
       else if (want > 0.5) d[g.key] = want
@@ -430,6 +452,8 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     }
     pairW.set(id, m)
   }
+  const rates = new Map([...stById].flatMap(([id,st]) => st.base.econ?.commerce?.tariffs ? [[id,tariffs(st.base.econ,date)] as const] : []))
+  const rate = (id:string,g:Good,side:'in'|'out') => rates.get(id)?.find(t => t.good === g && t.side === side)?.rate ?? 0
   // каждый товар: покупатель просит у продавцов по их излишку; продавец делит излишек между покупателями (один излишек не продаётся дважды)
   const flow = new Map<string, Map<string, Partial<Record<Good, number>>>>() // продавец → покупатель → товар
   const sold = new Map<string, Partial<Record<Good, number>>>()
@@ -451,7 +475,8 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
       const tot = [...req.values()].reduce((a, b) => a + b, 0)
       const k = Math.min(1, s / Math.max(1e-9, tot))
       for (const [y, v] of req) {
-        const a = v * k
+        // Дорогая граница отсекает часть покупателей у обеих сторон.
+        const a = v * k * (1 - (rate(x,g,'out') + rate(y,g,'in')) / 100)
         if (a < 0.01) continue
         const fx = flow.get(x) ?? flow.set(x, new Map()).get(x)!
         const fy = fx.get(y) ?? fx.set(y, {}).get(y)!
@@ -478,6 +503,8 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     const rest6 = partners.slice(6).reduce((s, p) => s + p.value, 0)
     // что не разошлось по соседям — пятая часть уходит через конторы Каяи
     const left = (Object.entries(surplus.get(id)!) as [Good, number][]).map(([g, v]) => [g, Math.max(0, v - (sold.get(id)?.[g] ?? 0))] as [Good, number]).filter(([, v]) => v > 0.5)
+    if (kaya && banned(world,id,kaya.id,date)) left.length = 0
+    for (const row of left) row[1] *= 1 - rate(id,row[0],'out') / 100
     const rest = left.reduce((s, [g, v]) => s + v * P[g] * 0.2, 0)
     if (kaya && id !== kaya.id && rest > 20) top.push({ id: kaya.id, name: 'Рынок Каяи', color: kaya.base.color, exports: left.sort((a, b) => b[1] * P[b[0]] - a[1] * P[a[0]]).slice(0, 4).map(([g, v]) => ({ good: g, amount: v * 0.2 })), imports: [], value: rest, by: 'рынок Каяи' })
     r.trade = top
@@ -487,6 +514,22 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     const duty = Math.round(turnover * 0.1 * (0.7 + money * 0.15))
     r.income.push({ name: 'Пошлины и торговля', amount: duty, note: `оборот ≈ ${Math.round(turnover).toLocaleString('ru-RU')} мар. за ход` })
     r.net += duty
+    for (const t of rates.get(id) ?? []) {
+      const imp = t.side === 'in'
+      let qty = 0
+      for (const [seller,buyers] of flow) {
+        if (imp) qty += buyers.get(id)?.[t.good] ?? 0
+        else if (seller === id) for (const goods of buyers.values()) qty += goods[t.good] ?? 0
+      }
+      if (!imp && kaya && kaya.id !== id && rest > 20) qty += (left.find(x => x[0] === t.good)?.[1] ?? 0) * 0.2
+      const amount = Math.round(qty * P[t.good] * t.rate / 100)
+      r.income.push({ name: (imp ? 'Ввоз' : 'Вывоз') + ' · ' + GOOD[t.good].name, amount,
+        note: qty.toFixed(2) + ' × ' + P[t.good] + ' × ' + t.rate + ' %' })
+      r.net += amount
+      const points = Math.ceil(t.rate / 10)
+      if (r.content.makers != null) r.content.makers = Math.max(0,Math.min(100,r.content.makers + (imp ? points : -points)))
+      if (imp && r.content.feeders != null) r.content.feeders = Math.max(0,r.content.feeders - points)
+    }
     // коронные промыслы — по живой цене биржи
     const crown = ['silver', 'salt', 'copper', 'saltpetre'].reduce((s, g) => s + (r.production[g as Good] ?? 0) * P[g as Good], 0) * 0.12
     if (crown > 1) { r.income.push({ name: 'Коронные промыслы', amount: Math.round(crown), note: '12 % серебра, соли, меди, селитры — по цене биржи' }); r.net += Math.round(crown) }
@@ -523,8 +566,8 @@ export function sellable(world: WorldData, stateId: string, good: Good, date: Wo
   const st = world.states.find((s) => s.id === stateId)
   const r = st && stateReport(world, st, date)
   if (!r) return 0
-  const sold = (world.market?.trades ?? []).filter((x) => x.stateId === stateId && x.good === good && x.qty < 0 && x.date <= date && (x.kind === 'deal' ? date - x.date < 100 : contractOn(x, date))).reduce((s, x) => s - x.qty, 0)
-  return Math.max(0, Math.floor(surplusOf(r, good) - sold))
+  const sold = (world.market?.trades ?? []).filter((x) => x.stateId === stateId && x.good === good && !x.warehouse && x.qty < 0 && x.date <= date && (x.kind === 'deal' ? date - x.date < 100 : contractOn(x, date))).reduce((s, x) => s - x.qty, 0)
+  return Math.max(0, Math.floor(surplusOf(r, good) - sold - reserved(st!.base.econ!,good,monthStart(world,date),date)))
 }
 
 

@@ -41,6 +41,8 @@ const STYLE = {
   character: 'Half-length portrait, oil painting, old master style, medieval clothing, natural light, plain dark background. Northern European face (Scandinavian, Germanic or Baltic features) regardless of culture; clothing and setting follow the culture.',
   artifact: 'Still life oil painting of a single object on a dark cloth, old master style, dramatic chiaroscuro light, detailed craftsmanship.',
   organization: 'Oil painting, old master style: an emblematic scene or banner that represents this order or guild, medieval fantasy, no lettering.',
+  god: 'Oil painting, old master style, altarpiece: a single deity figure in half length, Northern European face, fair skin, hair with a golden sheen, amber eyes, medieval sacred garments, fully clothed, no lettering.',
+  people: 'Oil painting, old master style: three people of this folk standing together, Northern European faces, fair skin, golden hair, amber eyes, medieval mountain clothing, fully clothed, no lettering.',
   religion: 'Oil painting, old master style: a sacred symbol and an altar or shrine of this faith, medieval fantasy, candle light, no lettering.'
 }
 const NEG = 'No text, no letters, no watermark, no frame, no glasses, no modern clothes, no photo look, no nudity.'
@@ -84,7 +86,10 @@ function sdRace(e) {
   if (/эльф|elf/i.test(r)) return ['(elf, pointed ears:1.3), ', '']
   return ['(blond or light brown hair:1.1), ', '(elf, pointed ears:1.4)']
 }
+// --prompts файл.json — готовые описания { id: 'english prompt' }, чат-модель не нужна
+const READY = arg('--prompts', '') ? JSON.parse(fs.readFileSync(arg('--prompts'), 'utf8')) : {}
 async function prompt(e) {
+  if (READY[e.id]) return READY[e.id]
   const b = e.base, p = b.props || {}
   // FAST_PROMPT=1: облик уже описан по-английски в props.look — без чат-модели (экономит 20–30 с на портрет)
   if (process.env.FAST_PROMPT && e.kind === 'character' && IMG_MODEL === 'pollinations') {

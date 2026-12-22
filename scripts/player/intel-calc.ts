@@ -1,6 +1,8 @@
 // Разведка для приложения игрока. Собирается esbuild-ом при сборке (node не читает TS редактора).
 // truth — настоящие числа страны тем же кодом, что в редакторе; intelFor — что о других странах знает страна-зритель:
 // вилка вокруг числа (шире — чем хуже разведка), сдвиг, а при слабой разведке — порой ложные сведения.
+import { stockOf } from '../../src/renderer/src/tradeRules'
+import { GOODS } from '../../src/renderer/src/economy'
 import type { MarketGood, MarketReport } from '../../src/renderer/src/market'
 import { econKey, marketAt, stateReport, treasuryAt, worldReports, type EconReport } from '../../src/renderer/src/econCalc'
 import { intelLevel, opText, rnd } from '../../src/renderer/src/intel'
@@ -59,7 +61,8 @@ export function intelFor(world: WorldData, t: Record<string, Truth>, v: string, 
     for (const [id, inf] of Object.entries(x.factions)) fac[id] = Math.max(1, Math.round(inf * (1 + (r() * 2 - 1) * q * 0.8)))
     out[st.id] = {
       level: l,
-      sources: ops.map((o) => (o.a === v ? 'наши: ' : 'у них: ') + opText(o)),
+      sources: [...ops.map((o) => (o.a === v ? 'наши: ' : 'у них: ') + opText(o)),
+        ...GOODS.filter(g => l >= 30 && st.base.econ && stockOf(st.base.econ,g.key,gameDate(world)) >= 500).map(g => 'у них: крупные запасы · ' + g.name)],
       ...(x.treasury ? { treasury: fuzz(x.treasury, l, r) } : {}),
       ...(x.income ? { income: fuzz(x.income, l, r) } : {}),
       ...(x.soldiers ? { soldiers: fuzz(x.soldiers, l, r) } : {}),
@@ -74,7 +77,7 @@ export function intelFor(world: WorldData, t: Record<string, Truth>, v: string, 
 /** Готовые отчёты за восемь месяцев: приложение игрока не знает чужих хозяйств и само их не посчитает. Нераскрытое воровство в отчёт не попадает */
 /** что о рынке знают все: цены точно, объёмы округлённо, чужие излишки и сделки без чисел и имён */
 const rough = (v: number): number => { const n = Math.abs(v); if (n < 1) return 0; const p = 10 ** Math.floor(Math.log10(n)); return Math.sign(v) * Math.round(n / p) * p }
-const publicMarket = (m: MarketReport): MarketReport => ({
+export const publicMarket = (m: MarketReport): MarketReport => ({
   ...m,
   goods: m.goods.map((g) => {
     const share = (list: MarketGood['sellers']): MarketGood['sellers'] => { const top = Math.max(1, ...list.map((x) => Math.abs(x.amount))); return list.map((x) => ({ ...x, amount: Math.abs(x.amount) > top * 0.6 ? 3 : Math.abs(x.amount) > top * 0.25 ? 2 : 1 })).sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'ru')) }

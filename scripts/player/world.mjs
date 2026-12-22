@@ -112,7 +112,9 @@ export function countryData(w) {
     if (countries.has(state.id) || !validId(state.id)) throw Error('Проверьте id стран')
     countries.set(state.id, {
       state, provinces: [], adminRegions: [], places: [], entries: [],
-      armies: [], legislatures: [], orders: [], trades: []
+      armies: [], legislatures: [], orders: [], trades: [],
+      direct: (w.market?.direct ?? []).filter(c => c.a === state.id || c.b === state.id),
+      bans: (w.market?.bans ?? []).filter(c => c.a === state.id || c.b === state.id)
     })
     const ids = byName.get(state.base.name) ?? []
     ids.push(state.id)

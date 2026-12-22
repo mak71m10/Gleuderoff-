@@ -8,6 +8,18 @@ sharp.cache(false)
 
 const OUT = process.env.WEB_OUT ?? 'out-web'
 const DIR = OUT + '/default-world'
+// запас сжатых картинок между сборками: ключ — содержимое исходника и настройки сжатия
+const CACHE = (await import('node:path')).join((await import('node:os')).tmpdir(), 'gleuderoff-img-cache')
+mkdirSync(CACHE, { recursive: true })
+const { createHash } = await import('node:crypto')
+async function cached(src, how, make) {
+  const f = `${CACHE}/${createHash('sha1').update(how).update(src).digest('hex')}`
+  if (existsSync(f)) return readFileSync(f)
+  const out = await make(src)
+  const tmp = `${f}.${process.pid}`
+  writeFileSync(tmp, out); (await import('node:fs')).renameSync(tmp, f)
+  return out
+}
 for (const z of readdirSync(`${DIR}/maps/tiles`)) if (Number(z) > 1) rmSync(`${DIR}/maps/tiles/${z}`, { recursive: true, force: true })
 rmSync(`${DIR}/maps/terrain.png`, { force: true })
 // плитки открытого моря (почти пустые) на крупном масштабе не нужны: под ними видно превью карты — экономим файлы публикации
@@ -44,7 +56,7 @@ if (existsSync(DEP)) {
 if (process.env.WEB_FACES === 'files') {
   // приложение игрока: каждый портрет своим файлом. Лист в SVG браузер распаковывает целиком для каждого лица — гигабайты памяти
   const files = readdirSync(`${DIR}/portraits`).filter((f) => f.endsWith('.webp'))
-  const small = async (f) => { const p = `${DIR}/portraits/${f}`; writeFileSync(p, await sharp(readFileSync(p)).resize(320, 400, { fit: 'cover', position: 'top', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()) }
+  const small = async (f) => { const p = `${DIR}/portraits/${f}`; writeFileSync(p, await cached(readFileSync(p), 'face320q80', (b) => sharp(b).resize(320, 400, { fit: 'cover', position: 'top', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer())) }
   const left = [...files]
   await Promise.all(Array.from({ length: 6 }, async () => { while (left.length) await small(left.pop()) }))
   console.log(`${OUT}: портреты персонажей (${files.length}) — отдельными файлами 320×400`)
@@ -89,7 +101,7 @@ if (process.env.WEB_FACES === 'files') {
     if (!existsSync(`${DIR}/${m.image}`)) continue
     // деревни, замки и посёлки (меньше 150 зданий) — в листы, их сотни; города — отдельными картинками 2048 px
     if ((plans[slug]?.buildings.length ?? 999) < 150) small.push(m)
-    else big.push(async () => writeFileSync(`${DIR}/${m.image}`, await sharp(readFileSync(`${DIR}/${m.image}`), { limitInputPixels: false }).resize({ width: 2048 }).webp({ quality: 80 }).toBuffer()))
+    else big.push(async () => writeFileSync(`${DIR}/${m.image}`, await cached(readFileSync(`${DIR}/${m.image}`), 'city2048q80', (b) => sharp(b, { limitInputPixels: false }).resize({ width: 2048 }).webp({ quality: 80 }).toBuffer())))
   }
   // по четыре города сразу: картинки большие, больше четырёх не даём из-за памяти
   await Promise.all(Array.from({ length: 4 }, async () => { while (big.length) await big.pop()() }))
@@ -102,7 +114,7 @@ if (process.env.WEB_FACES === 'files') {
   const bundles = {}
   for (let s = 0; s * PER < small.length; s++) {
     const part = small.slice(s * PER, (s + 1) * PER)
-    const tiles = await Promise.all(part.map(async (m) => { const { data, info } = await sharp(readFileSync(`${DIR}/${m.image}`), { limitInputPixels: false }).resize({ width: TW }).toBuffer({ resolveWithObject: true }); return { data, h: info.height } }))
+    const tiles = await Promise.all(part.map(async (m) => { const data = await cached(readFileSync(`${DIR}/${m.image}`), 'tile' + TW, (b) => sharp(b, { limitInputPixels: false }).resize({ width: TW }).webp({ quality: 92 }).toBuffer()); return { data, h: (await sharp(data).metadata()).height } }))
     const rowH = []
     tiles.forEach((t, i) => (rowH[Math.floor(i / COLS)] = Math.max(rowH[Math.floor(i / COLS)] ?? 0, t.h)))
     const rowY = rowH.map((_, r) => rowH.slice(0, r).reduce((a, b) => a + b, 0))

@@ -88,3 +88,8 @@
 .kt-invent input, .kt-invent textarea, .kt-invent select { width: 100%; font-size: 15px; }
 .kt-invent p, .kt-invent h4 { margin: 0; }
 .kt-invent-no { margin: 0; padding-left: 18px; color: #f0a58a; }
+.kt-invent input, .kt-invent textarea, .kt-invent select { background: rgba(0, 0, 0, .28); color: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; font-family: inherit; }
+.kt-invent select option { background: #1b211f; }
+.kt-invent :is(input, textarea, select):focus-visible { outline: 1px solid var(--gold); }
+.kt-invent > button, .kt-invent > div > button, .kt-invent-open { border: 1px solid var(--gold); border-radius: 4px; padding: 8px 12px; min-height: 38px; background: rgba(201, 162, 75, .12); color: var(--gold-2); }
+.kt-invent > button:last-child { border-color: var(--line); background: none; color: inherit; }

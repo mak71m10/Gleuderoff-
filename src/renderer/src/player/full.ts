@@ -16,6 +16,7 @@ interface Country {
   provinces: NonNullable<WorldData['provinces']>
   adminRegions: unknown[]; places: WorldData['places']; entries: WorldData['entries']
   armies: unknown[]; legislatures: NonNullable<WorldData['legislatures']>; orders: unknown[]; trades: unknown[]
+  direct?: unknown[]; bans?: unknown[]
   intel?: Record<string, Intel>
   reports?: FixedEcon['reports']
   inventions?: NonNullable<WorldData['techTree']>['nodes']
@@ -58,7 +59,7 @@ function merge(w: WorldData, c: Country): WorldData {
     ...(x.adminRegions ? { adminRegions: byId(x.adminRegions as { id: string }[], c.adminRegions as { id: string }[]) } : {}),
     ...(w.techTree ? { techTree: { ...w.techTree, nodes: [...w.techTree.nodes, ...(c.inventions ?? [])] } } : {}),
     vpiLog: c.orders,
-    ...(w.market ? { market: { ...w.market, trades: c.trades } } : {})
+    ...(w.market ? { market: { ...w.market, trades: c.trades, direct:c.direct, bans:c.bans } } : {})
   } as unknown as WorldData
 }
 

@@ -1,3 +1,4 @@
+import { TradeDesk } from './TradeDesk'
 import { Glyph } from './Glyph'
 import { useMemo } from 'react'
 import { useStore } from '../store'
@@ -61,6 +62,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
         <div className="ew-tile"><span>Монета</span><b>{e.coin.name}</b><i>1 = {String(e.coin.perMark).replace('.', ',')} марки</i></div>
       </div>
 
+      <TradeDesk key={st.id} st={st} />
       {r.events.length > 0 && (
         <div className="ed-events">
           {r.events.slice(0, 5).map((ev) => (
@@ -77,11 +79,11 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
           <div className="ew-budget">
             <div>
               <h4>Доходы · {fmtMarks(incomeSum)}</h4>
-              {r.income.map((l, i) => <div key={i} className="ew-bl" title={l.note}><span>{l.name}</span><b>+{fmtMarks(l.amount)}</b></div>)}
+              {r.income.map((l, i) => <div key={i} className="ew-bl" title={l.note}><span>{l.name}{l.note && <small className="td-note">{l.note}</small>}</span><b>+{fmtMarks(l.amount)}</b></div>)}
             </div>
             <div>
               <h4>Расходы · {fmtMarks(expenseSum)}</h4>
-              {r.expense.map((l, i) => <div key={i} className="ew-bl" title={l.note}><span>{l.name}</span><b>−{fmtMarks(l.amount)}</b></div>)}
+              {r.expense.map((l, i) => <div key={i} className="ew-bl" title={l.note}><span>{l.name}{l.note && <small className="td-note">{l.note}</small>}</span><b>−{fmtMarks(l.amount)}</b></div>)}
             </div>
           </div>
           <div className={`ew-net ${r.net < 0 ? 'neg' : 'pos'}`}>Итог хода: {r.net >= 0 ? '+' : ''}{fmtMarks(r.net)}{r.net < 0 && r.treasury > 0 ? ` — казны хватит на ${Math.floor(r.treasury / -r.net)} ходов` : ''}</div>
@@ -150,12 +152,12 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
           {banks.length > 0 && <p className="small">Банки и меняльные дома: {banks.join(', ')}.</p>}
           <h4 className="ed-h4">Долговые печати страны</h4>
           {e.debts.length ? e.debts.map((d, i) => (
-            <div key={i} className="ed-seal"><span>⚫ {d.to}</span><b>{fmtMarks(d.sum)}</b><span className="ew-muted small">{(d.rate * 100).toFixed(1).replace('.', ',')} % за ход · срок {d.due} г.</span></div>
+            <div key={i} className="ed-seal"><span><Glyph name="money" size={14}/> {d.to}</span><b>{fmtMarks(d.sum)}</b><span className="ew-muted small">{(d.rate * 100).toFixed(1).replace('.', ',')} % за ход · срок {d.due} г.</span></div>
           )) : <p className="ew-muted small">Страна никому не должна.</p>}
           {owedToUs.length > 0 && (
             <>
               <h4 className="ed-h4">Должны стране</h4>
-              {owedToUs.map((d, i) => <div key={i} className="ed-seal good"><span>⚪ {d.who}</span><b>{fmtMarks(d.sum)}</b><span className="ew-muted small">{(d.rate * 100).toFixed(1).replace('.', ',')} % за ход · срок {d.due} г.</span></div>)}
+              {owedToUs.map((d, i) => <div key={i} className="ed-seal good"><span><Glyph name="money" size={14}/> {d.who}</span><b>{fmtMarks(d.sum)}</b><span className="ew-muted small">{(d.rate * 100).toFixed(1).replace('.', ',')} % за ход · срок {d.due} г.</span></div>)}
             </>
           )}
         </section>
