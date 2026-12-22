@@ -7,7 +7,7 @@ const W = 'resources/default-world/world.json', w = JSON.parse(readFileSync(W, '
 const rows = readFileSync('scripts/data/флаги.txt', 'utf8').trim().split(/\r?\n/).map((l) => { const [id, layout, border, frame, emblem, colors, emblemColor] = l.split('|'); return { id, h: { layout, colors: colors.split(','), emblem, emblemColor, border, frame } } })
 for (const r of rows) { r.st = w.states.find((s) => s.id.startsWith(r.id)); if (!r.st) throw Error('Нет страны ' + r.id) }
 if (process.argv[2] === 'apply') {
-  for (const r of rows) { r.st.base.heraldry = r.h; for (const x of r.st.history ?? []) if (x.changes?.heraldry) delete x.changes.heraldry }
+  for (const r of rows) { r.st.base.heraldry = r.h; const x = r.st.history?.find((y) => y.id === 'lore-reign-13'); if (x) x.patch.heraldry = r.h } // у Империи до провозглашения герб княжества
   writeFileSync(W, JSON.stringify(w, null, 1)); console.log('флаги:', rows.length)
 } else {
   const js = await build({ stdin: { contents: `import {Flag,CoatOfArms} from './src/renderer/src/components/Heraldry';import {renderToStaticMarkup as r} from 'react-dom/server';import {createElement as e} from 'react';export const flag=(h,arms)=>r(e(arms?CoatOfArms:Flag,arms?{heraldry:h,size:400}:{heraldry:h,width:480}))`, resolveDir: '.', loader: 'tsx' }, bundle: true, write: false, platform: 'node', format: 'esm', jsx: 'automatic', banner: { js: "import {createRequire} from 'node:module';const require=createRequire('file:///E:/');" }, define: { 'import.meta.env': '{}' }, loader: { '.css': 'empty', '.webp': 'empty', '.png': 'empty' }, logLevel: 'error' })

@@ -57356,7 +57356,19 @@
       "rulerId": "lore-teyber-1",
       "rulerTitle": "Император",
       "name": "Империя",
-      "government": "Империя (абсолютная монархия)"
+      "government": "Империя (абсолютная монархия)",
+      "heraldry": {
+       "layout": "gyronny",
+       "colors": [
+        "#8c1220",
+        "#6a0a16",
+        "#d9a52e"
+       ],
+       "emblem": "dragon",
+       "emblemColor": "#e8b83a",
+       "border": "gold",
+       "frame": "laurel"
+      }
      }
     },
     {

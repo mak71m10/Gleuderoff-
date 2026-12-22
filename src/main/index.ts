@@ -1491,7 +1491,11 @@ async function migrateWorld(dir: string): Promise<void> {
   // v108: новые флаги и гербы стран (scripts/data/флаги.txt); загруженная картинка флага и герб с каймой не трогаются
   if ((user.version ?? 1) < 108) {
     const arms = new Map<string, Json>((def.states ?? []).map((st: Json) => [st.id, st.base.heraldry]))
-    for (const st of user.states ?? []) if (arms.get(st.id)?.border && !st.base.heraldry?.border) st.base.heraldry = structuredClone(arms.get(st.id))
+    for (const st of user.states ?? []) if (arms.get(st.id)?.border && !st.base.heraldry?.border) {
+      st.base.heraldry = structuredClone(arms.get(st.id))
+      const crowned = st.history?.find((h: Json) => h.id === 'lore-reign-13')
+      if (crowned?.patch && !crowned.patch.heraldry) crowned.patch.heraldry = structuredClone(arms.get(st.id))
+    }
   }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
