@@ -37,7 +37,9 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
   scene.add(sun, moon)
   const small = host.clientWidth < 600
   const knows = (id: string) => ['знают', 'тайна'].includes((tree[id] ?? second?.[id])?.s ?? '')
-  const { positions, foliage } = grow(scene, nodes, knows, small)
+  const { positions, foliage, age } = grow(scene, nodes, knows, small)
+  // у ростка камера чуть ближе, но он всё равно мал на поляне; плоды мельче
+  const middle = new T.Vector3(0, .6 * age - 4.55 * (1 - age), 0), near0 = .62 + .38 * age
   // свет и дерево неподвижны: тени считаем один раз
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
@@ -86,7 +88,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
   scene.add(fruit, bud)
   let visible = new Set(nodes.map(n => n.id)), selected = '', hover = '', focus = ''
   let near = new Set<string>()
-  const size = (n: Knowledge) => (SPROUT.has(n.id) ? (buds.has(n.id) ? .075 : .045) : n.only ? .2 : .15) * (n.id === focus ? 1.42 : 1)
+  const size = (n: Knowledge) => (SPROUT.has(n.id) ? (buds.has(n.id) ? .075 : .045) : n.only ? .2 : .15) * (n.id === focus ? 1.42 : 1) * (.5 + .5 * age)
   function stones() {
     focus = hover || selected
     near = new Set([focus])
@@ -315,7 +317,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     goal = { center, eye: dir.setLength(T.MathUtils.clamp(distance, 2.2, 44)).add(center) }
     invalidate()
   }
-  function reset() { move(new T.Vector3(0, .6, 0), home, true) }
+  function reset() { move(middle.clone(), home, true) }
   // В системе координат камеры вписываем обе стороны пути, сохраняя угол обзора.
   function focusPath(pos: T.Vector3) {
     const inverse = camera.quaternion.clone().invert()
@@ -343,8 +345,8 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
-    home = Math.min(44, Math.max(21, 24 / camera.aspect))
-    controls.target.set(0, .6, 0)
+    home = Math.min(44, Math.max(21, 24 / camera.aspect)) * near0
+    controls.target.copy(middle)
     camera.position.set(.27, .17, 1).setLength(home).add(controls.target)
     goal = null
     invalidate()

@@ -60,8 +60,12 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
   const host = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const scene = useRef<ReturnType<typeof mountTree>>()
-  const all = useMemo(() => [...nodes.filter(n => tree[n.id] || other?.tree?.[n.id]),
-    ...new Set([...grown.nodes, ...(theirs?.nodes.filter(n => other?.tree?.[n.id]) ?? [])])], [nodes, tree, other, grown, theirs])
+  // чего страна не знает, того нет и в её древе: ни камня, ни строки в списке
+  const all = useMemo(() => {
+    const seen = (a?: Attainment) => !!a && a.s !== 'не знают'
+    const mine = (n: Knowledge) => seen(tree[n.id]) || buds.has(n.id) || seen(other?.tree?.[n.id])
+    return [...nodes.filter(mine), ...new Set([...grown.nodes, ...(theirs?.nodes ?? [])].filter(mine))]
+  }, [nodes, tree, other, grown, theirs, buds])
   const [ready, onlyBuds] = useState(false)
   const q = normalize(query)
   const visible = useMemo(() => all.filter(n => (!line || n.line === line) && (!ready || buds.has(n.id)) && (!own || owns(tree[n.id]))
@@ -224,7 +228,7 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
       </aside>
     </div>
     <div className="kt-legend">
-      {(Object.keys(marks) as Status[]).map(s => <Seal key={s} status={s} />)}
+      {(Object.keys(marks) as Status[]).filter(s => s !== 'не знают').map(s => <Seal key={s} status={s} />)}
     </div>
     <div className="kt-key"><span className="kt-bud"><Glyph name="bud" size={15} /> Почка: можно изучать</span> ● Знание　◆ Ресурс　◼ Учреждение　✦ Магия
       <span className="kt-in">↘ Что нужно</span><span className="kt-out">↗ Что откроет</span></div>

@@ -105,16 +105,24 @@ function leafShape(): T.BufferGeometry {
 /** у каждого дела свой оттенок листвы: ветви различают издали */
 const TINT: Record<string, string> = { crop: '#8fb043', herd: '#a3a548', ore: '#7f9a72', alloy: '#c98a45', gun: '#c4603c', gear: '#d0a441', steam: '#a9b8a4', print: '#d9c678', money: '#dcb93f', ship: '#5fa596', med: '#7cc07a', magic: '#69d6e8', fort: '#8d9a5b', alch: '#b57fb0', cloth: '#c97f86', build: '#b9945c', food: '#d99a4e', state: '#7f94c9' }
 
-export interface Grown { positions: Map<string, T.Vector3>; foliage: T.MeshStandardMaterial }
+export interface Grown { positions: Map<string, T.Vector3>; foliage: T.MeshStandardMaterial; age: number; top: number }
+/** возраст дерева 0.2…1: от сколького знают. Малая страна — росток, держава — раскидистое древо */
+export const ageOf = (known: number) => Math.min(1, .2 + .8 * (known / 1300) ** .65)
 /** knows — сколько знают из ветви: от этого зависит густота листвы */
 export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => boolean, light: boolean): Grown {
-  const positions = new Map(nodes.map(n => [n.id, position(n, nodes)]))
+  // дерево растёт из земли: всё, кроме поляны, уменьшено вокруг основания ствола
+  const age = ageOf(nodes.filter(n => knows(n.id)).length), crown = new T.Group()
+  crown.scale.setScalar(age); crown.position.y = GROUND * (1 - age)
+  const lift = (p: T.Vector3) => p.multiplyScalar(age).setY(p.y + GROUND * (1 - age))
+  const positions = new Map(nodes.map(n => [n.id, lift(position(n, nodes))]))
+  const young = 1 - age
   const wood: T.BufferGeometry[] = [], magic: T.BufferGeometry[] = []
   // ствол расширяется к земле и переходит в корни
-  wood.push(limb([-4.75, -4.3, -3.5, -2.5, -1.4, -.2, 1, 2.1].map(trunkAt), .78, .3, 22, .2, 3,
+  wood.push(limb([-4.75, -4.3, -3.5, -2.5, -1.4, -.2, 1, 2.1].map(trunkAt), .78 * (1 - .3 * young), .3 * (1 - .35 * young), 22, .2, 3,
     (t, a) => 1 + 1.25 * Math.exp(-t * 11) * (.55 + .45 * Math.cos(a * 5 + .6)) + .09 * Math.sin(a * 3 + t * 6), .3))
-  for (let i = 0; i < 11; i++) {
-    const a = i * Math.PI * 2 / 11 + .3 * rnd(i + 3), l = 3.6 + 2.7 * rnd(i + 20), w = .17 + .15 * rnd(i + 40)
+  const roots = Math.round(5 + 6 * age)
+  for (let i = 0; i < roots; i++) {
+    const a = i * Math.PI * 2 / roots + .3 * rnd(i + 3), l = 3.6 + 2.7 * rnd(i + 20), w = .17 + .15 * rnd(i + 40)
     wood.push(limb([polar(.45, -3.75, a), polar(1.1, -4.2, a + .08), polar(l * .45, GROUND + .06, a + .24 * Math.sin(i)), polar(l * .75, GROUND + .02, a + .3 * Math.sin(i * 2)), polar(l, GROUND - .22, a + .38 * Math.sin(i * 3))], w * 1.75, w * .25, 9, .22, i + 11, undefined, .55))
   }
   const alive = new Map<string, { b: Branch; last: number; known: number }>()
@@ -125,10 +133,11 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
     x.last = Math.max(x.last, s.step); if (knows(n.id)) x.known++
     alive.set(s.branch, x)
   }
-  // сук тянется до самой дальней живой ветви или узла
+  // сук тянется до самой дальней живой ветви или узла; дела, где не знают ничего, ещё не проросли
   for (const [i, g] of groups.entries()) {
     const old = nodes.filter(n => !SPROUT.has(n.id) && !isRoot(n) && lineGroup.get(n.line) === g)
-    const end = Math.max(.34, ...[...alive.values()].filter(x => x.b.group === g).map(x => rods.get(x.b.id)!.at), ...old.map(n => .18 + .155 * n.tier))
+    if (!old.length && ![...alive.values()].some(x => x.b.group === g)) continue
+    const end = Math.max(.2, ...[...alive.values()].filter(x => x.b.group === g).map(x => rods.get(x.b.id)!.at), ...old.map(n => .18 + .155 * n.tier))
     const load = [...alive.values()].filter(x => x.b.group === g).reduce((s, x) => s + x.known, 0)
     const pts = Array.from({ length: 8 }, (_, k) => bough(g, end * k / 7)), w = g === 'magic' ? .3 : .15 + Math.min(.17, load / 700)
     ;(g === 'magic' ? magic : wood).push(limb(pts, w, .035, 9, .2, i + 40, t => 1 + .55 * Math.exp(-t * 14), g === 'magic' ? 0 : .25))
@@ -149,7 +158,7 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
     if (!parts.length) return
     const mesh = new T.Mesh(mergeGeometries(parts), m)
     mesh.castShadow = mesh.receiveShadow = true
-    scene.add(mesh); parts.forEach(g => g.dispose())
+    crown.add(mesh); parts.forEach(g => g.dispose())
   }
   add(wood, new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }))
   add(magic, new T.MeshStandardMaterial({ vertexColors: true, color: '#9fd8e6', roughness: .55, emissive: '#1f7d96', emissiveIntensity: .85 }))
@@ -173,7 +182,8 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
     leaves.setColorAt(i, c.set('#6f9a3c').lerp(tint.set(s.c), .5).offsetHSL((rnd(i + 5) - .5) * .05, 0, (rnd(i + 8) - .5) * .17))
   })
   leaves.frustumCulled = false; leaves.castShadow = !light; leaves.receiveShadow = true
-  scene.add(leaves)
+  crown.add(leaves)
+  scene.add(crown)
 
   // поляна у корней: трава темнеет к краю и растворяется
   const lawn = new T.CircleGeometry(9.2, 72, 0, Math.PI * 2), rich = new T.RingGeometry(.01, 9.2, 72, 14)
@@ -197,5 +207,6 @@ export function grow(scene: T.Scene, nodes: Knowledge[], knows: (id: string) => 
   }
   grass.frustumCulled = false
   scene.add(grass)
-  return { positions, foliage }
+  // верх кроны для камеры: ростку не нужен общий план держав
+  return { positions, foliage, age, top: GROUND + (2.2 - GROUND) * age }
 }
