@@ -25,7 +25,7 @@
 4fed0a17-7|A huge timber orc longhouse with carved skull poles in a bright pine forest clearing, green-skinned orc clansmen in furs gather at the open doors, morning sun, smoke from the roof
 506562d8-4|A deep mountain valley with a grim old prison fortress turned royal palace, iron chains hanging as royal decoration, hunters with torches on the snowy slope
 52c1c684-a|Two sacred swords glowing red hot on a stone altar in a warrior temple, a queen in armour kneels before them, priestesses with torches
-55b59de9-b|A sunny seaside medieval university town with a red brick clock tower, scholars in black gowns stand on the square around a giant open book, blue sea and ships behind
+55b59de9-b|A sunny mediterranean seaside town with a round domed library of red brick and white arcades, scholars in black gowns read a giant open book on the square, blue sea and sails behind
 57ee9bc7-b|Imperial palace city with sweeping tiled roofs and red columns, clerks carry scrolls across a vast courtyard, morning mist, distant river with boats
 58816f59-4|A walled hill commune with tall brick towers, a mercenary captain in steel receives a ring of twelve keys at the city gate, townspeople watch
 59092cbe-9|A colossal dwarven city carved inside a mountain, bright rivers of molten gold, stone bridges, giant dwarf statues, bearded dwarves in armour in the foreground, glowing lamps everywhere
@@ -41,7 +41,7 @@
 6fcd3c36-8|Miners with lanterns at the mouth of a mine from which an underground river pours, wooden waterwheels, alpine village above, grey weather
 71ef8bad-1|A snowy imperial frontier city with dark gothic spires, supply wagons enter through a stone gate, clerks check wooden tally sticks by lantern light
 777bbad8-0|A long pilgrim road lined with six white hospitals leading to a necropolis with cypress trees, monks with chalice emblem carry the sick, soft light
-788ab1d7-c|Warrior monks in steel armour and white tabards forge a glowing sword in front of a great gothic cathedral, sparks fly from the anvil, blue sky, stained glass windows
+788ab1d7-c|White stone monastery with round towers on a green hill at noon, warrior monks in white tabards and steel armour hammer a sword on an anvil in the open courtyard, sunlight
 808ad8a8-a|A mountain city of silver roofs above an open silver mine, miners with pickaxes push ore carts, an emperor in a silver crown on a white horse, bright cold morning
 86899229-7|An emir on horseback on a narrow mountain trail between tall balanced rocks, guides with staffs listen to the stones, eagles, golden haze
 87100ca0-7|A line of people carrying glowing embers in clay pots across a snowy plain at night toward a small wooden town, a large old iron key on a man's neck
@@ -51,7 +51,7 @@
 8b65576c-5|A huge nomad orc camp of felt tents and wagons on a rust-coloured steppe, riders on wolves, dust, cattle herds, red sunset
 8b8af4db-2|An empty golden throne in a cold northern hall, exiled officers in worn blue uniforms with sabres stand around it, snow in the window
 8daf8330-c|Coastal orcs climb a sheer sea cliff with ropes to seabird nests, one holds up a large egg, waves crash far below, gulls
-91b342d4-5|Huge ragged trolls around a giant bowl in a mountain cave, clubs, a pit full of loot, firelight on rough faces, dark fantasy
+91b342d4-5|Huge grey trolls with clubs sit around a giant wooden bowl on a rocky mountain pass at daytime, snowy peaks, heaps of loot, clear sky
 941e230e-0|A wide forest river with seven fords, freemen scratch names on pottery shards on a wooden bridge, timber towers on the banks, morning fog
 99610404-6|Looking down a vast round shaft with a spiral stair of stone steps, hooded monster hunters descend with torches, green glow in the depth
 9c957122-c|Peasants haul an enormous wooden wagon by ropes through a muddy autumn village, an old ruined manor behind, village elders walk along
@@ -71,7 +71,7 @@ cd845745-1|Seven stone lion heads with open mouths in a dark cathedral wall, a h
 cdc2dae8-a|A veiled ancient matriarch behind a translucent curtain in a wooden forest hall ties a knotted belt on a prince, primeval forest, candles
 ce0ce4fc-c|A busy ferry pier with sacks of flour, windmills on low green islands, a stern woman harbour keeper with a ledger, barges and grey water
 d79a323f-c|Mountain royal court, nobles of one family cast votes with iron chain links into a bowl before a young princess, high stone hall, snow peaks outside
-db02c283-8|Secret storerooms under a mountain town, a nervous count with a key hides grain sacks as an inspector with a lantern arrives at the door
+db02c283-8|Medieval mountain town with grain storehouses on a steep green slope, porters carry flour sacks, a count in a blue cloak meets an inspector on horseback, bright morning
 dbcdc36d-e|Six giant boulders on a ridge above a terraced valley with cherry trees, a lord in silk robes wearing a fish-shaped crown bows, festival banners
 ddf4aa6a-b|A small tar-smelling border town among pines, dyers with coloured hands stamp barrels with eight different seals, carts with goods, smoky sheds
 e008ed73-2|A desert mosque-like assembly hall with nine pulpits lit by lamps, three lamps dark, a sheikh listens, robed horsemen in the doorway
@@ -82,12 +82,12 @@ e7f9aef4-4|An enormous beached whale on a grey shore, orc clans with axes argue 
 e84e587f-b|A crimson-brick medieval fair on a red road, five kings test silver coins on a black touchstone, colourful tents, castles on hills
 e9599cde-c|A dark elf queen with pale hair on a throne of roots in an underground grove, six matriarchs with thin glowing threads tied to her wrist
 eb52591d-5|A holy mountain fortress monastery above clouds, knights with golden hair read seven lines carved in stone, a prisoner kneels and is forgiven, sunrise
-ee67f022-e|Pirates around a table in a cave with seven torn pieces of an old map and a treasure chest, ship visible in the cove, lantern light
+ee67f022-e|Pirate ships with black sails in a sunny tropical cove with rocky cliffs, pirates with an old map and a treasure chest on the beach, turquoise water
 f094039b-4|Forest elves in a grand tree-palace at the foot of a mountain sign debts with human bankers, a worried elven king, autumn leaves, golden light
 f25eda41-2|A slender eastern pagoda observatory on a sea island, astrologers with an armillary sphere, seven commoners sit as judges, starry night
 f499d904-1|A royal chamber in a night city, priestesses in dark blue veils let a drop of blood fall into a silver chalice, magnolia flowers, moonlight
 f54a874e-8|A vast black ziggurat temple in the desert at night, unfinished seventh tier with scaffolds, masked priests listen to a voice behind a curtain, torches
-f9eb44a4-8|Three sisters walk through sunlit vineyards above a warm southern sea, barrels of wine and tribute carts on the road, a stone chateau
+f9eb44a4-8|Three noble sisters in renaissance dresses ride horses through sunlit vineyards above a turquoise southern sea, stone chateau on a hill, wine carts on the road
 fb02d39d-8|Silent monks in grey hoods in a snowbound monastery cemetery, an ancient abbot on a chair, everybody waits, pale silent sky
 fbb47726-c|Crimson armoured guards auction an imperial throne before seven monumental gates, rich bidders raise hands, dust and banners, huge city
 fcd356cc-2|A gigantic silver willow with twelve branches, only five of them green, elves in long cloaks beneath it, a white elven city, soft light
