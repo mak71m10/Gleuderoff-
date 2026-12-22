@@ -174,6 +174,9 @@ export type FlagLayout =
   | 'chevron'
   | 'quarters'
   | 'diagonal'
+  // крупные геральдические деления (components/flagArt.tsx)
+  | 'rays' | 'gyronny' | 'nordic' | 'bend' | 'pall' | 'pile' | 'lozenge' | 'fusily' | 'chequy' | 'sea' | 'peaks'
+  | 'indented' | 'embattled' | 'wavy' | 'pales' | 'fess' | 'roundel' | 'barry'
 
 export interface Heraldry {
   layout: FlagLayout
@@ -181,6 +184,9 @@ export interface Heraldry {
   colors: string[]
   emblem: string
   emblemColor: string
+  /** узорная кайма полотнища и обрамление знака (components/flagArt.tsx) */
+  border?: string
+  frame?: string
 }
 
 export interface Faction {

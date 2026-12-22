@@ -5,6 +5,7 @@ import { PowerScreen, Hot, type Tone } from './PowerScreen'
 import { YearSlider } from './PowerFrame'
 import { EMBLEMS } from './Heraldry'
 import './consignment.css'
+import { PLAYER } from '../player/full'
 
 export interface ConsignmentData {
   lot: number
@@ -241,7 +242,7 @@ export function ConsignmentView({ data, onOpen }: { data: ConsignmentData; onOpe
               <button type="button" className="vl2-btn" onClick={() => onOpen?.(sel.holderId)}>{sel.holderName} →</button>
             </div>
             <div className="csg-row">
-              <button type="button" className={`vl2-btn${live && blocked === picked ? ' on' : ''}`} aria-pressed={live && blocked === picked} onClick={() => toggle(picked!)}>{sel.block}</button>
+              {!PLAYER && <button type="button" className={`vl2-btn${live && blocked === picked ? ' on' : ''}`} aria-pressed={live && blocked === picked} onClick={() => toggle(picked!)}>{sel.block}</button>}
             </div>
           </div>
         )
@@ -252,7 +253,7 @@ export function ConsignmentView({ data, onOpen }: { data: ConsignmentData; onOpe
         text: live
           ? `Партию не приняли к ${data.limit}-му дню — склады открывают управители под расписку. Проверьте, что будет, если перекрыть путь.`
           : `Выберите ${data.startYear} год, чтобы самому провести новогоднюю партию Ливии Веллани.`,
-        children: live ? (
+        children: PLAYER ? undefined : live ? (
           <>
             <div className="csg-row" role="group" aria-label="Что перекрыть">
               {data.stations.map((s, i) => (

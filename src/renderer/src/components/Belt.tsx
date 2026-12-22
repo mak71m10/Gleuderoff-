@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type BeltData = NonNullable<Entry['base']['belt']>
 
@@ -26,7 +27,7 @@ export function BeltView({ data, onOpen }: { data: BeltData; onOpen: (id: string
   const byLaw = ordered[0]
   const tiers = ordered.slice(0, 7)
   const W = 420, H = 330
-  const hidden = truth && year >= 1009.8
+  const hidden = !PLAYER && truth && year >= 1009.8
   return (
     <PowerScreen kind="belt" cls="blt" onOpen={onOpen} rules={data.rules}
       ruler={prince ? { id: prince.id, name: prince.name, role: 'Князь' } : null}
@@ -70,7 +71,7 @@ export function BeltView({ data, onOpen }: { data: BeltData; onOpen: (id: string
         text: 'Старшая Мать в любой день может снять Пояс, развязав один из семи узлов. Спорят две Матери — Пояс висит в Тереме.',
         children: (
           <>
-            <label className="blt-truth"><input type="checkbox" checked={truth} onChange={(e) => setTruth(e.target.checked)} /> правда мастера</label>
+            {!PLAYER && <label className="blt-truth"><input type="checkbox" checked={truth} onChange={(e) => setTruth(e.target.checked)} /> правда мастера</label>}
             {hidden && <p>По годам Старшая — <b>{byLaw?.name}</b>.</p>}
           </>
         )

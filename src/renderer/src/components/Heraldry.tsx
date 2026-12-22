@@ -1,6 +1,7 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { FlagLayout, Heraldry, WorldState } from '../types'
 import { Button, Modal } from './ui'
+import { CHARGES, edgeArt, frameArt, frameScale, richField } from './flagArt'
 
 /** Эмблемы в поле 100×100. fg — цвет эмблемы, bg — цвет поля (для прорезей вроде глаза). */
 export const EMBLEMS: Record<string, { label: string; draw: (fg: string, bg: string) => ReactNode }> = {
@@ -218,6 +219,11 @@ export const EMBLEMS: Record<string, { label: string; draw: (fg: string, bg: str
   }
 }
 
+for (const [k, draw] of Object.entries(CHARGES)) EMBLEMS[k] = { label: EMBLEMS[k]?.label ?? (k === 'ring' ? 'Семь звеньев' : k === 'wheel' ? 'Колесо' : k), draw }
+
+export const BORDERS = [['none', 'Без каймы'], ['gold', 'Золотая'], ['teeth', 'Клыки'], ['braid', 'Плетение'], ['meander', 'Меандр'], ['scallop', 'Фестоны'], ['studs', 'Заклёпки']]
+export const FRAMES = [['none', 'Без обрамления'], ['laurel', 'Венок'], ['glory', 'Лучи'], ['ring', 'Кольцо'], ['wings', 'Крылья'], ['stars', 'Звёзды'], ['crowned', 'Под короной'], ['blades', 'На мечах']]
+
 export const LAYOUTS: { value: FlagLayout; label: string }[] = [
   { value: 'plain', label: 'Одноцветный' },
   { value: 'bicolor-h', label: 'Две полосы ═' },
@@ -229,7 +235,25 @@ export const LAYOUTS: { value: FlagLayout; label: string }[] = [
   { value: 'border', label: 'Кайма' },
   { value: 'chevron', label: 'Шеврон' },
   { value: 'quarters', label: 'Четверти' },
-  { value: 'diagonal', label: 'Диагональ' }
+  { value: 'diagonal', label: 'Диагональ' },
+  { value: 'rays', label: 'Лучи' },
+  { value: 'gyronny', label: 'Клинья' },
+  { value: 'nordic', label: 'Северный крест с каймой' },
+  { value: 'bend', label: 'Перевязь' },
+  { value: 'pall', label: 'Вилообразный крест' },
+  { value: 'pile', label: 'Остриё' },
+  { value: 'lozenge', label: 'Ромб' },
+  { value: 'fusily', label: 'Ромбы' },
+  { value: 'chequy', label: 'Шахматы' },
+  { value: 'sea', label: 'Море' },
+  { value: 'peaks', label: 'Горы' },
+  { value: 'indented', label: 'Зубцы' },
+  { value: 'embattled', label: 'Стена' },
+  { value: 'wavy', label: 'Волны' },
+  { value: 'pales', label: 'Столбы' },
+  { value: 'fess', label: 'Пояс' },
+  { value: 'roundel', label: 'Круг' },
+  { value: 'barry', label: 'Полосы' }
 ]
 
 function hash(s: string): number {
@@ -262,6 +286,8 @@ export function defaultHeraldry(st: WorldState, color: string): Heraldry {
 
 function Field({ h, w, hgt }: { h: Heraldry; w: number; hgt: number }) {
   const [a, b = shade(a, -0.4), c = '#d9a521'] = h.colors
+  const rich = richField(h.layout, a, b, c, w, hgt)
+  if (rich) return <>{rich}</>
   switch (h.layout) {
     case 'bicolor-h':
       return <><rect width={w} height={hgt} fill={a} /><rect y={hgt / 2} width={w} height={hgt / 2} fill={b} /></>
@@ -299,52 +325,78 @@ function Field({ h, w, hgt }: { h: Heraldry; w: number; hgt: number }) {
   }
 }
 
-/** Флаг 3:2 */
+const uid = (h: Heraldry, k: string): string => k + hash(JSON.stringify(h)).toString(36)
+const lum = (hex: string): number => { const n = parseInt(hex.replace('#', ''), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 }
+/** цвет прорезей знака: тёмный под светлым знаком и светлый под тёмным */
+const cutOf = (h: Heraldry): string => (lum(h.emblemColor) > 115 ? shade(h.colors[0], lum(h.colors[0]) > 120 ? -0.82 : -0.5) : shade(h.colors[0], lum(h.colors[0]) > 120 ? 0.2 : 0.75))
+
+/** Знак с объёмом: тень, тёмный кант, металл с бликом */
+function Charge({ h, id, cx, cy, size }: { h: Heraldry; id: string; cx: number; cy: number; size: number }) {
+  const em = EMBLEMS[h.emblem] ?? EMBLEMS.none
+  const [k, dy] = frameScale[h.frame ?? ''] ?? [1, 0]
+  const bg = cutOf(h), fg = `url(#${id}m)`, s = size / 100, rim = lum(h.emblemColor) > 115 ? '#0d0906' : '#fff3d4'
+  const inner = (c: string): ReactNode => <><>{frameArt(h.frame, c, bg)}</><g transform={`translate(${50 - 50 * k} ${50 - 50 * k + dy}) scale(${k})`}>{em.draw(c, bg)}</g></>
+  return (
+    <g transform={`translate(${cx - size / 2} ${cy - size / 2}) scale(${s})`}>
+      <g transform="translate(2 3)" opacity=".4" filter={`url(#${id}k)`}>{inner(rim)}</g>
+      <g filter={`url(#${id}o)`}>{inner(fg)}</g>
+    </g>
+  )
+}
+
+function ArtDefs({ h, id }: { h: Heraldry; id: string }) {
+  const c = h.emblemColor, rim = lum(c) > 115 ? '#0d0906' : '#fff3d4'
+  return (
+    <defs>
+      <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="15" y1="0" x2="80" y2="100">
+        <stop offset="0" stopColor={shade(c, 0.45)} /><stop offset=".4" stopColor={c} /><stop offset=".62" stopColor={shade(c, 0.22)} /><stop offset="1" stopColor={shade(c, -0.36)} />
+      </linearGradient>
+      <filter id={`${id}o`} x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.1" /><feComponentTransfer result="a"><feFuncA type="linear" slope=".9" /></feComponentTransfer><feFlood floodColor={rim} /><feComposite in2="a" operator="in" /><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+      <filter id={`${id}k`} x="-40%" y="-40%" width="180%" height="180%"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" /></filter>
+      <pattern id={`${id}w`} width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H3M0 2H3" stroke="#000" strokeWidth=".35" opacity=".16" /><path d="M.75 0V3M2.25 0V3" stroke="#fff" strokeWidth=".3" opacity=".1" /></pattern>
+      <linearGradient id={`${id}f`} x1="0" x2="1" y1="0" y2=".12">
+        {[[0, '#000', 0.34], [0.07, '#fff', 0.16], [0.2, '#000', 0.2], [0.34, '#fff', 0.15], [0.5, '#000', 0.13], [0.64, '#fff', 0.16], [0.79, '#000', 0.22], [0.91, '#fff', 0.12], [1, '#000', 0.36]].map(([o, col, a]) => <stop key={o} offset={o} stopColor={col as string} stopOpacity={a} />)}
+      </linearGradient>
+      <linearGradient id={`${id}g`} x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".38" /></linearGradient>
+    </defs>
+  )
+}
+
+/** Флаг 3:2: тканое полотнище со складками, каймой и шитым знаком */
 export function Flag({ heraldry, width = 120 }: { heraldry: Heraldry; width?: number }) {
-  const W = 150
-  const Hh = 100
-  const em = EMBLEMS[heraldry.emblem] ?? EMBLEMS.none
-  const plainBg = heraldry.colors[0]
+  const W = 150, Hh = 100, id = uid(heraldry, 'fl')
+  const gold = heraldry.colors[2] ?? heraldry.emblemColor
   return (
     <svg className="flag-svg" width={width} height={(width * Hh) / W} viewBox={`0 0 ${W} ${Hh}`}>
+      <ArtDefs h={heraldry} id={id} />
       <Field h={heraldry} w={W} hgt={Hh} />
-      <g transform={`translate(${W / 2 - 34} ${Hh / 2 - 34}) scale(0.68)`}>{em.draw(heraldry.emblemColor, plainBg)}</g>
-      <rect width={W} height={Hh} fill="url(#flag-sheen)" />
-      <defs>
-        <linearGradient id="flag-sheen" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.14" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.22" />
-        </linearGradient>
-      </defs>
+      {edgeArt(heraldry.border, gold, shade(heraldry.colors[0], -0.55), W, Hh)}
+      <Charge h={heraldry} id={id} cx={W / 2} cy={Hh / 2} size={heraldry.border && heraldry.border !== 'none' ? 70 : 78} />
+      <rect width={W} height={Hh} fill={`url(#${id}w)`} />
+      <rect width={W} height={Hh} fill={`url(#${id}f)`} />
     </svg>
   )
 }
 
 /** Герб на геральдическом щите */
 export function CoatOfArms({ heraldry, size = 90 }: { heraldry: Heraldry; size?: number }) {
-  const clip = useId().replace(/:/g, '')
-  const em = EMBLEMS[heraldry.emblem] ?? EMBLEMS.none
-  const shield = 'M10 6H90V46C90 72 72 88 50 96C28 88 10 72 10 46Z'
+  const id = uid(heraldry, 'ca')
+  const shield = 'M8 5C22 9 36 8 50 3 64 8 78 9 92 5V46C92 73 73 90 50 99 27 90 8 73 8 46Z'
   return (
     <svg className="coa-svg" width={size} height={size * 1.05} viewBox="0 0 100 105">
+      <ArtDefs h={heraldry} id={id} />
       <defs>
-        <clipPath id={clip}>
-          <path d={shield} />
-        </clipPath>
-        <linearGradient id={`${clip}-g`} x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.25" />
-          <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.3" />
-        </linearGradient>
+        <clipPath id={`${id}c`}><path d={shield} /></clipPath>
+        <linearGradient id={`${id}r`} x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#fbe9b4" /><stop offset=".45" stopColor="#c9a045" /><stop offset=".7" stopColor="#f0d58c" /><stop offset="1" stopColor="#7d5a1c" /></linearGradient>
       </defs>
-      <g clipPath={`url(#${clip})`}>
+      <g clipPath={`url(#${id}c)`}>
         <Field h={heraldry} w={100} hgt={100} />
-        <g transform="translate(22 18) scale(0.56)">{em.draw(heraldry.emblemColor, heraldry.colors[0])}</g>
-        <rect width="100" height="100" fill={`url(#${clip}-g)`} />
+        <Charge h={{ ...heraldry, frame: undefined }} id={id} cx={50} cy={47} size={64} />
+        <rect width="100" height="100" fill={`url(#${id}g)`} />
       </g>
-      <path d={shield} fill="none" stroke="#c9a45c" strokeWidth="3.5" />
-      <path d={shield} fill="none" stroke="#2a1d0a" strokeWidth="1" transform="translate(50 51) scale(0.9) translate(-50 -51)" />
+      <path d={shield} fill="none" stroke="#1c1207" strokeWidth="6.5" />
+      <path d={shield} fill="none" stroke={`url(#${id}r)`} strokeWidth="4" />
+      <path d={shield} fill="none" stroke="#1c1207" strokeWidth=".9" transform="translate(50 51) scale(.93) translate(-50 -51)" />
     </svg>
   )
 }
@@ -380,6 +432,11 @@ export function HeraldryEditor({ value, onSave, onClose }: { value: Heraldry; on
             <input type="color" value={h.emblemColor} onChange={(e) => setH({ ...h, emblemColor: e.target.value })} />
           </label>
         </div>
+        {([['Кайма', 'border', BORDERS], ['Обрамление знака', 'frame', FRAMES]] as const).map(([label, key, list]) => (
+          <label key={key} className="field"><span className="field-label">{label}</span>
+            <select className="ed-select" value={h[key] ?? 'none'} onChange={(e) => setH({ ...h, [key]: e.target.value })}>{list.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+          </label>
+        ))}
         <div className="field-label">Эмблема</div>
         <div className="he-emblems">
           {Object.entries(EMBLEMS).map(([key, em]) => (

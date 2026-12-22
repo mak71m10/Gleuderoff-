@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
 import { PowerScreen } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type Data = NonNullable<Entry['base']['anvil']>
 
@@ -53,7 +54,7 @@ export function AnvilView({ data, onOpen }: { data: Data; onOpen: (id: string) =
               {m.id === broke && <div className="anv-cracked" style={{ width: `${(m.lot / top) * 100}%` }} title="лопнувшая партия" />}
             </div>
             <b className="anv-num">{m.now}</b>
-              <button type="button" className={`vl2-btn anv-proof${broke === m.id ? ' on' : ''}`} onClick={() => setBroke(broke === m.id ? null : m.id)} disabled={!m.lot} title={`Проба: если лопнет партия года (${m.lot})`}>{broke === m.id ? 'Вернуть' : '🔨 Проба'}</button>
+              {!PLAYER && <button type="button" className={`vl2-btn anv-proof${broke === m.id ? ' on' : ''}`} onClick={() => setBroke(broke === m.id ? null : m.id)} disabled={!m.lot} title={`Проба: если лопнет партия года (${m.lot})`}>{broke === m.id ? 'Вернуть' : '🔨 Проба'}</button>}
           </div>
         )
       })}

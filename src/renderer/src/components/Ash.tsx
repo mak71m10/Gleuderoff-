@@ -4,6 +4,7 @@ import { assetUrl } from './ui'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
 import { Pic } from './PowerFrame'
+import { PLAYER } from '../player/full'
 
 type AshData = NonNullable<Entry['base']['ash']>
 type King = AshData['kings'][number]
@@ -150,7 +151,7 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
             </svg>
           </Pic>
           <div className="ash-tally"><span style={{ color: VOTE.yes[1] }}>за {tally.yes}</span><span style={{ color: VOTE.no[1] }}>против {tally.no}</span><span style={{ color: VOTE.silent[1] }}>молчат {tally.silent}</span><span>нужно {data.need}</span></div>
-          <label className="ash-blood"><input type="checkbox" checked={blood} onChange={(e) => setBlood(e.target.checked)} /> Хальвейны требуют <b>Права крови</b>: Эгберт проходит Огненный коридор</label>
+          {!PLAYER && <label className="ash-blood"><input type="checkbox" checked={blood} onChange={(e) => setBlood(e.target.checked)} /> Хальвейны требуют <b>Права крови</b>: Эгберт проходит Огненный коридор</label>}
           <div className={`ash-verdict ${verdict}`}>
             {verdict === 'blood' && <>Эгберт Хальвейн прошёл восемь шагов и не обгорел. Суд распущен, Ирмелинда <b>оправдана огнём</b>: 212 статей станут Огненными навсегда, а у Лотрика III больше не будет Пепельного суда.</>}
             {verdict === 'condemned' && <>Пять голосов. Ирмелинду поворачивают лицом к стене, <b>212 статей сгорают</b> — ворота открыты, но сгорают и её статьи о хлебных амбарах и вдовьей доле. Живых статей станет {(1318 - 212).toLocaleString('ru')}.</>}

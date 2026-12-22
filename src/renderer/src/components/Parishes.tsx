@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
 import { Pic } from './PowerFrame'
+import { PLAYER } from '../player/full'
 
 type Data = NonNullable<Entry['base']['parishes']>
 const NAME: Record<string, string> = { w: 'белый', g: 'серый', b: 'чёрный' }
@@ -53,7 +54,7 @@ export function ParishesView({ data, onOpen }: { data: Data; onOpen: (id: string
               const [x, yy] = at.pos[k]
               const c = col[k]
               return (
-              <Hot key={p.land} className={`prsh-p ${c} ${mine[k] ? 'mine' : ''}`} tip={`${p.land}: ${NAME[c]} — нажмите, чтобы перекрасить`} onClick={() => setMine({ ...mine, [k]: NEXT[c] })}>
+              <Hot key={p.land} className={`prsh-p ${c} ${mine[k] ? 'mine' : ''}`} tip={`${p.land}: ${NAME[c]}${PLAYER ? '' : ' — нажмите, чтобы перекрасить'}`} onClick={() => !PLAYER && setMine({ ...mine, [k]: NEXT[c] })}>
                   <circle cx={x} cy={yy} r="22" />
                   <path d={`M${x} ${yy - 11} V${yy + 11} M${x - 7} ${yy - 4} H${x + 7}`} />
                   <text x={x} y={yy + 36} textAnchor="middle">{p.land}</text>

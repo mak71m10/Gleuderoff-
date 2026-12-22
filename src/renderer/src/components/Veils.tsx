@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import type { Entry } from '../types'
 import { Faces } from './Faces'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type VeilsData = NonNullable<Entry['base']['veils']>
 
@@ -107,7 +108,7 @@ export function VeilsView({ data, onOpen }: { data: VeilsData; onOpen: (id: stri
         text: 'Восьмой знающий — или хоть один верующий Дома Света — и глава в ту же ночь уходит в Чёрную воду.',
         children: (
           <>
-            <label className="vls-secret"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): имена знающих, настоящий счёт и лица Покровов</label>
+            {!PLAYER && <label className="vls-secret"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): имена знающих, настоящий счёт и лица Покровов</label>}
           {dawn && <p className="vls-note">☀ <b>{dawn.title}.</b> {dawn.note}</p>}
           </>
         )
@@ -117,7 +118,7 @@ export function VeilsView({ data, onOpen }: { data: VeilsData; onOpen: (id: stri
           <>
               {secret ? (
                 known.length ? <Faces onOpen={onOpen} list={known.map((k) => ({ id: k.id, name: k.name, sub: `${KIND[k.kind] ?? k.kind}${k.n > 1 ? ` · ${k.n} чел.` : ''}${k.official ? '' : ' · Покровы не знают'}`, note: k.why, color: k.kind === 'light' || !k.official ? '#e0a040' : '#7a5aa8' }))} /> : <p className="vls-note">Лица не знает никто: престол пуст.</p>
-              ) : <p className="vls-note">Печатник приносит Покровам только число: <b>{cur.official}</b>. Имена открываются галочкой «Тайное».</p>}
+              ) : <p className="vls-note">Печатник приносит Покровам только число: <b>{cur.official}</b>.{!PLAYER && ' Имена открываются галочкой «Тайное».'}</p>}
           </>
         ) },
         { title: 'Новый храм', body: (

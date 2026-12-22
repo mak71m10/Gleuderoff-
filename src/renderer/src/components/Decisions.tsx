@@ -7,7 +7,6 @@ import { TOPICS, actTitle, decideProfile, forecast, kindWord, type Act, type Dec
 import type { MeasureKind } from '../military'
 import type { Role } from '../economy'
 import type { WorldState } from '../types'
-import { addOrder, canOrder } from '../player/orders'
 
 const TAX_LEVELS = ['лёгкие', 'обычные', 'тяжёлые', 'разорительные']
 const LEVELS = ['мир', 'сбор', 'великий сбор', 'всеобщий призыв']
@@ -22,7 +21,6 @@ export function useProposeDecision(st: WorldState) {
     const body = decideProfile(world, st)[topic]
     const d: Decision = { id: `d${Date.now().toString(36)}`, topic, title, act, proposed: date, due: date + body.days, body: body.name, status: 'внесено' }
     const f = forecast(world, st, d, date)
-    if (canOrder(st.id)) { addOrder(`${title} — решает: ${body.name}, прогноз «${f.word}»`, [{ type: 'decision', topic, act, title }], `decision-${title}`); return }
     d.forecast = `${f.word} (${Math.round(f.chance * 100)} %)`
     mutate((w) => { const s = w.states.find((x) => x.id === st.id); if (s) (s.base.decisions ??= []).push(d) })
   }
@@ -83,7 +81,7 @@ export function DecisionsView({ st }: { st: WorldState }) {
         <p className="ew-muted">{profile.budget.how}</p>
       </section>
 
-      {(master || canOrder(st.id)) && (
+      {master && (
         <section className="eco-sec">
           <h4 className="ed-h4">Внести решение</h4>
           <div className="dec-form">
@@ -126,7 +124,7 @@ export function DecisionsView({ st }: { st: WorldState }) {
               <div>{fc.text}</div>
               {fc.against.length > 0 && <div className="ew-muted">Против: {fc.against.join(', ')}</div>}
               <div className="ew-muted">Решится {formatDate(world.calendar, draft.due)} и с этого дня вступит в силу.</div>
-              <button className="mil-go" onClick={() => { propose(topic, act!, draft.title); setText('') }}>{master ? 'Внести' : 'В приказ'}: {draft.title}</button>
+              <button className="mil-go" onClick={() => { propose(topic, act!, draft.title); setText('') }}>Внести: {draft.title}</button>
             </div>
           )}
         </section>

@@ -32,6 +32,8 @@ const openHistory = (h, keys) => (h ?? []).map((c) => ({ ...c, patch: keep(c.pat
 function noSecrets(o) {
   if (Array.isArray(o)) return o.map(noSecrets)
   if (!o || typeof o !== 'object') return o
+  // Совет Покровов: игрокам известно только число, которое приносит Печатник
+  if (o.knowers && o.dawns) o = { ...o, knowers: [], years: o.years.map((y) => ({ ...y, real: y.official, who: [] })), gods: o.gods.map(({ cover, holder, ...g }) => g) }
   return Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'secret' && k !== 'masterNote').map(([k, v]) => [k, noSecrets(v)]))
 }
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
 import { Pic } from './PowerFrame'
+import { PLAYER } from '../player/full'
 
 type SilenceData = NonNullable<Entry['base']['silence']>
 
@@ -63,7 +64,7 @@ export function SilenceView({ data, onOpen }: { data: SilenceData; onOpen: (id: 
         tone: last ? 'bad' : undefined,
         text: 'Сказал слово — счёт лет обнуляется. Только Последнее слово умирающего капитул обязан исполнить.',
         children: (
-          <label className="sil-last"><input type="checkbox" checked={last} onChange={(e) => setLast(e.target.checked)} /> аббат сказал последним словом <b>«Говорите»</b></label>
+          !PLAYER && <label className="sil-last"><input type="checkbox" checked={last} onChange={(e) => setLast(e.target.checked)} /> аббат сказал последним словом <b>«Говорите»</b></label>
         )
       }}
       sections={[

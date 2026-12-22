@@ -5,7 +5,6 @@ import { GOODS, fmtMarks, journalAdd, type Good } from '../economy'
 import { toParts } from '../calendar'
 import { REACH, boonLimit, boonText, graft, outcomeOf, weigh, type Boon, type Idea, type Reach } from '../invent'
 import type { Knowledge } from '../techTree'
-import { addOrder, canOrder } from '../player/orders'
 import { STUDY_SLOTS } from './KnowledgeTree'
 
 export function Invent({ root, stateId, busy }: { root: Knowledge; stateId: string; busy: number }) {
@@ -20,10 +19,6 @@ export function Invent({ root, stateId, busy }: { root: Knowledge; stateId: stri
   const t = useMemo(() => weigh(world, st, idea, date), [world, st, name, reach, kind, good, helper, date]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return <button className="kt-invent-open" onClick={() => setOpen(true)}>Придумать своё на этой основе</button>
   const ready = name.trim().length > 3 && what.trim().length > 15 && t.ok && busy < STUDY_SLOTS
-  const send = (): void => {
-    addOrder(`Изобретение: ${name.trim()} (на основе: ${root.name}). ${what.trim()} Готовы дать ${fmtMarks(t.cost)}.${boon ? ` Ждём: ${boonText(boon)}.` : ''}`, [{ type: 'invent', ...idea, name: name.trim(), what: what.trim() }], `invent-${root.id}`)
-    setMsg('Добавлено в приказ мастеру.')
-  }
   const apply = (): void => {
     const out = outcomeOf(1 + Math.floor(Math.random() * 100), t.chance)
     mutate((w) => {
@@ -46,7 +41,7 @@ export function Invent({ root, stateId, busy }: { root: Knowledge; stateId: stri
         <p><b>Шанс {t.chance} %</b>: {t.reasons.map(([k, n]) => `${k} ${n > 0 ? '+' : '−'}${Math.abs(n)}`).join(', ')}.</p>
         <p>{fmtMarks(t.cost)}, {(t.days / 100).toLocaleString('ru-RU')} мес.{boon && ` Даст: ${boonText(boon)}.`}{t.like && ` Похоже на «${t.like.name}»: мастер может счесть это тем же.`}</p></>}
       {busy >= STUDY_SLOTS && <p>Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</p>}
-      <button disabled={!ready} onClick={canOrder(stateId) ? send : apply}>{canOrder(stateId) ? 'В приказ: изобрести' : 'Испытать удачу'}</button>
+      <button disabled={!ready} onClick={apply}>Испытать удачу</button>
       <button onClick={() => setOpen(false)}>Закрыть</button>
       {msg && <p role="status">{msg}</p>}
     </section>

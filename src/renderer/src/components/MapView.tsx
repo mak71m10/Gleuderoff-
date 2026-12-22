@@ -6,6 +6,7 @@ import { existsAt, placeVisible, regionOwner, resolve } from '../temporal'
 import { PLACE_TYPES } from '../constants'
 import { labelPoint, newPlace, ringArea } from '../model'
 import { assetUrl, loadPlan } from './ui'
+import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
 import { GlowRenderer, type GlowOptions } from './glowRenderer'
 import { ProvinceRenderer, SettlementRenderer, TextRenderer, type SettlementItem, type TextLabel } from './provinceRenderer'
@@ -276,11 +277,19 @@ export function MapView() {
     setPlan(null)
     if (!mapDef?.plan) return
     let alive = true
-    loadPlan<{ buildings: number[][] }>(mapDef.plan)
-      .then((p) => alive && setPlan({ id: mapDef.id, buildings: p.buildings }))
+    let land: L.ImageOverlay | undefined
+    loadPlan<LandscapePlan>(mapDef.plan)
+      .then((p) => {
+        if (!alive) return
+        setPlan({ id: mapDef.id, buildings: p.buildings })
+        // горы, а также река и берег, подогнанные под карту мира, — поверх картинки плана, под подписями
+        const svg = cityLandscape(p, mapDef.name.replace(/ — план города$/, ''))
+        if (svg && mapRef.current) land = L.imageOverlay(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), boundsOf(mapDef), { pane: 'basePreview', interactive: false, zIndex: 2 }).addTo(mapRef.current)
+      })
       .catch(() => {})
     return () => {
       alive = false
+      if (land) { URL.revokeObjectURL((land as unknown as { _url: string })._url); land.remove() }
     }
   }, [mapDef?.id, mapDef?.plan])
   const buildingPlaces = world.places.filter((p) => p.mapId === mapDef?.id && p.building != null)
@@ -676,6 +685,7 @@ export function MapView() {
   }, [mapDef.id, mapDef.provinceMap])
 
   // --- походы армий: маршрут, пройденный путь и знамя армии на нужную дату ---
+  const selStateId = selection?.type === 'state' ? selection.id : null
   const armyLayer = useRef<L.LayerGroup | null>(null)
   useEffect(() => {
     const map = mapRef.current
@@ -707,7 +717,8 @@ export function MapView() {
     const ll = (p: { x: number; y: number }): L.LatLngExpression => [-p.y, p.x]
     const seen = new Set<string>()
     for (const a of world.armies ?? []) {
-      if (a.mapId !== mapDef.id || a.waypoints.length < 2) continue
+      // войско видно, только когда выбрана его страна
+      if (a.stateId !== selStateId || a.mapId !== mapDef.id || a.waypoints.length < 2) continue
       const wp = a.waypoints
       const first = wp[0].date, last = wp[wp.length - 1].date
       // знамя видно от выступления до месяца после прихода
@@ -765,7 +776,7 @@ export function MapView() {
         shapes.delete(id)
       }
     return () => clearTimeout(glide)
-  }, [world.armies, date, layers.armies, mapDef.id])
+  }, [world.armies, date, layers.armies, mapDef.id, selStateId])
 
   // --- путь похода из калькулятора (store.routePreview): линия по областям, начало и конец ---
   const routePreview = useStore((s) => s.routePreview)
@@ -787,7 +798,7 @@ export function MapView() {
 
   // --- места базирования войск выбранной страны (военная система, base.military): знамя на области базы ---
   const baseLayer = useRef<L.LayerGroup | null>(null)
-  const selStateId = selection?.type === 'state' ? selection.id : null
+
   useEffect(() => {
     const map = mapRef.current
     if (!map) return

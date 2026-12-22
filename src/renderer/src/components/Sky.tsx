@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Entry } from '../types'
 import { Faces } from './Faces'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type SkyData = NonNullable<Entry['base']['sky']>
 
@@ -89,7 +90,7 @@ export function SkyView({ data, onOpen }: { data: SkyData; onOpen: (id: string) 
         { title: 'Слова Книги', body: (
           <>
             <p className="hint">Слова {year - data.window}–{year} гг.</p>
-        <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): как слова исполнились на самом деле</label>
+        {!PLAYER && <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): как слова исполнились на самом деле</label>}
         <ul className="sky-words">
           {words.map((w) => {
             const s = data.schools.find((x) => x.key === w.school)!

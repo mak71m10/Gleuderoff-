@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { assetUrl } from './ui'
 import { PowerGuide } from './PowerGuide'
 import { powerGuides } from './powerGuides'
+import { PLAYER } from '../player/full'
 
 /**
  * Общий каркас экрана власти. У каждой страны свой рисунок механики, а вокруг него всё одинаковое:
@@ -24,6 +25,8 @@ export function TrialToggle({ label, pressed, onClick, className = 'vl2-btn', co
   className?: string
   context?: string
 }) {
+  // у игрока только положение дел, пробы «что если» — инструмент мастера
+  if (PLAYER) return null
   return (
     <button type="button" className={className} aria-label={context ? `${label} · ${context}` : label} aria-pressed={pressed} onClick={onClick}>
       {label}{' '}<span className="vl-trial-state" aria-hidden="true">{pressed ? 'Вкл.' : 'Выкл.'}</span>

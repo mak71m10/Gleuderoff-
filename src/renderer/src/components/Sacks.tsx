@@ -4,6 +4,7 @@ import { assetUrl } from './ui'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
 import { Pic } from './PowerFrame'
+import { PLAYER } from '../player/full'
 
 type Data = NonNullable<Entry['base']['bags']>
 
@@ -57,11 +58,11 @@ export function SacksView({ data, onOpen }: { data: Data; onOpen: (id: string) =
       tap="«Тянуть» — жребий заново; кресло — имя; ключ — его держатель"
       picture={
         <>
-          <div className="bgs-draw">
+          {!PLAYER && <div className="bgs-draw">
             <button type="button" className="vl2-btn" onClick={() => { setSel(null); if (done) setN(0); setAuto(true) }}>{done ? '↻ Тянуть заново' : auto ? 'Тянут…' : '▶ Тянуть'}</button>
             <button type="button" className="vl2-btn" disabled={done} onClick={() => { setAuto(false); setN(n + 1) }}>Одна бирка</button>
             <button type="button" className="vl2-btn" disabled={done} onClick={() => { setAuto(false); setN(y.draws.length) }}>Все сразу</button>
-          </div>
+          </div>}
           <Pic min={460}>
           <svg viewBox="0 0 520 262" className="bgs-svg">
             <rect x="0" y="0" width="520" height="262" rx="10" className="bgs-table" />

@@ -9,6 +9,7 @@ import { DecisionsView, useProposeDecision } from './Decisions'
 import { NavyView } from './Navy'
 import { MarchView } from './March'
 import { Designer } from './Designer'
+import { PLAYER } from '../player/full'
 import { companiesUnder, companyAt, milAt, orderActive, orderEnd, rearmCost, rearmDays, trainCost } from '../orders'
 import { GOOD, fmtMarks, fmtPeople, type Good } from '../economy'
 import {
@@ -16,7 +17,6 @@ import {
   type Company, type CompanyTemplate, type Formation, type MeasureKind, type Mods, type Slot, type Stat, type StateMilitary
 } from '../military'
 import type { WorldState } from '../types'
-import { addOrder, canOrder } from '../player/orders'
 
 type Place = 'van' | 'left' | 'center' | 'right' | 'reserve' | 'train'
 const PLACES: { key: Place; name: string }[] = [
@@ -36,7 +36,7 @@ export function ArmyView({ st }: { st: WorldState }) {
   return (
     <div className="mil">
       <div className="mil-tabs">
-        {([['sum', 'Сводка'], ['tree', 'Войска'], ['navy', 'Флот'], ['march', 'Поход'], ['money', 'Казна войска'], ['decide', 'Решения власти'], ['orders', 'Приказы'], ['designer', 'Конструктор уставов']] as const).map(([k, n]) => (
+        {([['sum', 'Сводка'], ['tree', 'Войска'], ['navy', 'Флот'], ['march', 'Поход'], ['money', 'Казна войска'], ['decide', 'Решения власти'], ['orders', 'Приказы'], ['designer', 'Конструктор уставов']] as const).filter(([k]) => !PLAYER || (k !== 'decide' && k !== 'orders')).map(([k, n]) => (
           <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{n}</button>
         ))}
       </div>
@@ -115,7 +115,7 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
           </div>
           <h4 className="ed-h4">Уровень сбора</h4>
           <div className="mil-levels">
-            {Object.keys(LEVY_FACTOR).map((l) => (
+            {Object.keys(LEVY_FACTOR).filter((l) => !PLAYER || l === law.level).map((l) => (
               <button key={l} className={l === level ? 'active' : ''} disabled={!master} title="С этой даты (распоряжением; прошлое не меняется)" onClick={() => mutate((w) => { const s = w.states.find((x) => x.id === st.id); if (s) decreeAt(s, { kind: 'level', level: l }, date) })}>{l}</button>
             ))}
           </div>
@@ -298,10 +298,6 @@ function Training({ st, m, f }: { st: WorldState; m: StateMilitary; f: Formation
       ) : master ? (
         <div className="dec-actions">
           {PLANS.map((p) => <button key={p.days} className="mil-go" onClick={() => start(p.days, p.xp, p.name)}>{p.name}: {p.days} дн., опыт +{p.xp}, ≈ {fmtMarks(trainCost(m, ids, p.days))}</button>)}
-        </div>
-      ) : canOrder(st.id) ? (
-        <div className="dec-actions">
-          {PLANS.map((p) => <button key={p.days} className="mil-go" onClick={() => addOrder(`${p.name}: «${f.name}», ${p.days} дн., около ${fmtMarks(trainCost(m, ids, p.days))}`, [{ type: 'train', formation: f.id, days: p.days }], `train-${f.id}`)}>В приказ · {p.name}: {p.days} дн., опыт +{p.xp}, ≈ {fmtMarks(trainCost(m, ids, p.days))}</button>)}
         </div>
       ) : <p className="ew-muted">Учений нет.</p>}
     </div>
@@ -507,13 +503,10 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
                 </div>
                 <p>{d.text}</p>
                 <p className="ew-muted">Цена: {d.price}</p>
-                {k === 'settle' && (
+                {master && k === 'settle' && (
                   <select className="ed-select" value={scope || m.roots[0]} onChange={(e) => setScope(e.target.value)}>
                     {targets.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
-                )}
-                {canOrder(st.id) && !on && (
-                  <button className="mil-go" onClick={() => { const act = { kind: 'measure' as const, measure: k, scope: k === 'settle' ? [scope || m.roots[0]] : undefined }; propose(k === 'audit' ? 'audit' : 'budget', act, actTitle(act, st, (id) => fName.get(id) ?? id)) }}>В приказ</button>
                 )}
                 {master && !on && (
                   <div className="dec-actions">

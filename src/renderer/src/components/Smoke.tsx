@@ -4,6 +4,7 @@ import { assetUrl } from './ui'
 import { EMBLEMS } from './Heraldry'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type Data = NonNullable<Entry['base']['smoke']>
 
@@ -103,7 +104,7 @@ export function SmokeView({ data, onOpen }: { data: Data; onOpen: (id: string) =
         text: 'Меньше половины дымов — князь не правит один. За один День Ворот уходит треть дымов — Книга Дымов закрывается на год.',
         children: (
           <>
-            <label className="uus-toggle"><input type="checkbox" checked={fullFar} onChange={(e) => setFullFar(e.target.checked)} /> считать дальний дым целым (как требует Мелькер)</label>
+            {!PLAYER && <label className="uus-toggle"><input type="checkbox" checked={fullFar} onChange={(e) => setFullFar(e.target.checked)} /> считать дальний дым целым (как требует Мелькер)</label>}
             <p>По Статье Ключа после смерти князя ключ вручил бы: <b>{top.name}</b>.</p>
             {pass && <p className="uus-pass"><b>{pass.title}.</b> Перенесли около {pass.moved * 100} дымов. {pass.note}</p>}
           </>

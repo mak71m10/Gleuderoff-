@@ -5,6 +5,7 @@ import { resolve } from '../temporal'
 import type { EntryFields } from '../types'
 import { PowerHead, PowerRules, TrialToggle } from './PowerFrame'
 import './mandate.css'
+import { PLAYER } from '../player/full'
 
 type Mandate = NonNullable<EntryFields['mandate']>
 
@@ -55,13 +56,13 @@ export function MandateView({ data, onOpen }: { data: Mandate; onOpen: (id: stri
       {accessionYear != null && <p className="mandate-power__note"><b>Запись о вступлении · {accessionYear} г.</b> Элин Верден приняла долги Герта и сверила три службы в одном сроке. Общий сбор возобновлён.</p>}
       {!historical && (
         <>
-          <div className="mandate-power__intro">
+          {!PLAYER && <div className="mandate-power__intro">
             <p>Проверьте, как задержка гонца меняет право на общий сбор.</p>
             <button type="button" className="mandate-power__action" onClick={() => {
               setDelayedRoutes([])
               setDebtsAccepted(false)
             }} aria-disabled={!delayedRoutes.length && !debtsAccepted}>Сбросить пробу</button>
-          </div>
+          </div>}
           <ul className="mandate-power__routes">
             {routes.map((route) => (
               <li key={route.id} className={route.onTime ? '' : 'mandate-power__route--late'}>

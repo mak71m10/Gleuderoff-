@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type Data = NonNullable<Entry['base']['mouths']>
 
@@ -80,11 +81,11 @@ export function MouthsView({ data, onOpen }: { data: Data; onOpen: (id: string) 
         text: `${data.need} листов — год без голоса и испытание огнём, ${data.out} — лишение сана. Набрали все семеро — капитул распускается.`,
         children: (
           <>
-            <div className="mth-add">
+            {!PLAYER && <div className="mth-add">
               <span>Подбросить доносов каждому</span>
               <input type="range" min={0} max={12} value={add} onChange={(e) => setAdd(Number(e.target.value))} aria-label="Подброшенные доносы" />
               <b>+{add}</b>
-            </div>
+            </div>}
             <p className="mth-note">{add && ash ? `Пасти переполнены все: по уставу капитул распускается, и архиепископ ${data.ash} дней правит один.` : y.note}</p>
           </>
         )

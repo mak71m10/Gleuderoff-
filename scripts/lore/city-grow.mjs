@@ -49,7 +49,7 @@ function seaDir(at, x, y) {
 }
 
 /** река по видимым на карте линиям: ближайший отрезок в R ед.; ось — по отрезку, сторона воды — к нему */
-function riverVec(maps, x, y, R = 18) {
+export function riverVec(maps, x, y, R = 18) {
   const k = maps.k, px = x * k, py = y * k, r = R * k
   let best = null
   for (const [ax, ay, bx, by, hw] of maps.rsegs) {
@@ -214,3 +214,6 @@ export function growFor(maps, s, o = {}) {
   }
   return { grow, why: why.join('; ') || 'рядом ничего' }
 }
+
+/** направление на воду (море или озеро) от точки: { angle, near } или null */
+export const seaAt = (maps, x, y) => seaDir(sampler(maps), x, y)

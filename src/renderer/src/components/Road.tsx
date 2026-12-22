@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { assetUrl } from './ui'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type Data = NonNullable<Entry['base']['road']>
 const AT: [number, number][] = [[56, 238], [158, 196], [250, 244], [346, 190], [440, 232], [528, 150]]
@@ -79,7 +80,7 @@ export function RoadView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
             <b>{s.land}</b> <small>{s.name}</small>
             <p>{s.empty ? 'Паломников нет: застава выше по дороге.' : `Выпущено живыми ${s.alive}, умерло ${s.dead}; счёт ${s.alive} − ${data.death}×${s.dead} = ${s.score}.`}</p>
             <div className="vl2-try">
-              <button type="button" className={`vl2-btn${gate === sel ? ' on' : ''}`} onClick={() => setGate(gate === sel ? null : sel)}>{gate === sel ? 'Поднять заставу' : 'Опустить заставу здесь'}</button>
+              {!PLAYER && <button type="button" className={`vl2-btn${gate === sel ? ' on' : ''}`} onClick={() => setGate(gate === sel ? null : sel)}>{gate === sel ? 'Поднять заставу' : 'Опустить заставу здесь'}</button>}
               <button type="button" className="vl2-btn" onClick={() => onOpen(s.prior)}>Открыть приора</button>
             </div>
           </div>

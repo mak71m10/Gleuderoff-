@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { PowerGuideText } from './powerGuides'
 import './power-guide.css'
+import { PLAYER } from '../player/full'
 
 export function PowerGuide({ text, children }: { text: PowerGuideText; children?: ReactNode }) {
   const [expanded, setExpanded] = useState(false)
@@ -33,8 +34,8 @@ export function PowerGuide({ text, children }: { text: PowerGuideText; children?
                   <h4>Пример</h4>
                   <p>{text.example}</p>
                 </div>
-                <h4>Что можно сделать</h4>
-                <p>{text.play}</p>
+                {!PLAYER && <><h4>Что можно сделать</h4>
+                <p>{text.play}</p></>}
               </div>
             </div>
             {children && (

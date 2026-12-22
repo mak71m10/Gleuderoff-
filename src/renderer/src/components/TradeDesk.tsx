@@ -6,7 +6,7 @@ import { commerceAction, type Action } from '../commerce'
 import { broken, expires, outputOf, remaining, route, sites, spoilage, stockOf, tariffs, works } from '../tradeRules'
 import { dealSum } from '../market'
 import { formatDate } from '../calendar'
-import { canOrder, addOrder } from '../player/orders'
+import { PLAYER, playerHome } from '../player/full'
 import { useStore } from '../store'
 import type { WorldState } from '../types'
 import { Glyph } from './Glyph'
@@ -17,7 +17,7 @@ type Mode = keyof typeof modes
 const n = (v:number) => v.toLocaleString('ru-RU',{maximumFractionDigits:2})
 export function TradeDesk({st,selected,select}: {st:WorldState;selected?:Good;select?:(g:Good)=>void}) {
   const w = useStore(s => s.world!), date = useStore(s => s.date), master = useStore(s => s.masterMode)
-  const mutate = useStore(s => s.mutate), player = canOrder(st.id)
+  const mutate = useStore(s => s.mutate), player = PLAYER && playerHome() === st.id
   const r = stateReport(w,st,date), e = st.base.econ
   const [local,setLocal] = useState<Good>('iron'), g = selected ?? local
   const [mode,setMode] = useState<Mode>('limit')
@@ -54,7 +54,6 @@ export function TradeDesk({st,selected,select}: {st:WorldState;selected?:Good;se
     (mode === 'tariff' ? (buy ? 'ввоз ' : 'вывоз ') + rate + ' %' :
     (mode === 'store' ? '' : buy ? 'купить ' : 'продать ') + qty + (fixed ? (direct ? ' по ' : buy ? ' не дороже ' : ' не дешевле ') + bound : '') + (timed ? ' на ' + months + ' мес.' : ''))) + (bilateral ? ' · ' + other?.base.name : '')
   function submit(a:Action) {
-    if (player) { addOrder(text,[a]); setMsg('В приказ добавлено · ' + text); return }
     try {
       let result = ''
       mutate(draft => { result = commerceAction(draft,draft.states.find(x => x.id === st.id)!,date,a) })
@@ -69,8 +68,8 @@ export function TradeDesk({st,selected,select}: {st:WorldState;selected?:Good;se
     !buy && mode === 'warehouse' && stock < qty ? 'Недостаточно на складе' :
     buy && ['trade','warehouse'].includes(mode) && sum > r.treasury ? 'Не хватает казны' : ''
   return <section className="trade-desk">
-    <header><b>Ходы месяца</b><span>Казна <strong>{n(r.treasury)}</strong> мар.</span></header>
-    <div className="td-tips">{ideas.map(t => <button key={t.good+t.kind} onClick={() => {
+    <header><b>{player ? 'Договоры и склад' : 'Ходы месяца'}</b><span>Казна <strong>{n(r.treasury)}</strong> мар.</span></header>
+    {!player && <><div className="td-tips">{ideas.map(t => <button key={t.good+t.kind} onClick={() => {
       choose(t.good); setBuy(t.qty > 0); setQty(Math.abs(t.qty)); setMode(t.kind)
       setPriced(t.good); if (t.kind === 'limit') setLimit(t.qty > 0 ? GOOD[t.good].price : Math.max(GOOD[t.good].price,marketAt(w,date).price[t.good]))
     }}><Glyph name={t.good} size={19}/><span><b>{t.text}</b>{t.why}</span></button>)}</div>
@@ -110,8 +109,8 @@ export function TradeDesk({st,selected,select}: {st:WorldState;selected?:Good;se
           {fixed && 'При закрытии — в пределах излишка и денег. Покупки идут на склад.'}
         </>}
     </div>
-    <button className="td-submit" disabled={!!error} onClick={() => submit(action)}>{player?'В приказ':mode === 'supply'?'Предложить договор':mode === 'embargo'?(ownBan?'Снять эмбарго':'Ввести эмбарго'):'Внести решение'}</button>
-    <div role="status">{error || msg}</div>
+    <button className="td-submit" disabled={!!error} onClick={() => submit(action)}>{mode === 'supply'?'Предложить договор':mode === 'embargo'?(ownBan?'Снять эмбарго':'Ввести эмбарго'):'Внести решение'}</button>
+    <div role="status">{error || msg}</div></>}
     {(w.market?.direct ?? []).filter(c => (c.a === st.id || c.b === st.id) && c.date <= date && expires(c,date)>date).map(c => {
       const reason = broken(w,c,date), pending = c.accepted == null || c.accepted > date
       return <div key={c.id}>{who(c.a === st.id ? c.b : c.a)} · {GOOD[c.good].name} · {c.qty*(c.a === st.id ? 1 : -1)>0?'ввоз':'вывоз'} {Math.abs(c.qty)} × {c.price} · {reason ? 'разрыв · '+reason : pending ? 'ждём согласия' : 'до '+when(expires(c,date))}

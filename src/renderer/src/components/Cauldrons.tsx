@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
 import { Hot, PowerScreen } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 interface Family { name: string; dwarf: boolean; coast: boolean; mountain: boolean }
 interface CauldronTrial {
@@ -120,7 +121,7 @@ function CauldronSheet({ data, date, onOpen }: { data: CauldronsData; date: numb
       onUnpick={() => select(null)}
       year={{ min: 0, max: data.records.length - 1, value: index, onChange: change,
         from: data.records[0].year, to: data.records.at(-1)?.year, now: `${record.year} г.`, label: 'Осенний сбор' }}
-      record={{
+      record={PLAYER ? undefined : {
         title: 'Объявить подать',
         body: (
           <div className="vl2-try">

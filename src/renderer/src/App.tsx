@@ -138,7 +138,7 @@ export default function App() {
         <div className="nav-items">
           <div className="workspace-nav-group" role="group" aria-label="Мир">
             <span className="workspace-nav-label" aria-hidden="true">Мир</span>
-            {(PLAYER && !playerHome() ? OPEN : WORLD).map(destination)}
+            {(PLAYER && !playerHome() ? OPEN : PLAYER ? WORLD.filter((d) => d.view !== 'battle') : WORLD).map(destination)}
           </div>
           {(!PLAYER || playerHome()) && <div className="workspace-nav-group" role="group" aria-label={PLAYER ? 'Что нам известно' : 'Справочник'}>
             <span className="workspace-nav-label" aria-hidden="true">{PLAYER ? 'Что нам известно' : 'Справочник'}</span>

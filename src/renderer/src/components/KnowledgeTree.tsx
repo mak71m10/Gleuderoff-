@@ -5,7 +5,6 @@ import { describe, kinds, lines, marks, matches, normalize, owns, type Attainmen
 import { SPROUT, growTree, landsOf, settled, studyCost, studyDays } from '../techGrowth'
 import { fmtMarks, journalAdd } from '../economy'
 import { formatDate, toParts } from '../calendar'
-import { addOrder, canOrder, usePlayerOrders } from '../player/orders'
 import { Glyph } from './Glyph'
 import { mountTree } from './knowledgeScene'
 import { Invent } from './Invent'
@@ -34,8 +33,6 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
   const world = useStore(s => s.world!)
   const master = useStore(s => s.masterMode)
   const mutate = useStore(s => s.mutate)
-  const orders = usePlayerOrders()
-  const home = canOrder(stateId)
   const states = useStore(s => s.world!.states)
   const date = useStore(s => s.date)
   const options = useMemo(() => states.filter(s => s.id !== stateId).map(s => {
@@ -126,7 +123,6 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
   const successors = active && all.filter(n => n.needs.some(p => p.id === active.id))
   // что начато, но ещё не освоено
   const learning = Object.entries(tree).filter(([, a]) => a?.s === 'осваивают' && a.until != null && a.until > date).map(([id, a]) => ({ n: all.find(n => n.id === id), a: a! })).filter(x => x.n)
-  const queued = orders.flatMap(o => o.actions).filter(a => a.type === 'study').map(a => String(a.id))
   const setNode = (id: string, a: Attainment | null, cost = 0) => mutate(w => {
     const b = w.states.find(s => s.id === stateId)?.base
     if (!b?.tech) return
@@ -135,13 +131,11 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
     b.tech = { ...b.tech, tree: next }
     if (cost && b.econ) journalAdd(b.econ, date, -cost, `изучают: ${SPROUT.get(id)?.name}`, 'other')
   })
-  const busy = learning.length + queued.length
+  const busy = learning.length
   const Study = ({ n }: { n: Knowledge }) => {
     const cost = studyCost(n), days = studyDays(n), full = busy >= STUDY_SLOTS
     return <div className="kt-study">
       <p>Всё нужное для этого есть. {fmtMarks(cost)} и {days / 100} мес.{full && <b> Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</b>}</p>
-      {home && (queued.includes(n.id) ? <p className="kt-bud"><Glyph name="check" size={16} /> Уже в приказе</p> :
-        <button disabled={full} onClick={() => addOrder(`Изучить: ${n.name}. ${days / 100} мес., ${fmtMarks(cost)}`, [{ type: 'study', id: n.id }], `study-${n.id}`)}>В приказ: изучить</button>)}
       {master && <button disabled={full} onClick={() => setNode(n.id, { s: 'осваивают', since: toParts(calendar, date).year, until: date + days }, cost)}>Начать изучение</button>}
     </div>
   }
@@ -196,7 +190,7 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
               <option value="">по уровню страны</option>{(Object.keys(marks) as Status[]).map(s => <option key={s}>{s}</option>)}
             </select></label>}
           {other && <Local info={other.tree?.[selected]} name={other.name} />}
-          {(home || master) && ['знают', 'тайна'].includes(tree[selected]?.s ?? '') && <Invent key={selected} root={active} stateId={stateId} busy={busy} />}
+          {master && ['знают', 'тайна'].includes(tree[selected]?.s ?? '') && <Invent key={selected} root={active} stateId={stateId} busy={busy} />}
           {active.blocks && <><h4>Что мешает</h4><p>{active.blocks}</p></>}
           <h4>Что нужно</h4>
           {active.needs.length ? active.needs.map(p => {

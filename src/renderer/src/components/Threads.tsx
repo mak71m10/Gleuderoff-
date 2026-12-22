@@ -5,6 +5,7 @@ import type { Entry } from '../types'
 import { Faces } from './Faces'
 import { PowerScreen, Hot } from './PowerScreen'
 import { Pic } from './PowerFrame'
+import { PLAYER } from '../player/full'
 
 type ThreadsData = NonNullable<Entry['base']['threads']>
 
@@ -116,7 +117,7 @@ export function ThreadsView({ data, onOpen }: { data: ThreadsData; onOpen: (id: 
       sections={[
         { title: 'Долги года', body: (
           <>
-          <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): кто устроил спасение</label>
+          {!PLAYER && <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): кто устроил спасение</label>}
           {deeds.length ? (
             <ul className="thd-deeds">
               {deeds.map((d, i) => (

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Entry } from '../types'
 import { PowerScreen } from './PowerScreen'
 import { Pic } from './PowerFrame'
+import { PLAYER } from '../player/full'
 
 type LedgerData = NonNullable<Entry['base']['ledger']>
 
@@ -51,7 +52,7 @@ export function LedgerView({ data, onOpen }: { data: LedgerData; onOpen: (id: st
         children: (
           <>
             <p><b>{cur.year} г.</b> {cur.note}</p>
-            {yi === data.shares.length - 1 && (
+            {!PLAYER && yi === data.shares.length - 1 && (
               <label className="ldg-stake">Ночь Карт 1010: Геральд проигрывает Изабелле <input type="range" min={0} max={by.gerald + stake} value={stake} onChange={(e) => setStake(+e.target.value)} /> <b>{stake}</b> Долей</label>
             )}
           </>

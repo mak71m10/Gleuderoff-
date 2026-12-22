@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Entry } from '../types'
 import { Faces } from './Faces'
 import { PowerScreen, Hot } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type HoardData = NonNullable<Entry['base']['hoard']>
 
@@ -99,7 +100,7 @@ export function HoardView({ data, onOpen }: { data: HoardData; onOpen: (id: stri
         text: `Ни у кого нет ${data.need} клочьев — общего вождя нет. В тайнике меньше, чем в книге, — Хранитель идёт по доске, а клочья его клана тянут жребием.`,
         children: (
           <>
-            <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): подпиленные клинки и пустые сундуки</label>
+            {!PLAYER && <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): подпиленные клинки и пустые сундуки</label>}
             {openings.map((o) => <p key={o.title} className="hrd-open">⚓ <b>{o.title}.</b> {o.note}{secret && o.secret && <small className="hrd-secret"> {o.secret}</small>}</p>)}
             {moves.length > 0 && (
               <ul className="hrd-moves">

@@ -5,6 +5,7 @@ import { Button, assetUrl } from './ui'
 import { Icon } from './Icon'
 import type { CouncilCandidate, SuccessionCouncil } from '../types'
 import { PowerScreen } from './PowerScreen'
+import { PLAYER } from '../player/full'
 
 type Round = { round: number; tally: [string, number][]; note: string }
 
@@ -73,14 +74,14 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
       rules={rules ? undefined : council.rules?.split(String.fromCharCode(10)).filter(Boolean)}
       about={rules && <div className="council-rules">{rules}</div>}
       why={`Правителя не наследуют, а выбирают: нужно ${need} из ${total} голосов совета рода.`}
-      status="Пробные выборы" tone="mute"
+      status={PLAYER ? 'Расклад сил' : 'Пробные выборы'} tone="mute"
       stats={[
         { v: `${need} из ${total}`, l: 'голосов нужно для избрания' },
         { v: best, l: 'голосов у первого сейчас', tone: best >= need ? 'ok' : 'warn' },
         { v: council.rounds, l: 'кругов голосования' }
       ]}
       min={0}
-      tap="Нажмите «Провести выборы»; голоса кресел меняются в разделе ниже — мир от этого не меняется"
+      tap={PLAYER ? undefined : 'Нажмите «Провести выборы»; голоса кресел меняются в разделе ниже — мир от этого не меняется'}
       picture={
         <div className="council-cands">
           {council.candidates.map((c) => {
@@ -99,7 +100,7 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
                   <i style={{ left: `${((c.unanimous ? total : need) / total) * 100}%` }} />
                 </div>
                 <div className="cc-note">{c.note}</div>
-                {c.eligible === false && (
+                {!PLAYER && c.eligible === false && (
                   <label className="check">
                     <input
                       type="checkbox"
@@ -115,7 +116,7 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
               </div>
             )
           })}
-          <div className="council-actions">
+          {!PLAYER && <div className="council-actions">
             <Button icon="balance" variant="primary" onClick={run}>
               Провести выборы
             </Button>
@@ -129,7 +130,7 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
             >
               Как сейчас в мире
             </Button>
-          </div>
+          </div>}
           {log && (
             <ol className="council-log">
               {log.map((l, i) => (
@@ -163,7 +164,7 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
                       </span>
                     </span>
                   </button>
-                  <select
+                  {PLAYER ? <span className="cs-role">{votes[seat.id] ? `за: ${name(votes[seat.id])}` : 'воздерживается'}</span> : <select
                     value={votes[seat.id]}
                     onChange={(e) => {
                       setVotes({ ...votes, [seat.id]: e.target.value })
@@ -176,7 +177,7 @@ export function SuccessionCouncilView({ council, onOpen, rules }: { council: Suc
                         {name(c.id)}
                       </option>
                     ))}
-                  </select>
+                  </select>}
                 </div>
               )
             })}

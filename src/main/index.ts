@@ -1488,6 +1488,11 @@ async function migrateWorld(dir: string): Promise<void> {
       if (st.base.name === 'Таварвайт' && e.treasury === 4000 && !e.journal?.length) e.treasury = de.treasury
     }
   }
+  // v108: новые флаги и гербы стран (scripts/data/флаги.txt); загруженная картинка флага и герб с каймой не трогаются
+  if ((user.version ?? 1) < 108) {
+    const arms = new Map<string, Json>((def.states ?? []).map((st: Json) => [st.id, st.base.heraldry]))
+    for (const st of user.states ?? []) if (arms.get(st.id)?.border && !st.base.heraldry?.border) st.base.heraldry = structuredClone(arms.get(st.id))
+  }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
     const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))
