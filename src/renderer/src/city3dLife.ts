@@ -9,6 +9,8 @@ import { createCitizens, strideFor } from './city3d/citizens'
 import { FAR_FEATURES, farGear, farHair, farHead, farLeg, farLong, farSkirt, farTorso } from './city3d/farFigure'
 import { wardrobe, type Look } from './city3d/wardrobe'
 import { phrase, type Role } from './city3dSpeech'
+import { PODIUM, TASKS, placeProps, podium, type Act } from './city3d/tasks'
+import type { HeraldNews } from './tidings'
 
 type P2 = [number, number]
 const enum K { Man, Woman, Child, Guard, Vendor }
@@ -55,7 +57,17 @@ interface Person {
   trail?: number[]
   lead?: Person
   back?: number
+  /** Чем занят прямо сейчас */
+  act?: Act
+  /** Работник: место, где стоит за делом, и сколько ещё там пробудет */
+  job?: { spot: Spot | null; left: number; load?: Act }
+  /** Идёт слушать глашатая: место в толпе */
+  hear?: { x: number; z: number; a: number; stage: Stage; there: boolean }
+  crier?: boolean
 }
+/** Место дела: житель стоит в точке и смотрит вдоль a */
+interface Spot { act: Act; x: number; z: number; a: number; busy: boolean }
+interface Stage { x: number; z: number; a: number; y: number; man: Person; phase: 'wait' | 'up' | 'cry' | 'down'; clock: number; line: number; way: number; news: HeraldNews | null; crowd: Person[] }
 export interface PersonInfo { race: Race; role: string; say: string }
 export interface Speech { id: number; text: string; x: number; y: number; z: number }
 
@@ -77,6 +89,11 @@ export interface Life {
   speak: (o: THREE.Vector3, d: THREE.Vector3, range: number, t: number) => Speech | null
   /** Сколько жителей какого народа сейчас в городе */
   census: { race: Race; count: number }[]
+  /** Помосты на площадях и новые вести для них */
+  stages: { x: number; z: number; a: number }[]
+  setNews: (list: HeraldNews[]) => void
+  /** Что сейчас кричит ближайший к точке глашатай */
+  crying: (at: THREE.Vector3) => { id: number; who: string; text: string; x: number; y: number; z: number } | null
   dispose: () => void
 }
 
@@ -109,11 +126,38 @@ export function createLife(o: {
   state?: string
   culture?: string
   gov?: string
+  /** Что объявляют на площади (по одному помосту на глашатая) */
+  news?: HeraldNews[]
 }): Life {
   if (o.abandoned) {
-    return { tick() {}, setMarks() {}, pick: () => null, speak: () => null, census: [], dispose() {} }
+    return { tick() {}, setMarks() {}, pick: () => null, speak: () => null, setNews() {}, crying: () => null, stages: [], census: [], dispose() {} }
   }
-  const { scene, streets, heightAt, gridAt, doors, pois, gates, rnd: R } = o
+  const { scene, streets, heightAt, doors, pois, gates, rnd: R } = o
+  // помосты глашатаев занимают место на площади: остальные обходят их, как фонтан
+  const boards: { x: number; z: number; a: number }[] = []
+  const gridAt = (x: number, z: number): number => { for (const b of boards) if ((b.x - x) ** 2 + (b.z - z) ** 2 < 5.3) return -1; return o.gridAt(x, z) }
+  const lot = (n: number): number => { let q = Math.imul(n ^ 0x2545f491, 0x9e3779b1) >>> 0; q ^= q >>> 15; return (Math.imul(q, 0x85ebca6b) >>> 0) / 4294967296 }
+  {
+    // место: ровная свободная площадка ближе к середине главной площади, лицом туда, где просторнее
+    const [hx, hz] = o.hub ?? o.center, clear = (x: number, z: number): boolean => o.gridAt(x, z) === 0 && heightAt(x, z) > 0.2
+    const want = o.buildings < 10 ? 0 : Math.max(1, o.news?.length ?? 1)
+    const found: { x: number; z: number; a: number; v: number }[] = []
+    for (let rr = 0; rr <= 44; rr += 2) for (let k = 0; k < (rr ? 14 : 1); k++) {
+      const x = hx + Math.sin(k * 0.4488 + rr) * rr, z = hz + Math.cos(k * 0.4488 + rr) * rr, y = heightAt(x, z)
+      let ok = clear(x, z)
+      for (let j = 0; ok && j < 12; j++) for (const d of [1.2, 2.3]) { const xx = x + Math.sin(j * 0.5236) * d, zz = z + Math.cos(j * 0.5236) * d; if (!clear(xx, zz) || Math.abs(heightAt(xx, zz) - y) > 0.45) { ok = false; break } }
+      if (!ok || o.vendors.some((v) => Math.hypot(v.x - x, v.z - z) < 4.5)) continue
+      for (let j = 0; j < 12; j++) {
+        const a = j * 0.5236
+        let room = 0
+        for (let q = -2; q <= 2; q++) for (let d = 3; d <= 8; d += 1.25) if (clear(x + Math.sin(a + q * 0.28) * d, z + Math.cos(a + q * 0.28) * d)) room++
+        if (clear(x - Math.sin(a) * 2.8, z - Math.cos(a) * 2.8)) room += 2
+        found.push({ x, z, a, v: room - rr * 0.3 })
+      }
+    }
+    found.sort((a, b) => b.v - a.v)
+    for (const f of found) { if (boards.length >= want) break; if (boards.every((b) => Math.hypot(b.x - f.x, b.z - f.z) > 20)) boards.push(f) }
+  }
   const dress = wardrobe(o.state ?? '', o.style)
   const clothes = CLOTHES[o.style] ?? CLOTHES.empire
   const N = o.buildings
@@ -275,6 +319,137 @@ export function createLife(o: {
     if (available.length < circle.length) break
     for (const spot of circle) Object.assign(available.pop()!, spot, { wander: false, talking: true })
   }
+  // ---- дела ----
+  // Место каждого дела находится у чьей-то двери, на берегу или на площади; работник отработал и идёт с ношей к следующему.
+  const spots: Spot[] = []
+  const roomy = (x: number, z: number, a: number, ahead: number): boolean => {
+    for (const [d, w] of [[0, 0], [0, 0.6], [0, -0.6], [ahead * 0.6, 0.5], [ahead * 0.6, -0.5], [ahead, 0]]) { const xx = x + Math.sin(a) * d + Math.cos(a) * w, zz = z + Math.cos(a) * d - Math.sin(a) * w; if (!free(xx, zz) || Math.abs(heightAt(xx, zz) - heightAt(x, z)) > 0.35) return false }
+    return spots.every((q) => (q.x - x) ** 2 + (q.z - z) ** 2 > 9) && stops.every((q) => (q.x - x) ** 2 + (q.z - z) ** 2 > 9) && boards.every((b) => Math.hypot(b.x - x, b.z - z) > 9)
+  }
+  const trades: Act[] = ['sweep', 'chop', 'wash', 'hammer', 'saw', 'dig', 'sit', 'paint', 'draw', 'eat', 'sweep', 'read', 'play', 'dance', 'pray', 'chop', 'sit', 'wash', 'spar']
+  const wantSpots = Math.min(o.mobile ? 26 : 130, Math.max(4, Math.round(N * 0.4)))
+  const byHub = [...doors].sort((a, b) => Math.hypot(a[0] - hub[0], a[1] - hub[1]) - Math.hypot(b[0] - hub[0], b[1] - hub[1]))
+  for (let i = 0; i < wantSpots * 3 && spots.length < wantSpots && byHub.length; i++) {
+    // половина дел в сердце города, остальные по всем улицам
+    const act = trades[spots.length % trades.length], d = byHub[Math.floor((i % 2 ? lot(i) : lot(i) ** 2.4) * byHub.length)], central2 = act === 'play' || act === 'dance' || act === 'read'
+    const [cx, cz] = central2 ? [hub[0] + (lot(i * 7) - 0.5) * 44, hub[1] + (lot(i * 7 + 1) - 0.5) * 44] : d
+    for (let k = 0; k < 10; k++) {
+      const q = lot(i * 31 + k) * 6.283, rr = 1.4 + k * 0.35, x = cx + Math.sin(q) * rr, z = cz + Math.cos(q) * rr, a = act === 'sweep' ? q + 1.2 : act === 'sit' || act === 'eat' ? Math.atan2(hub[0] - x, hub[1] - z) : q
+      if (!roomy(x, z, a, act === 'sweep' || act === 'sit' || act === 'eat' ? 0.8 : 1.3)) continue
+      spots.push({ act, x, z, a, busy: false })
+      // рядом с музыкантом пляшут, бойцы стоят парами
+      if (act === 'spar') { const x2 = x + Math.sin(a) * 1.7, z2 = z + Math.cos(a) * 1.7; if (free(x2, z2)) spots.push({ act, x: x2, z: z2, a: a + Math.PI, busy: false }) }
+      if (act === 'play') for (const e of [-0.5, 0.5]) { const x2 = x + Math.sin(a + e) * 3, z2 = z + Math.cos(a + e) * 3; if (free(x2, z2)) spots.push({ act: 'dance', x: x2, z: z2, a: a + e + Math.PI, busy: false }) }
+      break
+    }
+  }
+  // рыбаки: край берега, лицом к воде
+  for (let i = 0, got = 0; i < 700 && got < (o.mobile ? 3 : 9); i++) {
+    const q = lot(i + 9000) * 6.283, d = o.radius * (0.2 + lot(i + 9500) * 1.0), x = o.center[0] + Math.cos(q) * d, z = o.center[1] + Math.sin(q) * d
+    if (x < 3 || z < 3 || x > o.size[0] - 3 || z > o.size[1] - 3 || !free(x, z)) continue
+    for (let k = 0; k < 8; k++) { const a = k * 0.785; if (heightAt(x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4) < -0.05 && spots.every((s) => Math.hypot(s.x - x, s.z - z) > 6)) { spots.push({ act: 'fish', x, z, a, busy: false }); got++; break } }
+  }
+  const fits = (p: Person, act: Act): boolean => act === 'hammer' || act === 'chop' || act === 'saw' || act === 'spar' ? p.kind === K.Man || (act === 'spar' && p.kind === K.Guard) : act === 'wash' ? p.kind === K.Woman : true
+  const loads: (Act | undefined)[] = ['carry', 'sack', 'yoke', undefined, undefined, undefined]
+  const nextJob = (p: Person): void => {
+    const j = p.job!
+    if (j.spot) j.spot.busy = false
+    j.spot = null
+    p.act = undefined
+    let best: Spot | null = null, bd = 1e9
+    for (let i = 0; i < 14; i++) { const q = spots[Math.floor(R() * spots.length)]; if (q.busy || !fits(p, q.act)) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d > 6 && d < bd) { bd = d; best = q } }
+    if (!best) { j.left = 4; return }
+    best.busy = true
+    j.spot = best
+    j.left = 90 + R() * 170
+    j.load = p.kind === K.Man || p.kind === K.Woman ? loads[Math.floor(R() * loads.length)] : undefined
+    if (p.kind === K.Woman && j.load === 'sack') j.load = 'carry'
+    p.path = trip([p.x, p.z], [best.x, best.z])
+    p.seg = 0; p.laneX = p.laneZ = 0; p.rest = 0
+    if (!p.path) { p.x = best.x; p.z = best.z }
+  }
+  {
+    const hands = people.filter((p) => p.wander && (p.kind === K.Man || p.kind === K.Woman) && p.race.h < 1.4 && p.race.id !== 'vampires' && !p.talking)
+    let i = 0
+    for (const q of spots) {
+      const at = hands.findIndex((p, k) => k >= 0 && fits(p, q.act))
+      if (at < 0) break
+      if (i++ % 6 === 5) continue // часть мест свободна: есть куда перейти
+      const p = hands.splice(at, 1)[0]
+      q.busy = true
+      Object.assign(p, { wander: false, path: null, x: q.x, z: q.z, a: q.a, act: q.act, inside: false, rest: 0, job: { spot: q, left: 40 + R() * 200 } })
+    }
+    // дети гоняют обруч
+    let kids = 0
+    for (const p of people) if (p.kind === K.Child && p.wander && kids++ % 2 === 0) p.act = 'hoop'
+    // прохожие с ношей
+    let walk = 0
+    for (const p of people) if (p.path && !p.job && (p.kind === K.Man || p.kind === K.Woman) && walk++ % 5 === 0) p.act = p.kind === K.Woman ? (walk % 2 ? 'carry' : 'yoke') : walk % 2 ? 'sack' : 'carry'
+  }
+
+  // ---- глашатаи ----
+  const stages: Stage[] = boards.map((b, i) => {
+    const man = add(K.Man, b.x, b.z, b.a, [...o.population].filter((q) => guardRace(q.race)).sort((c, d) => d.weight - c.weight)[0]?.race ?? drawRace())
+    man.crier = true; man.scale = 1.03; man.side = 0; man.speed = 1.1
+    return { ...b, y: heightAt(b.x, b.z), man, phase: 'cry', clock: i * 1.5, line: 0, way: 0, news: o.news?.[i] ?? null, crowd: [] }
+  })
+  const onStage = (s: Stage, x: number, z: number): P2 => [s.x + Math.cos(s.a) * x + Math.sin(s.a) * z, s.z - Math.sin(s.a) * x + Math.cos(s.a) * z]
+  /** Созвать толпу; now: сразу на места (первый кадр), иначе люди подходят сами */
+  const gather = (s: Stage, now: boolean): void => {
+    const size = Math.min(o.mobile ? 9 : 26, 5 + Math.floor(walkers * 0.2)), idle = people.filter((p) => (p.wander || (p.path && !p.job && !p.trail)) && !p.hear && !p.crier && !p.lead && !p.stop && !p.talking && p.kind !== K.Guard && p.kind !== K.Vendor && p.race.id !== 'vampires')
+    idle.sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))
+    let n = 0
+    for (let row = 0; row < 5 && n < size; row++) for (let k = 0; k < 7 + row * 2 && n < size; k++) {
+      const spread = 1.7, a = s.a + ((k + 0.5) / (7 + row * 2) - 0.5) * spread + (lot(row * 40 + k) - 0.5) * 0.1, d = 3.7 + row * 1.15 + (lot(row * 77 + k * 3) - 0.5) * 0.45
+      const x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d
+      if (!free(x, z) || lot(row * 13 + k * 5) < 0.12) continue
+      const p = idle[n]
+      if (!p) break
+      if (!now && Math.hypot(p.x - x, p.z - z) > 60) { n = size; break }
+      n++
+      p.hear = { x, z, a: a + Math.PI, stage: s, there: now }
+      p.act = now ? 'listen' : undefined
+      p.wander = false; p.inside = false; p.rest = 0; p.laneX = p.laneZ = 0; p.seg = 0
+      if (now) { p.x = x; p.z = z; p.a = a + Math.PI; p.path = null } else p.path = trip([p.x, p.z], [x, z])
+      s.crowd.push(p)
+    }
+  }
+  const dismiss = (s: Stage): void => { for (const p of s.crowd) { p.hear = undefined; p.act = undefined; p.path = null; p.wander = true; p.rest = R() * 4; p.a += Math.PI + (R() - 0.5) * 1.5 } s.crowd = [] }
+  for (const s of stages) {
+    const [x, z] = onStage(s, PODIUM.stand[0], PODIUM.stand[1])
+    Object.assign(s.man, { x, z, a: s.a, high: s.y + PODIUM.h, act: 'cry' })
+    if (s.news) gather(s, true)
+  }
+  /** Подняться по ступеням, сказать всё по строчке, спуститься, передохнуть */
+  const preach = (s: Stage, dt: number, awake: boolean): boolean => {
+    const p = s.man, route = [PODIUM.foot, PODIUM.step, PODIUM.stand].map((q) => onStage(s, q[0], q[1])), high = [s.y, s.y + PODIUM.h, s.y + PODIUM.h]
+    if (s.phase === 'wait') {
+      p.act = undefined
+      s.clock -= dt
+      if (s.clock <= 6 && !s.crowd.length && awake && s.news) gather(s, false)
+      if (s.clock <= 0 && awake && s.news) { s.phase = 'up'; s.way = 0 }
+      return false
+    }
+    if (s.phase === 'cry') {
+      p.act = 'cry'
+      p.a = s.a
+      s.clock += dt
+      const text = s.news?.lines[s.line] ?? ''
+      if (s.clock > 3.2 + text.length * 0.062) { s.clock = 0; s.line++; for (const q of s.crowd) if (q.hear?.there) q.act = lot(s.line * 97 + Math.round(q.x * 31)) < 0.22 ? 'cheer' : 'listen' }
+      if (!s.news || s.line >= s.news.lines.length || !awake) { s.phase = 'down'; s.way = 0; s.line = 0; s.clock = 0; dismiss(s) }
+      return false
+    }
+    p.act = undefined
+    const order = s.phase === 'up' ? [0, 1, 2] : [2, 1, 0], from = order[s.way], to = order[s.way + 1]
+    if (to === undefined) { if (s.phase === 'up') { s.phase = 'cry'; s.line = 0; s.clock = 0 } else { s.phase = 'wait'; s.clock = 22 + R() * 16; p.a = s.a } return false }
+    const dx = route[to][0] - p.x, dz = route[to][1] - p.z, l = Math.hypot(dx, dz), st = 1.05 * dt, whole = Math.hypot(route[to][0] - route[from][0], route[to][1] - route[from][1]) || 1
+    if (l <= st) { p.x = route[to][0]; p.z = route[to][1]; p.high = high[to]; s.way++ } else {
+      p.x += (dx / l) * st; p.z += (dz / l) * st; p.a = Math.atan2(dx, dz)
+      p.high = high[to] + (high[from] - high[to]) * Math.min(1, l / whole)
+    }
+    return true
+  }
+
   // Фонарщик отходит от столба вдоль проверенного участка и возвращается зажечь свет.
   const posts = [...(o.lamps ?? [])].sort((a,b) => Math.hypot(a.x-hub[0],a.z-hub[1])-Math.hypot(b.x-hub[0],b.z-hub[1]))
   let keepers = 0
@@ -339,6 +514,7 @@ export function createLife(o: {
     const cl = pick(r.cloth ?? clothes)
     const legs = r.feats?.some(f => ['snout', 'beak', 'crab', 'leaves'].includes(f)) || r.id === 'tabaxi' ? skin : '#3a332c'
     p.look = dress({ race: r, role, skin, hair: hc, cloth: role === 'guard' ? GUARD[o.style] ?? GUARD.empire : cl, legs, skirt: null, seed: (i * 2654435761) >>> 0 })
+    if (p.crier) { const c = stages.find((s) => s.man === p)?.news?.colors ?? ['#7a2a26', '#e0c070']; Object.assign(p.look, { calling: 'знать', cloth: c[0], trim: '#e0b84a', sash: c[1], high: false, skirt: null }) }
     if (p.lamplighter) Object.assign(p.look, { calling: 'фонарщик', cloth: '#bb7029', high: false, skirt: null })
   })
   for (const p of people) if (skirted(p)) {
@@ -492,6 +668,27 @@ export function createLife(o: {
   scene.add(torchPts)
   disposable.push(torchGeo, torchMat)
 
+  // помосты и утварь у мест работы
+  const solid = (g: THREE.BufferGeometry, name: string): void => {
+    const m = new THREE.Mesh(g, pMat)
+    m.name = name; m.castShadow = m.receiveShadow = true
+    scene.add(m)
+    fixtures.push(m)
+    disposable.push(g)
+  }
+  const fixtures: THREE.Mesh[] = []
+  for (const s of stages) { const c = s.news?.colors ?? ['#7a2a26', '#e0c070']; solid(podium(c[0], c[1]).rotateY(s.a).translate(s.x, s.y, s.z), 'Помост глашатая') }
+  for (const act of new Set(spots.map((q) => q.act))) {
+    const g = placeProps(act), list = spots.filter((q) => q.act === act)
+    if (!g) continue
+    const m = inst(g, list.length, true), k = new THREE.Matrix4()
+    m.receiveShadow = true
+    m.name = 'Утварь: ' + TASKS[act].name
+    list.forEach((q, i) => m.setMatrixAt(i, k.makeRotationY(q.a).setPosition(q.x, heightAt(q.x, q.z), q.z)))
+    m.computeBoundingSphere()
+    m.frustumCulled = true
+  }
+
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Pos = new THREE.Vector3(), Sc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), RX = new THREE.Vector3(1, 0, 0), L = new THREE.Vector3()
   const axle = new THREE.Matrix4()
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
@@ -519,7 +716,7 @@ export function createLife(o: {
     nearR = Math.min(o.radius * 1.4, 70 + 16 * boost * boost + (boost > 1 ? 60 : 0))
     for (let c = 0; c < 14 && people.length; c++) {
       const i = Math.floor(R() * people.length), p = people[i]
-      if ((!p.path && !p.wander) || p.trail || i % 6 === 0) continue
+      if ((!p.path && !p.wander) || p.trail || p.job || p.hear || i % 6 === 0) continue
       if (Math.hypot(p.x - focus.x, p.z - focus.z) < nearR * 1.8) continue
       if (p.wander) {
         const d = nearDoor()
@@ -542,8 +739,24 @@ export function createLife(o: {
       const p = people[i]
       let moving = false
       // ночью по домам: остаётся примерно четверть прохожих, торговцы закрываются; вампиры, наоборот, выходят только ночью
-      const hiddenByNight = p.lamplighter ? night < .08 || night > .92 : p.race.id === 'vampires' ? !out : out && (p.stop || p.talking || p.kind === K.Vendor || p.kind === K.Child || (p.kind !== K.Guard && i % 4 !== 0))
-      if (p.beat) {
+      const hiddenByNight = p.lamplighter ? night < .08 || night > .92 : p.race.id === 'vampires' ? !out : out && (p.stop || p.talking || p.job || p.crier || p.hear || p.kind === K.Vendor || p.kind === K.Child || (p.kind !== K.Guard && i % 4 !== 0))
+      const stage = p.crier ? stages.find((s) => s.man === p) : undefined
+      if (stage) moving = preach(stage, dt, !out)
+      else if (p.hear?.there) { /* слушает */ }
+      else if ((p.hear || p.job) && !p.path) {
+        // последние шаги к своему месту, потом повернуться лицом к делу
+        const to = p.hear ?? p.job!.spot
+        if (!to) { p.job!.left -= dt; if (p.job!.left <= 0) nextJob(p) } else {
+          const dx = to.x - p.x, dz = to.z - p.z, l = Math.hypot(dx, dz), st = p.speed * dt
+          if (l > st && l > 0.02) { p.x += (dx / l) * st; p.z += (dz / l) * st; const da = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.a), Math.cos(Math.atan2(dx, dz) - p.a)); p.a += da * Math.min(1, dt * 7); moving = true; p.act = p.job?.load } else {
+            const da = Math.atan2(Math.sin(to.a - p.a), Math.cos(to.a - p.a))
+            p.a += Math.max(-dt * 3, Math.min(dt * 3, da))
+            if (Math.abs(da) > 0.05) p.act = undefined
+            else if (p.hear) { p.hear.there = true; p.act = 'listen' } else { p.act = p.job!.spot!.act; p.job!.left -= dt; if (p.job!.left <= 0) nextJob(p) }
+          }
+        }
+      }
+      else if (p.beat) {
         if (p.rest > 0) p.rest -= dt
         else if (p.beat.length > 1) {
           const to = p.beat[p.leg! + (p.dir === 1 ? 1 : 0)], dx = to[0] - p.x, dz = to[2] - p.z, l = Math.hypot(dx, dz), st = p.speed * dt
@@ -599,6 +812,7 @@ export function createLife(o: {
         while (left > 0 && p.path) {
           const nx = p.path[p.seg + 2], nz = p.path[p.seg + 3]
           if (nx === undefined) {
+            if (p.hear || p.job) { p.path = null; p.x += p.laneX; p.z += p.laneZ; p.laneX = p.laneZ = 0; break }
             // пришёл: зашёл в дом или постоял на площади
             p.inside = p.kind !== K.Guard && R() < 0.6
             p.rest = p.inside ? 3 + R() * 18 : 2 + R() * 8
@@ -619,6 +833,7 @@ export function createLife(o: {
             moving = true
           }
         }
+        if (p.job && moving) p.act = p.job.load
         if (moving) p.inside = false
       }
       const gone = hiddenByNight || (p.inside && p.rest > 0)
@@ -703,7 +918,7 @@ export function createLife(o: {
       }
     }
     const live = near.filter((p) => p.shown)
-    detailed.show(live.map((p) => ({ key: p, fine: close.has(p), talking: p.talking, torch: lit.has(p), lift: lit.has(p) ? p.lift : 0, look: p.look!, x: p.dx, y: p.y, z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
+    detailed.show(live.map((p) => ({ key: p, act: p.act === 'hoop' && !p.moving ? undefined : p.act, fine: close.has(p), talking: p.talking, torch: lit.has(p), lift: lit.has(p) ? p.lift : 0, look: p.look!, x: p.dx, y: p.y, z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
     for (const p of live) if (detailed.visible(p)) hideProxy(index.get(p)!, p)
     if (discs.visible) discs.instanceMatrix.needsUpdate = true
     longM.instanceMatrix.needsUpdate = true
@@ -829,7 +1044,8 @@ export function createLife(o: {
     if (had && had.dusk === dusk && !fresh) return had.text
     let s = ((index.get(p) ?? 0) * 2654435761 + (fresh ? Math.floor(Math.random() * 1e6) : 0)) >>> 0
     const rnd = (): number => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296 }
-    const text = phrase({ style: o.style, culture: o.culture ?? '', state: o.state ?? '', gov: o.gov ?? '', role: SROLE[p.kind] ?? 'man', night: nightNow, rnd })
+    const own = p.act && rnd() < 0.7 ? TASKS[p.act].say : null
+    const text = own ? own[Math.floor(rnd() * own.length)] : phrase({ style: o.style, culture: o.culture ?? '', state: o.state ?? '', gov: o.gov ?? '', role: SROLE[p.kind] ?? 'man', night: nightNow, rnd })
     said.set(p, { text, dusk })
     return text
   }
@@ -837,6 +1053,13 @@ export function createLife(o: {
   return {
     tick,
     census,
+    stages: boards,
+    setNews: (list) => stages.forEach((s, i) => { const next = list[i] ?? list[0] ?? null; if (next === s.news) return; s.news = next; s.line = 0; s.clock = 0 }),
+    crying: (at) => {
+      let best: Stage | null = null, bd = 70
+      for (const s of stages) { const d = Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z); if (s.phase === 'cry' && s.man.shown && s.news && d < bd) { bd = d; best = s } }
+      return best && best.news!.lines[best.line] ? { id: best.line, who: best.news!.who, text: best.news!.lines[best.line], x: best.man.dx, y: best.man.y + best.man.scale * best.man.race.h * 1.78 + 0.25, z: best.man.dz } : null
+    },
     setMarks: (on) => { discs.visible = on },
     pick: (ro, rd, maxT) => {
       let best: Person | null = null, bt = maxT
@@ -854,14 +1077,14 @@ export function createLife(o: {
         const tol = Math.max(0.55, h * 0.55)
         if (px * px + py * py + pz * pz < tol * tol) { bt = t; best = p }
       }
-      return best ? { race: best.race, role: best.look?.calling ?? ROLE[best.kind], say: sayOf(best, true) } : null
+      return best ? { race: best.race, role: best.crier ? stages.find((s) => s.man === best)?.news?.who.toLowerCase() ?? 'глашатай' : best.act ? TASKS[best.act].name : best.look?.calling ?? ROLE[best.kind], say: sayOf(best, true) } : null
     },
     speak: (ro, rd, range, t) => {
       if (t < nextAny) return null
       let best: Person | null = null, bd = range, near = 0
       for (let i = 0; i < people.length; i++) {
         const p = people[i]
-        if (!p.shown) continue
+        if (!p.shown || p.crier) continue
         const dx = p.dx - ro.x, dz = p.dz - ro.z, d = Math.hypot(dx, dz)
         if (d < range * 2) near++
         if (d > bd || d < 0.01) continue
@@ -877,7 +1100,7 @@ export function createLife(o: {
     },
     dispose: () => {
       detailed.dispose()
-      scene.remove(...meshes, torchPts)
+      scene.remove(...meshes, ...fixtures, torchPts)
       meshes.forEach((m) => m.dispose())
       disposable.forEach((d) => d.dispose())
     }

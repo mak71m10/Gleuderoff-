@@ -3,11 +3,15 @@ import * as T from 'three'
 import { Tailor, type Inspection, citizenAtlas, Surface as S } from './peopleMesh'
 import { sculpt } from './faces'
 import type { Look } from './wardrobe'
+import { folkKit, folkTailor, freeFolk, loadFolk, wearFolk, type Folk } from './folk'
+import { folkFits } from './folkShape'
+import { heldTool, wornLoad, type Act } from './tasks'
 
 export const STRIDE = 1.04
 // Подол ограничивает размах ног. Период шага и положение стопы используют одну длину.
 export const strideFor = (look: Look): number => look.skirt ? .78 : STRIDE
 interface Pose {
+  act?: Act
   talking?: boolean
   torch?: boolean
   lift?: number
@@ -127,6 +131,83 @@ function animate(r: Rig, p: Pose, t: number): void {
   r.wings.forEach((b, i) => { b.rotation.y = (i ? 1 : -1) * (.44 + idle * .081) })
 }
 
+/** Работа руками: каждое дело задаёт обе руки, наклон спины и, если надо, посадку */
+function working(r: Folk, p: Pose, t: number, idle: number): { bend: number; seat: number } {
+  const { bones: b, J } = r, k = t + (p.look.seed % 100) * 0.37, saw = Math.sin(k * 4.6)
+  const R = (x: number, z = 0, e = 0, y = 0): void => { b.armR.rotation.set(x, y, -z); b.foreR.rotation.x = e }
+  const L = (x: number, z = 0, e = 0, y = 0): void => { b.armL.rotation.set(x, y, z); b.foreL.rotation.x = e }
+  const down = (seat: number, thigh: number, shin: number): number => { for (const S of ['L', 'R']) { b['hip' + S].position.y = J.hipL[1] - seat; b['hip' + S].rotation.x = -thigh; b['knee' + S].rotation.x = shin; b['foot' + S].rotation.x = thigh - shin } return seat }
+  const up = J.hipL[1] - J.kneeL[1]
+  switch (p.act) {
+    // свиток в правой, левая рубит воздух на каждой фразе
+    case 'cry': { const g = Math.max(0, Math.sin(k * 1.9)) ** 2; R(-0.55, 0.1, -1.35 + 0.04 * idle); L(-0.35 - g * 1.5, 0.15 + g * 0.35, -0.9 + g * 0.6); b.neck.rotation.set(0.1 - g * 0.22, Math.sin(k * 0.7) * 0.5, 0); return { bend: -0.05 + g * 0.09, seat: 0 } }
+    case 'listen': b.neck.rotation.set(-0.12 + 0.05 * idle, Math.sin(k * 0.31) * 0.18, 0.05 * Math.sin(k * 0.23)); if (p.look.seed % 3 === 0) { R(-0.35, -0.05, -1.75, 0.5); L(-0.3, -0.05, -1.55, -0.5) } return { bend: 0, seat: 0 }
+    case 'cheer': { const g = Math.abs(Math.sin(k * 5)); R(-2.5 - g * 0.25, 0.2, -0.5 + g * 0.3); b.neck.rotation.x = -0.2; return { bend: -0.04, seat: 0 } }
+    case 'sweep': R(-0.55 + saw * 0.12, -0.1 + saw * 0.22, -0.75); L(-0.85 + saw * 0.12, -0.25 + saw * 0.22, -0.9); b.trunk.rotation.y = saw * 0.28; b.neck.rotation.set(0.35, 0, 0); return { bend: 0.22, seat: 0 }
+    case 'chop': case 'spar': { const c = (k * 0.55) % 1, g = c < 0.6 ? Math.sin((c / 0.6) * Math.PI * 0.5) : Math.max(0, 1 - (c - 0.6) / 0.09), a = p.act === 'chop' ? 2.55 : 1.9; R(-0.55 - g * a * 0.85, -0.12, -0.55 - g * 0.6); if (p.act === 'chop') L(-0.55 - g * a * 0.85, -0.22, -0.6 - g * 0.6); else L(-0.7, 0.2, -1.3); return { bend: 0.42 - g * 0.5, seat: 0 } }
+    case 'hammer': { const g = Math.abs(Math.sin(k * 2.7)); R(-0.55 - g * 0.9, 0.05, -0.8 - g * 0.75); L(-0.6, -0.05, -0.75); b.neck.rotation.set(0.35, 0, 0); return { bend: 0.24 - g * 0.08, seat: 0 } }
+    case 'dig': { const g = Math.sin(k * 1.8); R(-0.5 + g * 0.3, -0.05, -0.45 - g * 0.2); L(-0.9 + g * 0.3, -0.25, -0.5 - g * 0.2); b.neck.rotation.x = 0.2; return { bend: 0.5 + g * 0.16, seat: 0 } }
+    case 'wash': R(-0.95 + saw * 0.22, -0.12, -0.35 - saw * 0.2); L(-0.95 - saw * 0.22, -0.12, -0.35 + saw * 0.2); b.neck.rotation.x = 0.15; return { bend: 0.72, seat: down(up * 0.2, 0.62, 1.1) }
+    case 'saw': { const g = Math.sin(k * 3.4); R(-0.55 + g * 0.42, 0, -1.0 + g * 0.42); L(-0.75, 0.1, -0.35); b.neck.rotation.x = 0.25; return { bend: 0.42, seat: 0 } }
+    case 'fish': R(-0.55, 0, -0.65 + 0.03 * idle); L(-0.75, -0.2, -0.75); return { bend: 0.05, seat: 0 }
+    case 'read': R(0.05, 0.05, -0.2); L(-0.2, -0.05, -1.95, -0.35); b.neck.rotation.set(-0.08, Math.sin(k * 0.8) * 0.22, 0.04); return { bend: 0.08, seat: 0 }
+    case 'play': R(-0.35, -0.02, -1.25 + Math.sin(k * 9) * 0.1, 0.45); L(-0.55, 0.12, -1.35, -0.25); b.neck.rotation.set(0.12, 0.25, Math.sin(k * 2.2) * 0.1); b.trunk.rotation.z = Math.sin(k * 2.2) * 0.05; return { bend: 0.02, seat: 0 }
+    case 'dance': { const g = Math.sin(k * 5); R(-2.2 + g * 0.3, 0.35, -0.6); L(-2.2 - g * 0.3, 0.35, -0.6); const s = Math.max(0, g) * 0.5, q = Math.max(0, -g) * 0.5; b.hipL.rotation.x = -s; b.kneeL.rotation.x = s * 1.6; b.hipR.rotation.x = -q; b.kneeR.rotation.x = q * 1.6; b.trunk.rotation.y = g * 0.3; return { bend: -0.04, seat: 0 } }
+    case 'sit': R(-0.45, 0, -0.55); L(-0.45, 0, -0.55); return { bend: 0.06, seat: down(up * 0.96, 1.45, 1.5) }
+    case 'eat': { const g = Math.max(0, Math.sin(k * 0.9)); R(-0.5 - g * 0.35, -0.05, -0.8 - g * 1.25, 0.2); L(-0.45, 0, -0.7); b.neck.rotation.x = g * 0.1; return { bend: 0.08, seat: down(up * 0.96, 1.45, 1.5) } }
+    case 'pray': R(-0.62, -0.12, -1.5, 0.35); L(-0.62, -0.12, -1.5, -0.35); b.neck.rotation.x = 0.38 + 0.05 * idle; return { bend: 0.1, seat: down(up * 0.97, 0.12, 1.62) }
+    case 'paint': { const g = Math.sin(k * 2.4); R(-1.75 + g * 0.4, 0.1, -0.55); L(0.05, 0.08, -0.2); b.neck.rotation.x = -0.12; return { bend: 0, seat: 0 } }
+    case 'draw': { const g = Math.sin(k * 1.6); R(-0.95 + g * 0.35, -0.1, -0.6 - g * 0.3); L(-0.95 - g * 0.35, -0.1, -0.6 + g * 0.3); return { bend: 0.28, seat: 0 } }
+    case 'carry': R(-0.42, -0.16, -1.1, 0.3); L(-0.5, -0.24, -1.12, -0.35); return { bend: -0.04, seat: 0 }
+    case 'sack': R(-0.75, 0.25, -2.25, 0.2); return { bend: 0.24, seat: 0 }
+    case 'yoke': R(-0.35, 1.0, -1.3); L(-0.35, 1.0, -1.3); return { bend: 0.06, seat: 0 }
+    case 'hoop': R(-0.65, 0, -0.35 + saw * 0.2); return { bend: 0.12, seat: 0 }
+    default: return { bend: 0, seat: 0 }
+  }
+}
+
+/** Те же движения для фигур из MakeHuman: длины ног у каждого свои, поэтому колено ищем по расстоянию до стопы */
+export function animateFolk(r: Folk, p: Pose, t: number): void {
+  const { race, role, seed } = p.look, { bones: b, J } = r
+  const own = race.id === 'dwarves' || race.id === 'orcs' || race.id === 'ogres' || race.id === 'trolls'
+  const size = (p.scale * race.h * 1.78 * (0.96 + ((seed >>> 5) % 9) / 100)) / r.height * (role === 'woman' ? 0.95 : 1), wide = own ? 1 : Math.max(0.92, Math.min(1.14, race.w / race.h))
+  const sw = p.moving ? Math.cos(p.ph) : 0, idle = Math.sin(t * 1.7 + (seed % 23)), sway = p.moving ? Math.sin(p.ph) : idle * 0.16
+  const stance = resting[(Math.imul(seed, 0x45d9f3b) >>> 19) % 8], rest = p.moving ? 0 : stance[0] * 0.105
+  r.mesh.position.set(p.x, p.y, p.z)
+  r.mesh.rotation.y = p.a
+  r.mesh.scale.set(size * wide, size, size * wide)
+  const thigh = J.hipL[1] - J.kneeL[1], shin = J.kneeL[1] - J.ankleL[1], leg = thigh + shin, far = (p.scale * race.h) / (size * wide)
+  const low = p.moving ? 0.012 + 0.05 * leg * (1 - Math.sin(p.ph) ** 2) : 0.008
+  for (const i of [0, 1]) {
+    const S = i ? 'L' : 'R', s = i ? 1 : -1, ph = p.ph + i * Math.PI
+    const u = ((ph / Math.PI) % 2 + 2) % 2, swing = u > 1, stride = strideFor(p.look)
+    const forward = p.moving ? stride * 0.5 * far * (swing ? -0.5 * Math.cos(Math.PI * (u - 1)) : 0.5 - u) : 0
+    const lift = p.moving && swing ? 0.12 * leg * Math.sin(Math.PI * (u - 1)) ** 2 : 0
+    const drop = leg - low - lift, d = Math.min(leg * 0.9995, Math.hypot(drop, forward))
+    const hip = -Math.atan2(forward, drop) - Math.acos(Math.min(1, (thigh * thigh + d * d - shin * shin) / (2 * thigh * d))), knee = Math.PI - Math.acos(Math.max(-1, Math.min(1, (thigh * thigh + shin * shin - d * d) / (2 * thigh * shin))))
+    b['hip' + S].position.y = J.hipL[1] - low
+    b['hip' + S].rotation.x = hip
+    b['knee' + S].rotation.x = knee
+    b['foot' + S].rotation.x = -hip - knee + (p.moving && swing ? 0.45 * Math.sin(Math.PI * (u - 1)) * (1.5 - u) : 0)
+    const gesture = p.talking && i === 1 ? Math.max(0, Math.sin(t * 1.63 + (seed % 19))) : 0
+    const carry = (role === 'guard' && i === 1) || (p.torch && i === 0), up = i === 0 ? (p.lift ?? 0) : 0
+    b['arm' + S].rotation.z = s * (0.02 + gesture * 0.28 + Math.abs(rest) * 0.2)
+    b['arm' + S].rotation.x = carry ? (i === 1 ? 0.04 : -0.19 - up * 1.38) : -0.36 * s * sw + 0.05 + rest * s * 0.6
+    b['fore' + S].rotation.x = carry ? -1.26 + up * 0.54 : role === 'vendor' ? -0.74 + idle * 0.22 : -(p.moving ? 0.18 : stance[i + 1] * 0.7) - sw * 0.12 * s + idle * 0.028 - gesture * 1.27
+    b['fore' + S].rotation.y = -s * gesture * 0.3
+  }
+  let bend = 0, seat = 0
+  if (p.act) { const w = working(r, p, t, idle); bend = w.bend; seat = w.seat }
+  b.trunk.position.y = r.hipY - low - seat + (p.moving ? 0 : 0.003 * idle)
+  b.trunk.position.x = -0.014 * sway + rest * 0.2
+  b.trunk.rotation.x = (p.moving ? 0.035 : 0.008 * idle) + bend
+  b.trunk.rotation.z = -0.022 * sway + rest * 0.3
+  b.trunk.rotation.y = sw * 0.065 + (p.talking ? idle * 0.105 : p.moving ? 0 : stance[3] * 0.7)
+  b.neck.rotation.x = (p.talking ? 0.065 : 0.017) * idle
+  b.neck.rotation.z = 0.014 * sway - rest * 0.2
+  b.neck.rotation.y = Math.sin(t * 0.87 + (seed % 13)) * (p.moving ? 0.13 : 0.4)
+}
+
 export function inspectCitizen(look: Look, fine: boolean, audit: Inspection, material: T.Material) {
   const rig = build(look, fine, material, audit)
   return (ph: number, moving = true) => {
@@ -140,24 +221,78 @@ export function createCitizens(scene: T.Scene, capacity: number) {
   const map = citizenAtlas()
   const material = new T.MeshLambertMaterial({ map, vertexColors: true, side: T.DoubleSide })
   const cache = new Map<object, Rig>()
+  // фигуры MakeHuman: у жителя есть подробная и лёгкая, портной шьёт их в отдельном потоке
+  const folks = new Map<object, [Folk | null, Folk | null]>(), waiting = new Set<object>()
+  let sew: Awaited<ReturnType<typeof folkTailor>> | null = null, alive = true, broken = typeof Worker === 'undefined'
+  if (!broken) void Promise.all([folkTailor(), loadFolk()]).then(([s]) => { sew = s }).catch((e) => { console.error('Заготовки жителей не загрузились', e); broken = true })
   function release(r: Rig): void {
     scene.remove(r.mesh)
     r.mesh.geometry.dispose()
     r.mesh.skeleton.dispose()
   }
+  const hand = new T.Vector3()
+  // вещи в руках и на спине: геометрия общая, у жителя только два лёгких меша
+  const gear = new WeakMap<Folk, { act?: Act; held: T.Mesh; worn: T.Mesh }>()
+  function equip(f: Folk, act: Act | undefined): void {
+    let g = gear.get(f)
+    if (!g) {
+      if (!act) return
+      const make = (bone: T.Bone): T.Mesh => { const m = new T.Mesh(undefined, folkKit()!.cloth); m.userData.shared = true; m.castShadow = true; bone.add(m); return m }
+      gear.set(f, (g = { held: make(f.bones.foreR), worn: make(f.bones.trunk) }))
+      g.held.position.set(f.J.wristR[0] - f.J.elbowR[0], f.J.wristR[1] - f.J.elbowR[1] - 0.07, f.J.wristR[2] - f.J.elbowR[2] + 0.03)
+      g.held.rotation.x = 0.9
+      const none = g
+      none.held.visible = none.worn.visible = false
+    }
+    if (g.act === act) return
+    g.act = act
+    const h = act ? heldTool(act) : null, w = act ? wornLoad(act) : null
+    if (h) g.held.geometry = h
+    if (w) g.worn.geometry = w
+    g.held.visible = !!h
+    g.worn.visible = !!w
+  }
+  const shown = (key: object): Folk | null => folks.get(key)?.find((f) => f?.mesh.visible) ?? null
+  function folk(p: Pose, t: number): void {
+    let pair = folks.get(p.key)
+    if (pair) folks.delete(p.key)
+    else pair = [null, null]
+    folks.set(p.key, pair)
+    const want = p.fine ? 1 : 0
+    if (!pair[want] && sew && waiting.size < 3 && !waiting.has(p.key)) {
+      waiting.add(p.key)
+      sew(p.look, p.fine, (shape) => {
+        waiting.delete(p.key)
+        const now = folks.get(p.key)
+        if (!alive || !shape || !now || now[want]) return
+        const f = (now[want] = wearFolk(shape, folkKit()!))
+        f.mesh.visible = false
+        scene.add(f.mesh)
+      })
+    }
+    const f = pair[want] ?? pair[1 - want]
+    if (!f) return
+    f.mesh.visible = true
+    equip(f, p.act)
+    animateFolk(f, p, t)
+  }
   return {
     hand(key: object, target: T.Vector3) {
+      const f = shown(key)
+      if (f) { f.bones.foreR.localToWorld(target.copy(hand.set(f.J.wristR[0] - f.J.elbowR[0], f.J.wristR[1] - f.J.elbowR[1] - 0.075, f.J.wristR[2] - f.J.elbowR[2] + 0.02))); return true }
       const rig = cache.get(key)
       if (!rig?.mesh.visible) return false
       rig.arms[0].elbow.localToWorld(target.set(-.008, -.325, .033))
       return true
     },
-    visible(key: object) { return cache.get(key)?.mesh.visible === true },
+    visible(key: object) { return !!shown(key) || cache.get(key)?.mesh.visible === true },
     show(list: Pose[], t: number) {
       let built = 0
       const start = performance.now()
       for (const r of cache.values()) r.mesh.visible = false
+      for (const pair of folks.values()) for (const f of pair) if (f) f.mesh.visible = false
       for (const p of list) {
+        if (!broken && folkFits(p.look)) { folk(p, t); continue }
         let rig = cache.get(p.key)
         if (rig) cache.delete(p.key)
         // На время очереди в сцене остаётся предыдущий LOD или дальняя
@@ -182,10 +317,18 @@ export function createCitizens(scene: T.Scene, capacity: number) {
         release(cache.get(key)!)
         cache.delete(key)
       }
+      while (folks.size > capacity * 2) {
+        const key = folks.keys().next().value!
+        folks.get(key)!.forEach((f) => f && freeFolk(f))
+        folks.delete(key)
+      }
     },
     dispose() {
+      alive = false
       cache.forEach(release)
       cache.clear()
+      for (const pair of folks.values()) pair.forEach((f) => f && freeFolk(f))
+      folks.clear()
       material.dispose()
       map.dispose()
     }

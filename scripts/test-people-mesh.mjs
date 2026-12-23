@@ -6,7 +6,7 @@ const bundle = buildSync({
   stdin: {
     contents: ['city3dRaces', 'city3d/citizens', 'city3d/wardrobe', 'city3d/citizenBody']
       .map(f => "export * from './" + f + "'").join('\n'), resolveDir: process.cwd() + '/src/renderer/src'
-  }, platform: 'node', bundle: true, format: 'cjs', packages: 'external', write: false
+  }, platform: 'node', bundle: true, format: 'cjs', packages: 'external', logLevel: 'error', loader: { '.webp': 'empty', '.bin': 'empty' }, write: false
 })
 const mod = { exports: {} }
 new Function('module', 'require', bundle.outputFiles[0].text)(mod, createRequire(import.meta.url))

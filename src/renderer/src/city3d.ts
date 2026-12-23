@@ -14,6 +14,7 @@ import { countryside, farms, riverQuays, moorBoats } from './city3d/landscape'
 import { hazeRange, skyAt } from './city3d/lighting'
 import { joinRoads, paintRoads, roadSurface } from './city3d/roads'
 import type { Heraldry, Province } from './types'
+import type { HeraldNews } from './tidings'
 import { buildCitadel, type CitadelOut } from './city3d/citadel'
 import { buildMonument, MON_SIZE, monumentKind, type MonOut, type MonStyle } from './city3dMonuments'
 import { createLife, type PersonInfo, type Speech } from './city3dLife'
@@ -448,6 +449,9 @@ export interface CityWorld {
   /** Кто из жителей впереди заговаривает (реплика и точка над головой) */
   speak: (o: THREE.Vector3, d: THREE.Vector3, range: number, t: number) => Speech | null
   census: { race: Race; count: number }[]
+  stages: import('./city3dLife').Life['stages']
+  setNews: import('./city3dLife').Life['setNews']
+  crying: import('./city3dLife').Life['crying']
   dispose: () => void
 }
 
@@ -464,6 +468,8 @@ export interface CityBuildOptions {
   economy?: string
   good?: string
   heraldry?: Heraldry
+  /** Вести глашатаев на выбранную дату */
+  news?: HeraldNews[]
   settlement?: NonNullable<Province['settlement']>['type']
 }
 
@@ -3119,7 +3125,13 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (area > 500 && detail >= 1) {
       for (let i = 0; i < 4; i++) {
         const a = si + i * Math.PI * 0.5 + 0.35, bx = cx + Math.cos(a) * 5.8, bz = cz + Math.sin(a) * 5.8
-        if (pointIn([bx, bz], r) && gridAt(bx, bz) === 0) ch.solid.box(bx, y, bz, 2.2, 0.48, 0.65, st.timber, a + Math.PI / 2)
+        if (pointIn([bx, bz], r) && gridAt(bx, bz) === 0) {
+          // скамья: сиденье на двух ножках, сквозь неё не ходят
+          const ux = -Math.sin(a), uz = Math.cos(a)
+          ch.solid.box(bx, y + 0.42, bz, 2.2, 0.07, 0.42, mixHex(st.timber, '#b98a58', 0.5), a + Math.PI / 2)
+          for (const e of [-0.85, 0.85]) ch.solid.box(bx + ux * e, y, bz + uz * e, 0.12, 0.42, 0.36, st.timber, a + Math.PI / 2)
+          for (const e of [-0.8, 0, 0.8]) blockProp(bx + ux * e, bz + uz * e, 1.1)
+        }
       }
     }
     const start = stalls3d.length
@@ -3624,7 +3636,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // ---------- люди ----------
   const market = bazaar(scene, opts.mobile, stalls3d, signs, laundry, barrels)
   const skyLife = skyline(scene, opts.mobile, abandoned ? [] : flagSites, opts.heraldry, center, radius, deep || abandoned)
-  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats: [...citadelOut.beats, ...beats], rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
+  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats: [...citadelOut.beats, ...beats], rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned, news: opts.news })
   let marksOn = false
 
   // ---------- дым из труб ----------
@@ -4349,6 +4361,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     toggleGate,
 
     speak: life.speak,
+    stages: life.stages,
+    setNews: life.setNews,
+    crying: life.crying,
     census: life.census,
     takeDirty: () => { const d = dirty; dirty = false; return d },
     dispose: () => {

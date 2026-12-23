@@ -6,7 +6,7 @@ import * as T from 'three'
 const bundle = buildSync({
   stdin: { contents: ['city3dLife', 'city3dRaces', 'city3d/citizens', 'city3d/wardrobe', 'city3d/market', 'city3d/bazaar', 'city3d/skyline']
     .map(name => "export * from './" + name + "'").join('\n'), resolveDir: process.cwd() + '/src/renderer/src' },
-  platform: 'node', bundle: true, write: false, format: 'cjs', packages: 'external'
+  platform: 'node', bundle: true, write: false, format: 'cjs', packages: 'external', logLevel: 'error', loader: { '.webp': 'empty', '.bin': 'empty' }
 })
 const mod = { exports: {} }
 new Function('module', 'require', bundle.outputFiles[0].text)(mod, createRequire(import.meta.url))

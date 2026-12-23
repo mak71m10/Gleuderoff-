@@ -11,6 +11,7 @@ import { labelPoint, newPlace, ringArea } from '../model'
 import { assetUrl, loadPlan } from './ui'
 import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
+import { cityOwner } from '../tidings'
 import { GlowRenderer, type GlowOptions } from './glowRenderer'
 import { ProvinceRenderer, SettlementRenderer, TextRenderer, type SettlementItem, type TextLabel } from './provinceRenderer'
 import { smoothZoom } from './liveMap'
@@ -1378,7 +1379,7 @@ export function MapView() {
     <div className="map-shell">
       <div ref={divRef} className="map-canvas" />
       <div ref={tipRef} className="prov-tip" />
-      {view3d && mapDef.plan && !unborn && grown >= 0 && <City3D key={`${mapDef.id}:${grown}`} mapDef={mapDef} grown={grown} mode={view3d} setMode={setView3d} />}
+      {view3d && mapDef.plan && !unborn && grown >= 0 && <City3D key={`${mapDef.id}:${grown}:${cityOwner(world, mapDef.id, date) ?? ''}`} mapDef={mapDef} grown={grown} mode={view3d} setMode={setView3d} />}
       {unborn && (
         <div className="city-unborn">
           <b>{mapDef.name.replace(/ — план города$/, '')}</b>

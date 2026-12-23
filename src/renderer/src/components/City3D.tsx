@@ -1,6 +1,8 @@
 import { cityLandscape } from '../cityLandscape'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { foundedOf } from '../growth'
+import { cityOwner, tidings, type HeraldNews } from '../tidings'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildCity, type CityPlace, type CityPlan, type CityWorld } from '../city3d'
 import { weatherNames, type Weather } from '../city3d/weather'
@@ -24,6 +26,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
   const state = useRef({ mode, hour: DAY, flow: false, fly: false, tour: false, needShadow: true, stickX: 0, stickY: 0 })
   const worldRef = useRef<ProceduralCityHandle | CityWorld | null>(null)
   const bubbleEl = useRef<HTMLDivElement>(null)
+  const cryEl = useRef<HTMLDivElement>(null)
   const [hour, setHourState] = useState(DAY)
   const [flow, setFlow] = useState(false)
   const [tour, setTour] = useState(false)
@@ -40,6 +43,15 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
   const [met, setMet] = useState<PersonInfo | null>(null)
   const world = useStore((s) => s.world!)
   const nowOf = useRef<Map<number, number> | null>(null)
+  const date = useStore((s) => s.date)
+  const newsNow = (): HeraldNews[] => { const s = useStore.getState(); return tidings(s.world!, mapDef.id, s.date, foundedOf(s.world!, mapDef.id)) }
+  // часы мира идут, вести на площади меняются вместе с ними
+  useEffect(() => worldRef.current?.setNews(newsNow()), [date])
+  const [stages, setStages] = useState(0)
+  // к помосту: по кругу, если на площадях несколько глашатаев
+  const nextStage = useRef(0)
+  const flyRef = useRef<((s: { x: number; z: number; a: number }) => void) | null>(null)
+  const toHerald = (): void => { const l = worldRef.current?.stages ?? []; if (l.length) flyRef.current?.(l[nextStage.current++ % l.length]) }
   const placesOf = (): CityPlace[] => {
     const s = useStore.getState(), m = nowOf.current
     return s.world!.places
@@ -119,12 +131,12 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         const w = useStore.getState().world!
         // чьё поселение: состав жителей зависит от государства и культуры
         const prov = w.provinces?.find((p) => p.cityMapId === mapDef.id)
-        const stateId = prov?.owners?.at(-1)?.[1] ?? prov?.state ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
+        const stateId = cityOwner(w, mapDef.id, useStore.getState().date) ?? prov?.owners?.at(-1)?.[1] ?? prov?.state ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
         const country = w.states.find(q => q.id === stateId)?.base ?? w.states.find(q => q.base.name === plan.scene?.country)?.base
         const buildOpts = {
           mobile, settlement: prov?.settlement ? (typeAt(prov.settlement.type, grown) as typeof prov.settlement.type) : undefined, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(),
           state: country?.name ?? plan.scene?.country ?? '', culture: prov?.culture ?? 'imperial', gov: country?.government,
-          population: country?.population, economy: country?.economy, good: prov?.res?.good, heraldry: country?.heraldry, loadMs
+          population: country?.population, economy: country?.economy, good: prov?.res?.good, heraldry: country?.heraldry, news: newsNow(), loadMs
         }
         let city: ProceduralCityHandle | CityWorld
         try {
@@ -133,6 +145,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
           city = buildCity(plan, mapDef.id, buildOpts)
         }
         setCensus(city.census)
+        setStages(city.stages.length)
         worldRef.current = city
         const landscape = cityLandscape(plan, mapDef.name.replace(/ — план города$/, ''))
         setMini({ w: plan.w, h: plan.h, layer: landscape && 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(landscape) })
@@ -146,7 +159,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         orbit.enableDamping = true
         orbit.dampingFactor = 0.09
         orbit.maxPolarAngle = Math.PI * 0.49
-        orbit.minDistance = 8
+        orbit.minDistance = 3
         orbit.maxDistance = Math.max(500, r * 5)
         orbit.screenSpacePanning = false
         orbit.update()
@@ -187,6 +200,24 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         }
         window.addEventListener('city3d-mode', applyMode)
         applyMode()
+
+        flyRef.current = (s) => {
+          const y = city.heightAt(s.x, s.z)
+          state.current.tour = false
+          setTour(false)
+          if (state.current.mode === 'walk') {
+            cam.position.set(s.x + Math.sin(s.a + 0.35) * 9, 0, s.z + Math.cos(s.a + 0.35) * 9)
+            walk.y = city.heightAt(cam.position.x, cam.position.z)
+            cam.position.y = walk.y + eye
+            walk.yaw = s.a + 0.35
+            walk.pitch = 0.08
+          } else {
+            orbit.target.set(s.x + Math.sin(s.a) * 1.5, y + 1.7, s.z + Math.cos(s.a) * 1.5)
+            cam.position.set(s.x + Math.sin(s.a + 0.62) * 11, y + 4.6, s.z + Math.cos(s.a + 0.62) * 11)
+            orbit.update()
+          }
+          state.current.needShadow = true
+        }
 
         const isField = (t: EventTarget | null): boolean => t instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(t.tagName)
         const onKey = (e: KeyboardEvent): void => {
@@ -282,6 +313,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         let uiTick = 0
         const dir = new THREE.Vector3()
         let lastSpeak = 0
+        const cryPos = new THREE.Vector3()
         let speech: { pos: THREE.Vector3; until: number } | null = null
         const frame = (now: number): void => {
           raf = requestAnimationFrame(frame)
@@ -383,6 +415,20 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
               } else bub.style.opacity = '0'
             } else bub.style.opacity = '0'
           }
+          // свиток глашатая: виден и сверху, пока камера недалеко от помоста
+          const cry = cryEl.current
+          if (cry) {
+            const c = city.crying(st.mode === 'orbit' ? orbit.target : cam.position), near2 = c && cam.position.distanceTo(cryPos.set(c.x, c.y, c.z)) < 95
+            if (c && near2) {
+              const key = c.who + c.text
+              if (cry.dataset.key !== key) { cry.dataset.key = key; (cry.firstElementChild as HTMLElement).textContent = c.who; (cry.lastElementChild as HTMLElement).textContent = c.text }
+              const p = cryPos.project(cam), w = cry.parentElement!.clientWidth, h = cry.parentElement!.clientHeight
+              const shown = p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.25
+              cry.style.opacity = shown ? '1' : '0'
+              const bw = cry.offsetWidth / 2 + 10
+              cry.style.transform = `translate(${Math.max(bw, Math.min(w - bw, ((p.x + 1) / 2) * w))}px, ${Math.max(cry.offsetHeight + 60, Math.min(h - 8, ((1 - p.y) / 2) * h))}px) translate(-50%, -100%)`
+            } else cry.style.opacity = '0'
+          }
           // мини-карта и метка выбранного
           if (arrow.current) {
             cam.getWorldDirection(dir)
@@ -483,6 +529,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
           <button className={flow ? 'on' : ''} onClick={() => setFlow(!flow)}>{flow ? 'Пауза' : 'Время идёт'}</button>
           {mode === 'orbit' && <button className={tour ? 'on' : ''} onClick={() => setTour(!tour)}>Облёт</button>}
           {mode === 'walk' && <button className={fly ? 'on' : ''} onClick={() => setFly(!fly)}>{fly ? 'Приземлиться' : 'Полёт'}</button>}
+          {stages > 0 && <button title="Подойти к помосту и послушать вести этого года" onClick={toHerald}>Глашатай</button>}
           <button className={labels ? 'on' : ''} onClick={() => setLabels(!labels)}>Подписи</button>
           <button className={racesOn ? 'on' : ''} onClick={() => setRacesOn(!racesOn)}>Расы</button>
           <button className={diagOn ? 'on' : ''} onClick={() => setDiagOn(!diagOn)}>Диагностика</button>
@@ -535,6 +582,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         </div>
       )}
       <div ref={bubbleEl} className="city3d-say" aria-live="polite" />
+      <div ref={cryEl} className="city3d-cry"><b /><span /></div>
       {met && (
         <div className="city3d-met" role="status">
           <i style={{ background: met.race.mark }} />
