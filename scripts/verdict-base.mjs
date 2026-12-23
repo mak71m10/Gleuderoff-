@@ -25,28 +25,42 @@ if (process.argv[2] === 'принять') {
   console.log(`вердиктов и ходов: ${list.length}. Дальше: обновить мир базы из мира мастера и отправить её на GitHub.`); process.exit()
 }
 
-const WORLD = process.env.WORLD ?? 'resources/default-world/world.json', w = JSON.parse(readFileSync(WORLD, 'utf8')), P = w.vpi?.date ?? w.calendar.present, year = (d) => d == null ? '' : Math.floor(d / 500)
+const WORLD = process.env.WORLD ?? 'resources/default-world/world.json', w = JSON.parse(readFileSync(WORLD, 'utf8')), P = w.vpi?.date ?? w.calendar.present, year = (d) => d == null ? '' : d >= 0 ? Math.floor(d / 500) + 1 : Math.floor(d / 500)
 const live = w.states.filter((s) => s.to == null && (s.from == null || s.from <= P)).sort((a, b) => a.base.name.localeCompare(b.base.name, 'ru')), names = live.map((s) => s.base.name), by = new Map(w.entries.map((e) => [e.id, e]))
 buildSync({ entryPoints: ['scripts/vpi/vpi.mts'], bundle: true, platform: 'node', format: 'esm', minify: true, outfile: OUT + '/vpi.mjs', logLevel: 'error' })
 put('мир.json.gz', gzipSync(JSON.stringify(w), { level: 9 })); put('страны.json', JSON.stringify(names, null, 1) + '\n')
 rmSync(OUT + '/страны', { recursive: true, force: true })
 const cut = (t, n) => { t = String(t ?? '').trim(); if (t.length <= n) return t; const c = t.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('\n')); return c.slice(0, i > n / 2 ? i + 1 : n) + ' …' }
 const F = { fullName: 'Полное имя', motto: 'Девиз', government: 'Строй', rulerTitle: 'Титул правителя', ideology: 'Идеи', religion: 'Вера', population: 'Население', culture: 'Народ', languages: 'Языки', economy: 'Хозяйство', army: 'Войско', navy: 'Флот', diplomacy: 'Дипломатия', laws: 'Законы' }
+const TREE = { знают: 'знают', осваивают: 'осваивают', тайна: 'тайна (только мастеру)', отвергли: 'отвергли', запрет: 'под запретом' }, SPHERE = { 'magic-charms': 'обереги', 'magic-wild': 'дикая магия', 'magic-runes': 'руны', 'magic-service': 'маги на службе', 'magic-circles': 'Круги', 'magic-wards': 'защитные чары', 'magic-state': 'магия как опора власти', 'magic-rule': 'власть магов' }
+const magic = (s) => { const t = s.base.tech, m = JSON.stringify(t ?? {}).match(/"magic":(\d)/)?.[1]; return m == null ? '' : `\n**Магия, уровень ${m} из 5.** ${Object.entries(SPHERE).map(([k, n]) => { const x = t.tree?.[k]; return x && TREE[x.s] ? `${n}: ${TREE[x.s]}${x.how ? ` (${x.how})` : ''}` : '' }).filter(Boolean).join('; ')}\n\n**Ремёсла и Дака:** ${t.note ?? '—'}\n` }
 for (const s of live) {
   const n = s.base.name, own = w.entries.filter((e) => (e.base.tags ?? []).includes(n) || Object.values(e.base.props ?? {}).includes(n)), kind = (k) => own.filter((e) => e.kind === k), article = `src/renderer/src/articles/${readdirSync('src/renderer/src/articles').find((f) => s.id.startsWith(f.replace('.md', ''))) ?? '-'}`
   const alive = kind('character').filter((e) => (e.from == null || e.from <= P) && (e.to == null || e.to > P)), dead = kind('character').filter((e) => e.to != null && e.to <= P)
   const sec = (e) => { const x = e.secret ?? e.base.secret ?? e.base.props?.secret; return x ? `\n  **Тайна:** ${x}` : '' }
   const line = (e, k) => `- **${e.base.name}**${e.base.title ? `, ${e.base.title}` : ''}${e.kind === 'character' && e.from != null ? ` (р. ${year(e.from)})` : ''}. ${cut(e.base.body && e.base.body.length > (e.base.summary ?? '').length ? e.base.body.replace(/\s*\n+\s*/g, ' ').replace(/#+ /g, '') : e.base.summary, k)}${sec(e)}`
   const block = (t, list, k) => list.length ? `\n## ${t}\n${list.map((e) => line(e, k)).join('\n')}\n` : ''
-  put(`страны/${n}.md`, `# ${n}\n\n${s.base.description ?? ''}\n\n${Object.entries(F).filter(([k]) => s.base[k]).map(([k, t]) => `**${t}:** ${s.base[k]}`).join('\n\n')}\n${s.base.secret ? `\n**Тайна (только мастеру):** ${s.base.secret}\n` : ''}
+  put(`страны/${n}.md`, `# ${n}\n\n${s.base.description ?? ''}\n\n${Object.entries(F).filter(([k]) => s.base[k]).map(([k, t]) => `**${t}:** ${s.base[k]}`).join('\n\n')}\n${magic(s)}${s.base.secret ? `\n**Тайна (только мастеру):** ${s.base.secret}\n` : ''}
 ## Силы\n${(s.factions ?? []).map((f) => `- **${f.name}** (${f.influence} %), ведёт ${by.get(f.leader)?.base.name ?? f.leader ?? '—'}. ${f.ideology ?? ''} ${f.description ?? ''}`).join('\n') || '—'}
 ${existsSync(article) ? '\n## Статья о стране\n' + readFileSync(article, 'utf8').replace(/^---[\s\S]*?\n---\r?\n/, '').replace(/!\[.*?\]\(.*?\)\r?\n?/g, '').replace(/^## /gm, '### ').trim() + '\n' : ''}${block('Органы и ордена', kind('organization'), 2500)}${block('Законы и заметки', kind('note'), 1800)}${block('Живые люди', alive, 420)}${block('Дома', kind('dynasty'), 450)}${block('События', kind('event'), 700)}${block('Реликвии', kind('artifact'), 400)}${dead.length ? `\n## Умершие\n${dead.map((e) => `- ${e.base.name}, ${e.base.title ?? ''} (${year(e.from)}–${year(e.to)})`).join('\n')}\n` : ''}`)
+}
+// Общий лор: чат страны обязан знать не только себя, но и весь мир
+{
+  const one = (t, n) => cut(String(t ?? '').replace(/\s*\n+\s*/g, ' ').replace(/#+ /g, '').replace(/\*\*/g, ''), n), of = (k) => w.entries.filter((e) => e.kind === k).sort((a, b) => a.base.name.localeCompare(b.base.name, 'ru')), hid = (e) => { const x = e.secret ?? e.base?.secret ?? e.base?.props?.secret; return x ? ` **Тайна:** ${one(x, 500)}` : '' }
+  const books = w.entries.filter((e) => e.kind === 'note' && /^lore-book-(magic|chaos|light|dark|monstargs|requiem|mechanics)$/.test(e.id))
+  put('лор/мир.md', `# Мир Gleuderoff\n\nGleuderoff — весь мир, Лора — один из его континентов. Идёт ${year(P)} год. Год длится 500 дней: пять месяцев по сто дней (Ячори, Фраул, Алпрас, Лаций, Драгос), неделя пять дней. Живых государств ${live.length}, власть у каждого своя.\n\n${readFileSync('docs/мир-сейчас.md', 'utf8').match(/\| Континент[\s\S]*?\n\n/)?.[0] ?? ''}
+## Государства\n${live.map((s) => `- **${s.base.name}.** ${one(s.base.government, 130)} ${one(s.base.description, 230)}`).join('\n')}\n
+## Веры\n${of('religion').map((e) => `- **${e.base.name}.** ${one(e.base.summary, 300)} ${one(e.base.body, 700)}${hid(e)}`).join('\n')}\n
+## Народы\n${of('people').map((e) => `- **${e.base.name}.** ${one(e.base.summary, 120)} ${one(e.base.props?.features ?? e.base.body, 180)}`).join('\n')}\n`)
+  put('лор/боги.md', `# Боги\n\n${of('god').map((e) => `## ${e.base.name}\n${e.base.title ?? ''}. ${one(e.base.summary, 400)} ${one(e.base.body, 900)}\n\nОбласть: ${e.base.props?.domains ?? '—'}. Культ: ${one(e.base.props?.cult, 400) || '—'}${hid(e)}`).join('\n\n')}\n`)
+  put('лор/летопись.md', `# Летопись мира\n\nВсе события по годам. Тайны только для мастера.\n\n${w.entries.filter((e) => e.kind === 'event' && e.from != null && e.from <= P).sort((a, b) => a.from - b.from).map((e) => `- **${year(e.from)}** ${e.base.name}. ${one(e.base.summary || e.base.body, year(e.from) >= 960 ? 320 : 170)}${hid(e)}`).join('\n')}\n`)
+  put('лор/книги.md', `# Книги мира\n\n${books.map((e) => `# ${e.base.name}\n\n${String(e.base.body ?? '').replace(/^# /gm, '## ')}`).join('\n\n---\n\n')}\n`)
 }
 const agent = readFileSync('.claude/agents/vpi-strana.md', 'utf8')
 put('правила/действия.md', '# Действия вердикта\n\nПроверяются командой `node v.mjs проба вердикт.json`.\n\n' + (agent.slice(agent.indexOf('## Действия (actions)'), agent.indexOf('## Правила')) + agent.slice(agent.indexOf('## Изобретения'))).replaceAll('node scripts/vpi.mjs', 'node v.mjs'))
 for (const [f, t] of [['впи-армия', 'армия'], ['впи-экономика', 'экономика'], ['впи-рынок-и-дипломатия', 'рынок-и-дипломатия']]) copyFileSync(`docs/${f}.md`, `${OUT}/правила/${t}.md`)
 copyFileSync(SRC + 'слог.md', OUT + '/правила/слог.md'); copyFileSync(SRC + 'CLAUDE.md', OUT + '/CLAUDE.md'); copyFileSync(SRC + 'v.mjs', OUT + '/v.mjs')
-put('.gitignore', '.cache/\nвердикт.json\n'); put('.gitattributes', '* text=auto eol=lf\n*.gz binary\n'); put('.claude/settings.json', JSON.stringify({ model: 'sonnet', permissions: { allow: ['Bash(node:*)', 'Bash(git:*)', 'Read', 'Write', 'Edit', 'Glob', 'Grep'] } }, null, 1) + '\n')
+put('.gitignore', '.cache/\nвердикт.json\nмагия/страница.html\n'); put('.gitattributes', '* text=auto eol=lf\n*.gz binary\n'); put('.claude/settings.json', JSON.stringify({ model: 'sonnet', permissions: { allow: ['Bash(node:*)', 'Bash(git:*)', 'Read', 'Write', 'Edit', 'Glob', 'Grep'] } }, null, 1) + '\n')
 if (!existsSync(OUT + '/принято.json')) put('принято.json', '[]\n')
 const url = (t) => `https://claude.ai/code?repositories=${encodeURIComponent(REPO)}&prompt=${encodeURIComponent(t)}`
 put('README.md', `# Вердикты Gleuderoff\n\nНажмите на страну: откроется новый чат этой страны, останется отправить первое сообщение. Дальше в тот же чат вставляйте приказы. На одну страну нужен один чат.\n\n**[Сводка всех стран](${url('Сводка')})**\n\n${live.map((s) => `- [${s.base.name}](${url(`${s.base.name}. Это чат этой страны.`)})`).join('\n')}\n`)
