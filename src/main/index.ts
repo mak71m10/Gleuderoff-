@@ -1527,6 +1527,23 @@ async function migrateWorld(dir: string): Promise<void> {
       if (d?.omen && !e.base.omen) e.base.omen = d.omen
     }
   }
+  // v113: год основания у городов; места, стоявшие в море, вынесены на берег (сдвинутые мастером далеко не трогаем)
+  if ((user.version ?? 1) < 113) {
+    const born = new Map<string, number>((def.maps ?? []).filter((m: Json) => m.founded != null).map((m: Json) => [m.id, m.founded]))
+    for (const m of user.maps ?? []) if (m.founded == null && born.has(m.id)) m.founded = born.get(m.id)
+    const seats = new Map<number, Json>((def.provinces ?? []).filter((p: Json) => p.settlement).map((p: Json) => [p.id, p.settlement]))
+    for (const p of user.provinces ?? []) {
+      const d = seats.get(p.id)
+      if (!d || !p.settlement) continue
+      p.settlement.founded ??= d.founded
+      if (Math.hypot(d.x - p.settlement.x, d.y - p.settlement.y) < 13) { p.settlement.x = d.x; p.settlement.y = d.y }
+    }
+    const spots = new Map<string, Json>(def.places.map((p: Json) => [p.id, p]))
+    for (const p of user.places) {
+      const d = spots.get(p.id)
+      if (d && p.mapId === 'world' && d.mapId === 'world' && Math.hypot(d.x - p.x, d.y - p.y) < 45) { p.x = d.x; p.y = d.y }
+    }
+  }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
     const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))

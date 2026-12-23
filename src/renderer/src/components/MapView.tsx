@@ -14,6 +14,10 @@ import { City3D, type View3D } from './City3D'
 import { GlowRenderer, type GlowOptions } from './glowRenderer'
 import { ProvinceRenderer, SettlementRenderer, TextRenderer, type SettlementItem, type TextLabel } from './provinceRenderer'
 import { smoothZoom } from './liveMap'
+import { cityExists, foundedOf, growthAt, growthOf, planAt, stageName, typeAt } from '../growth'
+import { oldPlanSvg } from '../oldPlan'
+import { formatDate } from '../calendar'
+import { miniLevel } from '../settlementPlans'
 import { SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType } from '../settlements3d'
 import { wallImage, willowSprite } from '../landmarks3d'
 import { buildLut, LUT_ROWS, computeStateLabels as provinceStateLabels, loadRaster, ownerAt, provinceAt, type ProvinceRaster } from '../provinces'
@@ -287,7 +291,13 @@ export function MapView() {
 
   // --- план города: здания можно выбрать и сделать локацией ---
   const planRef = useRef<{ layer: L.LayerGroup; polys: L.Polygon[] } | null>(null)
-  const [plan, setPlan] = useState<{ id: string; buildings: number[][] } | null>(null)
+  const [plan, setPlan] = useState<{ id: string; buildings: number[][]; index?: number[] } | null>(null)
+  // возраст города на выбранную дату: шаг в сотую долю, чтобы проигрывание истории не перерисовывало план каждый день
+  const founded = mapDef?.kind === 'city' ? foundedOf(world, mapDef.id) : null
+  const unborn = founded != null && date < founded
+  const age = mapDef?.plan ? Math.round(growthOf(world, mapDef.id, date) * 100) / 100 : 1
+  const [grown, setGrown] = useState(age)
+  useEffect(() => { const t = window.setTimeout(() => setGrown(age), 160); return () => clearTimeout(t) }, [age, mapDef?.id])
   useEffect(() => {
     setPlan(null)
     if (!mapDef?.plan) return
@@ -296,7 +306,15 @@ export function MapView() {
     loadPlan<LandscapePlan>(mapDef.plan)
       .then((p) => {
         if (!alive) return
-        setPlan({ id: mapDef.id, buildings: p.buildings })
+        if (grown < 0) return
+        const past = planAt(p as never, grown, mapDef.id)
+        setPlan({ id: mapDef.id, buildings: past.buildings, index: past.index })
+        if (past.index && mapRef.current) {
+          const prov = world.provinces?.find((q) => q.cityMapId === mapDef.id)
+          const svg = oldPlanSvg(past, mapDef.name.replace(/ — план города$/, ''), prov?.terrain)
+          land = L.imageOverlay(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), boundsOf(mapDef), { pane: 'basePreview', interactive: false, zIndex: 5 }).addTo(mapRef.current)
+          return
+        }
         // горы, а также река и берег, подогнанные под карту мира, — поверх картинки плана, под подписями
         const svg = cityLandscape(p, mapDef.name.replace(/ — план города$/, ''))
         if (svg && mapRef.current) land = L.imageOverlay(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), boundsOf(mapDef), { pane: 'basePreview', interactive: false, zIndex: 2 }).addTo(mapRef.current)
@@ -306,7 +324,7 @@ export function MapView() {
       alive = false
       if (land) { URL.revokeObjectURL((land as unknown as { _url: string })._url); land.remove() }
     }
-  }, [mapDef?.id, mapDef?.plan])
+  }, [mapDef?.id, mapDef?.plan, grown])
   const buildingPlaces = world.places.filter((p) => p.mapId === mapDef?.id && p.building != null)
   const selBuilding = selection?.type === 'building' ? selection.id : selection?.type === 'place' ? (() => { const p = world.places.find((x) => x.id === selection.id); return p?.building != null ? `${p.mapId}#${p.building}` : '' })() : ''
   useEffect(() => {
@@ -317,7 +335,9 @@ export function MapView() {
     const renderer = L.canvas({ padding: 0.5, tolerance: 1 })
     const layer = L.layerGroup().addTo(map)
     const byBuilding = new Map(buildingPlaces.map((p) => [p.building!, p.id]))
-    const base = (i: number): L.PathOptions => {
+    const old = (i: number): number => plan.index?.[i] ?? i
+    const base = (n: number): L.PathOptions => {
+      const i = old(n)
       const key = `${plan.id}#${i}`
       const isSel = key === selBuilding
       const isPlace = byBuilding.has(i)
@@ -332,8 +352,8 @@ export function MapView() {
       poly.on('click', (e) => {
         if (useStore.getState().tool.kind !== 'select') return
         L.DomEvent.stopPropagation(e)
-        const pid = byBuilding.get(i)
-        useStore.getState().select(pid ? { type: 'place', id: pid } : { type: 'building', id: `${plan.id}#${i}` })
+        const pid = byBuilding.get(old(i))
+        useStore.getState().select(pid ? { type: 'place', id: pid } : { type: 'building', id: `${plan.id}#${old(i)}` })
       })
       return poly
     })
@@ -900,6 +920,13 @@ export function MapView() {
         .join('|'),
     [world.places, mapDef.id, date]
   )
+  // ступень роста каждого города: пока ни один не изменился, карту не трогаем
+  const growthKey = useMemo(() => {
+    if (!provinces || date >= world.calendar.present) return ''
+    let k = ''
+    for (const p of provinces) if (p.settlement) k += String.fromCharCode(66 + miniLevel(growthAt(p.settlement.founded, world.calendar.present, date, p.cityMapId ?? `p${p.id}`)))
+    return k
+  }, [provinces, date, world.calendar.present])
   useEffect(() => {
     const layer = settleLayer.current
     if (!layer) return
@@ -908,21 +935,27 @@ export function MapView() {
       return
     }
     const items: SettlementItem[] = []
+    const present = world.calendar.present
     const planOf = new Map(world.maps.filter((m) => m.plan).map((m) => [m.id, m.plan!]))
     for (const p of provinces ?? [])
-      if (p.settlement)
+      if (p.settlement) {
+        const g = growthAt(p.settlement.founded ?? foundedOf(world, p.cityMapId), present, date, p.cityMapId ?? `p${p.id}`)
+        if (g < 0) continue // города ещё нет
         items.push({
           x: p.settlement.x,
           y: p.settlement.y,
-          type: p.settlement.type,
+          type: typeAt(p.settlement.type, g),
+          g,
+          id: p.cityMapId,
           culture: p.culture,
           variant: p.id,
           key: `prov:${p.id}`,
           plan: p.cityMapId ? planOf.get(p.cityMapId) : undefined,
           terrain: p.terrain,
           // в горах и снегах — маленькие хутора
-          scale: p.terrain === 4 || p.terrain === 5 ? 0.72 : 1
+          scale: p.terrain === 4 || p.terrain === 5 ? 0.8 : 1
         })
+      }
     const raster = rasterRef.current
     const byId = new Map((provinces ?? []).map((p) => [p.id, p]))
     const { townOf } = townPois(world)
@@ -936,12 +969,15 @@ export function MapView() {
       // столица или город на месте поселения провинции — та же миниатюра по плану
       const pv = byId.get(pid)
       const near = pv?.settlement && pv.cityMapId && Math.hypot(pv.settlement.x - pl.x, pv.settlement.y - pl.y) < 40 ? pv.cityMapId : undefined
+      const mapOf = pl.innerMapId ?? near
+      const g = mapOf ? growthOf(world, mapOf, date) : 1
+      if (g < 0) continue
       const plan = planOf.get(pl.innerMapId ?? '') ?? (near ? planOf.get(near) : undefined)
-      items.push({ x: pl.x, y: pl.y, type, culture: pv?.culture ?? 'imperial', variant: pl.id.length * 7 + pl.id.charCodeAt(0), key: `place:${pl.id}`, plan, terrain: pv?.terrain, minZoom: isPoi(resolve(pl, date).type) ? POI_ZOOM : undefined })
+      items.push({ x: pl.x, y: pl.y, type: typeAt(type, g), g, id: mapOf, culture: pv?.culture ?? 'imperial', variant: pl.id.length * 7 + pl.id.charCodeAt(0), key: `place:${pl.id}`, plan, terrain: pv?.terrain, minZoom: isPoi(resolve(pl, date).type) ? POI_ZOOM : undefined })
     }
     layer.setItems(items)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rasterTick, provinces, world.places, placesDateKey, layers.models, mapDef.id, world.maps])
+  }, [rasterTick, provinces, world.places, placesDateKey, growthKey, layers.models, mapDef.id, world.maps])
 
   // таблица цветов: дата, режим, выделение (наведение — отдельно, uniform в шейдере).
   // От даты зависят только политический режим, религии и выделенная страна (её провинции на дату);
@@ -1018,6 +1054,7 @@ export function MapView() {
       const x = st?.x ?? p.x
       const y = st ? st.y + SPRITE_LOGICAL * SETTLEMENT_SCALE[st.type] * 0.22 : p.y
       if (own.some((pl) => Math.abs(pl.x - x) < 40 && Math.abs(pl.y - y) < 30)) continue
+      if (p.settlement?.founded != null && date < p.settlement.founded) continue
       labels.push({ x, y, text: p.name, size: 11, color: '#f3ead2', minPx: 11 })
     }
     textLayer.current.setLabels(labels)
@@ -1181,7 +1218,7 @@ export function MapView() {
     const selPlace = selection?.type === 'place' ? selection.id : null
     const { townOf } = townPois(world)
     for (const p of world.places) {
-      if (p.mapId !== mapDef.id || !placeVisible(p, date)) continue
+      if (p.mapId !== mapDef.id || !placeVisible(p, date) || !cityExists(world, p.innerMapId, date)) continue
       // места внутри города открываются из его карточки и плана; выбранное показываем, чтобы его можно было найти и передвинуть
       if (townOf.has(p.id) && p.id !== selPlace) continue
       seen.add(p.id)
@@ -1341,7 +1378,17 @@ export function MapView() {
     <div className="map-shell">
       <div ref={divRef} className="map-canvas" />
       <div ref={tipRef} className="prov-tip" />
-      {view3d && mapDef.plan && <City3D key={mapDef.id} mapDef={mapDef} mode={view3d} setMode={setView3d} />}
+      {view3d && mapDef.plan && !unborn && grown >= 0 && <City3D key={`${mapDef.id}:${grown}`} mapDef={mapDef} grown={grown} mode={view3d} setMode={setView3d} />}
+      {unborn && (
+        <div className="city-unborn">
+          <b>{mapDef.name.replace(/ — план города$/, '')}</b>
+          <p>Города ещё нет. Первые дома поставят {formatDate(world.calendar, founded)}</p>
+          <div>
+            <button type="button" onClick={() => useStore.getState().setDate(founded!)}>К основанию</button>
+            <button type="button" onClick={() => (useStore.getState().mapBack.length ? useStore.getState().mapGoBack() : openMap('world'))}>На карту мира</button>
+          </div>
+        </div>
+      )}
       {mapDef.kind !== 'world' && (() => {
         // назад — на карту, где стоит место с этой картой (здание → город → мир)
         const owner = world.places.find((p) => p.innerMapId === mapDef.id)
@@ -1355,6 +1402,7 @@ export function MapView() {
           <div className="map-breadcrumb">
             <button onClick={() => (from ? useStore.getState().mapGoBack() : openMap(parent.id))}>← {label}</button>
             <span>{mapDef.name}</span>
+            {founded != null && !unborn && grown < 0.995 && plan?.id === mapDef.id && <span className="city-age">{stageName(grown, plan.buildings.length)}, домов: {plan.buildings.length}</span>}
             {mapDef.kind === 'city' && townAbout(world, mapDef.id) && (
               <button className={about ? 'on' : ''} aria-pressed={about} onClick={toggleAbout}>О городе</button>
             )}

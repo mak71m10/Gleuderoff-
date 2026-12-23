@@ -123,6 +123,9 @@ export interface PlanScene {
   planks: PlanLine[]
   /** мосты: ось (с заездом на оба берега) и ширина; где дорога переходит реку */
   bridges?: PlanLine[]
+  /** Пикселей на метр и середина полного плана: молодой город стоит на том же месте и в том же масштабе (growth.ts) */
+  ppm?: number
+  middle?: [number, number]
   /** Размах укреплений 0–4, если его не выводить из числа домов */
   grand?: number
   /** контур суши (как на 2D-плане): всё вне него — море; нет поля — суша на весь кадр */
@@ -466,6 +469,7 @@ export interface CityBuildOptions {
 
 export function pixelsPerMeter(plan: CityPlan): number {
   const scene = plan.scene
+  if (scene?.ppm) return scene.ppm
   if (scene?.metric && Number.isFinite(scene.s) && scene.s > 0) return scene.s
   // У старых планов s — коэффициент упаковки; масштаб оценивается по площади дома.
   const areas = plan.buildings.map((b) => Math.abs(areaOf(ringOf(b, 1, 2)))).sort((a, b) => a - b)
@@ -612,8 +616,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const T = S.terrain
   const worldH = (x: number, z: number): number => {
     if (!T || !T.h?.length) return 0
-    const dxW = (x - center[0]) / T.mPerWorld
-    const dzW = (z - center[1]) / T.mPerWorld
+    const dxW = (x - (S.middle ? S.middle[0] / k : center[0])) / T.mPerWorld
+    const dzW = (z - (S.middle ? S.middle[1] / k : center[1])) / T.mPerWorld
     const u = dxW / T.stepW + (T.gridN - 1) / 2
     const v = dzW / T.stepW + (T.gridN - 1) / 2
     const i = Math.max(0, Math.min(T.gridN - 2, Math.floor(u)))

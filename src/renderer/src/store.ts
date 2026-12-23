@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { PLAYER } from './player/full'
 import { produce, type Draft } from 'immer'
 import { nanoid } from 'nanoid'
+import { cityExists } from './growth'
 import type { EntryKind, PlaceType, Temporal, WorldData, WorldDate } from './types'
 
 export type View = 'map' | 'states' | 'battle' | 'market' | 'world' | EntryKind | 'timeline' | 'settings'
@@ -204,6 +205,7 @@ export const useStore = create<Store>((set, get) => {
     openMap: (mapId) => {
       // запоминаем, откуда пришли: «назад» из плана вернёт туда же (карта, выделение, открытая карточка)
       const s = get()
+      if (s.world && !cityExists(s.world, mapId, s.date)) return // город ещё не основан
       if (mapId === s.mapId) return set({ view: 'map', selection: null })
       let back = s.mapBack
       if (back.length && back[back.length - 1].mapId === mapId) back = back.slice(0, -1)

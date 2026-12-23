@@ -104,6 +104,8 @@ export interface MapDef {
   height: number
   /** Место, к которому привязана карта (для карт городов) */
   placeId?: string
+  /** Когда город заложен (scripts/founding.mjs): раньше его нет на карте и открыть нельзя */
+  founded?: WorldDate
   /** Картинка-калька (например, старая политическая карта) */
   reference?: string
   /** Карта провинций: PNG, номер провинции = R·256+G, местность в B */
@@ -608,7 +610,7 @@ export interface Province {
   links?: Record<number, string>
   coastal?: boolean
   /** Поселение-столица провинции (объёмная модель на карте) */
-  settlement?: { type: 'village' | 'fishing' | 'town' | 'city' | 'capital' | 'castle' | 'port' | 'temple' | 'ruins' | 'tower'; x: number; y: number } | null
+  settlement?: { founded?: WorldDate; type: 'village' | 'fishing' | 'town' | 'city' | 'capital' | 'castle' | 'port' | 'temple' | 'ruins' | 'tower'; x: number; y: number } | null
   /** Описание поселения/провинции */
   description?: string
   /** Карта города этой провинции */

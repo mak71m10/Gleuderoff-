@@ -524,6 +524,9 @@ export interface SettlementItem {
   /** местность провинции: цвет поляны под поселением */
   terrain?: number
   /** с какого масштаба карты видно и нажимается (точки интереса) */
+  /** доля роста на дату (growth.ts) и карта города */
+  g?: number
+  id?: string
   minZoom?: number
 }
 

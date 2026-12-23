@@ -7,6 +7,8 @@ import { weatherNames, type Weather } from '../city3d/weather'
 import { buildProceduralCity, DEFAULT_LAYERS, type CityDiagnostics, type LayerToggles, type ProceduralCityHandle } from '../city3d/index'
 import type { PersonInfo } from '../city3dLife'
 import { useStore } from '../store'
+import { planAt, typeAt } from '../growth'
+import { placeVisible } from '../temporal'
 import { assetUrl, loadPlan } from './ui'
 import type { MapDef } from '../types'
 
@@ -15,7 +17,7 @@ const DAY = 13, EVENING = 19.2, NIGHT = 23.6
 const clock = (h: number): string => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`
 
 /** 3D-вид поселения поверх карты: облёт мышью и прогулка от первого лица. Здания выбираются кликом, как на плане. */
-export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D; setMode: (m: View3D) => void }) {
+export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля роста города на выбранную дату */ grown?: number; mapDef: MapDef; mode: View3D; setMode: (m: View3D) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const arrow = useRef<HTMLDivElement>(null)
   const stick = useRef<HTMLDivElement>(null)
@@ -37,7 +39,13 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
   const [census, setCensus] = useState<CityWorld['census']>([])
   const [met, setMet] = useState<PersonInfo | null>(null)
   const world = useStore((s) => s.world!)
-  const placesOf = (): CityPlace[] => useStore.getState().world!.places.filter((p) => p.mapId === mapDef.id).map((p) => ({ id: p.id, name: p.base.name, x: p.x, y: p.y, building: p.building ?? null }))
+  const nowOf = useRef<Map<number, number> | null>(null)
+  const placesOf = (): CityPlace[] => {
+    const s = useStore.getState(), m = nowOf.current
+    return s.world!.places
+      .filter((p) => p.mapId === mapDef.id && placeVisible(p, s.date) && (!m || p.building == null || m.has(p.building)))
+      .map((p) => ({ id: p.id, name: p.base.name, x: p.x, y: p.y, building: p.building == null ? null : (m?.get(p.building) ?? p.building) }))
+  }
   // новая локация или новое имя сразу видны в 3D
   const placeKey = world.places.filter((p) => p.mapId === mapDef.id).map((p) => `${p.id}:${p.base.name}:${p.building ?? ''}`).join('|')
   useEffect(() => worldRef.current?.setPlaces(placesOf()), [placeKey])
@@ -89,7 +97,10 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
     setStatus('Строю поселение…')
     const tLoad0 = performance.now()
     loadPlan<CityPlan>(mapDef.plan)
-      .then(async (plan) => {
+      .then(async (full) => {
+        const plan = planAt(full, grown, mapDef.id)
+        const oldOf = (i: number): number => plan.index?.[i] ?? i
+        nowOf.current = plan.index ? new Map(plan.index.map((o, i) => [o, i])) : null
         const loadMs = Math.round(performance.now() - tLoad0)
         // дать интерфейсу показать надпись: большой город строится пару секунд
         await new Promise((r) => setTimeout(r, 40))
@@ -111,7 +122,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
         const stateId = prov?.owners?.at(-1)?.[1] ?? prov?.state ?? w.places.find((p) => p.innerMapId === mapDef.id)?.base.stateId
         const country = w.states.find(q => q.id === stateId)?.base ?? w.states.find(q => q.base.name === plan.scene?.country)?.base
         const buildOpts = {
-          mobile, settlement: prov?.settlement?.type, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(),
+          mobile, settlement: prov?.settlement ? (typeAt(prov.settlement.type, grown) as typeof prov.settlement.type) : undefined, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(),
           state: country?.name ?? plan.scene?.country ?? '', culture: prov?.culture ?? 'imperial', gov: country?.government,
           population: country?.population, economy: country?.economy, good: prov?.res?.good, heraldry: country?.heraldry, loadMs
         }
@@ -239,8 +250,8 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           const i = city.pick(ray.ray.origin, ray.ray.direction)
           const s = useStore.getState()
           if (i === null || s.tool.kind !== 'select') return
-          const place = s.world!.places.find((p) => p.mapId === mapDef.id && p.building === i)
-          s.select(place ? { type: 'place', id: place.id } : { type: 'building', id: `${mapDef.id}#${i}` })
+          const place = s.world!.places.find((p) => p.mapId === mapDef.id && p.building === oldOf(i))
+          s.select(place ? { type: 'place', id: place.id } : { type: 'building', id: `${mapDef.id}#${oldOf(i)}` })
         }
         dom.addEventListener('pointerdown', onDown)
         dom.addEventListener('pointermove', onMove)
@@ -384,6 +395,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           let bi: number | null = null
           if (sel?.type === 'building' && sel.id.startsWith(`${mapDef.id}#`)) bi = Number(sel.id.split('#')[1])
           if (sel?.type === 'place') { const p = useStore.getState().world!.places.find((q) => q.id === sel.id); if (p?.mapId === mapDef.id && p.building != null) bi = p.building }
+          if (bi !== null && nowOf.current) bi = nowOf.current.get(bi) ?? null // дома на эту дату может ещё не быть
           const top = bi === null ? null : city.buildingTop(bi)
           city.setHighlight(hovered, bi)
           marker.visible = !!top

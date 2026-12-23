@@ -1,3 +1,4 @@
+import { foundedOf } from '../growth'
 import { useEffect, useRef, useState } from 'react'
 import { PowerButton } from './PowerView'
 import { useStore, applyTemporal, uid } from '../store'
@@ -600,16 +601,19 @@ function BuildingInspector({ id }: { id: string }) {
 function CityMapButton({ mapId }: { mapId: string }) {
   const world = useStore((s) => s.world!)
   const openMap = useStore((s) => s.openMap)
+  const date = useStore((s) => s.date)
   const m = world.maps.find((x) => x.id === mapId)
   if (!m) return null
   const n = world.places.filter((p) => p.mapId === mapId).length
+  const founded = foundedOf(world, mapId)
+  if (founded != null && date < founded) return <p className="muted">Города ещё нет: первые дома поставят {formatDate(world.calendar, founded)}</p>
   return (
     <>
     <button className="power-open" onClick={() => openMap(mapId)}>
       <Icon name="map" size={26} />
       <span>
         <b>{m.name}</b>
-        <span>улицы, кварталы и здания · мест на плане: {n} · любое здание можно сделать локацией</span>
+        <span>{founded != null && <>Основан: {formatDate(world.calendar, founded, false)} </>}Улицы, кварталы и здания · мест на плане: {n} · любое здание можно сделать локацией</span>
       </span>
     </button>
     <TownPlaces mapId={mapId} />

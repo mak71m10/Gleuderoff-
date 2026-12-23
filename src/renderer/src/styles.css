@@ -3665,3 +3665,11 @@ button.pw-chip:hover { background: var(--panel-2); }
 .town-about p { margin: 0 0 9px; font-size: 14px; line-height: 1.5; }
 .map-breadcrumb button.on { background: var(--accent, #c9a45c); color: #14171d; border-color: transparent; }
 @media (max-width: 700px) { .town-about { top: calc(58px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; max-height: 46%; } }
+
+/* город до основания и его возраст */
+.city-unborn { position: absolute; inset: 0; z-index: 940; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 45%, #2a3422 0%, #12170f 85%); color: #f0e6cc; }
+.city-unborn b { font-family: var(--serif); font-size: 34px; }
+.city-unborn p { margin: 0; font-size: 18px; max-width: 34ch; }
+.city-unborn button { margin: 6px; padding: 10px 18px; font-size: 16px; color: #f0e6cc; background: #3a2f1a; border: 1px solid var(--gold-dim); border-radius: 8px; cursor: pointer; }
+.city-unborn button:hover { background: #4d3f23; }
+.city-age { color: var(--gold-2); }

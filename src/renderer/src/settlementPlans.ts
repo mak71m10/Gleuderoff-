@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { areaOf, centerOf, ringOf, STYLES, type CityPlan, type PlanLine } from './city3d'
 import type { SettlementType, Sprite } from './settlements3d'
+import { planAt } from './growth'
 
 /**
  * Миниатюры поселений на карте мира. У кого есть план — по плану (те же дома и стены, что в 3D-виде); у кого нет —
@@ -15,6 +16,7 @@ let scene: THREE.Scene
 let camera: THREE.OrthographicCamera
 let anchor = { x: 0.5, y: 0.62 }
 let mat: THREE.MeshLambertMaterial
+let rockMat: THREE.MeshLambertMaterial | undefined
 
 function setup(): void {
   renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
@@ -130,10 +132,11 @@ const TREES: Record<string, { n: number; pine: number; leaf: string[] }> = {
   '#d6dadb': { n: 0.4, pine: 1, leaf: ['#55684c'] },
   '#cdb27c': { n: 0.25, pine: 0, leaf: ['#7f8448', '#8a8a4e'] }
 }
+const SNOW = new THREE.Color('#f2f4f5')
 const PINE = ['#3f5a3a', '#47623f', '#38523a']
 
 /** Собрать миниатюру: дома — призмы с шатровой крышей, стены — тонкий гребень, площади — мощёные пятна */
-function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, ruins: boolean): THREE.Group {
+function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, ruins: boolean, terrain = 1): THREE.Group {
   const S = plan.scene as (CityPlan['scene'] & { plaster?: string[] }) | undefined
   const st = STYLES[S?.style ?? 'empire'] ?? STYLES.empire
   const plasters = S?.plaster ?? st.plaster
@@ -146,7 +149,8 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
   const areas = rings.map((b) => Math.abs(areaOf(b.r))).sort((a, b) => a - b)
   const metre = Math.sqrt((areas[areas.length >> 1] || 300) / 62)
   // поселение — в круг своего типа; метры плана → единицы модели
-  const u = fill / rad
+  // одинокий дом не раздуваем на весь круг
+  const u = Math.min(fill / rad, 0.075 / metre)
   // высоты чуть преувеличены, но без «картонных коробок»: в мелком городе дома не выше двух этажей
   const lift = Math.min(0.6, Math.max(0.14, u * metre * 1.6))
   const P: number[] = [], C: number[] = []
@@ -170,7 +174,28 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
   const kzTerr = kz ? kz.terraces.map((t) => ({ h: t.h, r: ringOf(t.r, 1) as [number, number][] })) : []
   const kzPeak = kz ? (ringOf(kz.peak.poly, 1) as [number, number][]) : null
   const yScale = u * metre * 0.65
-  const baseY = (px: number, py: number): number => {
+  // Горный город сидит на уступе: позади и с боков встают скалы, склон спускается к зрителю; на холмах мягкий бугор
+  const rocky = terrain === 4 || terrain === 5
+  const crags: [number, number, number, number][] = []
+  if (rocky || terrain === 3) {
+    const n = rocky ? 9 : 3
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (1.04 + (0.92 * (i + 0.5)) / n) + (rnd() - 0.5) * 0.25, d = fill * (rocky ? 0.86 + (i % 2) * 0.3 + rnd() * 0.18 : 0.7)
+      crags.push([Math.cos(a) * d, Math.sin(a) * d * 0.8, (rocky ? 2 + rnd() * 2 : 0.8) * (0.55 + fill / 14), fill * (rocky ? 0.17 + rnd() * 0.12 : 0.6)])
+    }
+  }
+  const rise = (x: number, z: number): number => {
+    if (!crags.length) return 0
+    const r = Math.hypot(x, z) / (fill * 1.45), edge = Math.max(0, 1 - r * r)
+    let crest = 0
+    let h = (rocky ? 0.75 : 0.3) * edge * (1 - z / (fill * 2.6))
+    for (const [cx, cz, ch, cr] of crags) { const q = Math.hypot(x - cx, z - cz) / cr; if (q < 1.6) { const k = 1 - q / 1.6; if (rocky) crest = Math.max(crest, ch * k * (0.86 + 0.14 * Math.cos(Math.atan2(z - cz, x - cx) * 5 + ch * 9))); else h += ch * k * Math.sqrt(k) } }
+    h += crest
+    const jag = rocky ? Math.sin(x * 3.1 + seed) * Math.cos(z * 2.7 - seed) * 0.09 * edge : 0
+    return Math.max(0, h * Math.min(1, edge * 3) + jag)
+  }
+  const baseY = (px: number, py: number): number => planY(px, py) + (crags.length ? rise((px - c[0]) * u, (py - c[1]) * u) : 0)
+  const planY = (px: number, py: number): number => {
     if (kz && kzTerr.length) {
       if (kzPeak && pip2(px, py, kzPeak)) return (kz.peak.h * 0.45) * yScale
       for (const t of kzTerr) if (pip2(px, py, t.r)) return (t.h * 0.45 + 6) * yScale
@@ -203,6 +228,25 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
         tri([ax, hBot, az], [bx, hBot, bz], [bx, hTop, bz], rockCol, 0.88)
         tri([ax, hBot, az], [bx, hTop, bz], [ax, hTop, az], rockCol, 0.88)
       }
+    }
+  }
+  // скала рисуется отдельной сеткой с прозрачным краем: врастает в горы подложки, а не лежит на них кругом
+  const RP: number[] = [], RC: number[] = []
+  if (crags.length) {
+    const G = 44, E = Math.min(VIEW, fill * 1.5), at = (i: number): number => -E + (2 * E * i) / G
+    const rockA = new THREE.Color(terrain === 5 ? '#a9adb0' : terrain === 4 ? '#81796b' : '#8b8a5e'), rockB = new THREE.Color(terrain === 5 ? '#e6eaec' : terrain === 4 ? '#aaa08c' : '#a3a06c'), col = new THREE.Color()
+    const wob = (x: number, z: number): number => 0.5 + 0.28 * Math.sin(x * 1.3 + seed) * Math.cos(z * 1.7 + seed * 0.7) + 0.22 * Math.sin(x * 3.7 - z * 2.9)
+    const put = (p: number[]): void => {
+      const top = Math.min(1, p[1] / 2.4), e = Math.hypot(p[0], p[2] * 1.12) / E
+      col.copy(rockA).lerp(rockB, Math.min(1, top + 0.35 * wob(p[0] * 2, p[2] * 2)))
+      if (rocky && p[1] > (terrain === 5 ? 1.1 : 2.5)) col.lerp(SNOW, 0.7)
+      RP.push(p[0], p[1], p[2])
+      // виден сам камень скал; уступ под домами только намечен
+      RC.push(col.r, col.g, col.b, Math.max(0, Math.min(1, (p[1] - 0.95 + wob(p[0], p[2]) * 0.4) * 1.5)) * Math.max(0, Math.min(1, (1 - e) * 4)))
+    }
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+      const [q0, q1, q2, q3] = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([m, n]) => [at(m), rise(at(m), at(n)), at(n)])
+      for (const p of [q0, q3, q2, q0, q2, q1]) put(p)
     }
   }
   const pave = muted(st.pave, ground, 0.45)
@@ -270,8 +314,8 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
   {
     const T = TREES['#' + ground.getHexString()] ?? TREES['#a3a06a']
     const foot = rings.filter((b) => b.r.length >= 3).map((b) => { const q = centerOf(b.r); return [X(q[0]), Z(q[1]), Math.sqrt(Math.abs(areaOf(b.r))) * u * 0.75] })
-    const cr0 = Math.min(0.17, Math.max(0.075, u * 4.5))
-    const n = Math.round(T.n * (6 + fill * fill * 0.9) * (ruins ? 1.6 : 1))
+    const cr0 = Math.min(0.24, Math.max(terrain === 2 ? 0.17 : 0.12, u * 4.5))
+    const n = Math.round(T.n * (terrain === 2 ? 2.2 : 1) * (6 + fill * fill * 0.9) * (ruins ? 1.6 : 1))
     const rMin = fill * (ruins ? 0.15 : fill < 5 ? 0.4 : 0.75), rMax = Math.min(fill * 1.4, 12.5)
     let px = 0, pz = 0, have = false
     for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) {
@@ -311,11 +355,26 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
   mesh.receiveShadow = true
   const group = new THREE.Group()
   group.add(mesh)
+  if (RP.length) {
+    const rock = new THREE.BufferGeometry()
+    rock.setAttribute('position', new THREE.Float32BufferAttribute(RP, 3))
+    rock.setAttribute('color', new THREE.Float32BufferAttribute(RC, 4))
+    rock.computeVertexNormals()
+    const m = new THREE.Mesh(rock, (rockMat ??= new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false })))
+    m.receiveShadow = true
+    m.renderOrder = -1
+    group.add(m)
+  }
   return group
 }
 
-interface Job { key: string; plan: CityPlan; seed: number; fill: number; ground: string; ruins: boolean }
-export interface MiniSource { plan?: string; type: SettlementType; culture: string; variant: number; terrain?: number }
+/** Ступени роста на карте мира: один дом → хутор → … → город целиком */
+const STEPS = [0, 0.05, 0.13, 0.27, 0.46, 0.7, 0.9]
+export const miniLevel = (g: number): number => { let k = -1; while (k + 1 < STEPS.length && g >= STEPS[k + 1]) k++; return k }
+const SHARE = [0, 0.09, 0.2, 0.36, 0.58, 0.8, 1]
+
+interface Job { terrain?: number; key: string; plan: CityPlan; seed: number; fill: number; ground: string; ruins: boolean }
+export interface MiniSource { g?: number; id?: string; plan?: string; type: SettlementType; culture: string; variant: number; terrain?: number }
 
 // Очередь миниатюр: каждый кадр карта говорит, что ей нужно сейчас, ближнее к центру первым.
 // Кто уехал с экрана, из очереди выпадает, поэтому быстрый пролёт не оставляет хвоста работы.
@@ -338,7 +397,10 @@ export function dropMinis(): void {
 }
 function jobOf(key: string, o: MiniSource, plan: CityPlan | null): Job {
   const own = !!plan?.buildings?.length
-  return { key, plan: own ? plan! : synthPlan(o.type, o.culture, o.variant % 8), seed: o.variant, fill: FILL[o.type] ?? 4, ground: groundOf(o.terrain), ruins: !own && o.type === 'ruins' }
+  const level = miniLevel(o.g ?? 1), share = SHARE[Math.max(0, level)]
+  const full = own ? plan! : synthPlan(o.type, o.culture, o.variant % 8)
+  // круг застройки растёт вместе с городом: дом на карте всегда одного размера
+  return { key, terrain: o.terrain, plan: planAt(full, share, o.id ?? key, 1), seed: o.variant, fill: (FILL[o.type] ?? 4) * (level >= 6 ? 1 : 0.42 + 0.58 * Math.sqrt(share)), ground: groundOf(o.terrain), ruins: !own && o.type === 'ruins' }
 }
 function pump(): void {
   pumping = false
@@ -368,7 +430,7 @@ function pump(): void {
 function render(job: Job): Sprite {
   if (!renderer) setup()
   const gc = new THREE.Color(job.ground)
-  const group = build(job.plan, job.seed, job.fill, gc, job.ruins)
+  const group = build(job.plan, job.seed, job.fill, gc, job.ruins, job.terrain)
   scene.add(group)
   renderer!.render(scene, camera)
   scene.remove(group)
@@ -408,7 +470,7 @@ const GROUND = ['#8c9a6a', '#a3a06a', '#77824a', '#8e8a62', '#8a857a', '#d6dadb'
 export const groundOf = (terrain: number | undefined): string => GROUND[terrain ?? 1] ?? GROUND[1]
 
 export const miniKey = (o: MiniSource): string =>
-  o.plan ? `${o.plan}|${o.type}|${groundOf(o.terrain)}` : `${o.type}|${o.culture}|${o.variant % 8}|${groundOf(o.terrain)}`
+  (o.plan ? `${o.plan}|${o.type}|${groundOf(o.terrain)}` : `${o.type}|${o.culture}|${o.variant % 8}|${groundOf(o.terrain)}`) + `|${miniLevel(o.g ?? 1)}`
 
 /** Точка земли в долях картинки */
 export function miniAnchor(): { x: number; y: number } {
