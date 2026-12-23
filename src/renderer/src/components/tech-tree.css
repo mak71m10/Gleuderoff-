@@ -71,12 +71,13 @@
   .kt-tabs span { width: 100%; margin-top: 6px; font-size: 18px; }
   .kt-summary { font-size: 15px; }
   .kt-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .kt-tools label, .kt-tools select, .kt-tools input[type=search] { padding: 0 6px; width: 100%; height: 39px; }
+  .kt-tools label, .kt-tools select, .kt-tools input[type=search] { text-overflow: ellipsis; padding: 0 6px; width: 100%; height: 39px; }
   .kt-sheet { height: auto; grid-template-columns: 1fr; }
-  .kt-stage { height: clamp(325px, 90vw, 52vh); }
+  .kt-stage { height: clamp(325px, 90vw, 52vh); padding-top: 46px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .kt-panel { max-height: 45vh; border: 0; border-top: 1px solid #514b3c; padding: 12px 14px; }
   .kt-panel h3 { font-size: 23px; }
-  .kt-view { top: 46px; height: auto; }
+  .kt-view { position: relative; min-height: 0; height: auto; }
+  .kt-hint { position: static; padding: 5px 8px; overflow-wrap: anywhere; }
   .kt-camera { display: flex; right: 5px; top: 5px; }
   .kt-camera button { width: 38px; height: 38px; }
   .kt-legend { gap: 5px 10px; }

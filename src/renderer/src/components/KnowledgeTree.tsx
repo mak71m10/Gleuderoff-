@@ -147,7 +147,7 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
   return <div className="kt">
     <p className="kt-summary">{describe(tree)}</p>
     <div className="kt-tools">
-      <input type="search" aria-label="Поиск по древу" placeholder="Найти знание, цех, мастера…" value={query}
+      <input type="search" aria-label="Поиск по древу" placeholder="Поиск по древу" value={query}
         onChange={e => { search(e.target.value); select('') }}
         onKeyDown={e => { if (e.key === 'Enter' && visible.length) select(visible[0].id) }} />
       <select aria-label="Линия познаний" value={line} onChange={e => { filter(e.target.value); select('') }}>
