@@ -1,10 +1,12 @@
 import * as THREE from 'three'
-import { cat, pigeon, hen, quadruped, wheel } from './city3d/livestock'
+import { cat, pigeon, hen, quadruped, wheel, cow, sheep, soft } from './city3d/livestock'
 import { gatherings, meetingPlaces, visit, type Stop } from './city3d/market'
 import { Bucket } from './city3d'
 import type { Streets } from './city3dStreets'
 import type { Feat, Race } from './city3dRaces'
+import { detour } from './city3d/detour'
 import { createCitizens, strideFor } from './city3d/citizens'
+import { FAR_FEATURES, farGear, farHair, farHead, farLeg, farLong, farSkirt, farTorso } from './city3d/farFigure'
 import { wardrobe, type Look } from './city3d/wardrobe'
 import { phrase, type Role } from './city3dSpeech'
 
@@ -115,6 +117,12 @@ export function createLife(o: {
   const dress = wardrobe(o.state ?? '', o.style)
   const clothes = CLOTHES[o.style] ?? CLOTHES.empire
   const N = o.buildings
+  // фонтаны, памятники и мелкие предметы; дома (1…N) в расчёт не идут, дорога и так кончается у двери
+  const inTheWay = (x: number, z: number): boolean => { const v = gridAt(x, z); return v === -1 || v > N }
+  const trip = (a: P2, b: P2): Float32Array | null => {
+    const path = streets?.trip(a, b)
+    return path ? detour(path, inTheWay) : null
+  }
   const pick = <T,>(a: T[]): T => a[Math.floor(R() * a.length)]
   const disposable: { dispose: () => void }[] = []
   const meshes: THREE.InstancedMesh[] = []
@@ -166,7 +174,7 @@ export function createLife(o: {
       const d = pick(doors)
       if (Math.hypot(d[0] - from[0], d[1] - from[1]) < 45) { to = d; break }
     }
-    p.path = streets.trip(from, to) ?? streets.trip(nearDoor(), nearDoor()) ?? streets.trip(pick(doors), pick(doors))
+    p.path = trip(from, to) ?? trip(nearDoor(), nearDoor()) ?? trip(pick(doors), pick(doors))
     p.seg = 0
     p.laneX = p.laneZ = 0
     if (p.path) { p.x = p.path[0]; p.z = p.path[1] }
@@ -312,44 +320,8 @@ export function createLife(o: {
     return m
   }
   const part = (f: (b: Bucket) => void): THREE.BufferGeometry => { const b = new Bucket(); f(b); return b.geometry()! }
-  const torsoG = part((b) => {
-    b.cyl(0, 0.76, 0, 0.19, 0.36, 8, '#ffffff', 0.22)
-    b.cyl(0, 1.12, 0, 0.22, 0.26, 8, '#ffffff', 0.15)
-    b.cyl(-0.25, 0.86, 0, 0.055, 0.46, 6, '#ececec', 0.06)
-    b.cyl(0.25, 0.86, 0, 0.055, 0.46, 6, '#ececec', 0.06)
-  })
-  const skirtG = part((b) => b.cyl(0, 0.02, 0, 0.36, 0.82, 8, '#ffffff', 0.2, false))
-  const legG = part((b) => b.cyl(0, -0.82, 0, 0.08, 0.82, 6, '#ffffff', 0.065))
-  const headG = part((b) => {
-    b.cyl(0, 1.37, 0, 0.08, 0.09, 8, '#ffffff', 0.135)
-    b.cyl(0, 1.46, 0, 0.135, 0.12, 8, '#ffffff', 0.125)
-    b.cyl(0, 1.58, 0, 0.125, 0.06, 8, '#ffffff', 0.05)
-  })
-  const hairG = part((b) => b.cyl(0, 1.57, -0.01, 0.145, 0.1, 8, '#ffffff', 0.08))
-  const longG = part((b) => b.cyl(0, 1.12, -0.13, 0.13, 0.54, 6, '#ffffff', 0.11))
-  const gearG = part((b) => {
-    b.cyl(0, 1.64, 0, 0.2, 0.2, 6, '#8a8a90', 0.04, false)
-    b.box(0.38, 0, 0.1, 0.05, 2.25, 0.05, '#4a3522')
-    b.cyl(0.38, 2.25, 0.1, 0.06, 0.26, 4, '#b8b8c0', 0, false)
-    b.box(-0.35, 0.72, 0.1, 0.06, 0.68, 0.46, '#7a2f2f')
-  })
-  const FEAT: Record<Feat, THREE.BufferGeometry> = {
-    earsLong: part((b) => { for (const s of [-1, 1]) { b.tri([s * 0.13, 1.5, 0], [s * 0.13, 1.62, 0], [s * 0.48, 1.76, -0.05], '#ffffff'); b.tri([s * 0.13, 1.5, 0.02], [s * 0.13, 1.62, 0.02], [s * 0.48, 1.76, -0.03], '#ffffff') } }),
-    earsBig: part((b) => { for (const s of [-1, 1]) { b.tri([s * 0.13, 1.44, 0], [s * 0.13, 1.66, 0], [s * 0.52, 1.6, 0], '#ffffff'); b.tri([s * 0.13, 1.44, 0.03], [s * 0.13, 1.66, 0.03], [s * 0.52, 1.6, 0.03], '#ffffff') } }),
-    earsCat: part((b) => { for (const s of [-1, 1]) b.cyl(s * 0.1, 1.72, 0, 0.08, 0.2, 4, '#ffffff', 0, false) }),
-    beard: part((b) => b.box(0, 1.2, 0.12, 0.25, 0.28, 0.08, '#ffffff')),
-    beardBig: part((b) => { b.box(0, 0.86, 0.14, 0.32, 0.62, 0.12, '#ffffff'); b.box(0, 1.34, 0.14, 0.28, 0.12, 0.05, '#ffffff') }),
-    horns: part((b) => { for (const s of [-1, 1]) b.cyl(s * 0.09, 1.7, -0.05, 0.05, 0.26, 5, '#d8cdb0', 0, false) }),
-    hornsBig: part((b) => { for (const s of [-1, 1]) { b.cyl(s * 0.13, 1.68, 0, 0.08, 0.16, 6, '#d8cdb0', 0.06, false); b.cyl(s * 0.2, 1.82, -0.02, 0.06, 0.34, 6, '#d8cdb0', 0, false) } }),
-    tail: part((b) => { b.quad([-0.05, 0.9, -0.12], [0.05, 0.9, -0.12], [0.03, 0.42, -0.85], [-0.03, 0.42, -0.85], '#ffffff'); b.quad([0, 0.95, -0.12], [0, 0.85, -0.12], [0, 0.38, -0.85], [0, 0.46, -0.85], '#ffffff'); b.quad([0.03, 0.42, -0.85], [-0.03, 0.42, -0.85], [0, 0.62, -1.2], [0, 0.62, -1.2], '#ffffff') }),
-    tailThick: part((b) => { b.quad([-0.14, 0.85, -0.12], [0.14, 0.85, -0.12], [0.02, 0.12, -1.25], [-0.02, 0.12, -1.25], '#ffffff'); b.quad([0, 0.98, -0.12], [0, 0.7, -0.12], [0, 0.08, -1.25], [0, 0.14, -1.25], '#ffffff') }),
-    tusks: part((b) => { for (const s of [-1, 1]) b.cyl(s * 0.09, 1.42, 0.14, 0.035, 0.18, 4, '#efe8d0', 0, false) }),
-    snout: part((b) => { b.box(0, 1.44, 0.22, 0.2, 0.15, 0.24, '#ffffff'); b.box(0, 1.42, 0.24, 0.16, 0.05, 0.22, '#d8d8d8') }),
-    beak: part((b) => { const t: [number, number, number] = [0, 1.46, 0.46]; const a: [number, number, number] = [-0.1, 1.56, 0.13], c: [number, number, number] = [0.1, 1.56, 0.13], d: [number, number, number] = [0.1, 1.42, 0.13], e: [number, number, number] = [-0.1, 1.42, 0.13]; b.tri(a, c, t, '#d9a23c'); b.tri(c, d, t, '#c9902c'); b.tri(d, e, t, '#b8802a'); b.tri(e, a, t, '#c9902c') }),
-    wings: part((b) => { for (const s of [-1, 1]) { b.quad([s * 0.16, 1.32, -0.13], [s * 0.82, 1.62, -0.3], [s * 0.78, 0.78, -0.3], [s * 0.2, 0.84, -0.13], '#ffffff'); b.quad([s * 0.16, 1.33, -0.15], [s * 0.82, 1.63, -0.32], [s * 0.78, 0.79, -0.32], [s * 0.2, 0.85, -0.15], '#ffffff') } }),
-    leaves: part((b) => { b.cyl(0, 1.62, 0, 0.3, 0.26, 7, '#4f8a38', 0.05, false); b.cyl(0, 1.74, 0, 0.2, 0.22, 7, '#5f9a40', 0, false); for (const s of [-1, 1]) b.cyl(s * 0.3, 1.26, 0, 0.17, 0.2, 6, '#4f8a38', 0.02, false) }),
-    crab: part((b) => { b.cyl(0, 0.84, 0, 0.5, 0.42, 9, '#ffffff', 0.34); for (const s of [-1, 1]) { b.box(s * 0.56, 0.96, 0.2, 0.14, 0.14, 0.42, '#ececec'); b.box(s * 0.56, 0.93, 0.5, 0.25, 0.22, 0.24, '#ffffff') } })
-  }
+  const torsoG = farTorso(), skirtG = farSkirt(), legG = farLeg(), headG = farHead(), hairG = farHair(), longG = farLong(), gearG = farGear()
+  const FEAT = Object.fromEntries(Object.entries(FAR_FEATURES).map(([k, f]) => [k, f()])) as Record<Feat, THREE.BufferGeometry>
   const FEAT_NAMES = Object.keys(FEAT) as Feat[]
   // у рас с чешуёй, мехом или корой женщины без юбок: своя одежда не прячет ноги
   const skirted = (p: Person): boolean => p.kind === K.Woman && !p.race.feats?.some((f) => f === 'crab' || f === 'snout' || f === 'beak' || f === 'leaves')
@@ -445,7 +417,7 @@ export function createLife(o: {
     const to = pois.length ? pois : doors
     const count = Math.min(o.mobile ? 2 : 7, Math.floor(N / 60) + 1)
     for (let i = 0; i < count; i++) {
-      const path = streets.trip(pick(from), pick(to))
+      const path = trip(pick(from), pick(to))
       if (!path || path.length < 12) continue
       const seg = Math.floor(R() * (path.length / 2 - 1)) * 2
       carts.push({ path, seg, dir: 1, x: path[seg], z: path[seg + 1], a: 0, along: 0 })
@@ -464,7 +436,7 @@ export function createLife(o: {
     b.cyl(0, -.99, 0, .059, 1, 8, '#674027', .11)
     b.cyl(0, -1.047, .013, .081, .108, 8, '#352620', .071)
   }), carts.length * 4)
-  const cartM = inst(cartG, carts.length, true)
+  const cartM = inst(soft(cartG), carts.length, true)
 
   // ---- животные ----
   interface Beast { x: number; z: number; a: number; v: number; rest: number; type: number; home: P2 }
@@ -489,12 +461,7 @@ export function createLife(o: {
     const a = i*2.4, r = 5+i%6, x = cx+Math.sin(a)*r, z = cz+Math.cos(a)*r
     if (free(x,z)) beasts.push({ x,z,a,v:0,rest:i%4,type:i%5 ? 5 : 4,home:[x,z] })
   }
-  const GEO: THREE.BufferGeometry[] = [
-    part(hen), part(b => quadruped(b, false)),
-    part((b) => { b.box(0, 0.38, 0, 0.5, 0.42, 0.85, '#ffffff'); b.box(0, 0.56, 0.5, 0.22, 0.24, 0.28, '#3a332c'); for (const u of [-0.16, 0.16]) for (const v of [-0.28, 0.28]) b.box(u, 0, v, 0.08, 0.4, 0.08, '#3a332c') }),
-    part((b) => { b.box(0, 0.68, 0, 0.62, 0.62, 1.5, '#ffffff'); b.box(0, 0.98, 0.9, 0.34, 0.36, 0.42, '#ffffff'); for (const u of [-0.22, 0.22]) for (const v of [-0.52, 0.52]) b.box(u, 0, v, 0.12, 0.7, 0.12, '#3a2c20') }),
-    part(cat), part(pigeon)
-  ]
+  const GEO: THREE.BufferGeometry[] = [part(hen), part(b => quadruped(b, false)), part(sheep), part(cow), part(cat), part(pigeon)].map(soft)
   const paws = inst(part(b => b.cyl(0, -.31, 0, .027, .32, 6, '#eeeeee', .041)), beasts.filter(b => b.type === 1).length * 4)
   const TINT = [['#e8e0d0', '#c9843a', '#3a3a3a', '#a85a30'], ['#6e4a2c', '#3a3028', '#b8a888'], ['#e6e0d2', '#d8d2c4', '#c9c2b2'], ['#7a5a3c', '#d8cdbc', '#3a3028']]
   TINT.push(['#ffffff','#beb7b0'], ['#ffffff','#dfdfef'])
@@ -736,8 +703,8 @@ export function createLife(o: {
       }
     }
     const live = near.filter((p) => p.shown)
-    for (const p of live) hideProxy(index.get(p)!, p)
     detailed.show(live.map((p) => ({ key: p, fine: close.has(p), talking: p.talking, torch: lit.has(p), lift: lit.has(p) ? p.lift : 0, look: p.look!, x: p.dx, y: p.y, z: p.dz, a: p.a, scale: p.scale, moving: p.moving, ph: p.ph })), t)
+    for (const p of live) if (detailed.visible(p)) hideProxy(index.get(p)!, p)
     if (discs.visible) discs.instanceMatrix.needsUpdate = true
     longM.instanceMatrix.needsUpdate = true
     for (const m of featMeshes.values()) m.instanceMatrix.needsUpdate = true

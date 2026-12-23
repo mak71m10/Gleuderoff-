@@ -1,5 +1,6 @@
+import { body, measure } from './citizenBody'
 import * as T from 'three'
-import { Tailor, citizenAtlas, Surface as S } from './peopleMesh'
+import { Tailor, type Inspection, citizenAtlas, Surface as S } from './peopleMesh'
 import { sculpt } from './faces'
 import type { Look } from './wardrobe'
 
@@ -24,7 +25,7 @@ interface Pose {
 
 // Половину цикла стопа стоит в мире, затем возвращается по дуге. Длины бедра и голени равны.
 export function step(phase: number, moving: boolean, stride = STRIDE) {
-  const u = phase / Math.PI % 2, swing = u > 1
+  const u = (phase / Math.PI % 2 + 2) % 2, swing = u > 1
   const forward = moving ? stride * .5 * (swing ? -.5 * Math.cos(Math.PI * (u - 1)) : .5 - u) : 0
   const lift = moving && swing ? .103 * Math.sin(Math.PI * (u - 1)) ** 2 : 0
   const rise = moving ? .041 * Math.sin(phase) ** 2 : .041
@@ -33,75 +34,19 @@ export function step(phase: number, moving: boolean, stride = STRIDE) {
   return { rise, hip: -Math.atan2(forward, drop) - half, knee: 2 * half }
 }
 
-function build(l: Look, fine: boolean, material: T.Material) {
-  const m = new Tailor(fine)
-  const { role, race, skin, legs, cloth, sash, trim, calling, cut } = l
-  const f = race.feats ?? [], guard = role === 'guard', child = role === 'child'
-  const artisan = calling.startsWith('ремеслен'), priest = calling === 'монах' || calling === 'священник' || calling === 'жрица'
-  const rich = calling === 'знать' || role === 'vendor', apron = artisan || role === 'vendor'
-  const heavy = f.includes('tusks') || f.includes('crab'), elf = f.includes('earsLong')
+function build(l: Look, fine: boolean, material: T.Material, audit?: Inspection) {
+  const m = new Tailor(fine, audit)
+  const { race, skin } = l
+  const guard = l.role === 'guard', f = race.feats ?? []
   const leather = '#563729', metal = '#afb8bf'
   const root = m.joint(null), trunk = m.joint(root, 0, .826)
-  const neck = m.joint(trunk, 0, .779, heavy ? .066 : .017)
-  const cape = m.joint(trunk, 0, .565, -.068)
-  const W = role === 'woman' ? .92 : child ? .96 : heavy ? 1.09 : 1
-  const belly = race.id === 'ogres' ? .206 : .141
-  m.loft(trunk, cloth, S.Linen, [[-.102, .224, .168], [.019, .193, .15], [.151, .164, belly], [.249, .168, belly], [.428, .217 * W, .161], [.523, .239 * W, .135], [.567, .217 * W, .124], [.627, .084, .087]], 24, .011)
-  m.loft(trunk, skin, S.Skin, [[.557, .086, .08], [.692, .067, .071, heavy ? .06 : .01], [.733, .074, .076, heavy ? .066 : .01]])
-  m.loft(trunk, sash, S.Linen, [[.509, .256 * W, .159], [.588, .204 * W, .129], [.634, .106, .11], [.65, .091, .095]], 22, .009)
-  m.loft(trunk, trim, S.Braid, [[.505, .259 * W, .164], [.53, .25 * W, .159]], 24)
-  if (guard || cut === 'clan' || rich || priest || elf) {
-    m.loft(cape, guard || rich ? cloth : sash, S.Linen, [[-1.09, .342, .085, -.244], [-.82, .294, .081, -.208], [-.373, .26, .07, -.159], [-.045, .254 * W, .077, -.055], [.045, .142, .065]], 32, .021)
-    m.loft(cape, trim, S.Braid, [[-1.075, .346, .09, -.243], [-1.03, .343, .09, -.234]], 32, .02)
-    for (const s of [-1, 1]) m.oval(trunk, trim, S.Steel, s * .129, .532, .13, .031, .031, .014)
-  }
-  if (guard || f.includes('crab')) {
-    m.loft(trunk, guard ? metal : skin, guard ? S.Steel : S.Skin, [[.204, .179, belly + .011], [.267, .198, .166], [.437, .227 * W, .181], [.513, .218 * W, .159]], 20)
-  }
-  if (priest || rich || cut === 'east' || cut === 'coast') {
-    for (const s of [-1, 1]) {
-      const x = cut === 'east' ? s * .078 : 0
-      m.loft(trunk, priest || rich ? trim : sash, S.Braid, [[.181, .032, .01, belly + .012, s * .065 - x], [.421, .033, .011, .16, s * .058], [.519, .035, .008, .15, s * .062 + x]], 8)
-    }
-    if (priest || rich) m.oval(trunk, trim, S.Steel, 0, .435, .173, .034, .047, .013)
-  }
-  m.loft(trunk, cut === 'east' || cut === 'south' ? sash : leather, S.Leather, [[.097, .185, belly + .012], [.178, .18, belly + .012]], 20)
-  m.oval(trunk, trim, S.Steel, 0, .137, belly + .014, .042, .033, .012)
-  if (fine && !child) {
-    m.oval(trunk, leather, S.Leather, -.166, .058, .104, .064, .081, .046)
-    m.oval(trunk, trim, S.Steel, -.166, .069, .15, .009, .009, .005)
-  }
-  const hem = l.skirt ? -.592 : -.181
-  const skirt = m.joint(trunk, 0, .094)
-  m.loft(skirt, l.skirt ?? cloth, S.Linen, [[hem - .094, l.skirt ? .328 : .262, l.skirt ? .36 : .27], [hem * .53, .233, l.skirt ? .294 : .214], [.02, .183, belly + .008]], 32, .016)
-  m.loft(skirt, trim, S.Braid, [[hem - .082, l.skirt ? .33 : .265, l.skirt ? .363 : .273], [hem - .051, l.skirt ? .325 : .257, l.skirt ? .36 : .26]], 32, .016)
-  if (apron) {
-    m.loft(skirt, artisan ? leather : '#ead7ab', artisan ? S.Leather : S.Linen, [[-.51, .254, .049, l.skirt ? .302 : .248], [-.265, .225, .05, l.skirt ? .259 : .212], [.004, .138, .031, .137]], 16, .006, 1.17)
-    m.loft(trunk, artisan ? leather : '#ead7ab', S.Linen, [[.179, .108, .023, belly], [.436, .083, .024, .158]], 10)
-  }
+  const { stature, lean, bend } = measure(l)
+  const neck = m.joint(trunk, 0, .754, lean + (bend ? .042 : 0))
+  const cape = m.joint(trunk, 0, .565, -.068), skirt = m.joint(trunk, 0, .094)
+  const { arms, limbs } = body(m, l, trunk, neck, root, skirt, cape)
   const eyes = sculpt(m, neck, l)
   const wings: T.Bone[] = []
-  const arms = [], limbs = []
   for (const s of [-1, 1]) {
-    const hip = m.joint(root, s * .098, .826), knee = m.joint(hip, 0, -.4), foot = m.joint(knee, 0, -.4)
-    if (!l.skirt) m.loft(hip, legs, S.Linen, [[-.442, .061, .07], [-.39, .074, .08], [-.226, .094, .103], [-.048, .11, .117], [.054, .081, .08]])
-    if (!l.skirt) m.loft(knee, legs, S.Linen, [[-.324, .055, .061], [-.122, .078, .079], [.043, .071, .079]])
-    m.loft(knee, leather, S.Leather, [[-.412, .067, .076], [-.33, .061, .071], [l.skirt ? -.243 : -.157, .08, .088], [l.skirt ? -.22 : -.139, .088, .092]])
-    if (!l.skirt) m.loft(knee, sash, S.Leather, [[-.17, .086, .091], [-.131, .091, .099]])
-    m.loft(foot, leather, S.Leather, [[-.068, .069, .131, .047], [-.03, .074, .138, .049], [.009, .067, .123, .04], [.064, .061, .069], [.085, .046, .042]])
-    m.loft(foot, '#352621', S.Leather, [[-.07, .069, .134, .048], [-.049, .074, .14, .048]])
-    limbs.push({ hip, knee, foot })
-    const arm = m.joint(trunk, s * .218 * W, .507), elbow = m.joint(arm, 0, -.29)
-    const cuff = !artisan && (cut === 'east' || priest) ? .092 : .054
-    m.loft(arm, cloth, S.Linen, [[-.326, .064, .068], [-.265, .072, .077], [-.127, .081, .086], [-.04, .099, .109], [.038, .081, .084], [.073, .021, .04]], 14, .006)
-    if (artisan) m.loft(arm, sash, S.Linen, [[-.325, .074, .076], [-.299, .081, .085], [-.276, .076, .081]])
-    if (guard) m.oval(arm, metal, S.Steel, 0, .008, 0, .108, .085, .114)
-    m.loft(elbow, artisan ? skin : cloth, artisan ? S.Skin : S.Linen, [[-.256, cuff, cuff], [-.135, .061, .064], [-.039, .074, .075], [.037, .058, .062]])
-    m.loft(elbow, guard ? metal : trim, guard ? S.Steel : S.Braid, [[-.255, cuff + .003, cuff + .003], [-.215, cuff + .009, cuff + .009]])
-    m.oval(elbow, skin, S.Skin, 0, -.307, 0, .041, .08, .049)
-    m.oval(elbow, skin, S.Skin, -s * .032, -.298, .034, .019, .042, .024)
-    if (f.includes('crab')) m.oval(elbow, skin, S.Skin, 0, -.348, .056, .103, .093, .119)
-    arms.push({ arm, elbow })
     if (f.includes('wings') || l.high) {
       const wing = m.joint(trunk, s * .114, .489, -.158)
       wings.push(wing)
@@ -111,7 +56,7 @@ function build(l: Look, fine: boolean, material: T.Material) {
       }
     }
   }
-  const prop = guard ? m.joint(arms[1].elbow, 0, -.31, .035) : null
+  const prop = guard ? m.joint(arms[1].elbow, .008, -.325, .033) : null
   if (prop) {
     // Силуэт караула. Обе детали следуют за кистью.
     m.loft(prop, leather, S.Leather, [[-1, .018, .018], [.975, .018, .018]], 8)
@@ -125,19 +70,27 @@ function build(l: Look, fine: boolean, material: T.Material) {
   const mesh = m.finish(material)
   if (prop) prop.rotation.x = 1.22
   mesh.name = fine ? 'Житель вблизи' : 'Житель на улице'
-  return { mesh, trunk, cape, skirt, neck, eyes, wings, tail, arms, limbs, fine }
+  return { mesh, stature, trunk, cape, skirt, neck, eyes, wings, tail, arms, limbs, fine }
 }
 
 function hairColor(l: Look): string { return l.high ? '#777485' : l.sash }
 
 type Rig = ReturnType<typeof build>
+// Опорная сторона, вынос левого и правого предплечья, разворот плеч.
+const resting = [
+  [-1, .14, .28, .13], [1, .32, .05, -.12], [-.65, .53, .27, -.16], [.73, .1, .79, .19],
+  [.48, .48, .19, .04], [-.72, .24, .64, -.08], [.92, .58, .57, .11], [-.46, .08, .08, -.14]
+]
 function animate(r: Rig, p: Pose, t: number): void {
   const { race, role, seed } = p.look
   const sw = p.moving ? Math.cos(p.ph) : 0
   const idle = Math.sin(t * 1.7 + seed % 23)
+  const sway = p.moving ? Math.sin(p.ph) : idle * .16
+  const stance = resting[(Math.imul(seed, 0x45d9f3b) >>> 19) % 8]
+  const rest = p.moving ? 0 : stance[0] * .105
   r.mesh.position.set(p.x, p.y, p.z)
   r.mesh.rotation.y = p.a
-  r.mesh.scale.set(p.scale * race.w, p.scale * race.h, p.scale * race.h)
+  r.mesh.scale.set(p.scale * race.w, p.scale * race.h * r.stature, p.scale * race.h)
   r.limbs.forEach(({ hip, knee, foot }, i) => {
     const s = i ? 1 : -1
     const a = step(p.ph + i * Math.PI, p.moving, strideFor(p.look))
@@ -146,23 +99,41 @@ function animate(r: Rig, p: Pose, t: number): void {
     knee.rotation.x = a.knee
     foot.rotation.x = -a.hip - a.knee
     const { arm, elbow } = r.arms[i]
-    const gesture = p.talking && i === 1 ? Math.max(0, Math.sin(t*1.63 + seed%19)) : 0
+    const gesture = p.talking && i === 1 ? Math.max(0, Math.sin(t * 1.63 + seed % 19)) : 0
     const carry = role === 'guard' && i === 1 || p.torch && i === 0
     const lift = i === 0 ? p.lift ?? 0 : 0
-    arm.rotation.z = s * (.094 + gesture*.32)
-    arm.rotation.x = carry ? (i === 1 ? .04 : -.19 - lift * 1.38) : -.31 * s * sw + .063
-    elbow.rotation.x = carry ? -1.26 + lift*.54 : role === 'vendor' ? -.74 + idle * .22 : -.224 - sw * .107 * s + idle * .028 - gesture * 1.27
+    arm.rotation.z = s * (.12 + gesture * .32 + rest * .32)
+    arm.rotation.x = carry ? (i === 1 ? .04 : -.19 - lift * 1.38) : -.31 * s * sw + .063 + rest * s
+    elbow.rotation.x = carry ? -1.26 + lift * .54 : role === 'vendor' ? -.74 + idle * .22 : -(p.moving ? .224 : stance[i + 1]) - sw * .107 * s + idle * .028 - gesture * 1.27
   })
   r.trunk.position.y = r.limbs[0].hip.position.y + (p.moving ? 0 : .003 * idle)
-  r.trunk.rotation.y = sw * .066 + (p.talking ? idle*.14 : 0)
-  const headSize = role === 'child' ? 1.18 : race.id === 'gnomes' || race.id === 'goblins' ? 1.15 : 1
+  // Плечи идут навстречу тазу. У опорной ноги отдельная цепь до корня,
+  // поэтому поперечный перенос веса не сдвигает стопу.
+  r.trunk.position.x = -.014 * sway + rest * .35
+  r.trunk.rotation.z = -.028 * sway + rest * .55
+  r.trunk.rotation.y = sw * .065 + (p.talking ? idle * .105 : p.moving ? 0 : stance[3])
+  r.skirt.rotation.z = -r.trunk.rotation.z - rest * .49
+  r.skirt.scale.z = p.moving ? 1 : .68
+  r.neck.rotation.x = (p.talking ? .065 : .017) * idle
+  r.neck.rotation.z = .014 * sway - rest * .28
+  const headSize = role === 'child' ? 1.28 : race.h < .8 ? 1.14 : 1
   r.neck.scale.set(headSize * Math.sqrt(race.h / race.w), headSize, headSize)
   r.neck.rotation.y = Math.sin(t * .87 + seed % 13) * (p.moving ? .13 : .4)
-  r.eyes.scale.y = (t + (seed % 120) / 30) % 4.7 < .113 ? .09 : 1
-  r.skirt.rotation.y = -.113 * sw
+  const blink = Math.abs((t + (seed % 120) / 30) % 4.7 - .115)
+  r.eyes.scale.y = Math.min(1, .065 + blink * 9)
+  r.skirt.rotation.y = -.113 * sw - (p.moving ? 0 : r.trunk.rotation.y * .84)
   r.cape.rotation.x = .066 + Math.abs(sw) * .083 + idle * .023
   r.tail.rotation.y = idle * .31
   r.wings.forEach((b, i) => { b.rotation.y = (i ? 1 : -1) * (.44 + idle * .081) })
+}
+
+export function inspectCitizen(look: Look, fine: boolean, audit: Inspection, material: T.Material) {
+  const rig = build(look, fine, material, audit)
+  return (ph: number, moving = true) => {
+    animate(rig, { look, fine, ph, key: look, x: 0, y: 0, z: 0, a: 0, scale: 1, moving }, 2)
+    rig.mesh.updateMatrixWorld(true)
+    return rig.mesh
+  }
 }
 
 export function createCitizens(scene: T.Scene, capacity: number) {
@@ -178,15 +149,26 @@ export function createCitizens(scene: T.Scene, capacity: number) {
     hand(key: object, target: T.Vector3) {
       const rig = cache.get(key)
       if (!rig?.mesh.visible) return false
-      rig.arms[0].elbow.localToWorld(target.set(0,-.31,.035))
+      rig.arms[0].elbow.localToWorld(target.set(-.008, -.325, .033))
       return true
     },
+    visible(key: object) { return cache.get(key)?.mesh.visible === true },
     show(list: Pose[], t: number) {
+      let built = 0
+      const start = performance.now()
       for (const r of cache.values()) r.mesh.visible = false
       for (const p of list) {
         let rig = cache.get(p.key)
         if (rig) cache.delete(p.key)
-        if (!rig || p.fine !== rig.fine) {
+        // На время очереди в сцене остаётся предыдущий LOD или дальняя
+        // инстансная фигура. Ближайшие идут первыми в списке city3dLife.
+        if ((!rig || p.fine !== rig.fine) && (built === 3 || built > 0 && performance.now() - start > 3)) {
+          if (!rig || rig.fine) {
+            if (rig) cache.set(p.key, rig)
+            continue
+          }
+        } else if (!rig || p.fine !== rig.fine) {
+          built++
           if (rig) release(rig)
           rig = build(p.look, p.fine, material)
           scene.add(rig.mesh)

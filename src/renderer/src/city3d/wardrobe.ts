@@ -51,3 +51,26 @@ export function wardrobe(state: string, style: string): (person: BaseLook) => Lo
     return { ...base, cut, calling, high, trim, sash, cloth, skirt: long ? cloth : base.skirt }
   }
 }
+
+// Независимый от палитры выбор лекал. Не потребляет случайные числа города.
+export function pattern(l: Look) {
+  let bits = Math.imul(l.seed ^ (l.seed >>> 16), 0x7feb352d)
+  bits = Math.imul(bits ^ (bits >>> 15), 0x846ca68b) >>> 0
+  const { cut, calling, role } = l
+  const guard = role === 'guard', rich = calling === 'знать'
+  const priest = ['монах', 'жрица', 'священник'].includes(calling)
+  const artisan = calling.startsWith('ремеслен'), apron = artisan || role === 'vendor'
+  const cape = guard || rich || priest || cut === 'clan' || (cut === 'north' && bits % 4 === 0)
+  const vest = guard || rich || cut === 'coast' || (bits >>> 5) % 3 === 1
+  const skirt = !!l.skirt
+  const hem = skirt ? .48 + .15 * ((bits >>> 7) % 5) / 4 : apron ? .293 + .055 * (bits % 3) :
+    ({ north: .185, coast: .117, south: .21, east: .24, clan: .157 })[cut] + .033 * ((bits >>> 9) % 4)
+  const flare = .012 * ((bits >>> 15) % 6)
+  const sleeve = artisan || cut === 'south' ? 5 : cut === 'clan' ? 7 : 10
+  const fullness = (cut === 'east' || priest ? .023 : .004) + .004 * ((bits >>> 20) % 4)
+  const hood = priest || (!guard && !rich && cut === 'north' && !apron && (bits >>> 13) % 4 === 1)
+  const hat = guard ? 'helm' : hood ? 'hood' : cut === 'east' ? 'cone' : cut === 'south' ? 'wrap' :
+    role === 'vendor' || rich ? 'brim' : cut === 'coast' || bits % 5 === 1 ? 'cap' : ''
+  const bag = !guard && role !== 'child' && (bits >>> 18) % 3 !== 0
+  return { guard, priest, rich, artisan, apron, cape, vest, hem, flare, sleeve, fullness, hat, bag }
+}

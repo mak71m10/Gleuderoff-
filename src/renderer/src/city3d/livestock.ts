@@ -1,12 +1,47 @@
+import type { BufferGeometry } from 'three'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Bucket } from '../city3d'
 type Point = [number, number, number]
 
 function oval(b: Bucket, color: string, x: number, y: number, z: number, w: number, h: number, d: number, lean = 0): void {
   function pt(i: number, j: number): Point {
-    const a = i * Math.PI / 5, l = j * Math.PI / 5
+    const a = i * Math.PI / 6, l = j * Math.PI / 7
     return [x + w * Math.sin(a) * Math.sin(l), y - h * Math.cos(l), z + d * Math.cos(a) * Math.sin(l) - lean * Math.cos(l)]
   }
-  for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) b.quad(pt(i,j), pt(i+1,j), pt(i+1,j+1), pt(i,j+1), color)
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 7; j++) b.quad(pt(i,j), pt(i+1,j), pt(i+1,j+1), pt(i,j+1), color)
+}
+
+/** Мягкие бока без граней; острые кромки вроде копыт и ушей остаются */
+export const soft = (g: BufferGeometry): BufferGeometry => toCreasedNormals(g, 1.05)
+
+export function sheep(b: Bucket): void {
+  oval(b, '#ffffff', 0, .56, 0, .27, .25, .43)
+  // завитки руна по бокам и на загривке
+  for (let i = 0; i < 9; i++) {
+    const s = i % 3 - 1
+    oval(b, '#f6f3ec', s * .155, .64 - Math.abs(s) * .07, (Math.floor(i / 3) - 1) * .245, .135, .14, .165)
+  }
+  oval(b, '#3a332c', 0, .7, .515, .082, .098, .152, .035)
+  oval(b, '#ffffff', 0, .785, .45, .095, .068, .09)
+  for (const s of [-1, 1]) {
+    oval(b, '#3a332c', s * .125, .73, .47, .065, .025, .034)
+    for (const z of [-.26, .27]) b.cyl(s * .13, 0, z, .028, .42, 7, '#3a332c', .046)
+  }
+}
+
+export function cow(b: Bucket): void {
+  oval(b, '#ffffff', 0, .98, 0, .345, .35, .79)
+  oval(b, '#ffffff', 0, 1.06, .56, .25, .3, .36)
+  oval(b, '#ffffff', 0, 1.2, .93, .148, .165, .27, .07)
+  oval(b, '#c9a58f', 0, 1.115, 1.12, .108, .095, .115)
+  oval(b, '#d9b0a0', 0, .68, -.33, .16, .11, .17)
+  oval(b, '#4a3a30', 0, .74, -.79, .035, .31, .035)
+  for (const s of [-1, 1]) {
+    oval(b, '#ffffff', s * .22, 1.27, .82, .11, .035, .055)
+    b.cyl(s * .115, 1.3, .84, .033, .2, 7, '#e6dcc0', 0)
+    oval(b, '#201811', s * .132, 1.24, 1.01, .02, .024, .028)
+    for (const z of [-.5, .52]) { b.cyl(s * .2, .09, z, .055, .74, 8, '#ffffff', .092); b.cyl(s * .2, 0, z, .068, .1, 8, '#352620', .056) }
+  }
 }
 
 export function cat(b: Bucket): void {
