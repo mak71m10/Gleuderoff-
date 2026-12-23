@@ -294,7 +294,8 @@ export function buildLandmark(m: Landmark, env: LandmarkRenderer): number | null
       const nave = L * 0.49, front = W * 0.438, aisle = h * 0.55
       const pitch = h * (gothic || wood ? 0.42 : alpine ? 0.34 : 0.23)
       const width = Math.min(L * 0.258, W * 0.28)
-      const transept = -W * 0.15
+      // поперечный объём сдвинут к алтарю: сверху храм — ковчег с широкой головой, а не крест
+      const transept = -W * 0.27
       const skin = alpine ? '#963f32' : gothic ? '#434859' : st.roof
       const crown = wood ? st.timber : st.pillar
       box(0, -3, 0, L * 0.89, 3.55, W * 0.91, st.stone)
@@ -352,7 +353,7 @@ export function buildLandmark(m: Landmark, env: LandmarkRenderer): number | null
         opening(0, 0.54, front+0.04, door*1.34, 6, gothic, st.stone)
         opening(0, 0.54, front+0.09, door*1.15, 5.55, gothic, crown)
         opening(0, 0.54, front+0.14, door, 5, gothic)
-        box(0, 0.52, front+0.18, 0.14, 4.3, 0.11, st.timber)
+        for (const q of [-0.5, 0, 0.5]) box(q * door * 0.5, 0.52, front+0.18, 0.1, 4.3, 0.11, st.timber)
         for (const side of [-1,1]) {
           box(side * door * 0.65, 0.53, front+0.16, 0.32, 4.2, 0.38, crown)
           box(side * door * 0.65, 4.59, front+0.16, 0.59, 0.28, 0.6, st.stone)

@@ -861,22 +861,30 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const start = q.r[s - 1], end = q.r[s], length = Math.hypot(end[0] - start[0], end[1] - start[1])
     if (length < 4) continue
     const ux = (end[0] - start[0]) / length, uz = (end[1] - start[1]) / length
-    // На редкой сетке рельефа конец моста может оказаться у самой воды.
-    // Дотягиваем настил до берега в пределах метра, не сдвигая стыки пролётов.
+    // Конец моста мог оказаться посреди русла: дотягиваем настил до настоящего берега,
+    // не сдвигая стыки пролётов.
     const bank = (p: P2, dir: number): P2 => {
       if (heightAt(...p) >= 0.2) return p
-      const shore: P2 = [p[0] + ux * dir, p[1] + uz * dir]
-      return heightAt(...shore) >= 0.2 ? shore : p
+      for (let d = 1; d <= 45; d += 1) {
+        const shore: P2 = [p[0] + ux * dir * d, p[1] + uz * dir * d]
+        if (shore[0] < 0 || shore[1] < 0 || shore[0] > W || shore[1] > H) break
+        if (heightAt(...shore) >= 0.2) return [shore[0] + ux * dir * 0.8, shore[1] + uz * dir * 0.8]
+      }
+      return p
     }
     const a = s === 1 ? bank(start, -1) : start, b = s === q.r.length - 1 ? bank(end, 1) : end
     const L = Math.hypot(b[0] - a[0], b[1] - a[1])
     let d0 = -1, d1 = -1
     for (let d = 0; d <= L; d += 0.5) if (heightAt(a[0] + ux * d, a[1] + uz * d) < -0.2) { if (d0 < 0) d0 = d; d1 = d }
     if (d0 < 0) continue
+    // берега не нашлось — моста, который обрывается в реке, не ставим
+    if ((s === 1 && heightAt(...a) < -0.2) || (s === q.r.length - 1 && heightAt(...b) < -0.2)) continue
     const ya = Math.max(heightAt(a[0], a[1]), 0.2), yb = Math.max(heightAt(b[0], b[1]), 0.2)
-    let hump = 0.8
-    for (let d = d0; d <= d1; d += 0.5) { const t = d / L, sn = Math.sin(Math.PI * t); if (sn > 0.05) hump = Math.max(hump, (1.8 - (ya + (yb - ya) * t)) / sn) }
-    bridgeList.push({ a, ux, uz, L, w: Math.max(q.w, 4.5), ya, yb, hump: Math.min(hump, 4), d0, d1 })
+    // просвет под аркой: короткому мосту хватает метра, иначе он встаёт горбом
+    const clear = L < 14 ? 1.1 : 1.8
+    let hump = Math.min(0.8, L * 0.05)
+    for (let d = d0; d <= d1; d += 0.5) { const t = d / L, sn = Math.sin(Math.PI * t); if (sn > 0.05) hump = Math.max(hump, (clear - (ya + (yb - ya) * t)) / sn) }
+    bridgeList.push({ a, ux, uz, L, w: Math.max(q.w, 4.5), ya, yb, hump: Math.min(hump, 4, Math.max(0.7, L * 0.11)), d0, d1 })
   }
   // высота настила моста в точке (null — не на мосту); ходят по нему между парапетами
   const bridgeAt = (x: number, z: number): number | null => {
@@ -1153,6 +1161,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     g.lineWidth = 0.8
     g.stroke()
   })
+  // внутри стен настоящего города трава не растёт: земля утоптана от стены до стены
+  const packed = rural || kranz || deep || blds.length < 170 ? [] : wallLines.map((q) => q.r).filter((r) => r.length > 4 && Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) < 8)
+  packed.forEach((r) => { trace(g, r); g.fillStyle = mixHex(st.dirt, st.pave, 0.35); g.globalAlpha = 0.93; g.fill(); g.globalAlpha = 1 })
   greens.forEach((r) => { trace(g, r); g.fillStyle = mixHex(st.grass, '#2f4a22', 0.35); g.fill() })
   // берег
   const sand = S.style === 'styria' || S.style === 'ondr' ? '#585258' : S.style === 'dctm' || S.style === 'nall' || S.style === 'jaka' || S.style === 'orda' ? '#ceb884' : '#d6c79a'
@@ -1446,6 +1457,19 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const f = (i + 0.5) / n
       ch.solid.box(a[0] + (b[0] - a[0]) * f, y, a[1] + (b[1] - a[1]) * f, (len / n) * 0.55, 1.1, t, col, rot)
     }
+  }
+
+  const faithSign = (b: Bucket, x: number, y: number, z: number, rot: number, moon: boolean): void => {
+    const col = moon ? '#16141a' : '#d8c070', cy = y + 1.75, cs = Math.cos(rot), sn = Math.sin(rot)
+    const p = (a: number, r: number, up = 0): V3 => [x + Math.cos(a) * r * cs, cy + up + Math.sin(a) * r, z + Math.cos(a) * r * sn]
+    b.box(x, y - 0.2, z, 0.15, moon ? 1.4 : 1.2, 0.15, col, rot)
+    const n = 14
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283, c = ((i + 1) / n) * 6.283
+      if (moon) { if (i < n / 2 + 1 && i > 0) continue; const w = (q: number): number => 0.62 - 0.4 * Math.max(0, -Math.sin(q)); b.quad(p(a, 0.72), p(c, 0.72), p(c, w(c)), p(a, w(a)), col) }
+      else b.quad(p(a, 0.62), p(c, 0.62), p(c, 0.4), p(a, 0.4), col)
+    }
+    if (!moon) for (let i = 0; i < 7; i++) { const a = 1.571 + (i / 7) * 6.283; b.tri(p(a - 0.17, 0.62), p(a + 0.17, 0.62), p(a, 1.08), col) }
   }
 
   const monStyle: MonStyle = {
@@ -2161,8 +2185,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const s = Math.max(3.4, Math.min(9, hw * 1.25)), th = eave + rise + 8 + Math.sqrt(area) * 0.3, rot = Math.atan2(uz, ux)
       ch.solid.box(tx, base, tz, s, th, s, wallCol, rot)
       ch.solid.cyl(tx, base + th, tz, s * 0.72, s * 2, 4, st.tower, 0, false, rot + Math.PI / 4)
-      ch.solid.box(tx, base + th + s * 2, tz, 0.16, 2.4, 0.16, S.style === 'styria' ? '#111' : '#d8c070')
-      ch.solid.box(tx, base + th + s * 2 + 1.4, tz, 1.2, 0.16, 0.16, S.style === 'styria' ? '#111' : '#d8c070', rot)
+      // знак Света — солнечный круг с лучами; в Стирии и Ондре — тёмный полумесяц
+      faithSign(ch.solid, tx, base + th + s * 2, tz, rot, S.style === 'styria' || S.style === 'ondr')
       for (let i = 0; i < 4; i++) {
         const a = rot + (i * Math.PI) / 2
         const wx = tx + (Math.cos(a) * s) / 2, wz = tz + (Math.sin(a) * s) / 2
@@ -2325,7 +2349,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // ---------- мосты и причалы ----------
   const solidAt = (x: number, z: number): Bucket => chunkAt(x, z).solid
   if (mountain) retainingWalls(roads, heightAt, gridAt, roadAt, solidAt, st.stone)
-  if (!deep && !kranz) riverQuays(rivers, center, radius, heightAt, gridAt, solidAt, st.stone, st.pave)
+  // каменная набережная — дело города; у деревень берег остаётся травяным
+  if (!deep && !kranz && !rural && blds.length >= 170) riverQuays(rivers, center, radius, heightAt, gridAt, solidAt, st.stone, st.pave)
   farms(country.sites, heightAt, solidAt, st.roof[0], st.stone)
   const DECK = 1.5
   planks.forEach((q) => {
@@ -2362,6 +2387,12 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const P = (d: number, o: number, y: number): V3 => [a[0] + ux * d + px * o, y, a[1] + uz * d + pz * o]
     // У solidMat уже включён DoubleSide. Обратная копия грани даёт рябь на арках.
     const q2 = (ch: Chunk, p1: V3, p2: V3, p3: V3, p4: V3, col: string): void => { ch.solid.quad(p1, p2, p3, p4, col) }
+    // боковая стена с той же кладкой, что у городских стен
+    const wallQ = (ch: Chunk, dA: number, dB: number, o: number, y0: number, y1: number, y2: number, y3: number, col: string): void => {
+      const uv = (d: number, y: number): number[] => [d / 3, y / 3, WALL.ashlar, 1]
+      ch.solid.triF(P(dA, o, y0), P(dB, o, y1), P(dB, o, y2), col, [0.8, 0.8, 1], [...uv(dA, y0), ...uv(dB, y1), ...uv(dB, y2)], [0, 0, 0])
+      ch.solid.triF(P(dA, o, y0), P(dB, o, y2), P(dA, o, y3), col, [0.8, 1, 1], [...uv(dA, y0), ...uv(dB, y2), ...uv(dA, y3)], [0, 0, 0])
+    }
     const n = Math.max(4, Math.ceil(L / 0.8)), ds = L / n, hw = w / 2
     // ходьба: настил кусками (поверхность Climb линейна), ширина — между парапетами
     const m = Math.max(4, Math.ceil(L / 2.5))
@@ -2389,7 +2420,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
         q2(ch, P(dA, -hw, bA), P(dA, hw, bA), P(dB, hw, bB), P(dB, -hw, bB), dark)
         for (const sg of [-1, 1]) {
           // наружная стена от свода до верха парапета, внутренняя сторона парапета и его верх
-          q2(ch, P(dA, sg * hw, bA), P(dB, sg * hw, bB), P(dB, sg * hw, yB + parH), P(dA, sg * hw, yA + parH), stone)
+          wallQ(ch, dA, dB, sg * hw, bA, bB, yB + parH, yA + parH, stone)
           // Камни свода выступают из кладки, в замке арки камень выше.
           if (dB > A && dA < Z && bA >= -.31 && bB >= -.31) {
             const offset = sg * (hw + .045)
@@ -2397,7 +2428,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
             q2(ch, P(dA + .02, offset, bA), P(dB - .02, offset, bB),
               P(dB - .02, offset, bB + rise), P(dA + .02, offset, bA + rise), mixHex(stone, '#39281b', i % 2 ? .18 : .28))
           }
-          q2(ch, P(dA, sg * (hw - par), yA), P(dB, sg * (hw - par), yB), P(dB, sg * (hw - par), yB + parH), P(dA, sg * (hw - par), yA + parH), stone)
+          wallQ(ch, dA, dB, sg * (hw - par), yA, yB, yB + parH, yA + parH, stone)
           q2(ch, P(dA, sg * (hw - par), yA + parH), P(dB, sg * (hw - par), yB + parH), P(dB, sg * hw, yB + parH + 0.06), P(dA, sg * hw, yA + parH + 0.06), mixHex(stone, '#fff', 0.12))
         }
       }
@@ -3105,6 +3136,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const forest = Math.min(1, forestCover * 2.6)
   const paved = sampler(canvasMask((c) => {
     dists.forEach((r) => { trace(c, r); c.fill() })
+    packed.forEach((r) => { trace(c, r); c.fill() })
     fields.forEach((r) => { trace(c, r); c.fill() })
     squares.forEach((r) => { trace(c, r); c.fill() })
     roads.forEach((q) => { trace(c, q.r, false); c.lineWidth = q.w + 4; c.stroke() })

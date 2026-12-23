@@ -849,10 +849,10 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
       B.box(0, 0, -0.5, L * 0.88, h + 0.5, W * 0.68, '#545862')
       B.merlons(0, 0, h, L * 0.9, W * 0.7, '#4a4e58')
       B.gable(0, 0, h, L * 0.84, W * 0.62, 3.0, st.roof[0])
-      // Большой белый крест Святого ордена на главном фасаде
+      // Знак Святого ордена на главном фасаде — три белых столпа под общей перекладиной
       const fv = W * 0.34 + 0.1
-      B.box(0, fv, 2.4, 1.1, 5.2, 0.22, '#f4f2ec')
-      B.box(0, fv, 4.6, 3.6, 1.05, 0.22, '#f4f2ec')
+      for (const u of [-1.5, 0, 1.5]) B.box(u, fv, 3.2, 0.75, u ? 3.4 : 4.4, 0.22, '#f4f2ec')
+      B.box(0, fv, 2.9, 4.4, 0.45, 0.22, '#f4f2ec')
       B.box(0, fv - 0.02, 0, 2.4, 2.9, 0.16, '#1a181c')
       B.windows(0, fv - 0.04, 5.8, L * 0.68, 1.6, 4)
       return base + h + 3.1
@@ -890,10 +890,10 @@ export function buildCustomLandmark(ctx: CityCustomCtx, m: CustomMonInfo): numbe
       B.merlons(0, 0, 1.0 + h, w + 0.7, w + 0.7, '#444852')
       B.roofCyl(0, 0, 1.0 + h, w * 0.56, 3.4, 4, '#22262e', 0, false, Math.PI / 4)
       B.banner(0, 0, 4.4 + h, 3.6, '#f0eee8')
-      // Белый крест ордена на гарнизонной башне и узкие бойницы
+      // Три столпа ордена на гарнизонной башне и узкие бойницы
       const fv = w / 2 + 0.08
-      B.box(0, fv, h * 0.56, 0.55, 2.2, 0.14, '#f0eee8')
-      B.box(0, fv, h * 0.62, 1.6, 0.5, 0.14, '#f0eee8')
+      for (const u of [-0.65, 0, 0.65]) B.box(u, fv, h * 0.56, 0.34, u ? 1.6 : 2.1, 0.14, '#f0eee8')
+      B.box(0, fv, h * 0.54, 1.9, 0.24, 0.14, '#f0eee8')
       B.glow(0, fv, h * 0.28, 0.45, 1.1, 0.12)
       return base + h + 8.0
     }

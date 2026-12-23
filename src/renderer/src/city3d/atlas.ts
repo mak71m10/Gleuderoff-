@@ -178,14 +178,14 @@ function draw(size: number): Uint8Array {
     rect(x0, y1 - (y1 - y0) * 0.18, x1, y1, { r: 70, b: 255 }) // тень от перемычки: окно сидит в нише
     rect(x0, y0, x0 + (x1 - x0) * 0.14, y1, { r: 88, b: 255 })
   }
-  /** Рама с переплётом крестом, подоконник и тень под ним */
+  /** Рама с частым переплётом (шесть стёкол — не крест), подоконник и тень под ним */
   const frame = (x0: number, y0: number, x1: number, y1: number, cross = true): void => {
     const t = 0.032
     rect(x0 - t, y0 - t, x1 + t, y1 + t, { r: 128, g: 255 }, 12)
     glass(x0, y0, x1, y1)
     if (cross) {
       rect((x0 + x1) / 2 - 0.012, y0, (x0 + x1) / 2 + 0.012, y1, { r: 138, g: 255 })
-      rect(x0, y0 + (y1 - y0) * 0.6, x1, y0 + (y1 - y0) * 0.6 + 0.022, { r: 138, g: 255 })
+      for (const q of [0.33, 0.66]) rect(x0, y0 + (y1 - y0) * q, x1, y0 + (y1 - y0) * q + 0.018, { r: 138, g: 255 })
     }
     rect(x0 - 0.07, y0 - t - 0.035, x1 + 0.07, y0 - t, { r: 176, g: 0 })
     rect(x0 - 0.06, y0 - t - 0.07, x1 + 0.06, y0 - t - 0.035, { r: 92 })
@@ -213,7 +213,8 @@ function draw(size: number): Uint8Array {
     shape((u, v) => inArch(u, v, 0.028), { r: 112, g: 255 })
     shape((u, v) => inArch(u, v, 0), { r: 130, b: 255 }, 18)
     shape((u, v) => inArch(u, v, 0) && v > spring, { r: 78, b: 255 })
-    rect(cx - 0.012, y0, cx + 0.012, y1 - 0.02, { r: 134, g: 255 })
+    for (const q of [-0.34, 0.34]) rect(cx + rr * q - 0.01, y0, cx + rr * q + 0.01, y1 - rr * 0.12, { r: 134, g: 255 })
+    rect(x0, y0 + (spring - y0) * 0.5 - 0.01, x1, y0 + (spring - y0) * 0.5 + 0.01, { r: 134, g: 255 })
     rect(x0, spring - 0.012, x1, spring + 0.012, { r: 134, g: 255 })
     rect(x0 - 0.09, y0 - 0.07, x1 + 0.09, y0 - 0.025, { r: 172, g: 0 })
     rect(x0 - 0.08, y0 - 0.11, x1 + 0.08, y0 - 0.07, { r: 94 })

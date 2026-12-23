@@ -81,10 +81,27 @@ export function riverQuays(rivers: Route[], center: Point, radius: number, groun
     if (len < .2) continue
     const dx = vx / len, dz = vz / len, n = Math.ceil(len / 7)
     for (const side of [-1, 1]) {
-      let prev: Vertex | null = null
+      // сначала собираем непрерывную кромку, сглаживаем её и только потом кладём стенку: без ступенек и щелей
+      let run: Vertex[] = []
+      const lay = (): void => {
+        if (run.length > 4) {
+          for (let pass = 0; pass < 2; pass++) run = run.map((q, i) => i && i < run.length - 1 ? [0, 1, 2].map((c) => (run[i-1][c] + 2*q[c] + run[i+1][c]) / 4) as Vertex : q)
+          const off = (i: number, o: number, y: number): Vertex => {
+            const p = run[Math.max(0, i - 1)], q = run[Math.min(run.length - 1, i + 1)], l = Math.hypot(q[0]-p[0], q[1]-p[1]) || 1
+            return [run[i][0] + (q[1]-p[1]) / l * o * side, y, run[i][1] - (q[0]-p[0]) / l * o * side]
+          }
+          for (let i = 1; i < run.length && left; i++, left--) {
+            const m = solid(run[i][0], run[i][1]), A = run[i-1][2], B = run[i][2]
+            for (const o of [0.45, -0.45]) m.quad(off(i-1, o, -2), off(i, o, -2), off(i, o, B), off(i-1, o, A), stone)
+            for (const o of [0.58, -0.58]) m.quad(off(i-1, o, A - .12), off(i, o, B - .12), off(i, o, B + .08), off(i-1, o, A + .08), paving)
+            m.quad(off(i-1, -0.58, A + .08), off(i, -0.58, B + .08), off(i, 0.58, B + .08), off(i-1, 0.58, A + .08), paving)
+          }
+        }
+        run = []
+      }
       for (let j = 0; j <= n && left; j++) {
         const px = x + vx * j / n, pz = z + vz * j / n
-        if (Math.hypot(px - center[0], pz - center[1]) > radius * 1.1 + 16 || ground(px, pz) >= 0) { prev = null; continue }
+        if (Math.hypot(px - center[0], pz - center[1]) > radius * 1.1 + 16 || ground(px, pz) >= 0) { lay(); continue }
         let lo = 0, hi = w / 2 + 16
         for (let t = 0; t < 7; t++) {
           const m = (lo + hi) / 2
@@ -92,20 +109,12 @@ export function riverQuays(rivers: Route[], center: Point, radius: number, groun
           else hi = m
         }
         const u = px - dz * hi * side, v = pz + dx * hi * side
-        if (grid(u, v) !== 0 || ground(u, v) < .1) { prev = null; continue }
-        const top = Math.min(1.7, Math.max(.52, ground(u - dz * side, v + dx * side) + .12))
-        if (prev) {
-          const [a, b, y] = prev, d = Math.hypot(u - a, v - b)
-          if (d < 10 && d > .35 && grid((u+a)/2, (v+b)/2) === 0) {
-            const mesh = solid(u, v), rot = Math.atan2(v - b, u - a)
-            const height = Math.min(y, top)
-            mesh.box((u+a)/2, -2, (v+b)/2, d + .12, height + 1.9, .87, stone, rot)
-            mesh.box((u+a)/2, height - .1, (v+b)/2, d + .12, .17, 1.08, paving, rot)
-            left--
-          }
-        }
-        prev = [u, v, top]
+        if (grid(u, v) !== 0 || ground(u, v) < .1) { lay(); continue }
+        const q = run[run.length - 1]
+        if (q && (Math.hypot(u - q[0], v - q[1]) > 11 || grid((u+q[0])/2, (v+q[1])/2) !== 0)) lay()
+        run.push([u, v, Math.min(1.5, Math.max(.52, ground(u - dz * side, v + dx * side) + .12))])
       }
+      lay()
     }
   }
 }
