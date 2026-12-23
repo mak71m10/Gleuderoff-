@@ -7,7 +7,7 @@ interface Scene {
   rivers?: Line[]; water?: number[][]; bridges?: Line[]; planks?: Line[]; roads?: Line[]; walls?: Line[]
   fields?: number[][]; greens?: number[][]; squares?: number[][]; dist?: number[][]
 }
-export interface LandscapePlan { w: number; h: number; buildings: number[][]; scene?: Scene }
+export interface LandscapePlan { w: number; h: number; buildings: number[][]; districts?: { x: number; y: number }[]; scene?: Scene }
 
 const UNDERGROUND = new Set(['deep', 'grotta'])
 const f1 = (v: number): string => v.toFixed(1)
@@ -67,7 +67,11 @@ export function cityLandscape(plan: LandscapePlan, name = ''): string | null {
 
   if (S.rocky || S.hills) {
     for (const b of plan.buildings) markLine(b, 10, true, 2)
-    for (const r of [...(S.fields ?? []), ...(S.greens ?? []), ...(S.squares ?? []), ...(S.water ?? []), ...(S.dist ?? [])]) markPoly(r)
+    for (const r of [...(S.fields ?? []), ...(S.greens ?? []), ...(S.squares ?? []), ...(S.water ?? [])]) markPoly(r)
+    // У старых планов внешние районы Вороного выходят за карту и вместе
+    // закрывают всю рамку. Сохраняем только внутренние кварталы и подписи.
+    for (const r of S.dist ?? []) if (r.every((v, i) => v >= 0 && v <= (i % 2 ? H : W))) markPoly(r)
+    for (const district of plan.districts ?? []) mark(district.x, district.y, 36)
     for (const q of [...(S.roads ?? []), ...(S.rivers ?? []), ...(S.planks ?? [])]) markLine(q.r, q.w, false)
     for (const q of S.walls ?? []) markLine(q.r, q.w, true)
     // заголовок и роза ветров

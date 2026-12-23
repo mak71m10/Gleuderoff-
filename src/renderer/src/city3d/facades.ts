@@ -218,7 +218,10 @@ export function buildHouseShell(h: HouseShell): HouseResult {
     const win = !e.hidden && e.len > 1.9
     const shift = (seed + i * 37) % 50 // свои плитки у каждой стены: окна ночью горят вразнобой
     const ga = heightAt(a[0], a[1]), gb = heightAt(b[0], b[1])
-    const low = Math.min(ga, gb) - 0.4
+    let low = Math.min(ga, gb) - .4
+    // Узкая ложбина может пересечь середину цоколя между углами дома.
+    for (let d = 1.5; d < e.len; d += 1.5)
+      low = Math.min(low, heightAt(a[0] + (b[0] - a[0]) * d / e.len, a[1] + (b[1] - a[1]) * d / e.len) - .4)
     if (detail === 0) {
       // дальний план: одна плоскость на сторону, окна нарисованы по этажам
       // На ровном участке продолжаем стену в землю без второй пары треугольников.

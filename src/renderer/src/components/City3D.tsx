@@ -1,3 +1,4 @@
+import { cityLandscape } from '../cityLandscape'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -42,7 +43,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
   useEffect(() => worldRef.current?.setPlaces(placesOf()), [placeKey])
   useEffect(() => worldRef.current?.setMarks(racesOn), [racesOn])
   const [status, setStatus] = useState<string | null>('Строю поселение…')
-  const [mini, setMini] = useState<{ w: number; h: number } | null>(null)
+  const [mini, setMini] = useState<{ w: number; h: number; layer: string | null } | null>(null)
   const mobile = window.matchMedia('(pointer: coarse)').matches
 
   const [weather, setWeather] = useState<Weather>('clear')
@@ -122,7 +123,8 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
         }
         setCensus(city.census)
         worldRef.current = city
-        setMini({ w: city.size[0], h: city.size[1] })
+        const landscape = cityLandscape(plan, mapDef.name.replace(/ — план города$/, ''))
+        setMini({ w: plan.w, h: plan.h, layer: landscape && 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(landscape) })
         const cam = new THREE.PerspectiveCamera(58, 1, 0.25, 12000)
         const r = city.radius
         const aim = new THREE.Vector3(city.center[0], city.heightAt(city.center[0], city.center[1]), city.center[1])
@@ -553,6 +555,7 @@ export function City3D({ mapDef, mode, setMode }: { mapDef: MapDef; mode: View3D
           onClick={() => setMode(mode === 'walk' ? 'orbit' : 'walk')}
         >
           <img src={assetUrl(mapDef.image)} alt="" />
+          {mini.layer && <img src={mini.layer} alt="" />}
           <div ref={arrow} className="city3d-arrow" />
         </button>
       )}

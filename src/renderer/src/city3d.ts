@@ -1,3 +1,4 @@
+import { shapeSlope, retainingWalls } from './city3d/relief'
 import { buildLandmark, cityProfile, planLandmarks, namedLandmark, plazaFeature, type CityMonumentKind } from './city3d/landmarks'
 import { bazaar, marketStock, stallRows, type Site, type StallSite } from './city3d/bazaar'
 import { skyline } from './city3d/skyline'
@@ -102,6 +103,7 @@ export interface PlanScene {
   lots?: 'yards' | 'row' | 'court' | 'piles'
   style: string
   forest: number
+  fit?: { river?: 1; coast?: 1; dry?: 1 }
   hills?: number
   rocky?: number
   ruins?: number
@@ -778,10 +780,35 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const x = coordinate(i, W, GN), z = coordinate(j, H, GM)
     hgrid[j * (GN + 1) + i] = rawHeight(x, z) - bowlDepth(x, z)
   }
+  const relief = !kranz && !deep && !harborShore && !bowlCenter && !!(S.rocky || S.hills)
+  if (relief) {
+    // Маска вдоль улиц и стен, включая мелкие хутора за чертой городских кварталов.
+    const occupied = sampler(canvasMask(g => {
+      // Поля и подъездные дороги нередко продолжаются за обрезом плана.
+      g.scale(W / EW, H / EH)
+      g.translate(margin, margin)
+      for (const { r } of blds) { trace(g, r); g.fill(); g.lineWidth = 5; g.stroke() }
+      for (const r of [...squares, ...fields]) { trace(g, r); g.fill() }
+      for (const { r, w } of [...roads, ...planks, ...bridges]) { trace(g, r, false); g.lineWidth = w + 6; g.stroke() }
+      for (const { r, w } of wallLines) { trace(g, r); g.lineWidth = w + 10; g.stroke() }
+    }, 0, 0))
+    shapeSlope({
+      xs: Array.from({ length: GN + 1 }, (_, i) => coordinate(i, W, GN)),
+      zs: Array.from({ length: GM + 1 }, (_, j) => coordinate(j, H, GM)),
+      heights: hgrid, center, radius, margin, rocky: !!S.rocky, noise: n1, world: worldH,
+      occupied: (x, z) => occupied((x + margin) * W / EW, (z + margin) * H / EH),
+      water: hasWater ? waterAt : undefined
+    })
+  }
   const heightAt = (x: number, z: number): number => {
     const u = Math.max(0, Math.min(GN - 0.001, indexAt(x, W, GN))), v = Math.max(0, Math.min(GM - 0.001, indexAt(z, H, GM)))
     const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, L = GN + 1
-    return (hgrid[j * L + i] * (1 - fu) + hgrid[j * L + i + 1] * fu) * (1 - fv) + (hgrid[(j + 1) * L + i] * (1 - fu) + hgrid[(j + 1) * L + i + 1] * fu) * fv
+    // Диагональ b–c совпадает с индексами groundGeo. Билинейная интерполяция
+    // на переломе скалы может дать точку по другую сторону видимой поверхности.
+    const a = j * L + i, b = a + 1, c = a + L, d = c + 1
+    return fu + fv <= 1
+      ? hgrid[a] * (1 - fu - fv) + hgrid[b] * fu + hgrid[c] * fv
+      : hgrid[d] * (fu + fv - 1) + hgrid[b] * (1 - fv) + hgrid[c] * (1 - fu)
   }
 
   // ---------- сетка занятости: столкновения, выбор здания, места для деревьев ----------
@@ -983,6 +1010,19 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const r = Math.hypot((i + 0.5) * cell - center[0], (j + 0.5) * cell - center[1])
       if ((r < R0 * 1.12 || r > RP - 2) && grid[j * gw + i] === 0) grid[j * gw + i] = -1
     }
+  }
+  // Доминанты строятся от одной отметки. Выравниваем пятно по их фактическому
+  // развороту, не перенося берег и не засыпая русло.
+  if (relief) for (const m of mons) {
+    const y = heightAt(m.x, m.z), r = Math.hypot(m.L, m.W) / 2 + 6
+    const toX = Math.min(GN, Math.ceil(indexAt(m.x + r, W, GN)))
+    const toZ = Math.min(GM, Math.ceil(indexAt(m.z + r, H, GM)))
+    for (let j = Math.max(0, Math.floor(indexAt(m.z - r, H, GM))); j <= toZ; j++)
+      for (let i = Math.max(0, Math.floor(indexAt(m.x - r, W, GN))); i <= toX; i++) {
+        const q = j * (GN + 1) + i, x = coordinate(i, W, GN), z = coordinate(j, H, GM)
+        if (hgrid[q] < .5 || y < .5 || !inRect(m, x, z, 5)) continue
+        hgrid[q] += (y - hgrid[q]) * (inRect(m, x, z, 2) ? 1 : .45)
+      }
   }
   const monAt = new Map<number, Mon>(mons.map((m) => [m.i, m]))
   for (const m of mons) {
@@ -1200,6 +1240,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // цвет земли по высоте и уклону: камень на кручах и высоте, лес на склонах, снег на вершинах, песок у воды
   const landRock = new THREE.Color('#8b8878'), landShore = new THREE.Color(sand), landSnow = new THREE.Color(1.5, 1.52, 1.6), landWood = new THREE.Color(0.5, 0.66, 0.46)
   const snowLine = Math.max(95, mAmp * 0.66)
+  const mountain = relief && !!S.rocky
+  const cliff = new THREE.Color(.58, .48, .98), snow = new THREE.Color(3.2, 2.85, 5.3)
   const paintLand = (tmp: THREE.Color, x: number, z: number, y: number, sl: number): void => {
     tmp.setRGB(1, 1, 1)
     const mw = mtnOn ? mtnW(x, z) : 0
@@ -1210,8 +1252,16 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     }
     const rockHeight = harborShore ? y * .44 + (n1(x * .009, z * .009) - .5) * 16 : y
     const rk = Math.max(smooth(lo, lo + 18 + mw * mAmp * 0.3, rockHeight) * 0.85, mw * smooth(0.55, 1.05, sl) * 0.9)
-    if (rk > 0) tmp.lerp(landRock, rk)
+    if (rk > 0) tmp.lerp(landRock, relief ? rk * .32 : rk)
     if (mw > 0 && y > snowLine * 0.7) tmp.lerp(landSnow, smooth(snowLine * 0.8, snowLine * 1.1, y + (n1(x * 0.03 + 5, z * 0.03) - 0.5) * snowLine * 0.25) * (1 - smooth(1.1, 2.2, sl) * 0.7) * 0.92)
+    if (mountain && y > 1) {
+      // Цвет вершины умножается на зелёную текстуру земли. Компенсируем её тон.
+      const grain = n1(x * .046, z * .046)
+      const exposure = Math.max(smooth(.28, .8, sl), smooth(62, 108, y))
+      tmp.lerp(cliff, exposure).multiplyScalar(1 + (grain - .5) * .58 * exposure)
+      const cap = smooth(99, 132, y + 29 * (grain - .5)) * (1 - .9 * smooth(.67, 1.65, sl))
+      tmp.lerp(snow, cap)
+    }
     if (y < 0.55 && hasWater) tmp.lerp(landShore, 0.75 * smooth(0.55, 0.1, y))
     if (y < -0.3) tmp.multiplyScalar(0.55)
   }
@@ -1254,7 +1304,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
           col[q * 3] = tmp.r; col[q * 3 + 1] = tmp.g; col[q * 3 + 2] = tmp.b
           continue
         }
-        paintLand(tmp, x, z, y, Math.hypot((hgrid[i < GN ? q + 1 : q - 1] - y) / (EW / GN), (hgrid[j < GM ? q + GN + 1 : q - GN - 1] - y) / (EH / GM)))
+        const di = i < GN ? 1 : -1, dj = j < GM ? 1 : -1
+        paintLand(tmp, x, z, y, Math.hypot((hgrid[q + di] - y) / (coordinate(i + di, W, GN) - x),
+          (hgrid[q + dj * (GN + 1)] - y) / (coordinate(j + dj, H, GM) - z)))
         if (bowlCenter) tmp.multiplyScalar(1 - 0.12 * bowlDepth(x, z))
         col[q * 3] = tmp.r; col[q * 3 + 1] = tmp.g; col[q * 3 + 2] = tmp.b
       }
@@ -1321,9 +1373,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   ground.receiveShadow = true
   scene.add(ground)
   if (mtnOn) {
-    // «юбка»: местность за краем земли города — предгорья и хребты до горизонта; сетка вдвое реже,
+    // «юбка»: местность за краем земли города — предгорья и хребты до горизонта; сетка втрое реже,
     // внутренний ряд клеток заходит под землю города, чтобы на стыке не было щелей
-    const nxi = Math.round(GN / 2), nzi = Math.max(4, Math.round(GM / 2)), csx = EW / nxi, csz = EH / nzi
+    const nxi = Math.round(GN / 3), nzi = Math.max(4, Math.round(GM / 3)), csx = EW / nxi, csz = EH / nzi
     const kx = Math.ceil(SKIRT / csx), kz = Math.ceil(SKIRT / csz), NX = nxi + kx * 2, NZ = nzi + kz * 2, L = NX + 1
     const n = L * (NZ + 1), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), hs = new Float32Array(n)
     for (let j = 0; j <= NZ; j++)
@@ -1506,7 +1558,13 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const ctr = centerOf(r)
     // пол — по самому высокому углу участка, ниже его добирает цоколь
     const ground0 = heightAt(ctr[0], ctr[1])
-    const base = S.style === 'silva' ? ground0 : Math.min(ground0 + 2.2, Math.max(ground0, ...r.map(([x, z]) => heightAt(x, z)))) + 0.04
+    let highest = ground0
+    for (let i = 0; i < r.length; i++) {
+      const [x, z] = r[i], [u, v] = r[(i + 1) % r.length]
+      const n = relief ? Math.ceil(Math.hypot(u - x, v - z) / 1.5) : 1
+      for (let j = 0; j < n; j++) highest = Math.max(highest, heightAt(x + (u - x) * j / n, z + (v - z) * j / n))
+    }
+    const base = S.style === 'silva' ? ground0 : (relief ? highest : Math.min(ground0 + 2.2, highest)) + .04
     if (abandoned) {
       const ruinsTop = ugluk ? modUgluk.ruinedCurtain(customCtx, ch, r, idx) : null
       if (ruinsTop !== null) {
@@ -2262,6 +2320,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
 
   // ---------- мосты и причалы ----------
   const solidAt = (x: number, z: number): Bucket => chunkAt(x, z).solid
+  if (mountain) retainingWalls(roads, heightAt, gridAt, roadAt, solidAt, st.stone)
   if (!deep && !kranz) riverQuays(rivers, center, radius, heightAt, gridAt, solidAt, st.stone, st.pave)
   farms(country.sites, heightAt, solidAt, st.roof[0], st.stone)
   const DECK = 1.5
@@ -3069,7 +3128,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (x < x0 || z < z0 || x > x0 + EW || z > z0 + EH) continue
     const y = heightAt(x, z)
     // город на вершине: ели только на склонах под платформой
-    if (kranz && kz ? (y > 42 || gridAt(x, z) !== 0 || (y > -55 && R() > 0.28)) : kranz ? Math.hypot(x - center[0], z - center[1]) < RP + 8 || y > -DROP * 0.5 || y < -DROP * 1.1 : y < 0.5 || y > 34 || gridAt(x, z) !== 0) continue
+    if (kranz && kz ? (y > 42 || gridAt(x, z) !== 0 || (y > -55 && R() > 0.28)) : kranz ? Math.hypot(x - center[0], z - center[1]) < RP + 8 || y > -DROP * 0.5 || y < -DROP * 1.1 : y < 0.5 || y > (mountain ? 79 : 34) || gridAt(x, z) !== 0) continue
     const inPlan = x >= 0 && z >= 0 && x <= W && z <= H
     if (inPlan && paved(x, z) > 0.25) continue
     const d = Math.hypot(x - center[0], z - center[1]) / radius
@@ -3189,6 +3248,22 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       if (gridAt(x, z) !== 0 || paved(x, z) > 0.2) continue
       const s = 0.6 + R() * 2.2
       b.cyl(x, heightAt(x, z) - 0.2, z, s, s * 1.1, 5, '#8a8678', s * 0.35, true, R() * 3)
+    }
+  }
+
+  // Россыпи у подножия обрывов. Камни сидят в скале даже на крутом склоне.
+  if (mountain) {
+    const random = rng(hashOf(seedName) + 171)
+    for (let i = 0; i < (opts.mobile ? 110 : 300); i++) {
+      const px = random() * W, pz = random() * H
+      const drop = Math.hypot(heightAt(px + 4, pz) - heightAt(px - 4, pz), heightAt(px, pz + 4) - heightAt(px, pz - 4))
+      if (drop < 3 || drop > 13) continue
+      for (let j = 0; j < 6; j++) {
+        const x = px + random() * 12 - 6, z = pz + random() * 12 - 6
+        const y = heightAt(x, z), size = .32 + random() ** 2 * 1.8
+        if (y < 1 || y > 105 || gridAt(x, z) || paved(x, z) > .05) continue
+        solidAt(x, z).cyl(x, y - size, z, size, size * 1.7, 5, j % 2 ? '#847b6d' : '#686560', size * .5, true, random() * 3)
+      }
     }
   }
 

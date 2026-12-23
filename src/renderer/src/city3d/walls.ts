@@ -539,7 +539,7 @@ export function buildWalls({
           }
           const A1: V3 = [A[0] + nx * o, ya, A[1] + nz * o], B1: V3 = [B[0] + nx * o, yb, B[1] + nz * o], A2: V3 = [A[0] - nx * o, ya, A[1] - nz * o], B2: V3 = [B[0] - nx * o, yb, B[1] - nz * o]
           const up = (v: V3, h: number): V3 => [v[0], v[1] + h, v[2]]
-          const dn = (v: V3): V3 => [v[0], v[1] - 2, v[2]]
+          const dn = (v: V3): V3 => [v[0], Math.min(v[1] - 2, heightAt(v[0], v[2]) - .8), v[2]]
           curtain(ch.solid, dn(A1), dn(B1), up(B1, wh), up(A1, wh), f0, f1, wallColor)
           curtain(ch.solid, dn(A2), dn(B2), up(B2, wh), up(A2, wh), f0, f1, mixHex(wallColor, '#000', 0.08))
           ch.solid.quad(up(A1, wh), up(B1, wh), up(B2, wh), up(A2, wh), mixHex(wallColor, '#000', 0.2))
