@@ -29,6 +29,7 @@ export function StatesView() {
   const openCard = useStore((s) => s.openStateCard)
   const [q, setQ] = useState('')
   const [showDead, setShowDead] = useState(false)
+  const entries = useMemo(() => new Map(world.entries.map(e => [e.id, e])), [world.entries])
   const list = world.states
     .map((s) => ({ s, f: resolve(s, date), alive: existsAt(s, date) }))
     .filter((x) => (showDead || x.alive) && x.f.name.toLowerCase().includes(q.toLowerCase()))
@@ -61,7 +62,7 @@ export function StatesView() {
       </header>
       <div className="state-grid">
         {list.map(({ s, f, alive }) => {
-          const ruler = world.entries.find((e) => e.id === f.rulerId)
+          const ruler = f.rulerId ? entries.get(f.rulerId) : undefined
           return (
             <button key={s.id} className={`state-tile ${alive ? '' : 'dead'}`} onClick={() => openCard(s.id)} style={{ ['--state' as string]: f.color }}>
               <div className="st-flag">{f.flag ? <img src={assetUrl(f.flag)} alt="" /> : <Flag heraldry={f.heraldry ?? defaultHeraldry(s, f.color)} width={66} />}</div>

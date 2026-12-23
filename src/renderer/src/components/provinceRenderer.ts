@@ -1,4 +1,5 @@
 import L from 'leaflet'
+import { softwareGraphics } from './graphics'
 import { getSprite, SETTLEMENT_MIN_PX, SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType } from '../settlements3d'
 import { getMiniSprite } from '../settlementPlans'
 import type { CityPlan } from '../city3d'
@@ -263,6 +264,7 @@ export const ProvinceRenderer = L.Renderer.extend({
     c.style.pointerEvents = 'none'
     const gl = (this._gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false })) as WebGL2RenderingContext
     if (!gl) throw new Error('WebGL2 недоступен')
+    softwareGraphics(gl)
     const sh = (type: number, src: string): WebGLShader => {
       const s = gl.createShader(type)!
       gl.shaderSource(s, src)
@@ -306,6 +308,9 @@ export const ProvinceRenderer = L.Renderer.extend({
 
   _destroyContainer(this: any) {
     const gl = this._gl as WebGL2RenderingContext | undefined
+    cancelAnimationFrame(this._raf ?? 0)
+    cancelAnimationFrame(this._pending ?? 0)
+    this._pending = 0
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
     L.DomUtil.remove(this._container)
     this._gl = null
@@ -327,7 +332,7 @@ export const ProvinceRenderer = L.Renderer.extend({
     cancelAnimationFrame(this._raf ?? 0)
     if (Math.abs(date - from) > 400 || date === from) {
       this._now = date
-      this._draw()
+      this._scheduleDraw()
       return
     }
     // шаг проигрывания (0,12 с) — доезжаем чуть дольше, чтобы между шагами не было остановок
@@ -343,30 +348,48 @@ export const ProvinceRenderer = L.Renderer.extend({
 
   setView(this: any, view: Partial<ProvinceView>) {
     this._view = { ...this._view, ...view }
-    this._draw()
+    this._scheduleDraw()
   },
 
   /** Подсветка группы под мышкой: k — номер ключа из buildLut (-1 — нет). Перерисовка — не чаще кадра. */
   setHover(this: any, k: number) {
     if (this._hover === k) return
     this._hover = k
-    if (this._hoverRaf) return
-    this._hoverRaf = requestAnimationFrame(() => {
-      this._hoverRaf = 0
+    this._scheduleDraw()
+  },
+
+  // При открытии таблица, прозрачность и подсветка приходят в одном кадре.
+  _scheduleDraw(this: any) {
+    if (this._pending) return
+    this._pending = requestAnimationFrame(() => {
+      this._pending = 0
       this._draw()
     })
   },
 
-  _update(this: any) {
+  _update(this: any, event?: L.LeafletEvent) {
     if (this._map._animatingZoom && this._bounds) return
-    (L.Renderer.prototype as any)._update.call(this)
+    const map = this._map as L.Map
+    const viewport = map.getSize()
+    const origin = map.getPixelOrigin()
+    // Leaflet уже передвинул весь слой. Пока видимая область в запасе холста,
+    // его пиксели остаются верны. При смене масштаба или начала координат рисуем заново.
+    if (event?.type === 'moveend' && this._bounds && this._zoom === map.getZoom()
+      && this._origin?.equals(origin) && this._viewport?.equals(viewport)
+      && this._dpr === Math.min(window.devicePixelRatio || 1, 1.5)
+      && this._bounds.contains(map.containerPointToLayerPoint([0, 0]))
+      && this._bounds.contains(map.containerPointToLayerPoint(viewport))) return
+    this._origin = origin.clone()
+    this._viewport = viewport
+    ;(L.Renderer.prototype as any)._update.call(this)
     const b = this._bounds as L.Bounds
     const size = b.getSize()
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const c = this._container as HTMLCanvasElement
     L.DomUtil.setPosition(c, b.min!)
-    c.width = Math.round(size.x * dpr)
-    c.height = Math.round(size.y * dpr)
+    const width = Math.round(size.x * dpr), height = Math.round(size.y * dpr)
+    if (c.width !== width) c.width = width
+    if (c.height !== height) c.height = height
     c.style.width = `${size.x}px`
     c.style.height = `${size.y}px`
     this._dpr = dpr

@@ -162,6 +162,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; letter-spac
 .section-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 
 /* ---------- модальное окно ---------- */
+.modal-backdrop:has(.state-card) { backdrop-filter: none; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(3px); z-index: 2000; display: grid; place-items: center; animation: fade 0.15s; }
 .modal { position: relative; background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow); width: min(720px, 94vw); max-height: 92vh; overflow: auto; animation: rise 0.18s; }
 .modal-wide { width: min(1240px, 96vw); height: 92vh; }
@@ -334,6 +335,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; letter-spac
 
 .state-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
 .state-tile {
+  content-visibility: auto; contain-intrinsic-block-size: auto 96px;
   display: flex; gap: 14px; align-items: center; text-align: left; padding: 14px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--state) 22%, var(--panel)), var(--panel) 70%);
   border: 1px solid var(--line); border-left: 4px solid var(--state); border-radius: 10px; transition: transform 0.12s, border-color 0.12s;
@@ -1323,6 +1325,13 @@ button.pw-chip:hover { background: var(--panel-2); }
 .map-view-switch button { padding: 4px 10px; }
 .map-view-switch button.on { background: var(--accent, #c9a45c); color: #14171d; border-color: transparent; }
 .city3d { position: absolute; inset: 0; z-index: 850; background: #8fb3cf; overflow: hidden; touch-action: none; }
+/* Без аппаратного WebGL уменьшаем только буфер сцены. Размер окна, миникарта
+   и элементы управления прежние, луч указателя считается по экранной рамке. */
+[data-software-graphics] .city3d-canvas {
+  width: calc(100% / 1.5); height: calc(100% / 1.5);
+  transform: scale(1.5); transform-origin: top left;
+}
+.city3d-open .map-canvas { visibility: hidden; }
 .city3d-open .layers-panel, .city3d-open .map-toolbar, .city3d-open .map-modes, .city3d-open .leaflet-control-container, .city3d-open .zoom-indicator { display: none; }
 .city3d-open .map-breadcrumb button { white-space: nowrap; }
 .city3d-open .inspector { z-index: 950; }

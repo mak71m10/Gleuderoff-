@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { kinds, marks, type CountryTree, type Knowledge, type Status } from '../techTree'
 import { SPROUT } from '../techGrowth'
+import { softwareGraphics } from './graphics'
 import { grow } from './knowledgeWood'
 
 type Point = { n: Knowledge; x: number; y: number; z: number; radius: number }
@@ -20,7 +21,8 @@ const shapes = {
 
 export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTree, second: CountryTree | undefined, buds: Set<string>,
   choose: (id: string) => void) {
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
+  const renderer = new T.WebGLRenderer({ antialias: !document.documentElement.dataset.softwareGraphics, alpha: true, powerPreference: 'low-power' })
+  const software = softwareGraphics(renderer.getContext())
   const scene = new T.Scene()
   const fog = new T.Fog(0x14262b, 20, 48)
   scene.fog = fog
@@ -37,11 +39,11 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
   scene.add(sun, moon)
   const small = host.clientWidth < 600
   const knows = (id: string) => ['знают', 'тайна'].includes((tree[id] ?? second?.[id])?.s ?? '')
-  const { positions, foliage, age } = grow(scene, nodes, knows, small)
+  const { positions, foliage, age } = grow(scene, nodes, knows, small || software)
   // у ростка камера чуть ближе, но он всё равно мал на поляне; плоды мельче
   const middle = new T.Vector3(0, .6 * age - 4.55 * (1 - age), 0), near0 = .62 + .38 * age
   // свет и дерево неподвижны: тени считаем один раз
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !software
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
@@ -164,7 +166,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
       if (Math.abs(p.z) < 1 && p.x >= 0 && p.x <= width && p.y >= 0 && p.y <= height) drawn.push(p)
     }
     // Кривые проецируются из пространства дерева. Острие нити указывает на следствие.
-    for (const { a, b, mid, magic } of edges) {
+    if (focus) for (const { a, b, mid, magic } of edges) {
       if (!visible.has(a.n.id) || !visible.has(b.n.id) || Math.max(Math.abs(a.z), Math.abs(b.z)) >= 1) continue
       const incoming = b.n.id === focus, active = incoming || a.n.id === focus
       // нити видны только у выбранного: дерево не должно прятаться за паутиной
@@ -338,7 +340,8 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     width = Math.max(1, host.clientWidth)
     height = Math.max(1, host.clientHeight)
     const ratio = Math.min(devicePixelRatio, width < 600 ? 1.35 : 1.75)
-    renderer.setPixelRatio(ratio)
+    // Подписи и выбор узлов остаются в исходном разрешении даже без видеокарты.
+    renderer.setPixelRatio(software ? Math.min(ratio, .75) : ratio)
     renderer.setSize(width, height)
     overlay.width = width * ratio
     overlay.height = height * ratio

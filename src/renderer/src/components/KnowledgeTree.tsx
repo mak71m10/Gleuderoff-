@@ -69,14 +69,15 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
   const q = normalize(query)
   const visible = useMemo(() => all.filter(n => (!line || n.line === line) && (!ready || buds.has(n.id)) && (!own || owns(tree[n.id]))
     && matches(n, q, tree[n.id], other?.tree?.[n.id])).sort((a, b) =>
-    Number(normalize(b.name).includes(q)) - Number(normalize(a.name).includes(q)) || a.tier - b.tier),
+    (q ? Number(normalize(b.name).includes(q)) - Number(normalize(a.name).includes(q)) : 0) || a.tier - b.tier),
     [all, line, own, q, tree, other, ready, buds])
   const active = all.find(n => n.id === selected)
   // Поиск может оставить один узел. При выборе вернём соседей, чтобы видеть обе стороны пути.
   const shown = useMemo(() => {
     if (!active || !(q || line || ready)) return visible
+    const matches = new Set(visible)
     const adjacent = new Set(active.needs.map(p => p.id))
-    return all.filter(n => visible.includes(n) || ((!own || owns(tree[n.id])) &&
+    return all.filter(n => matches.has(n) || ((!own || owns(tree[n.id])) &&
       (adjacent.has(n.id) || n.needs.some(p => p.id === active.id))))
   }, [active, q, line, visible, all, own, tree, ready])
   const filtered = !!(q || line || own || ready)
