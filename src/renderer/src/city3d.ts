@@ -1474,7 +1474,8 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   }
 
   const monStyle: MonStyle = {
-    wall: mixHex(st.wall, st.plaster[0], 0.35),
+    // смолёное дерево на больших гладких стенах уходило в черноту
+    wall: S.style === 'norse' || S.style === 'viking' ? mixHex(mixHex(st.wall, st.plaster[0], 0.35), '#b8946a', 0.42) : mixHex(st.wall, st.plaster[0], 0.35),
     stone: st.stone,
     roof: S.style === 'styria' || S.style === 'ondr' ? '#241f2c' : S.style === 'okr' ? '#24242a' : st.roof[0],
     dark: S.style === 'styria' ? '#1f1c24' : st.tower,

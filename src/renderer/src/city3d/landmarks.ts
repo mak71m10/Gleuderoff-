@@ -174,7 +174,7 @@ export function buildLandmark(m: Landmark, env: LandmarkRenderer): number | null
   const pagoda = env.style === 'dzan' || env.style === 'odzukava'
   const domes = era === 'renaissance' || era === 'eastern' && !pagoda
   const dark = wood ? '#29221d' : '#312a2b'
-  const wall = wood ? st.timber : alpine ? '#e5d6be' : st.wall
+  const wall = alpine ? '#e5d6be' : st.wall // у деревянных стиль стен уже осветлён, балочный цвет давал черноту
   const lodge = new THREE.LOD()
   lodge.name = 'city-landmark-' + m.kind
   const base = env.heightAt(m.x, m.z)
