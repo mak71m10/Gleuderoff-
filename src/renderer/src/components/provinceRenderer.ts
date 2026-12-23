@@ -540,6 +540,8 @@ export interface SettlementItem {
   plan?: string
   /** местность провинции: цвет поляны под поселением */
   terrain?: number
+  /** с какого масштаба карты видно и нажимается (точки интереса) */
+  minZoom?: number
 }
 
 export const SettlementRenderer = L.Renderer.extend({
@@ -572,7 +574,7 @@ export const SettlementRenderer = L.Renderer.extend({
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i]
       const logical = SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1)
-      if (logical * scale < SETTLEMENT_MIN_PX[it.type]) continue
+      if (logical * scale < SETTLEMENT_MIN_PX[it.type] || (it.minZoom != null && scale < Math.pow(2, it.minZoom))) continue
       if (Math.abs(x - it.x) < logical * 0.28 && y - it.y > -logical * 0.3 && y - it.y < logical * 0.16) return it
     }
     return null
@@ -606,7 +608,7 @@ export const SettlementRenderer = L.Renderer.extend({
     const W = ctx.canvas.width, H = ctx.canvas.height
     for (const it of this._items as SettlementItem[]) {
       const size = SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1) * scale
-      if (size < SETTLEMENT_MIN_PX[it.type] || size > maxPx) continue
+      if (size < SETTLEMENT_MIN_PX[it.type] || size > maxPx || (it.minZoom != null && scale < Math.pow(2, it.minZoom))) continue
       const pt = map.latLngToLayerPoint(L.latLng(-it.y, it.x))
       const x = (pt.x - b.min!.x) * dpr
       const y = (pt.y - b.min!.y) * dpr

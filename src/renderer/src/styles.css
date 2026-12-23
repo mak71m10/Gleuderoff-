@@ -3649,3 +3649,19 @@ button.pw-chip:hover { background: var(--panel-2); }
 .player-order-list { margin: 0; padding-left: 22px; max-height: 34vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .player-order-list li button { margin-left: 8px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
 .player-order-list li button:hover { color: #e08a6a; }
+
+/* места внутри города: в карточке и поверх плана */
+.town-places { display: grid; gap: 4px; margin: 10px 0; }
+.town-places details { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.town-places summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; list-style: none; }
+.town-places summary::-webkit-details-marker { display: none; }
+.town-places summary svg { flex: none; fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.town-places summary span { flex: 1; }
+.town-places summary small { opacity: 0.6; }
+.town-places p, .town-places .link-btn { margin: 0; padding: 0 10px 9px; font-size: 14px; line-height: 1.5; }
+.town-about { position: absolute; z-index: 890; top: 66px; left: 14px; width: 320px; max-height: calc(100% - 130px); overflow: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(20, 23, 29, 0.94); }
+.town-about h4 { margin: 0 0 8px; font-family: var(--serif); font-size: 22px; }
+.town-about h5 { margin: 10px 0 4px; font-family: var(--serif); font-size: 17px; color: var(--gold-2); }
+.town-about p { margin: 0 0 9px; font-size: 14px; line-height: 1.5; }
+.map-breadcrumb button.on { background: var(--accent, #c9a45c); color: #14171d; border-color: transparent; }
+@media (max-width: 700px) { .town-about { top: calc(58px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; max-height: 46%; } }

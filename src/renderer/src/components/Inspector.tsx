@@ -5,6 +5,7 @@ import { existsAt, regionOwner, resolve } from '../temporal'
 import { PLACE_TYPE_OPTIONS } from '../constants'
 import { Button, DateField, DateLabel, EditModeSwitch, ImageField, RefField, SelectField, TextField, assetUrl, loadPlan } from './ui'
 import { Icon } from './Icon'
+import { TownPlaces } from './TownAbout'
 import { formatDate } from '../calendar'
 import { CULTURE_INFO, TERRAIN_INFO, ownerAt } from '../provinces'
 import type { PlaceFields, PlaceType } from '../types'
@@ -603,6 +604,7 @@ function CityMapButton({ mapId }: { mapId: string }) {
   if (!m) return null
   const n = world.places.filter((p) => p.mapId === mapId).length
   return (
+    <>
     <button className="power-open" onClick={() => openMap(mapId)}>
       <Icon name="map" size={26} />
       <span>
@@ -610,5 +612,7 @@ function CityMapButton({ mapId }: { mapId: string }) {
         <span>улицы, кварталы и здания · мест на плане: {n} · любое здание можно сделать локацией</span>
       </span>
     </button>
+    <TownPlaces mapId={mapId} />
+    </>
   )
 }

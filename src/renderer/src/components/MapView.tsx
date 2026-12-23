@@ -1,3 +1,5 @@
+import { isPoi, POI_ZOOM, townAbout, townPois } from '../townPois'
+import { TownAbout, useTownAbout } from './TownAbout'
 import { emblemHtml } from './Herald'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { milAt } from '../orders'
@@ -26,6 +28,8 @@ const boundsOf = (m: MapDef): L.LatLngBoundsExpression => [
 ]
 
 const MAX_HANDLES = 1500
+/** Дальше этого масштаба тап выбирает страну, а не то, что на ней нарисовано */
+const FAR_ZOOM = -1.25
 /** Сторона картинки Серебряной Ивы в единицах карты (дерево — около 2/3 высоты кадра) */
 const WILLOW_SIZE = 54
 
@@ -122,6 +126,7 @@ export function MapView() {
   const drawPts = useRef<XY[]>([])
   const [drawCount, setDrawCount] = useState(0)
   const [zoom, setZoom] = useState(0)
+  const [about, toggleAbout] = useTownAbout()
   const rasterRef = useRef<ProvinceRaster | null>(null)
   const [rasterTick, setRasterTick] = useState(0)
   const [hoverTick, setHoverTick] = useState(0)
@@ -364,7 +369,9 @@ export function MapView() {
       s.setTool({ kind: 'select' })
     } else if (t.kind === 'select') {
       // клик по объёмному поселению: место автора или поселение провинции
-      const hit = settleLayer.current?.hit(x, y)
+      const zoomNow = mapRef.current?.getZoom() ?? 0
+      const under = settleLayer.current?.hit(x, y)
+      const hit = zoomNow < FAR_ZOOM ? null : under
       const sel = s.selection
       // повторный тап по уже выбранному: место или провинция с планом — открыть план
       const pickPlace = (id: string): void => {
@@ -394,7 +401,7 @@ export function MapView() {
       const raster = rasterRef.current
       const pid = raster && md.provinceMap ? provinceAt(raster, md.width, md.height, x, y) : 0
       // издалека на политической карте первый тап выбирает страну, второй по ней же — область
-      const far = s.mapMode === 'political' && (mapRef.current?.getZoom() ?? 0) < -1.25
+      const far = s.mapMode === 'political' && zoomNow < FAR_ZOOM
       if (far && pid) {
         const prov = s.world!.provinces?.find((p) => p.id === pid)
         const owner = prov ? ownerAt(prov, s.date) : null
@@ -911,16 +918,19 @@ export function MapView() {
         })
     const raster = rasterRef.current
     const byId = new Map((provinces ?? []).map((p) => [p.id, p]))
+    const { townOf } = townPois(world)
     for (const pl of world.places) {
       if (pl.mapId !== mapDef.id || !placeVisible(pl, date)) continue
       const type = (pl.model as SettlementType | undefined) ?? PLACE_MODEL[resolve(pl, date).type]
       if (!type) continue
+      // точка интереса внутри города: описание у самого города, второй модели рядом не ставим
+      if (townOf.has(pl.id)) continue
       const pid = raster ? provinceAt(raster, mapDef.width, mapDef.height, pl.x, pl.y) : 0
       // столица или город на месте поселения провинции — та же миниатюра по плану
       const pv = byId.get(pid)
       const near = pv?.settlement && pv.cityMapId && Math.hypot(pv.settlement.x - pl.x, pv.settlement.y - pl.y) < 40 ? pv.cityMapId : undefined
       const plan = planOf.get(pl.innerMapId ?? '') ?? (near ? planOf.get(near) : undefined)
-      items.push({ x: pl.x, y: pl.y, type, culture: pv?.culture ?? 'imperial', variant: pl.id.length * 7 + pl.id.charCodeAt(0), key: `place:${pl.id}`, plan, terrain: pv?.terrain })
+      items.push({ x: pl.x, y: pl.y, type, culture: pv?.culture ?? 'imperial', variant: pl.id.length * 7 + pl.id.charCodeAt(0), key: `place:${pl.id}`, plan, terrain: pv?.terrain, minZoom: isPoi(resolve(pl, date).type) ? POI_ZOOM : undefined })
     }
     layer.setItems(items)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1162,8 +1172,11 @@ export function MapView() {
     const group = g.current!.places
     const seen = new Set<string>()
     const selPlace = selection?.type === 'place' ? selection.id : null
+    const { townOf } = townPois(world)
     for (const p of world.places) {
       if (p.mapId !== mapDef.id || !placeVisible(p, date)) continue
+      // места внутри города открываются из его карточки и плана; выбранное показываем, чтобы его можно было найти и передвинуть
+      if (townOf.has(p.id) && p.id !== selPlace) continue
       seen.add(p.id)
       const f = resolve(p, date)
       const meta = PLACE_TYPES[f.type] ?? PLACE_TYPES.landmark
@@ -1203,7 +1216,7 @@ export function MapView() {
         })
       })
       marker.addTo(group)
-      placeMarkers.current.set(p.id, { marker, minZoom: selected ? -99 : meta.minZoom, group: meta.group, key })
+      placeMarkers.current.set(p.id, { marker, minZoom: selected ? -99 : mapDef.kind === 'world' && meta.group === 'poi' ? POI_ZOOM : meta.minZoom, group: meta.group, key })
     }
     for (const [id, pm] of placeMarkers.current) {
       if (!seen.has(id)) {
@@ -1335,6 +1348,9 @@ export function MapView() {
           <div className="map-breadcrumb">
             <button onClick={() => (from ? useStore.getState().mapGoBack() : openMap(parent.id))}>← {label}</button>
             <span>{mapDef.name}</span>
+            {mapDef.kind === 'city' && townAbout(world, mapDef.id) && (
+              <button className={about ? 'on' : ''} aria-pressed={about} onClick={toggleAbout}>О городе</button>
+            )}
             {mapDef.plan && (
               <span className="map-view-switch">
                 <button className={!view3d ? 'on' : ''} onClick={() => setView3d(null)}>Карта</button>
@@ -1345,6 +1361,7 @@ export function MapView() {
           </div>
         )
       })()}
+      {mapDef.kind === 'city' && !view3d && <TownAbout mapId={mapDef.id} open={about} />}
       {tool.kind === 'draw' && (
         <div className="map-hint">
           Кликайте по карте, чтобы ставить точки границы ({drawCount}). Двойной клик, Enter или клик по первой точке завершают
