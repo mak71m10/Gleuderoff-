@@ -1508,6 +1508,23 @@ async function migrateWorld(dir: string): Promise<void> {
       if (to) { p.x = to.x; p.y = to.y; p.building = to.building }
     }
   }
+  // v110: история четырёх Кругов магии; Круг, чей текст мастер уже писал сам, не трогается (новые люди и события добавятся ниже)
+  if ((user.version ?? 1) < 110) {
+    const circles = new Map<string, Json>(def.entries.filter((e: Json) => /^lore-circle-(elements|light|dark|chaos)$/.test(e.id)).map((e: Json) => [e.id, e.base]))
+    for (const e of user.entries) {
+      const d = circles.get(e.id)
+      if (d && !String(e.base.body ?? '').trim()) e.base = { ...structuredClone(d), name: e.base.name, image: e.base.image || d.image, secret: e.base.secret || d.secret }
+    }
+  }
+  // v111: склад персонажей (качества, сильная сторона, слабость, примета); что мастер уже вписал сам, остаётся
+  if ((user.version ?? 1) < 111) {
+    const sheets = new Map<string, Json>(def.entries.filter((e: Json) => e.base?.sheet).map((e: Json) => [e.id, e.base]))
+    for (const e of user.entries) {
+      const d = sheets.get(e.id)
+      if (d && !e.base.sheet) e.base.sheet = structuredClone(d.sheet)
+      if (d?.omen && !e.base.omen) e.base.omen = d.omen
+    }
+  }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
     const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))

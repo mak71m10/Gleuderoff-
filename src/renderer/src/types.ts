@@ -347,6 +347,10 @@ export interface EntryFields {
   links: Record<string, string>
   /** Тайное знание мастера — видно только в режиме мастера */
   secret?: string
+  /** Склад персонажа: чужим странам не виден */
+  sheet?: CharacterSheet
+  /** Примета: странная мелочь, которую замечают все */
+  omen?: string
   /** Герб (у династий и домов) */
   heraldry?: Heraldry
   /** Совет, выбирающий правителя из рода (у династий с выборной властью) */
@@ -789,6 +793,9 @@ export interface Bill {
   votes: string
   tally: { y: number; n: number; a: number; abs: number } | null
 }
+
+/** Склад персонажа: тело, рука, ум, слово, воля (1–5), сильная сторона и слабость: [название, в чём она] */
+export interface CharacterSheet { t: number[]; edge?: [string, string]; flaw?: [string, string] }
 
 export interface WorldData {
   techTree?: { nodes: import('./techTree').Knowledge[] }

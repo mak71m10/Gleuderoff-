@@ -16,6 +16,7 @@ import { BookReader } from './BookReader'
 import { DocSheet } from './DocSheet'
 import { AdvisorsGrid } from './Advisors'
 import { PowerScreens } from './PowerScreens'
+import { SheetEditor } from './Sheet'
 import { renderBody } from './prose'
 import { PowerView } from './PowerView'
 import { EntryPage } from './EntryPage'
@@ -337,6 +338,7 @@ function EntryEditor({ id }: { id: string }) {
                 className="long-prop"
               />
             ))}
+          {entry.kind === 'character' && <SheetEditor sheet={f.sheet} omen={f.omen} onChange={set} />}
           {masterMode && (
             <div className="secret-box">
               <TextField label="Тайное — знание мастера (не видно в режиме игрока)" multiline rows={4} value={f.secret ?? ''} onChange={(secret) => set({ secret })} />

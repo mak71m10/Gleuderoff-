@@ -7,7 +7,8 @@ const STATE_OPEN = ['name', 'fullName', 'color', 'flag', 'motto', 'ruler', 'rule
   'religion', 'religionId', 'capitalId', 'population', 'culture', 'languages', 'description', 'dynastyId', 'overlordId', 'diplomacy', 'heraldry']
 // закрытые поля, которые интерфейс ждёт всегда, — пустыми
 const CLOSED = { army: '', navy: '', economy: '', treasury: '', laws: '', stability: 0, customFields: [] }
-const ENTRY_BASE = ['name', 'title', 'summary', 'body', 'image', 'tags', 'links', 'heraldry', 'props', 'stateId', 'advisors', 'council']
+// склад чужого человека (качества, слабость) не отдаём: видна только примета. Свои люди приходят целиком в закрытом блоке
+const ENTRY_BASE = ['name', 'title', 'summary', 'body', 'image', 'tags', 'links', 'heraldry', 'props', 'stateId', 'advisors', 'council', 'omen']
 
 const keep = (o, keys) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => keys.includes(k)))
 const openHistory = (h, keys) => (h ?? []).map((c) => ({ ...c, patch: keep(c.patch, keys) })).filter((c) => Object.keys(c.patch).length)
