@@ -14,7 +14,8 @@ const STRIP = 32
 const RVAR = +(process.env.RVAR || 1), MEADK = +(process.env.MEADK || 1) // разнообразие скал, сила альпийских лугов
 const MOFF =+(process.env.MOFF || 0.22), MAMP = +(process.env.MAMP || 1.15), MFREQ = +(process.env.MFREQ || 0.007)
 // проба: CROP=x,y,w,h (в пикселях исходника 4096×2336) рисует только этот кусок; OUT=файл.png — сохранить PNG вместо base-render.rgb
-const CROP = process.env.CROP ? process.env.CROP.split(',').map(Number) : null
+// CROPS=список.json ([[x,y,w,h],…]) — несколько кусков за один запуск: OUT — папка, куски 0.png, 1.png…
+const CROP = workerData?.crop ? workerData.crop : process.env.CROP ? process.env.CROP.split(',').map(Number) : null
 const CX0 = CROP ? CROP[0] * K : 0, CY0 = CROP ? CROP[1] * K : 0
 const CX1 = CROP ? Math.min(OW, (CROP[0] + CROP[2]) * K) : OW, CY1 = CROP ? Math.min(OH, (CROP[1] + CROP[3]) * K) : OH
 const CWD = CX1 - CX0, CHT = CY1 - CY0
@@ -51,6 +52,9 @@ if (isMainThread) {
     }
     for (let i = 0; i < N; i++) if (land[i] && !cls[i]) cls[i] = cls[i - 1] || cls[i - SW] || 1
   }
+  // заливы у портов (scripts/rivers-lore.mjs) — море; маска провинций при этом не меняется
+  const bays = JSON.parse((await import('fs')).readFileSync('source-maps/rivers.json', 'utf8')).loreBays ?? []
+  for (const i of bays) land[i] = cls[i] = 0
   log('щели закрыты')
 
   // реки исходной карты (светло-голубые линии) — из terrain.png, канал B
@@ -87,6 +91,7 @@ if (isMainThread) {
   const LKD = new Uint8Array(shared(N))
   {
     const lk = await sharp('source-maps/lakes.png').greyscale().raw().toBuffer()
+    for (const i of bays) lk[i] = 0
     const tmp = new Float32Array(N)
     for (let i = 0; i < N; i++) tmp[i] = lk[i] && land[i] ? 1 : 0
     const b = blur(tmp, SW, SH, 1)
@@ -291,6 +296,28 @@ if (isMainThread) {
     for (let i = 0; i < N; i++) SHD[i] = Math.round(b[i] * 255)
   }
   log('тени гор')
+
+  if (process.env.CROPS) {
+    const list = JSON.parse((await import('fs')).readFileSync(process.env.CROPS, 'utf8'))
+    for (const [ci, crop] of list.entries()) {
+  const out = new Uint8Array(shared(crop[2] * K * crop[3] * K * 3))
+  const counter = new Int32Array(shared(4))
+  const nWorkers = Math.max(1, cpus().length)
+  await Promise.all(
+    Array.from({ length: nWorkers }, () =>
+      new Promise((res, rej) => {
+        const w = new Worker(fileURLToPath(import.meta.url), { workerData: { crop, RP: RP.buffer, RDT: RDT.buffer, RT: RT.buffer, SHD: SHD.buffer, FM: FM.buffer, RSG: RSG.buffer, RCS: RCS.buffer, RCI: RCI.buffer, LK: LK.buffer, LKD: LKD.buffer, VAL: VAL.buffer, DB: DB.buffer, sdf: sdf.buffer, CW: CW.buffer, coarse: coarse.buffer, MS: MS.buffer, MH: MH.buffer, lumHP: lumHP.buffer, tint: tint.buffer, out: out.buffer, counter: counter.buffer } })
+        w.on('message', (m) => m < 0 && process.stdout.write(`\r  полос: ${m}/${Math.ceil(OH / STRIP)}   `))
+        w.on('error', rej)
+        w.on('exit', res)
+      })
+    )
+  )
+      await sharp(Buffer.from(out.buffer), { raw: { width: crop[2] * K, height: crop[3] * K, channels: 3 } }).png({ compressionLevel: 3 }).toFile(`${process.env.OUT}/${ci}.png`)
+      log(`кусок ${ci + 1}/${list.length}`)
+    }
+    process.exit(0)
+  }
 
   const out = new Uint8Array(shared(CWD * CHT * 3))
   const counter = new Int32Array(shared(4))

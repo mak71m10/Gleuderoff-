@@ -417,7 +417,7 @@ if (cmd === 'досье' || cmd === 'dossier') {
   for (const x of list) {
     const before = notes.length
     for (const a of x.actions ?? []) { try { applyAction({ state: x.state, ...a }, notes) } catch (e) { if (!has('--мягко')) throw e; notes.push(`✗ ${x.state}: ${a.type} — ${(e as Error).message}`) } } // --мягко: повтор хода из базы вердиктов, одна осечка не роняет остальные
-    ;((W.vpiLog ??= []) as Json[]).push({ id: `v${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, date: DATE, at: new Date().toISOString(), state: findState(x.state).base.name, title: x.title ?? (x.order ?? '').slice(0, 80), order: x.order ?? '', verdict: x.verdict ?? '', public: x.public ?? '', changes: notes.slice(before) })
+    ;((W.vpiLog ??= []) as Json[]).push({ id: `v${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, date: DATE, at: new Date().toISOString(), state: findState(x.state).base.name, title: x.title ?? (x.order ?? '').slice(0, 80), order: x.order ?? '', verdict: x.verdict ?? '', reply: x.reply ?? '', public: x.public ?? '', changes: notes.slice(before) })
   }
   if (has('--проба') || has('--dry')) { console.log('ПРОБА — мир не изменён:\n' + notes.join('\n')) } else { save(); console.log(`Внесено в ${WORLD}:\n` + notes.join('\n')) }
 } else if (cmd === 'сводка' || cmd === 'summary') {

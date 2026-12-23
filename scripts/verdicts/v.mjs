@@ -30,7 +30,12 @@ function sync() {
   const done = new Set(JSON.parse(readFileSync('принято.json', 'utf8')))
   return { online, all: [...files].map(([path, v]) => ({ path, ...v })).sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.path < b.path ? -1 : 1), done }
 }
-const tool = (args, quiet) => { const r = spawnSync(process.execPath, ['vpi.mjs', ...args, '--world', WORLD], { encoding: 'utf8', maxBuffer: 1 << 28 }); if (r.status !== 0) { if (quiet) return null; fail((r.stderr || r.stdout || 'ошибка расчёта').trim().split('\n').slice(0, 6).join('\n')) } return r.stdout.trim() }
+const HELP = {
+  прогноз: `node v.mjs прогноз "Тоскана" tax '{"kind":"tax","role":"makers","level":"тяжёлые"}'  (тема и act — как в действии decision, правила/действия.md)`,
+  поход: 'node v.mjs поход "<страна>" "<соединение>" "<цель>"', оценка: `node v.mjs оценка "<страна>" "<устав>" '{"armor":"mail"}'`,
+  бой: `node v.mjs бой "<A>" "<B>" '{"aUnits":[…],"bUnits":[…],"place":"…"}'`, досье: 'node v.mjs досье "<страна>"' }
+const NEED = { прогноз: 3, поход: 3, оценка: 2, бой: 2, досье: 1 }
+const tool = (args, quiet) => { const r = spawnSync(process.execPath, ['vpi.mjs', ...args, '--world', WORLD], { encoding: 'utf8', maxBuffer: 1 << 28 }); if (r.status !== 0) { if (quiet) return null; fail((r.stderr || r.stdout || 'ошибка расчёта').trim().split('\n').filter((l) => l.length < 400 && !/^\s+at |^Node\.js|^file:|^\s*\^/.test(l)).slice(0, 6).join('\n').trim() || 'ошибка расчёта: проверьте аргументы') } return r.stdout.trim() }
 
 /** мир = снимок + все вердикты и ходы по порядку; пересчёт только при переменах */
 function world(state) {
@@ -61,6 +66,7 @@ function read(file) {
   const v = JSON.parse(readFileSync(file ?? fail('укажите файл вердикта'), 'utf8')); v.state = country(v.state)
   for (const k of ['title', 'order', 'reply', 'verdict', 'public']) if (!String(v[k] ?? '').trim()) fail(`в вердикте пусто поле ${k}`)
   if (/тайна мастера|🔒/i.test(v.reply + v.public)) fail('в ответе игроку или в сводке пометка тайны: уберите тайное в verdict')
+  if (v.reply.length < 1500 && (v.actions ?? []).length) console.log(`! ответ игроку короткий: ${v.reply.length} знаков, нужно 1500–4000 (слог.md)`)
   // кости бросаются один раз и остаются в файле: повтор мира даёт тот же исход
   for (const a of v.actions ??= []) { if (a.type === 'invent' && a.roll == null && !a.outcome) a.roll = 1 + Math.floor(Math.random() * 100); if (a.type === 'battle') a.seed ??= 1 + Math.floor(Math.random() * 1e6) }
   return v
@@ -73,8 +79,8 @@ if (cmd === 'старт') {
   console.log(`# ${name}\n${tool(['дата'])}${st.online ? '' : '\n! GitHub недоступен: данные других стран могут быть старыми'}\nЛор, люди и тайны: страны/${name}.md — прочитать перед первым вердиктом\n\n# Память страны: вердиктов ${mem.length}\n${mem.slice(-12).map(show).join('\n') || 'Приказов ещё не было.'}`)
   if (mem.length > 12) console.log(`Старые: папка приказы/${name}`)
   if (others.length) console.log('\n# Что о стране решили в других чатах\n' + others.slice(-15).map((x) => `- ${x.state}: ${x.public}`).join('\n'))
-  console.log('\n# Досье\n' + tool(['досье', name]))
-} else if (['прогноз', 'поход', 'оценка', 'бой', 'досье'].includes(cmd)) { world(sync()); console.log(tool([cmd, ...rest])) }
+  writeFileSync('.cache/досье.md', tool(['досье', name])); console.log('\n# Досье на сейчас\nПрочитай целиком: .cache/досье.md')
+} else if (['прогноз', 'поход', 'оценка', 'бой', 'досье'].includes(cmd)) { if (rest.length < NEED[cmd]) fail('как вызвать: ' + HELP[cmd]); world(sync()); console.log(tool([cmd, ...rest])) }
 else if (cmd === 'проба') { world(sync()); console.log(attempt(read(rest[0])).join('\n') || 'Действий нет, вердикт только словами.') }
 else if (cmd === 'готово') {
   const st = sync(); world(st); const v = read(rest[0]); v.changes = attempt(v); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
