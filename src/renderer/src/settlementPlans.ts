@@ -8,7 +8,7 @@ import type { SettlementType, Sprite } from './settlements3d'
  * приглушённые цвета, низкие дома, тонкие стены. Под поселением — мягкая поляна в цвет местности (в лесу — прогалина,
  * в горах — камень), края растворяются в подложке: деревня садится в рельеф, а не лежит на нём наклейкой.
  */
-const SIZE = 384
+const SIZE = 256
 const VIEW = 11
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene
@@ -33,7 +33,7 @@ function setup(): void {
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.55)
   sun.position.set(-10, 18, -4)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(1024, 1024)
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 })
   sun.shadow.radius = 3
   scene.add(sun)
@@ -314,37 +314,56 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
   return group
 }
 
-const cache = new Map<string, Sprite>()
-const pending = new Set<string>()
-let onReady: (() => void) | null = null
-export function onPlanSpritesReady(cb: () => void): void {
-  onReady = cb
-}
 interface Job { key: string; plan: CityPlan; seed: number; fill: number; ground: string; ruins: boolean }
-const queue: Job[] = []
+export interface MiniSource { plan?: string; type: SettlementType; culture: string; variant: number; terrain?: number }
+
+// Очередь миниатюр: каждый кадр карта говорит, что ей нужно сейчас, ближнее к центру первым.
+// Кто уехал с экрана, из очереди выпадает, поэтому быстрый пролёт не оставляет хвоста работы.
+let wanted: { key: string; o: MiniSource }[] = []
+let loader: (rel: string) => Promise<CityPlan>
+let deliver: (key: string, c: HTMLCanvasElement) => void
+const ready = new Map<string, Job>()
+const loading = new Set<string>()
 let pumping = false
+
+export function wantMinis(list: { key: string; o: MiniSource }[], load: typeof loader, done: typeof deliver): void {
+  wanted = list
+  loader = load
+  deliver = done
+  if (!pumping && wanted.length) { pumping = true; setTimeout(pump, 0) }
+}
+export function dropMinis(): void {
+  wanted = []
+  ready.clear()
+}
+function jobOf(key: string, o: MiniSource, plan: CityPlan | null): Job {
+  const own = !!plan?.buildings?.length
+  return { key, plan: own ? plan! : synthPlan(o.type, o.culture, o.variant % 8), seed: o.variant, fill: FILL[o.type] ?? 4, ground: groundOf(o.terrain), ruins: !own && o.type === 'ruins' }
+}
 function pump(): void {
   pumping = false
   const t0 = performance.now()
-  let made = 0
-  while (queue.length && performance.now() - t0 < 24) {
-    const job = queue.shift()!
-    cache.set(job.key, render(job))
-    made++
+  // не больше 6 мс за раз: кадр карты важнее
+  while (wanted.length && performance.now() - t0 < 6) {
+    const i = wanted.findIndex((w) => !w.o.plan || ready.has(w.key))
+    if (i < 0) break
+    const [{ key, o }] = wanted.splice(i, 1)
+    const job = ready.get(key) ?? jobOf(key, o, null)
+    ready.delete(key)
+    deliver(key, render(job).canvas)
   }
-  if (made) onReady?.()
-  if (queue.length) {
-    pumping = true
-    setTimeout(pump, 30)
+  for (const { key, o } of wanted) {
+    if (loading.size >= 8) break
+    if (!o.plan || ready.has(key) || loading.has(key)) continue
+    loading.add(key)
+    loader(o.plan).catch(() => null).then((plan) => {
+      loading.delete(key)
+      if (ready.size > 60) ready.delete(ready.keys().next().value!)
+      ready.set(key, jobOf(key, o, plan))
+      if (!pumping) { pumping = true; setTimeout(pump, 0) }
+    })
   }
-}
-function enqueue(job: Job, first: boolean): void {
-  if (first) queue.unshift(job)
-  else queue.push(job)
-  if (!pumping) {
-    pumping = true
-    setTimeout(pump, 0)
-  }
+  if (wanted.some((w) => !w.o.plan || ready.has(w.key))) { pumping = true; setTimeout(pump, 10) }
 }
 function render(job: Job): Sprite {
   if (!renderer) setup()
@@ -388,26 +407,11 @@ function render(job: Job): Sprite {
 const GROUND = ['#8c9a6a', '#a3a06a', '#77824a', '#8e8a62', '#8a857a', '#d6dadb', '#cdb27c']
 export const groundOf = (terrain: number | undefined): string => GROUND[terrain ?? 1] ?? GROUND[1]
 
-/**
- * Миниатюра поселения: по плану (plan — путь к плану, load — загрузчик) или по собранной здесь раскладке.
- * Пока не готова — null; когда готова, вызывается onPlanSpritesReady.
- */
-export function getMiniSprite(o: { plan?: string; type: SettlementType; culture: string; variant: number; terrain?: number }, load: (rel: string) => Promise<CityPlan>): Sprite | null {
-  const ground = groundOf(o.terrain)
-  const key = o.plan ? `${o.plan}|${o.type}|${ground}` : `${o.type}|${o.culture}|${o.variant % 8}|${ground}`
-  const s = cache.get(key)
-  if (s) return s
-  if (pending.has(key)) return null
-  pending.add(key)
-  const fill = FILL[o.type] ?? 4
-  const big = o.type === 'capital' || o.type === 'city' || o.type === 'grandport'
-  if (o.plan)
-    load(o.plan)
-      .then((plan) => {
-        if (plan?.buildings?.length) enqueue({ key, plan, seed: o.variant, fill, ground, ruins: false }, big)
-        else enqueue({ key, plan: synthPlan(o.type, o.culture, o.variant % 8), seed: o.variant, fill, ground, ruins: o.type === 'ruins' }, big)
-      })
-      .catch(() => enqueue({ key, plan: synthPlan(o.type, o.culture, o.variant % 8), seed: o.variant, fill, ground, ruins: o.type === 'ruins' }, big))
-  else enqueue({ key, plan: synthPlan(o.type, o.culture, o.variant % 8), seed: o.variant, fill, ground, ruins: o.type === 'ruins' }, big)
-  return null
+export const miniKey = (o: MiniSource): string =>
+  o.plan ? `${o.plan}|${o.type}|${groundOf(o.terrain)}` : `${o.type}|${o.culture}|${o.variant % 8}|${groundOf(o.terrain)}`
+
+/** Точка земли в долях картинки */
+export function miniAnchor(): { x: number; y: number } {
+  if (!renderer) setup()
+  return anchor
 }

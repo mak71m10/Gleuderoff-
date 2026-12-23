@@ -1,7 +1,8 @@
 import L from 'leaflet'
 import { softwareGraphics } from './graphics'
-import { getSprite, SETTLEMENT_MIN_PX, SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType } from '../settlements3d'
-import { getMiniSprite } from '../settlementPlans'
+import { SETTLEMENT_MIN_PX, SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType } from '../settlements3d'
+import { dropMinis, miniAnchor, miniKey, wantMinis } from '../settlementPlans'
+import { LiveLayer, pace, type LiveView } from './liveMap'
 import type { CityPlan } from '../city3d'
 import { loadPlan } from './ui'
 
@@ -93,28 +94,44 @@ void main() {
   int ids[NS];
   float grp[NS];
   float total = 0.0, land = 0.0;
+  bool same = true;
   for (int i = 0; i < NS; i++) {
     ids[i] = idAt(rp + DISK[i] * rad);
-    grp[i] = grpOf(ids[i]);
-    total += wOf(i);
-    if (ids[i] != 0) land += wOf(i);
+    if (ids[i] != ids[0]) same = false;
   }
-  // группа-победитель (страна в политическом режиме) и её самая близкая к центру провинция
-  float bestKey = -1.0, bestW = 0.0;
-  for (int i = 0; i < NS; i++) {
-    if (ids[i] == 0) continue;
-    float w = 0.0;
-    for (int j = 0; j < NS; j++) if (grp[j] == grp[i]) w += wOf(j);
-    if (w > bestW + 0.001) { bestW = w; bestKey = grp[i]; }
-  }
-  int id = 0;
-  for (int i = 0; i < NS; i++) if (id == 0 && ids[i] != 0 && grp[i] == bestKey) id = ids[i];
-  float own = keyOf(id, 2);
+  float bestKey = -1.0, bestW = 0.0, own = -1.0;
   float wId = 0.0, wOwn = 0.0, wSel = 0.0;
-  for (int i = 0; i < NS; i++) {
-    if (ids[i] == id) wId += wOf(i);
-    if (ids[i] != 0 && keyOf(ids[i], 2) == own) wOwn += wOf(i);
-    if (ids[i] != 0 && lut(ids[i], 1).b > 0.5) wSel += wOf(i);
+  int id = 0;
+  if (same) {
+    // середина провинции или открытое море: голосовать не о чем (таких точек большинство)
+    id = ids[0];
+    total = 1.0;
+    if (id != 0) {
+      land = 1.0; bestW = 1.0; wId = 1.0; wOwn = 1.0;
+      bestKey = grpOf(id);
+      own = keyOf(id, 2);
+      wSel = lut(id, 1).b > 0.5 ? 1.0 : 0.0;
+    }
+  } else {
+    for (int i = 0; i < NS; i++) {
+      grp[i] = grpOf(ids[i]);
+      total += wOf(i);
+      if (ids[i] != 0) land += wOf(i);
+    }
+    // группа-победитель (страна в политическом режиме) и её самая близкая к центру провинция
+    for (int i = 0; i < NS; i++) {
+      if (ids[i] == 0 || grp[i] == bestKey) continue;
+      float w = 0.0;
+      for (int j = 0; j < NS; j++) if (grp[j] == grp[i]) w += wOf(j);
+      if (w > bestW + 0.001) { bestW = w; bestKey = grp[i]; }
+    }
+    for (int i = 0; i < NS; i++) if (id == 0 && ids[i] != 0 && grp[i] == bestKey) id = ids[i];
+    own = keyOf(id, 2);
+    for (int i = 0; i < NS; i++) {
+      if (ids[i] == id) wId += wOf(i);
+      if (ids[i] != 0 && keyOf(ids[i], 2) == own) wOwn += wOf(i);
+      if (ids[i] != 0 && lut(ids[i], 1).b > 0.5) wSel += wOf(i);
+    }
   }
   float fSel = wSel / max(land, 0.001);
   float dSel = (fSel - 0.5) / max(fwidth(fSel), 0.004);
@@ -134,7 +151,10 @@ void main() {
   if (id != 0 && uGlowPx > 0.0) {
     float gr = uGlowPx * texPx * uPixel;
     float foreign = 0.0, cnt = 0.0, selCnt = 0.0;
-    for (int i = 1; i < NS; i++) {
+    bool deep = same;
+    if (deep) for (int i = 7; i < NS; i += 2) if (idAt(rp + DISK[i] * gr) != id) { deep = false; break; }
+    if (deep) { cnt = 1.0; selCnt = wSel > 0.5 ? 1.0 : 0.0; }
+    else for (int i = 1; i < NS; i++) {
       for (int s = 0; s < 2; s++) {
         vec2 o = DISK[i] * gr * (s == 0 ? 1.0 : 0.55);
         int n = idAt(rp + o);
@@ -201,7 +221,7 @@ void main() {
     vec3 dark = mix(fill.rgb, vec3(0.04, 0.03, 0.02), 0.72);
     // линия фронта: граница с тем, у кого провинцию недавно отняли (или кто отнял у соседа)
     float front = 0.0;
-    if (abs(dGrp) < 4.0 * px) {
+    if (!same && abs(dGrp) < 4.0 * px) {
       for (int i = 1; i < NS; i++) {
         if (ids[i] == 0 || grp[i] == bestKey) continue;
         float ai = ageOf(ids[i]);
@@ -247,21 +267,18 @@ export interface ProvinceView {
   glowPx: number
 }
 
-export const ProvinceRenderer = L.Renderer.extend({
-  options: { padding: 0.15 },
+export const ProvinceRenderer = (LiveLayer as any).extend({
+  options: { maxDpr: 1.5, adaptive: true, className: 'province-canvas' },
 
-  initialize(this: any, mapW: number, mapH: number, image: HTMLImageElement, options?: L.RendererOptions) {
-    (L.Renderer.prototype as any).initialize.call(this, options)
+  initialize(this: any, mapW: number, mapH: number, image: HTMLImageElement, options?: L.LayerOptions) {
+    L.setOptions(this, options)
     this._mapW = mapW
     this._mapH = mapH
     this._image = image
     this._view = { opacity: 0.35, borders: true, provLines: 0, glowPx: 10 } as ProvinceView
   },
 
-  _initContainer(this: any) {
-    const c = (this._container = document.createElement('canvas'))
-    c.className = 'province-canvas'
-    c.style.pointerEvents = 'none'
+  _start(this: any, c: HTMLCanvasElement) {
     const gl = (this._gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false })) as WebGL2RenderingContext
     if (!gl) throw new Error('WebGL2 недоступен')
     softwareGraphics(gl)
@@ -306,13 +323,10 @@ export const ProvinceRenderer = L.Renderer.extend({
     this._lutReady = false
   },
 
-  _destroyContainer(this: any) {
+  _stop(this: any) {
     const gl = this._gl as WebGL2RenderingContext | undefined
     cancelAnimationFrame(this._raf ?? 0)
-    cancelAnimationFrame(this._pending ?? 0)
-    this._pending = 0
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    L.DomUtil.remove(this._container)
     this._gl = null
   },
 
@@ -332,7 +346,7 @@ export const ProvinceRenderer = L.Renderer.extend({
     cancelAnimationFrame(this._raf ?? 0)
     if (Math.abs(date - from) > 400 || date === from) {
       this._now = date
-      this._scheduleDraw()
+      this.redraw()
       return
     }
     // шаг проигрывания (0,12 с) — доезжаем чуть дольше, чтобы между шагами не было остановок
@@ -340,7 +354,7 @@ export const ProvinceRenderer = L.Renderer.extend({
     const step = (): void => {
       const k = Math.min(1, (performance.now() - t0) / dur)
       this._now = from + (date - from) * k
-      this._draw()
+      this.paintNow()
       if (k < 1) this._raf = requestAnimationFrame(step)
     }
     step()
@@ -348,63 +362,19 @@ export const ProvinceRenderer = L.Renderer.extend({
 
   setView(this: any, view: Partial<ProvinceView>) {
     this._view = { ...this._view, ...view }
-    this._scheduleDraw()
+    this.redraw()
   },
 
   /** Подсветка группы под мышкой: k — номер ключа из buildLut (-1 — нет). Перерисовка — не чаще кадра. */
   setHover(this: any, k: number) {
     if (this._hover === k) return
     this._hover = k
-    this._scheduleDraw()
+    this.redraw()
   },
 
-  // При открытии таблица, прозрачность и подсветка приходят в одном кадре.
-  _scheduleDraw(this: any) {
-    if (this._pending) return
-    this._pending = requestAnimationFrame(() => {
-      this._pending = 0
-      this._draw()
-    })
-  },
-
-  _update(this: any, event?: L.LeafletEvent) {
-    if (this._map._animatingZoom && this._bounds) return
-    const map = this._map as L.Map
-    const viewport = map.getSize()
-    const origin = map.getPixelOrigin()
-    // Leaflet уже передвинул весь слой. Пока видимая область в запасе холста,
-    // его пиксели остаются верны. При смене масштаба или начала координат рисуем заново.
-    if (event?.type === 'moveend' && this._bounds && this._zoom === map.getZoom()
-      && this._origin?.equals(origin) && this._viewport?.equals(viewport)
-      && this._dpr === Math.min(window.devicePixelRatio || 1, 1.5)
-      && this._bounds.contains(map.containerPointToLayerPoint([0, 0]))
-      && this._bounds.contains(map.containerPointToLayerPoint(viewport))) return
-    this._origin = origin.clone()
-    this._viewport = viewport
-    ;(L.Renderer.prototype as any)._update.call(this)
-    const b = this._bounds as L.Bounds
-    const size = b.getSize()
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    const c = this._container as HTMLCanvasElement
-    L.DomUtil.setPosition(c, b.min!)
-    const width = Math.round(size.x * dpr), height = Math.round(size.y * dpr)
-    if (c.width !== width) c.width = width
-    if (c.height !== height) c.height = height
-    c.style.width = `${size.x}px`
-    c.style.height = `${size.y}px`
-    this._dpr = dpr
-    this._draw()
-  },
-
-  _draw(this: any) {
+  _paint(this: any, c: HTMLCanvasElement, view: LiveView) {
     const gl = this._gl as WebGL2RenderingContext
-    if (!gl || !this._map || !this._bounds || !this._lutReady) return
-    const map = this._map as L.Map
-    const b = this._bounds as L.Bounds
-    const tl = map.layerPointToLatLng(b.min!)
-    const zoom = map.getZoom()
-    const scaleCss = Math.pow(2, -zoom) // логических единиц на CSS-пиксель
-    const c = this._container as HTMLCanvasElement
+    if (!gl || !this._lutReady) return
     gl.viewport(0, 0, c.width, c.height)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
@@ -417,8 +387,8 @@ export const ProvinceRenderer = L.Renderer.extend({
     gl.bindTexture(gl.TEXTURE_2D, this._provTex)
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, this._lutTex)
-    gl.uniform2f(u.uOrigin, tl.lng, -tl.lat)
-    gl.uniform1f(u.uScale, scaleCss / this._dpr)
+    gl.uniform2f(u.uOrigin, view.left, view.top)
+    gl.uniform1f(u.uScale, 1 / view.scale / view.dpr)
     gl.uniform2f(u.uMapSize, this._mapW, this._mapH)
     gl.uniform2f(u.uRaster, this._image.naturalWidth, this._image.naturalHeight)
     gl.uniform1f(u.uHeight, c.height)
@@ -426,7 +396,7 @@ export const ProvinceRenderer = L.Renderer.extend({
     gl.uniform1f(u.uBorders, v.borders ? 1 : 0)
     gl.uniform1f(u.uProvLines, v.provLines)
     gl.uniform1f(u.uGlowPx, v.glowPx)
-    gl.uniform1f(u.uPixel, this._dpr)
+    gl.uniform1f(u.uPixel, view.dpr)
     gl.uniform1f(u.uShift, (this._now ?? this._lutDate ?? 0) - (this._lutDate ?? 0))
     gl.uniform1f(u.uTrans, 45)
     gl.uniform1f(u.uFront, 420)
@@ -435,7 +405,7 @@ export const ProvinceRenderer = L.Renderer.extend({
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
-}) as unknown as new (mapW: number, mapH: number, image: HTMLImageElement, options?: L.RendererOptions) => L.Renderer & {
+}) as unknown as new (mapW: number, mapH: number, image: HTMLImageElement, options?: L.LayerOptions) => L.Layer & {
   setLut: (data: Uint8Array, width: number, rows: number, date: number) => void
   setView: (v: Partial<ProvinceView>) => void
   setHover: (k: number) => void
@@ -453,77 +423,90 @@ export interface TextLabel {
   minPx?: number
 }
 
-export const TextRenderer = L.Renderer.extend({
-  options: { padding: 0.1 },
-  initialize(this: any, options?: L.RendererOptions) {
-    (L.Renderer.prototype as any).initialize.call(this, options)
-    this._labels = [] as TextLabel[]
+interface Laid extends TextLabel { font: string; shown: string; w: number; bmp?: HTMLCanvasElement; fs?: number; seen?: number }
+const REF = 100
+
+export const TextRenderer = (LiveLayer as any).extend({
+  options: { maxDpr: 2, className: 'text-canvas' },
+  initialize(this: any, options?: L.LayerOptions) {
+    L.setOptions(this, options)
+    this._labels = [] as Laid[]
+    this._tick = 0
   },
-  _initContainer(this: any) {
-    const c = (this._container = document.createElement('canvas'))
-    c.className = 'text-canvas'
-    c.style.pointerEvents = 'none'
-    this._ctx = c.getContext('2d')
-  },
-  _destroyContainer(this: any) {
-    L.DomUtil.remove(this._container)
-    this._ctx = null
-  },
+  _start(this: any, c: HTMLCanvasElement) { this._ctx = c.getContext('2d') },
+  _stop(this: any) { this._ctx = null },
+  /**
+   * Размер подписи растёт вместе с картой, поэтому наложения не зависят от масштаба:
+   * кто кого вытесняет, решаем один раз здесь, а не в каждом кадре.
+   */
   setLabels(this: any, labels: TextLabel[]) {
-    this._labels = labels
-    this._draw()
-  },
-  _update(this: any) {
-    if (this._map._animatingZoom && this._bounds) return
-    (L.Renderer.prototype as any)._update.call(this)
-    const b = this._bounds as L.Bounds
-    const size = b.getSize()
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const c = this._container as HTMLCanvasElement
-    L.DomUtil.setPosition(c, b.min!)
-    c.width = Math.round(size.x * dpr)
-    c.height = Math.round(size.y * dpr)
-    c.style.width = `${size.x}px`
-    c.style.height = `${size.y}px`
-    this._dpr = dpr
-    this._draw()
-  },
-  _draw(this: any) {
-    const ctx = this._ctx as CanvasRenderingContext2D
-    if (!ctx || !this._map || !this._bounds) return
-    const map = this._map as L.Map
-    const b = this._bounds as L.Bounds
-    const dpr = this._dpr
-    const scale = Math.pow(2, map.getZoom())
-    ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.lineJoin = 'round'
-    const placed: [number, number, number, number][] = []
-    for (const l of this._labels as TextLabel[]) {
-      const px = l.size * scale
-      if (px < (l.minPx ?? 9) || px > 60) continue
-      const pt = map.latLngToLayerPoint(L.latLng(-l.y, l.x))
-      const x = (pt.x - b.min!.x) * dpr
-      const y = (pt.y - b.min!.y) * dpr
-      if (x < -200 || y < -50 || x > ctx.canvas.width + 200 || y > ctx.canvas.height + 50) continue
-      const fs = px * dpr
-      ctx.font = `${l.italic ? 'italic ' : ''}600 ${fs}px "Cormorant Garamond", serif`
-      const text = l.caps ? l.text.toUpperCase() : l.text
-      const w = ctx.measureText(text).width
-      // не даём подписям налезать друг на друга
-      const box: [number, number, number, number] = [x - w / 2, y - fs / 2, x + w / 2, y + fs / 2]
-      if (placed.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue
-      placed.push(box)
-      ctx.lineWidth = Math.max(2, fs * 0.22)
-      ctx.strokeStyle = 'rgba(8, 7, 5, 0.85)'
-      ctx.strokeText(text, x, y)
-      ctx.fillStyle = l.color
-      ctx.fillText(text, x, y)
+    const ctx = document.createElement('canvas').getContext('2d')!
+    const cells = new Map<string, [number, number, number, number][]>(), G = 160
+    const laid: Laid[] = []
+    for (const l of labels) {
+      const font = (fs: number): string => `${l.italic ? 'italic ' : ''}600 ${fs}px "Cormorant Garamond", serif`
+      const shown = l.caps ? l.text.toUpperCase() : l.text
+      ctx.font = font(REF)
+      const w = (ctx.measureText(shown).width / REF) * l.size, h = l.size
+      const box: [number, number, number, number] = [l.x - w / 2, l.y - h / 2, l.x + w / 2, l.y + h / 2]
+      const keys: string[] = []
+      for (let i = Math.floor(box[0] / G); i <= Math.floor(box[2] / G); i++) for (let j = Math.floor(box[1] / G); j <= Math.floor(box[3] / G); j++) keys.push(`${i}:${j}`)
+      if (keys.some((k) => cells.get(k)?.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]))) continue
+      for (const k of keys) (cells.get(k) ?? cells.set(k, []).get(k)!).push(box)
+      laid.push({ ...l, font: l.italic ? 'italic ' : '', shown, w })
     }
+    this._labels = laid
+    this.redraw()
+  },
+  _paint(this: any, c: HTMLCanvasElement, v: LiveView) {
+    const ctx = this._ctx as CanvasRenderingContext2D
+    if (!ctx) return
+    ctx.clearRect(0, 0, c.width, c.height)
+    const right = v.left + v.w / v.scale, bottom = v.top + v.h / v.scale
+    const now = ++this._tick
+    let fresh = 0, kept = 0
+    for (const l of this._labels as Laid[]) {
+      const px = l.size * v.scale
+      if (px < (l.minPx ?? 9) || px > 60 || l.x + l.w / 2 < v.left || l.x - l.w / 2 > right || l.y + l.size < v.top || l.y - l.size > bottom) {
+        if (l.bmp) { if (now - l.seen! > 240) l.bmp = undefined; else kept++ }
+        continue
+      }
+      const fs = Math.round(px * v.dpr * 2) / 2
+      const pad = Math.ceil(fs * 0.3) + 2
+      const ratio = l.bmp ? fs / l.fs! : 0
+      // на ходу растягиваем готовую картинку, резкую делаем, когда карта встала
+      if (!l.bmp || ratio < 0.6 || ratio > 1.7 || (!pace.moving && ratio !== 1)) {
+        if (pace.moving && ++fresh > 30) { if (!l.bmp) continue }
+        else {
+          const b = l.bmp ?? document.createElement('canvas')
+          b.width = Math.ceil(l.w * v.scale * v.dpr) + pad * 2
+          b.height = Math.ceil(fs * 1.3) + pad * 2
+          const g = b.getContext('2d')!
+          g.font = `${l.font}600 ${fs}px "Cormorant Garamond", serif`
+          g.textAlign = 'center'
+          g.textBaseline = 'middle'
+          g.lineJoin = 'round'
+          g.lineWidth = Math.max(2, fs * 0.22)
+          g.strokeStyle = 'rgba(8, 7, 5, 0.85)'
+          g.strokeText(l.shown, b.width / 2, b.height / 2)
+          g.fillStyle = l.color
+          g.fillText(l.shown, b.width / 2, b.height / 2)
+          l.bmp = b
+          l.fs = fs
+        }
+      }
+      l.seen = now
+      const k = fs / l.fs!, bw = l.bmp!.width * k, bh = l.bmp!.height * k
+      const x = (l.x - v.left) * v.scale * v.dpr - bw / 2, y = (l.y - v.top) * v.scale * v.dpr - bh / 2
+      // стоящая карта: целые пиксели, буквы резкие; на ходу дробные, чтобы не дрожали
+      if (pace.moving) ctx.drawImage(l.bmp!, x, y, bw, bh)
+      else ctx.drawImage(l.bmp!, Math.round(x), Math.round(y))
+    }
+    if (fresh > 30) this.redraw()
   }
-}) as unknown as new (options?: L.RendererOptions) => L.Renderer & { setLabels: (l: TextLabel[]) => void }
+}) as unknown as new (options?: L.LayerOptions) => L.Layer & { setLabels: (l: TextLabel[]) => void }
+
+const sizeOf = (it: SettlementItem): number => SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1)
 
 /** Объёмные поселения: спрайты-миниатюры в своей точке карты, растут вместе с масштабом */
 export interface SettlementItem {
@@ -544,86 +527,170 @@ export interface SettlementItem {
   minZoom?: number
 }
 
-export const SettlementRenderer = L.Renderer.extend({
-  options: { padding: 0.1 },
-  initialize(this: any, options?: L.RendererOptions) {
-    ;(L.Renderer.prototype as any).initialize.call(this, options)
+const SPRITE_PX = 256
+const LEVELS = [256, 128, 64, 32, 16]
+const SVERT = `#version 300 es
+in vec2 aQuad;
+in vec4 aBox;    // x, y точки земли; размер; прозрачность
+in float aLayer;
+uniform vec4 uView;   // лево, верх, масштаб в пикселях холста, 0
+uniform vec2 uSize;
+uniform vec2 uAnchor;
+out vec3 vUv;
+out float vA;
+void main() {
+  vec2 p = (aBox.xy - uView.xy + (aQuad - uAnchor) * aBox.z) * uView.z;
+  gl_Position = vec4(p.x / uSize.x * 2.0 - 1.0, 1.0 - p.y / uSize.y * 2.0, 0.0, 1.0);
+  vUv = vec3(aQuad, aLayer);
+  vA = aBox.w;
+}`
+const SFRAG = `#version 300 es
+precision mediump float;
+precision mediump sampler2DArray;
+in vec3 vUv;
+in float vA;
+uniform sampler2DArray uTex;
+out vec4 outColor;
+void main() { outColor = texture(uTex, vUv) * vA; }`
+
+interface Slot { layer: number; seen: number; born: number }
+
+/** Все поселения рисует видеокарта одним вызовом; картинок в памяти не больше CAP, давно не виденные уступают место */
+export const SettlementRenderer = (LiveLayer as any).extend({
+  options: { maxDpr: 2, className: 'settlement-canvas' },
+  initialize(this: any, options?: L.LayerOptions) {
+    L.setOptions(this, options)
     this._items = [] as SettlementItem[]
+    this._slots = new Map<string, Slot>()
+    this._tick = 0
   },
-  _initContainer(this: any) {
-    const c = (this._container = document.createElement('canvas'))
-    c.className = 'settlement-canvas'
-    c.style.pointerEvents = 'none'
-    this._ctx = c.getContext('2d')
+  _start(this: any, c: HTMLCanvasElement) {
+    const gl = (this._gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false })) as WebGL2RenderingContext | null
+    if (!gl) return
+    const cap = (this._cap = window.matchMedia('(pointer: coarse)').matches ? 160 : 320)
+    const prog = (this._prog = gl.createProgram()!)
+    for (const [type, src] of [[gl.VERTEX_SHADER, SVERT], [gl.FRAGMENT_SHADER, SFRAG]] as const) {
+      const s = gl.createShader(type)!
+      gl.shaderSource(s, src)
+      gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader')
+      gl.attachShader(prog, s)
+    }
+    gl.linkProgram(prog)
+    gl.useProgram(prog)
+    const quad = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
+    const q = gl.getAttribLocation(prog, 'aQuad')
+    gl.enableVertexAttribArray(q)
+    gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0)
+    this._buf = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, this._buf)
+    for (const [name, n, off] of [['aBox', 4, 0], ['aLayer', 1, 16]] as const) {
+      const at = gl.getAttribLocation(prog, name)
+      gl.enableVertexAttribArray(at)
+      gl.vertexAttribPointer(at, n, gl.FLOAT, false, 20, off)
+      gl.vertexAttribDivisor(at, 1)
+    }
+    this._u = Object.fromEntries(['uView', 'uSize', 'uAnchor'].map((n) => [n, gl.getUniformLocation(prog, n)]))
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture())
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, LEVELS.length, gl.RGBA8, SPRITE_PX, SPRITE_PX, cap)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    this._slots.clear()
   },
-  _destroyContainer(this: any) {
-    L.DomUtil.remove(this._container)
-    this._ctx = null
+  _stop(this: any) {
+    this._gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    this._gl = null
+    dropMinis()
   },
   setItems(this: any, items: SettlementItem[]) {
-    this._items = [...items].sort((a, b) => a.y - b.y) // дальние раньше — ближние перекрывают
-    this._draw()
+    this._items = [...items].sort((a, b) => a.y - b.y) // дальние раньше: ближние перекрывают
+    this.redraw()
   },
-  redraw(this: any) {
-    this._draw()
+  _put(this: any, key: string, sprite: HTMLCanvasElement) {
+    const gl = this._gl as WebGL2RenderingContext | null
+    if (!gl || this._slots.has(key)) return
+    const slots = this._slots as Map<string, Slot>
+    let layer = slots.size
+    if (layer >= this._cap) {
+      let oldest = '', seen = Infinity
+      for (const [k, s] of slots) if (s.seen < seen) { seen = s.seen; oldest = k }
+      if (seen >= this._tick - 1) return // всё место занято тем, что сейчас на экране
+      layer = slots.get(oldest)!.layer
+      slots.delete(oldest)
+    }
+    let from: HTMLCanvasElement = sprite
+    LEVELS.forEach((px, level) => {
+      if (from.width !== px) {
+        const s = document.createElement('canvas')
+        s.width = s.height = px
+        const g = s.getContext('2d')!
+        g.imageSmoothingQuality = 'high'
+        g.drawImage(from, 0, 0, px, px)
+        from = s
+      }
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, level, 0, 0, layer, px, px, 1, gl.RGBA, gl.UNSIGNED_BYTE, from)
+    })
+    slots.set(key, { layer, seen: this._tick, born: performance.now() })
+    this.redraw()
   },
-  /** Какое видимое поселение под точкой (логические координаты) — ближние перекрывают дальние */
+  /** Какое видимое поселение под точкой (логические координаты): ближние перекрывают дальние */
   hit(this: any, x: number, y: number): SettlementItem | null {
     const scale = Math.pow(2, this._map?.getZoom() ?? 0)
     const items = this._items as SettlementItem[]
     for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i]
-      const logical = SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1)
+      const it = items[i], logical = sizeOf(it)
       if (logical * scale < SETTLEMENT_MIN_PX[it.type] || (it.minZoom != null && scale < Math.pow(2, it.minZoom))) continue
       if (Math.abs(x - it.x) < logical * 0.28 && y - it.y > -logical * 0.3 && y - it.y < logical * 0.16) return it
     }
     return null
   },
-  _update(this: any) {
-    if (this._map._animatingZoom && this._bounds) return
-    ;(L.Renderer.prototype as any)._update.call(this)
-    const b = this._bounds as L.Bounds
-    const size = b.getSize()
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const c = this._container as HTMLCanvasElement
-    L.DomUtil.setPosition(c, b.min!)
-    c.width = Math.round(size.x * dpr)
-    c.height = Math.round(size.y * dpr)
-    c.style.width = `${size.x}px`
-    c.style.height = `${size.y}px`
-    this._dpr = dpr
-    this._draw()
-  },
-  _draw(this: any) {
-    const ctx = this._ctx as CanvasRenderingContext2D
-    if (!ctx || !this._map || !this._bounds) return
-    const map = this._map as L.Map
-    const b = this._bounds as L.Bounds
-    const dpr = this._dpr
-    const scale = Math.pow(2, map.getZoom())
-    const maxPx = window.matchMedia('(pointer: coarse)').matches ? 1400 : 2200
-    ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-    ctx.imageSmoothingQuality = 'high'
-    const W = ctx.canvas.width, H = ctx.canvas.height
+  _paint(this: any, c: HTMLCanvasElement, v: LiveView) {
+    const gl = this._gl as WebGL2RenderingContext | null
+    if (!gl) return
+    const tick = ++this._tick, now = performance.now()
+    const slots = this._slots as Map<string, Slot>
+    const right = v.left + v.w / v.scale, bottom = v.top + v.h / v.scale
+    const cx = (v.left + right) / 2, cy = (v.top + bottom) / 2
+    // запас вокруг окна: соседние города готовим заранее, до того как до них доедут
+    const mx = (right - v.left) * 0.4, my = (bottom - v.top) * 0.4
+    const out: number[] = []
+    const want: [number, string, SettlementItem][] = []
+    let growing = false
     for (const it of this._items as SettlementItem[]) {
-      const size = SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1) * scale
-      if (size < SETTLEMENT_MIN_PX[it.type] || size > maxPx || (it.minZoom != null && scale < Math.pow(2, it.minZoom))) continue
-      const pt = map.latLngToLayerPoint(L.latLng(-it.y, it.x))
-      const x = (pt.x - b.min!.x) * dpr
-      const y = (pt.y - b.min!.y) * dpr
-      const s = size * dpr
-      if (x < -s || y < -s || x > W + s || y > H + s) continue
-      // пока миниатюра строится — старый значок, чтобы поселение не пропадало
-      const sp = getMiniSprite(it, (rel) => loadPlan<CityPlan>(rel)) ?? getSprite(it.type, it.culture, it.variant)
-      if (!sp) continue
-      // плавное появление при приближении
-      ctx.globalAlpha = Math.min(1, (size - SETTLEMENT_MIN_PX[it.type]) / 18)
-      ctx.drawImage(sp.canvas, x - sp.ax * s, y - sp.ay * s, s, s)
+      const logical = sizeOf(it), size = logical * v.scale
+      if (size < SETTLEMENT_MIN_PX[it.type] * 0.8 || (it.minZoom != null && v.scale < Math.pow(2, it.minZoom))) continue
+      if (it.x + logical < v.left - mx || it.x - logical > right + mx || it.y + logical < v.top - my || it.y - logical > bottom + my) continue
+      const key = miniKey(it), slot = slots.get(key)
+      if (!slot) { want.push([Math.hypot(it.x - cx, it.y - cy), key, it]); continue }
+      slot.seen = tick
+      const age = Math.min(1, (now - slot.born) / 220)
+      if (age < 1) growing = true
+      const alpha = age * Math.max(0, Math.min(1, (size - SETTLEMENT_MIN_PX[it.type]) / 18))
+      if (alpha > 0) out.push(it.x, it.y, logical, alpha, slot.layer)
     }
-    ctx.globalAlpha = 1
+    wantMinis(want.sort((a, b) => a[0] - b[0]).slice(0, this._cap / 2).map(([, key, o]) => ({ key, o })), (rel) => loadPlan<CityPlan>(rel), (key, cv) => this._put(key, cv))
+    gl.viewport(0, 0, c.width, c.height)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    if (out.length) {
+      const an = miniAnchor()
+      gl.uniform4f(this._u.uView, v.left, v.top, v.scale * v.dpr, 0)
+      gl.uniform2f(this._u.uSize, c.width, c.height)
+      gl.uniform2f(this._u.uAnchor, an.x, an.y)
+      gl.bindBuffer(gl.ARRAY_BUFFER, this._buf)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW)
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, out.length / 5)
+    }
+    if (growing) this.redraw()
   }
-}) as unknown as new (options?: L.RendererOptions) => L.Renderer & {
+}) as unknown as new (options?: L.LayerOptions) => L.Layer & {
   setItems: (i: SettlementItem[]) => void
   redraw: () => void
   hit: (x: number, y: number) => SettlementItem | null

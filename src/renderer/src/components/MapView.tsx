@@ -13,8 +13,8 @@ import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
 import { GlowRenderer, type GlowOptions } from './glowRenderer'
 import { ProvinceRenderer, SettlementRenderer, TextRenderer, type SettlementItem, type TextLabel } from './provinceRenderer'
-import { onPlanSpritesReady } from '../settlementPlans'
-import { onSpritesReady, SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType } from '../settlements3d'
+import { smoothZoom } from './liveMap'
+import { SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType } from '../settlements3d'
 import { wallImage, willowSprite } from '../landmarks3d'
 import { buildLut, LUT_ROWS, computeStateLabels as provinceStateLabels, loadRaster, ownerAt, provinceAt, type ProvinceRaster } from '../provinces'
 import type { MapDef, Region, WorldData, WorldDate } from '../types'
@@ -178,9 +178,12 @@ export function MapView() {
       crs: L.CRS.Simple,
       minZoom: -4,
       maxZoom: 3,
-      zoomSnap: 0.25,
+      zoomSnap: 0,
       zoomDelta: 0.5,
-      wheelPxPerZoomLevel: 110,
+      // зум свой, плавный (liveMap.ts): слои перерисовываются каждый кадр, а не растягиваются картинкой
+      scrollWheelZoom: false,
+      zoomAnimation: false,
+      markerZoomAnimation: false,
       attributionControl: false,
       zoomControl: false,
       doubleClickZoom: false,
@@ -201,11 +204,17 @@ export function MapView() {
     map.getPane('labels')!.style.pointerEvents = 'none'
     L.control.zoom({ position: 'bottomright' }).addTo(map)
     map.on('zoomend', refreshZoomStyles)
+    const stopZoom = smoothZoom(map)
+    // подписи и значки растут вместе с картой прямо на ходу: одна переменная вместо сотни стилей
+    let base = NaN
+    map.on('zoomend', () => { base = map.getZoom(); divRef.current?.style.setProperty('--zk', '1') })
+    map.on('zoom', () => base === base && divRef.current?.style.setProperty('--zk', String(Math.pow(2, map.getZoom() - base))))
     // помним вид каждой карты: вернулись из плана — мир там же, где был
     map.on('moveend', () => {
       if (curMapId.current) savedViews.set(curMapId.current, { c: map.getCenter(), z: map.getZoom() })
     })
     return () => {
+      stopZoom()
       map.remove()
       mapRef.current = null
       polys.current.clear()
@@ -877,8 +886,6 @@ export function MapView() {
     }
     settleLayer.current = new SettlementRenderer({ pane: 'settlements' })
     map.addLayer(settleLayer.current)
-    onSpritesReady(() => settleLayer.current?.redraw())
-    onPlanSpritesReady(() => settleLayer.current?.redraw())
     return () => {
       if (settleLayer.current) map.removeLayer(settleLayer.current)
       settleLayer.current = null

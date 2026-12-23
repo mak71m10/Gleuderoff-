@@ -239,7 +239,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; letter-spac
 /* подписи государств */
 .state-label-wrap { pointer-events: none; }
 .state-label {
-  position: absolute; transform: translate(-50%, -50%) rotate(var(--angle, 0deg)); white-space: nowrap;
+  position: absolute; transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) scale(var(--zk, 1)); white-space: nowrap;
   font-family: var(--sc); font-weight: 600; text-transform: uppercase; color: #f7ecd0;
   text-shadow: 0 0 2px rgba(10, 7, 3, 0.95), 0 0 6px rgba(10, 7, 3, 0.75), 0 0 14px rgba(10, 7, 3, 0.45);
   line-height: 1; transition: opacity 0.2s;
@@ -559,7 +559,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; letter-spac
 /* подписи географии */
 .geo-label-wrap { background: none; border: none; }
 .geo-label {
-  position: absolute; transform: translate(-50%, -50%) rotate(var(--angle, 0deg)); white-space: nowrap; cursor: pointer;
+  position: absolute; transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) scale(var(--zk, 1)); white-space: nowrap; cursor: pointer;
   font-family: var(--serif); font-style: italic; font-weight: 600; line-height: 1; letter-spacing: 0.18em;
   text-shadow: 0 0 3px rgba(5, 10, 14, 0.95), 0 0 9px rgba(5, 10, 14, 0.6);
 }
