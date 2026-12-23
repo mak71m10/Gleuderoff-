@@ -44,6 +44,15 @@ interface Person {
   lamplighter?: boolean
   lift?: number
   look: Look | null
+  /** Дозор на стене или башне: ломаная с высотами, своя высота вместо земли */
+  beat?: [number, number, number][]
+  leg?: number
+  dir?: 1 | -1
+  high?: number
+  /** Отряд: у старшего — след, по которому идут остальные, у бойца — старший и место в строю */
+  trail?: number[]
+  lead?: Person
+  back?: number
 }
 export interface PersonInfo { race: Race; role: string; say: string }
 export interface Speech { id: number; text: string; x: number; y: number; z: number }
@@ -78,6 +87,10 @@ export function createLife(o: {
   doors: P2[]
   pois: P2[]
   gates: P2[]
+  /** Дозорные пути по стенам и башням */
+  beats?: [number, number, number][][]
+  /** Размах укреплений 0–4: от него число дозорных и отрядов */
+  rank?: number
   vendors: { x: number; z: number; a: number }[]
   hub?: P2
   lamps?: { x: number; z: number }[]
@@ -200,6 +213,30 @@ export function createLife(o: {
     nextTrip(p)
     if (!p.path) { people.pop(); continue }
     p.speed = 1.05
+  }
+
+  // дозор на стенах: ходит от башни к башне, на башнях стоят и смотрят наружу
+  const beats = o.beats ?? [], rank = o.rank ?? 0
+  const watch = Math.min(beats.length, (o.mobile ? 8 : 18) + rank * (o.mobile ? 6 : 24))
+  for (let i = 0; i < watch; i++) {
+    const beat = beats[Math.floor((i * beats.length) / watch)]
+    const leg = Math.floor(R() * Math.max(1, beat.length - 1)), u = beat.length > 1 ? R() : 0
+    const A = beat[leg], B = beat[Math.min(beat.length - 1, leg + 1)]
+    const p = add(K.Guard, A[0] + (B[0] - A[0]) * u, A[2] + (B[2] - A[2]) * u, Math.atan2(A[0] - o.center[0], A[2] - o.center[1]), drawRace(guardRace))
+    p.beat = beat; p.leg = leg; p.dir = 1; p.side = 0; p.speed = 0.95
+    p.high = A[1] + (B[1] - A[1]) * u
+  }
+  // отряды: старший идёт обходом, за ним строй по двое
+  const squads = N < 170 || !streets ? 0 : Math.min(o.mobile ? 2 : 8, 1 + rank + Math.floor(N / 900))
+  for (let q = 0; q < squads; q++) {
+    const lead = add(K.Guard, 0, 0, 0, drawRace(guardRace))
+    nextTrip(lead)
+    if (!lead.path) { people.pop(); break }
+    lead.speed = 1.15; lead.side = 0; lead.scale = 1.03; lead.trail = []
+    for (let j = 0; j < 6 + rank * 2; j++) {
+      const p = add(K.Guard, lead.x, lead.z, lead.a, lead.race)
+      p.lead = lead; p.back = 1.7 + Math.floor(j / 2) * 1.35; p.side = j % 2 ? 0.55 : -0.55; p.scale = 0.98; p.speed = 1.15
+    }
   }
 
   // Ночью площадь остаётся под присмотром даже вдали от городских ворот.
@@ -515,7 +552,7 @@ export function createLife(o: {
     nearR = Math.min(o.radius * 1.4, 70 + 16 * boost * boost + (boost > 1 ? 60 : 0))
     for (let c = 0; c < 14 && people.length; c++) {
       const i = Math.floor(R() * people.length), p = people[i]
-      if ((!p.path && !p.wander) || i % 6 === 0) continue
+      if ((!p.path && !p.wander) || p.trail || i % 6 === 0) continue
       if (Math.hypot(p.x - focus.x, p.z - focus.z) < nearR * 1.8) continue
       if (p.wander) {
         const d = nearDoor()
@@ -539,7 +576,43 @@ export function createLife(o: {
       let moving = false
       // ночью по домам: остаётся примерно четверть прохожих, торговцы закрываются; вампиры, наоборот, выходят только ночью
       const hiddenByNight = p.lamplighter ? night < .08 || night > .92 : p.race.id === 'vampires' ? !out : out && (p.stop || p.talking || p.kind === K.Vendor || p.kind === K.Child || (p.kind !== K.Guard && i % 4 !== 0))
-      if (p.stop) moving = visit(p, p.stop, dt)
+      if (p.beat) {
+        if (p.rest > 0) p.rest -= dt
+        else if (p.beat.length > 1) {
+          const to = p.beat[p.leg! + (p.dir === 1 ? 1 : 0)], dx = to[0] - p.x, dz = to[2] - p.z, l = Math.hypot(dx, dz), st = p.speed * dt
+          if (l <= st) {
+            p.x = to[0]; p.z = to[2]; p.high = to[1]
+            const n = p.leg! + p.dir!
+            if (n < 0 || n >= p.beat.length - 1) {
+              // у башни постоял, посмотрел в поле и пошёл назад
+              p.dir = p.dir === 1 ? -1 : 1
+              p.rest = 3 + R() * 9
+              p.a = Math.atan2(p.x - o.center[0], p.z - o.center[1])
+            } else p.leg = n
+          } else {
+            p.x += (dx / l) * st; p.z += (dz / l) * st
+            p.high! += ((to[1] - p.high!) * st) / l
+            p.a = Math.atan2(dx, dz)
+            moving = true
+          }
+        }
+      } else if (p.lead) {
+        // боец держит место в строю: идёт точно по следу старшего
+        const tr = p.lead.trail!, k = Math.max(0, tr.length - 2 - Math.round(p.back! / 0.35) * 2)
+        if (tr.length > 3) {
+          const j = Math.min(k + 4, tr.length - 2), hx = tr[j] - tr[k], hz = tr[j + 1] - tr[k + 1], l = Math.hypot(hx, hz)
+          if (l > 0.05) {
+            let da = Math.atan2(hx, hz) - p.a
+            while (da > Math.PI) da -= 6.283
+            while (da < -Math.PI) da += 6.283
+            p.a += da * Math.min(1, dt * 6)
+          }
+          const gx = tr[k] + Math.cos(p.a) * p.side - p.x, gz = tr[k + 1] - Math.sin(p.a) * p.side - p.z, g = Math.hypot(gx, gz)
+          const st = g > 9 ? g : Math.min(g, p.speed * 1.5 * dt)
+          if (g > 0.02) { p.x += (gx / g) * st; p.z += (gz / g) * st }
+          moving = p.lead.moving && g > 0.02
+        }
+      } else if (p.stop) moving = visit(p, p.stop, dt)
       else if (p.rest > 0) p.rest -= dt
       else if (p.wander) {
         const st = p.speed * dt, ax = Math.sin(p.a), az = Math.cos(p.a)
@@ -602,7 +675,12 @@ export function createLife(o: {
         const metres = Math.min(Math.hypot(x - p.dx, z - p.dz), dt * (p.speed + .7))
         p.ph = (p.ph + 2 * Math.PI * metres / (strideFor(p.look!) * p.race.h * p.scale)) % (2 * Math.PI)
       }
-      p.y = groundY(x, z)
+      p.y = p.high ?? groundY(x, z)
+      if (p.trail) {
+        const n = p.trail.length
+        if (!n || Math.hypot(x - p.trail[n - 2], z - p.trail[n - 1]) > 0.35) p.trail.push(x, z)
+        if (p.trail.length > 160) p.trail.splice(0, 40)
+      }
       const y = p.y + (moving ? Math.abs(Math.sin(p.ph)) * 0.04 : 0)
       p.dx = x
       p.dz = z

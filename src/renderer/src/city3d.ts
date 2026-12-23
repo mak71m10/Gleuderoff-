@@ -122,6 +122,8 @@ export interface PlanScene {
   planks: PlanLine[]
   /** мосты: ось (с заездом на оба берега) и ширина; где дорога переходит реку */
   bridges?: PlanLine[]
+  /** Размах укреплений 0–4, если его не выводить из числа домов */
+  grand?: number
   /** контур суши (как на 2D-плане): всё вне него — море; нет поля — суша на весь кадр */
   earth?: number[]
   /** срез рельефа из карты мира */
@@ -901,7 +903,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   }
 
   const profile = cityProfile(S.style, S.country || opts.state)
-  const walls = planWalls({ wallLines, roads: [...bridges, ...roads, ...planks], heightAt, fillLine, fillPoly, hasWater, bridgeList, S, k, orcCamp, type, material: profile.городская_стена })
+  // размах укреплений: у столиц стены вдвое выше, чем у городка
+  const rank = Math.min(4, Math.max(S.grand ?? 0, blds.length >= 1000 ? 3 : blds.length >= 450 ? 2 : blds.length >= 170 || type === 'castle' ? 1 : 0, type === 'capital' ? 2 : 0))
+  const walls = planWalls({ rank, wallLines, roads: [...bridges, ...roads, ...planks], heightAt, fillLine, fillPoly, hasWater, bridgeList, S, k, orcCamp, type, material: profile.городская_стена })
   const { gatePts, towerSpots } = walls
 
   // ---------- что за здание: особые получают свою модель и место вокруг ----------
@@ -2316,7 +2320,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     return true
   }
 
-  const { gateShut, updateGates, toggleGate, flagSites } = buildWalls({ ...walls, wallLines, heightAt, bridgeAt, S, st, type, orcCamp, abandoned, detail, chunkAt, centerOf, mixHex, crenel, addStair, climbs, scene, solidMat, disposable, newBucket: () => new Bucket() })
+  const { gateShut, updateGates, toggleGate, flagSites, beats } = buildWalls({ ...walls, rank, wallLines, heightAt, bridgeAt, S, st, type, orcCamp, abandoned, detail, chunkAt, centerOf, mixHex, crenel, addStair, climbs, scene, solidMat, disposable, newBucket: () => new Bucket() })
 
   // ---------- мосты и причалы ----------
   const solidAt = (x: number, z: number): Bucket => chunkAt(x, z).solid
@@ -3576,7 +3580,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // ---------- люди ----------
   const market = bazaar(scene, opts.mobile, stalls3d, signs, laundry, barrels)
   const skyLife = skyline(scene, opts.mobile, abandoned ? [] : flagSites, opts.heraldry, center, radius, deep || abandoned)
-  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
+  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats, rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
   let marksOn = false
 
   // ---------- дым из труб ----------
