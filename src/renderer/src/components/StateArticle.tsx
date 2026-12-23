@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
 import { renderBody } from './prose'
+import { overlayArticle } from '../update/overlay'
 import './state-article.css'
 
 const texts = import.meta.glob<string>('../articles/*.md', { query: '?raw', import: 'default' })
 const pictures = import.meta.glob<string>('../articles/img/*.webp', { query: '?url', import: 'default', eager: true })
-export const hasArticle = (id: string): boolean => `../articles/${id}.md` in texts
+export const hasArticle = (id: string): boolean => `../articles/${id}.md` in texts || overlayArticle(id) != null
 
 export function StateArticle({ id, onOpen }: { id: string; onOpen: (id: string) => void }) {
   const world = useStore((s) => s.world!)
@@ -15,7 +16,8 @@ export function StateArticle({ id, onOpen }: { id: string; onOpen: (id: string) 
   useEffect(() => {
     let live = true
     setText('')
-    texts[`../articles/${id}.md`]?.().then((t) => live && setText(t.replace(/\r/g, '')))
+    const fresh = overlayArticle(id)
+    ;(fresh != null ? Promise.resolve(fresh) : texts[`../articles/${id}.md`]?.())?.then((t) => live && setText(t.replace(/\r/g, '')))
     return () => { live = false }
   }, [id])
   const head = text.match(/^---\n([\s\S]*?)\n---\n/)

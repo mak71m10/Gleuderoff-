@@ -8,7 +8,9 @@ import { homedir } from 'os'
 import { execSync } from 'child_process'
 import { commerceAction } from '../../src/renderer/src/commerce'
 import { invalidateEconomy, worldReports, provincesOf, treasuryAt, monthStart } from '../../src/renderer/src/econCalc'
-import { journalAdd } from '../../src/renderer/src/economy'
+import { GOOD, journalAdd } from '../../src/renderer/src/economy'
+import { PROJECTS, demandOf, live, of, owes, projectOf, readyAt } from '../../src/renderer/src/ventures'
+import { studyDiscount, studySupplies, ventureSites } from '../../src/renderer/src/ventureActions'
 import { applyTurn, nextTurn, turnPreview } from '../../src/renderer/src/turn'
 import { forecast, decideProfile, TOPICS, actTitle, levelAt, taxesAt, type Decision, type Topic, type Act } from '../../src/renderer/src/decisions'
 import { MEASURES, armyLedger } from '../../src/renderer/src/armyLedger'
@@ -77,7 +79,14 @@ function dossier(st: WorldState): string {
     out.push(`Подати: ${Object.entries(b.econ?.estates ?? {}).map(([r, n]) => `${n} [${r}] — ${tx[r as keyof typeof tx] ?? 'обычные'}, довольство ${rep.content[r as keyof typeof rep.content] ?? '—'}`).join('; ')}`)
     const jr = (b.econ?.journal ?? []).filter((x) => x.date <= DATE).slice(-6)
     if (jr.length) out.push(`Журнал казны: ${jr.map((x) => `${fd(x.date)} ${x.amount >= 0 ? '+' : ''}${x.amount} (${x.note})`).join('; ')}`)
-    if (b.econ?.debts?.length) out.push(`Долги: ${b.econ.debts.map((d) => `${d.to} ${Math.round(d.sum)} под ${(d.rate * 100).toFixed(1).replace(".", ",")} %`).join('; ')}`)
+    if (b.econ?.debts?.some((d) => owes(d, DATE))) out.push(`Долги: ${b.econ.debts.filter((d) => owes(d, DATE)).map((d) => `${d.to} ${Math.round(d.sum)} под ${(d.rate * 100).toFixed(1).replace(".", ",")} %`).join('; ')}`)
+  }
+  if (rep) {
+    const ask = demandOf(st, monthStart(W, DATE), rep), pn = (id?: number): string => W.provinces?.find((p) => p.id === id)?.name ?? '', sn = (id?: string): string => W.states.find((s) => s.id === id)?.base.name ?? ''
+    if (ask) out.push(`Просьба месяца: ${ask.who} [${ask.role}] ${ask.text}, цена ${ask.cost} мар.${ask.answered == null ? ' (ответ — действие demand; промолчать можно)' : ask.answered ? ' — исполнено' : ' — отказано'}`)
+    const v = live(b.econ, DATE).filter((x) => x.kind !== 'demand')
+    if (v.length) out.push(`Большие дела: ${v.map((x) => [x.kind, x.what, x.good && GOOD[x.good].name, pn(x.province), sn(x.other), x.kind === 'project' ? (readyAt(x) > DATE ? `готово ${fd(readyAt(x))}` : 'работает') : x.end ? `до ${fd(x.end)}` : ''].filter(Boolean).join(' ')).join('; ')}`)
+    out.push(`Места для великих строек (project → province): ${PROJECTS.map((p) => { const s = ventureSites(W, st, DATE, 'project', p.name).sort((x, y) => (y.pop ?? 0) - (x.pop ?? 0)); return s.length ? `${p.name} ${p.cost} мар. — ${s.slice(0, 3).map((x) => `${x.id}=${x.name}`).join(', ')}` : '' }).filter(Boolean).join('; ') || 'нет'}`)
   }
   const m = milAt(b.military as StateMilitary | undefined, DATE)
   if (m) {
@@ -179,7 +188,8 @@ function applyAction(a: Json, notes: string[]): void {
       notes.push(`${b.name}: ${a.type === 'level' ? `уровень сбора — ${a.level}` : `подати «${b.econ.estates[a.role] ?? a.role}» — ${a.level}`} с ${fd(DATE)}`); break
     }
     case 'treasury': journalAdd(b.econ, DATE, a.amount, a.note ?? 'вердикт', 'other'); notes.push(`${b.name}: казна ${a.amount >= 0 ? '+' : ''}${a.amount} — ${a.note ?? ''}`); break
-    case 'debt': (b.econ.debts ??= []).push({ to: a.to, sum: a.sum, rate: a.rate ?? 0.008, due: a.due ?? toParts(cal, DATE).year + 5 }); journalAdd(b.econ, DATE, a.sum, `заём у ${a.to}`, 'debt'); notes.push(`${b.name}: заём у ${a.to} на ${a.sum} под ${+((a.rate ?? 0.008) * 100).toFixed(2)} % в месяц`); break
+    case 'debt': if (!a.force && of(b.econ, DATE, 'default').length) throw new Error(`${b.name}: страна недавно отказалась платить, взаймы не дают`)
+      (b.econ.debts ??= []).push({ to: a.to, sum: a.sum, rate: a.rate ?? 0.008, due: a.due ?? toParts(cal, DATE).year + 5 }); journalAdd(b.econ, DATE, a.sum, `заём у ${a.to}`, 'debt'); notes.push(`${b.name}: заём у ${a.to} на ${a.sum} под ${+((a.rate ?? 0.008) * 100).toFixed(2)} % в месяц`); break
     case 'rearm': {
       // перевооружение соединения: у каждого устава внутри — свой вариант с новыми деталями; меняются только роты этого соединения
       if (a.formation) {
@@ -232,10 +242,10 @@ function applyAction(a: Json, notes: string[]): void {
       if (!g.buds.has(n.id) && !a.force) throw new Error(g.tree[n.id] ? `${b.name}: «${n.name}» уже ${g.tree[n.id]!.s}` : `${b.name}: до «${n.name}» ещё не дошли`)
       const going = Object.values(g.tree).filter((x) => x?.s === 'осваивают' && x.until != null).length
       if (going >= 3 && !a.force) throw new Error(`${b.name}: уже осваивают три дела`)
-      const cost = studyCost(n), days = studyDays(n)
+      const things = studySupplies(W, st, DATE, n, true), cost = Math.round(studyCost(n) * (1 - studyDiscount(W, st, DATE))) + (things?.cost ?? 0), days = studyDays(n)
       t.tree = { ...(t.tree ?? {}), [n.id]: { s: 'осваивают', since: toParts(cal, DATE).year, until: DATE + days } }
       journalAdd(b.econ, DATE, -cost, `изучают: ${n.name}`, 'other')
-      notes.push(`${b.name}: изучают «${n.name}», ${cost} мар., до ${fd(DATE + days)}`); break
+      notes.push(`${b.name}: изучают «${n.name}», ${cost} мар.${things ? ` (в них ${GOOD[things.good].name.toLowerCase()}: ${things.qty} мер, со склада ${things.stock})` : ''}, до ${fd(DATE + days)}`); break
     }
     case 'invent': { // { name, what, from: [id | название опоры], reach?: near|step|leap, gives?, boon?: {kind: good|army|content, good?, pct}, money?, helper?, roll? (1–100), outcome? } — изобретение игрока: новая ветвь древа
       const t = b.tech; if (!t?.tree) throw new Error(`${b.name}: нет древа познаний`)
@@ -318,6 +328,7 @@ function applyAction(a: Json, notes: string[]): void {
     case 'note': notes.push(`${b.name}: ${a.text}`); break
     case 'trade': case 'limit': case 'supply': case 'acceptSupply': case 'tariff':
     case 'embargo': case 'build': case 'warehouse': case 'store':
+    case 'fame': case 'monopoly': case 'customs': case 'masters': case 'project': case 'office': case 'demand': case 'repay': case 'seal': case 'default':
       notes.push(commerceAction(W,st,DATE,a)); break
     case 'market': { // { good, mult, days, note } — потрясение рынка с текущей даты
       ((W.market ??= { shocks: [] }).shocks as Json[]).push({ id: id('sh'), good: a.good, mult: a.mult, from: DATE, to: DATE + (a.days ?? 200), note: a.note ?? '' })

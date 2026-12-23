@@ -13,7 +13,7 @@ const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).fi
 if (process.argv[2] !== 'publish') {
   if (!existsSync(FROM) || !existsSync(MASTER)) throw Error('Сначала полная сборка игрока: scripts/build-player-full.mjs')
   execSync(`npx vite build --config vite.web.config.ts --outDir ../../${OUT} --emptyOutDir`, { stdio: 'inherit', env: { ...process.env, VITE_PLAYER: '1', VITE_SITE: '1', VITE_NO_PUBLIC: '1' } })
-  cpSync(FROM, `${OUT}/default-world`, { recursive: true, filter: (p) => !/[\\/](private|articles|directory\.json|world\.json)$/.test(p) })
+  cpSync(FROM, `${OUT}/default-world`, { recursive: true, filter: (p) => !/[\\/](private|articles|directory\.json|aliases\.json|world\.json)$/.test(p) })
   const w = await playerWorld(MASTER, `${OUT}/default-world`, null)
   // портреты тех, о ком на сайте не говорят, не выкладываем
   const text = JSON.stringify(w)

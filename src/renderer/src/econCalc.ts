@@ -8,7 +8,7 @@
  *  - месяц (сезон): хлеб приходит с жатвой в Лаций, скот — в Драгос, рыба круглый год, амбары пустеют к Алпрасу.
  * Всё в имперских марках и «мерах» товара.
  */
-import { banned, outputOf, reserved, tariffs, works } from './tradeRules'
+import { banned, broken, outputOf, reserved, tariffs, works } from './tradeRules'
 import { relationAt } from './diplomacy'
 import { milAt } from './orders'
 import { GOOD, GOODS, type Good, type Role } from './economy'
@@ -19,6 +19,7 @@ import { squadronStats } from './fleet'
 import { computeMarket, contractsOf, contractOn, type MarketReport } from './market'
 import { fromParts, toParts } from './calendar'
 import { boonsOf } from './invent'
+import { CRAFTS, HIRE, FAME, MONOPOLY, OFFICE, built, famous, guardCost, instalment, live, moods, of, owes, projectOf, readyAt, smuggled, tariffLeak } from './ventures'
 import type { AdminRegion, Entry, Province, WorldData, WorldDate, WorldState } from './types'
 
 /** выпуск меры товара на 1000 жителей провинции за ход при богатстве 1 (в среднем за год) */
@@ -238,6 +239,11 @@ export function worldReports(world: WorldData, date: WorldDate): Map<string, Eco
   return reports
 }
 
+/** мастера, уехавшие из страны к другим */
+function lentCrafts(world: WorldData, id: string, date: WorldDate) {
+  return world.states.flatMap((s) => (s.base.econ?.ventures?.length ? of(s.base.econ, date, 'masters').filter((v) => v.other === id) : []))
+}
+
 function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<string, Province[]>, areaById: Map<string, AdminRegion>, areaPop: Map<string, number>, year: number, month: number, S: (typeof SEASONS)[number], date: WorldDate): EconReport {
   const e = st.base.econ!
   const cond0 = condition(world, st, year)
@@ -313,6 +319,11 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   // изобретения страны: прибавка к выпуску
   const boons = boonsOf(world, st, date)
   for (const [g, k] of Object.entries(boons.goods) as [Good, number][]) if (production[g]) production[g] = production[g]! * (1 + k)
+  // большие дела: наши мастера и паровая шахта прибавляют, переманенные соседом убавляют
+  const mine = new Set(e.ventures?.length ? provs.map((p) => p.id) : []), done = built(e, date, (id) => mine.has(id))
+  const crafts = [...of(e, date, 'masters').map((v) => ({ v, k: 1 })), ...lentCrafts(world, st.id, date).map((v) => ({ v, k: -1 }))]
+  for (const { v, k } of crafts) for (const [g, x] of Object.entries(CRAFTS.find((c) => c.name === v.what)?.goods ?? {}) as [Good, number][]) if (production[g]) production[g] = production[g]! * (1 + (k > 0 ? x : v.pact ? 0 : -HIRE.drain))
+  for (const v of of(e, date, 'project')) { const p = projectOf(v), at = p?.dig && date >= readyAt(v) ? provs.find((x) => x.id === v.province) : undefined; if (at?.res) production[at.res.good] = (production[at.res.good] ?? 0) + p!.dig! * at.res.rich }
   const need = pop * EAT
   const produced = (Object.entries(FOOD) as [Good, number][]).reduce((s, [g, kk]) => s + (production[g] ?? 0) * kk, 0)
   const yearAvg = grainYear + ((production.fish ?? 0) / Math.max(0.01, S.fish)) * 0.9 + ((production.cattle ?? 0) / Math.max(0.01, S.cattle)) * 1.6
@@ -332,6 +343,7 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   const taxes = taxesAt(st, date)
   const content = Object.fromEntries(Object.entries(contentW).map(([r, w]) => [r, Math.max(0, Math.min(100, Math.round(w! / Math.max(1, byRole[r as Role] ?? 1) + cond.content + boons.content + (TAX[r as Role] ? TAX_CONTENT[taxes[r as Role] ?? 'обычные'] ?? 0 : 0))))])) as Partial<Record<Role, number>>
 
+  for (const [r, v] of Object.entries(moods(e, date, done)) as [Role, number][]) if (content[r] != null) content[r] = Math.max(0, Math.min(100, content[r]! + v))
   const income: Line[] = [], expense: Line[] = []
   let taxSum = 0
   for (const [role, n] of Object.entries(byRole) as [Role, number][]) {
@@ -371,7 +383,14 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   if (nb) expense.push({ name: 'Постройки и мануфактуры', amount: nb * 6, note: `${nb} построек` })
   // договоры поставки на рынке Каяи (покупка — расход, продажа — доход)
   for (const c of contractsOf(world, st.id, date)) (c.income ? income : expense).push({ name: c.name, amount: c.amount, note: c.note })
-  for (const d of e.debts) expense.push({ name: `Проценты: ${d.to}`, amount: Math.round(d.sum * d.rate), note: `долговая печать на ${Math.round(d.sum).toLocaleString('ru-RU')} мар., срок ${d.due} г.` })
+  for (const v of live(e, date)) {
+    const p = v.kind === 'project' ? projectOf(v) : undefined
+    if (p && date < readyAt(v)) expense.push({ name: `Стройка · ${p.name}`, amount: instalment(p), note: `ещё ${Math.ceil((readyAt(v) - date) / 100)} мес.` })
+    else if (v.kind === 'masters') expense.push({ name: `Мастера · ${v.what}`, amount: HIRE.wage, note: 'жалованье приезжим' })
+    else if (v.kind === 'customs') expense.push({ name: 'Таможенная стража', amount: guardCost(nAreas), note: 'заставы и досмотр: контрабанды вдвое меньше' })
+  }
+  for (const s of world.states) if (s.id !== st.id) for (const d of s.base.econ?.debts ?? []) if (d.seal && d.to === st.base.name && d.from! <= date && owes(d, date)) income.push({ name: `Печать · ${s.base.name}`, amount: Math.round(d.sum * d.rate), note: 'проценты по выкупленному долгу' })
+  for (const d of e.debts) if (owes(d, date) && (d.from == null || d.from <= date)) expense.push({ name: `Проценты: ${d.to}`, amount: Math.round(d.sum * d.rate), note: `долговая печать на ${Math.round(d.sum).toLocaleString('ru-RU')} мар., срок ${d.due} г.` })
 
   // соседи по суше на дату — для торговли
   const neighbors = new Set<string>()
@@ -498,6 +517,13 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
       const so = stById.get(o)!
       partners.push({ id: o, name: so.base.name, color: so.base.color, exports: top4(ex), imports: top4(im), value, by: p.by })
     }
+    const acc = st.base.econ!, guard = of(acc, date, 'customs').length > 0
+    const earn = (name: string, amount: number, note: string): void => { r.income.push({ name, amount: Math.round(amount), note }); r.net += Math.round(amount) }
+    for (const v of of(acc, date, 'office')) {
+      if (broken(world, { id: '', date: v.date, good: 'grain', qty: 1, price: 1, months: 1, a: id, b: v.other! }, date)) continue
+      const p = partners.find((x) => x.id === v.other)
+      earn(`Контора · ${stById.get(v.other!)?.base.name}`, (p?.value ?? 0) * OFFICE.share - OFFICE.upkeep, '5 % торговли между странами минус содержание')
+    }
     partners.sort((a, b) => b.value - a.value)
     const top = partners.slice(0, 6)
     const rest6 = partners.slice(6).reduce((s, p) => s + p.value, 0)
@@ -514,6 +540,18 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     const duty = Math.round(turnover * 0.1 * (0.7 + money * 0.15))
     r.income.push({ name: 'Пошлины и торговля', amount: duty, note: `оборот ≈ ${Math.round(turnover).toLocaleString('ru-RU')} мар. за ход` })
     r.net += duty
+    const provs = owned.get(id)!, own = new Set(acc.ventures?.length ? provs.map((p) => p.id) : [])
+    for (const p of built(acc, date, (x) => own.has(x))) if (p.trade) earn(p.name[0].toUpperCase() + p.name.slice(1), turnover * p.trade, `${p.trade * 100} % торгового оборота`)
+    for (const v of of(acc, date, 'fame')) {
+      const at = provs.find((p) => p.id === v.province), g = v.good!
+      if (!at || !famous(v, date)) continue
+      const qty = provs.filter((p) => p.areaId === at.areaId && p.res?.good === g).reduce((s, p) => s + (YIELD[g] * p.res!.rich * (p.pop ?? 0)) / 1000, 0)
+      earn(`Слава края · ${GOOD[g].name}`, qty * P[g] * FAME.bonus, `${at.name}: ${qty.toFixed(0)} мер с клеймом, на 30 % дороже`)
+    }
+    for (const v of of(acc, date, 'monopoly')) {
+      const lost = smuggled(v, date, guard), sum = (r.consumption[v.good!] ?? 0) * P[v.good!] * MONOPOLY.share
+      earn(`Монополия · ${GOOD[v.good!].name}`, sum * (1 - lost), `контрабанда ${Math.round(lost * 100)} %`)
+    }
     for (const t of rates.get(id) ?? []) {
       const imp = t.side === 'in'
       let qty = 0
@@ -522,9 +560,9 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
         else if (seller === id) for (const goods of buyers.values()) qty += goods[t.good] ?? 0
       }
       if (!imp && kaya && kaya.id !== id && rest > 20) qty += (left.find(x => x[0] === t.good)?.[1] ?? 0) * 0.2
-      const amount = Math.round(qty * P[t.good] * t.rate / 100)
+      const leak = tariffLeak(t.rate, guard), amount = Math.round(qty * P[t.good] * t.rate / 100 * (1 - leak))
       r.income.push({ name: (imp ? 'Ввоз' : 'Вывоз') + ' · ' + GOOD[t.good].name, amount,
-        note: qty.toFixed(2) + ' × ' + P[t.good] + ' × ' + t.rate + ' %' })
+        note: qty.toFixed(2) + ' × ' + P[t.good] + ' × ' + t.rate + ' %' + (leak ? ' · контрабанда ' + Math.round(leak * 100) + ' %' : '') })
       r.net += amount
       const points = Math.ceil(t.rate / 10)
       if (r.content.makers != null) r.content.makers = Math.max(0,Math.min(100,r.content.makers + (imp ? points : -points)))

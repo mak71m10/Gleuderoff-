@@ -49,7 +49,7 @@ export function relationsOf(world: WorldData, st: WorldState, date: WorldDate, r
     if (st.base.culture && st.base.culture === other.base.culture) mods.push({ text: `один народ: ${st.base.culture}`, value: 10 })
     const tr = rep?.trade.find((t) => t.id === oid)
     if (tr && tr.value > 0) mods.push({ text: `торговля (${tr.by}): ${Math.round(tr.value)} мар. за ход`, value: Math.min(15, Math.round(tr.value / 20) + 3) })
-    const debt = (st.base.econ?.debts ?? []).find((d) => d.to === other.base.name) ?? (other.base.econ?.debts ?? []).find((d) => d.to === st.base.name)
+    const debt = (st.base.econ?.debts ?? []).find((d) => d.void == null && d.to === other.base.name) ?? (other.base.econ?.debts ?? []).find((d) => d.void == null && d.to === st.base.name)
     if (debt) mods.push({ text: `долг: ${Math.round(debt.sum).toLocaleString('ru-RU')} мар.`, value: 5 })
     if (rec.kind === 'vassal') mods.push({ text: rec.overlord === st.id ? 'наш вассал: дань и присяга' : 'наш сюзерен: дань и присяга', value: rec.overlord === st.id ? 10 : -5 })
     const score = Math.max(-100, Math.min(100, Math.round(rec.base + mods.reduce((s, m) => s + m.value, 0))))

@@ -18,7 +18,10 @@ import './books.css'
 import App from './App'
 import { useStore } from './store'
 import type { Api } from '../../preload'
+import type { WorldData } from './types'
 import { PLAYER, loadPlayerWorld } from './player/full'
+import { kvGet, kvSet } from './update/overlay'
+import { masterOverlay } from './update/master'
 
 declare global {
   interface Window {
@@ -28,14 +31,19 @@ declare global {
 
 // Без Electron (просмотр интерфейса в обычном браузере): мир из resources, сохранение в localStorage
 if (!window.api) {
+  // в разработке правки живут до перезагрузки; localStorage['gleuderoff.persist'] = '1' включает хранение
+  const persist = !import.meta.env.DEV || localStorage.getItem('gleuderoff.persist') === '1'
+  const shipped = async (): Promise<WorldData> => (await fetch('default-world/world.json', { cache: 'no-cache' })).json()
   window.api = {
     // относительный путь — работает и с сервера разработки, и с опубликованной страницы (телефон)
     assetBase: 'default-world/',
     loadWorld: async () => {
-      const def = await (await fetch('default-world/world.json', { cache: 'no-cache' })).json()
+      const def = await shipped() as WorldData & { version: number; build?: number }
       let saved = null
+      await masterOverlay()
       try {
-        saved = JSON.parse(localStorage.getItem('gleuderoff.web.world') ?? 'null')
+        const blob = persist ? await kvGet<Blob>('world') : undefined
+        saved = JSON.parse(blob ? await blob.text() : localStorage.getItem('gleuderoff.web.world') ?? 'null')
       } catch {
         saved = null
       }
@@ -44,15 +52,16 @@ if (!window.api) {
       return { dir: 'browser', data }
     },
     saveWorld: async (data) => {
-      try {
-        localStorage.setItem('gleuderoff.web.world', JSON.stringify(data))
-      } catch {
-        // в браузере телефона места может не хватить — правки живут до перезагрузки
-      }
+      // мир не помещается в localStorage (35 МБ против 5), поэтому хранится в IndexedDB
+      if (persist) { await kvSet({ world: new Blob([JSON.stringify(data)]) }); localStorage.removeItem('gleuderoff.web.world') }
       return true
     },
     importImage: async () => null,
     openWorldFolder: async () => '',
+    defaultWorld: shipped,
+    backupWorld: async () => { const old = await kvGet<Blob>('world'); if (old) await kvSet({ 'world-before': old }) },
+    putImage: undefined,
+    buildUpdate: undefined,
     onWorldExternal: () => {}
   }
 }

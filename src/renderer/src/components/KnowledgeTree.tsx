@@ -4,7 +4,8 @@ import { useStore } from '../store'
 import { resolve } from '../temporal'
 import { describe, kinds, lines, marks, matches, normalize, owns, type Attainment, type CountryTree, type Knowledge, type Status } from '../techTree'
 import { SPROUT, growTree, landsOf, settled, studyCost, studyDays } from '../techGrowth'
-import { fmtMarks, journalAdd } from '../economy'
+import { GOOD, fmtMarks, journalAdd } from '../economy'
+import { studyDiscount, studySupplies } from '../ventureActions'
 import { formatDate, toParts } from '../calendar'
 import { Glyph } from './Glyph'
 import { mountTree } from './knowledgeScene'
@@ -131,13 +132,16 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
     const next = { ...(b.tech.tree ?? {}) }
     if (a) next[id] = a; else delete next[id]
     b.tech = { ...b.tech, tree: next }
+    const node = SPROUT.get(id)
+    if (cost && node) studySupplies(w, w.states.find(s => s.id === stateId)!, date, node, true)
     if (cost && b.econ) journalAdd(b.econ, date, -cost, `изучают: ${SPROUT.get(id)?.name}`, 'other')
   })
   const busy = learning.length
   const Study = ({ n }: { n: Knowledge }) => {
-    const cost = studyCost(n), days = studyDays(n), full = busy >= STUDY_SLOTS
+    const w = useStore.getState().world!, st = w.states.find(s => s.id === stateId)!, stuff = studySupplies(w, st, date, n)
+    const cost = Math.round(studyCost(n) * (1 - studyDiscount(w, st, date))) + (stuff?.cost ?? 0), days = studyDays(n), full = busy >= STUDY_SLOTS
     return <div className="kt-study">
-      <p>Всё нужное для этого есть. {fmtMarks(cost)} и {days / 100} мес.{full && <b> Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</b>}</p>
+      <p>Всё нужное для этого есть. {fmtMarks(cost)} и {days / 100} мес.{stuff && <> Сюда входит {GOOD[stuff.good].name.toLowerCase()}, {stuff.qty} мер{stuff.stock ? `, со склада ${stuff.stock}` : ''}.</>}{full && <b> Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</b>}</p>
       {master && <button disabled={full} onClick={() => setNode(n.id, { s: 'осваивают', since: toParts(calendar, date).year, until: date + days }, cost)}>Начать изучение</button>}
     </div>
   }

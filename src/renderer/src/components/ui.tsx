@@ -4,6 +4,7 @@ import { useStore } from '../store'
 import { formatDate, fromParts, toParts } from '../calendar'
 import type { WorldDate } from '../types'
 import { renderBody } from './prose'
+import { overlayUrl } from '../update/overlay'
 
 /** Значки кнопок, которые что-то меняют в мире — их прячет режим игрока */
 const EDIT_ICONS = new Set<IconName>(['trash', 'plus', 'image', 'pen', 'shield', 'brush'])
@@ -11,6 +12,8 @@ const EDIT_ICONS = new Set<IconName>(['trash', 'plus', 'image', 'pen', 'shield',
 const ruOrder = new Intl.Collator('ru')
 export const assetUrl = (rel: string | undefined | null): string => {
   if (!rel) return ''
+  const fresh = overlayUrl(rel)
+  if (fresh) return fresh
   // «лист.svg#svgView(viewBox(…))» — кусок листа портретов в веб-сборке: фрагмент после # не кодируем
   const i = rel.indexOf('#')
   const path = i < 0 ? rel : rel.slice(0, i)

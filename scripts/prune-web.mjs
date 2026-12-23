@@ -26,6 +26,7 @@ rmSync(`${DIR}/maps/terrain.png`, { force: true })
 const { statSync } = await import('fs')
 for (const f of readdirSync(`${DIR}/maps/tiles/1`)) if (statSync(`${DIR}/maps/tiles/1/${f}`).size < 4500) rmSync(`${DIR}/maps/tiles/1/${f}`)
 const world = JSON.parse(readFileSync(`${DIR}/world.json`, 'utf8'))
+const before = structuredClone(world)
 const wm = world.maps.find((m) => m.id === 'world')
 if (wm.tiles) wm.tiles.maxZoom = Math.min(wm.tiles.maxZoom, 1)
 delete wm.terrainMap
@@ -142,6 +143,14 @@ if (process.env.WEB_FACES === 'files') {
   writeFileSync(`${CD}/plans.json`, JSON.stringify(plans))
   console.log(`${OUT}: планы городов (${Object.keys(plans).length}) — одним файлом; мелкие (${small.length}) — в ${Math.ceil(small.length / PER)} листах, остальные — 2048 px`)
 }
+// старый путь картинки → место в сжатой сборке: по нему файл обновления (.glu) находит уже установленные картинки
+const paths = {}
+const pair = (a, b) => {
+  if (typeof a === 'string') { if (typeof b === 'string' && a !== b) paths[a] = b }
+  else if (a && b && typeof a === 'object' && typeof b === 'object') for (const k of Object.keys(a)) pair(a[k], b[k])
+}
+pair(before, world)
+writeFileSync(`${DIR}/aliases.json`, JSON.stringify({ paths, maxZoom: wm.tiles?.maxZoom }))
 // метка сборки: телефон выбрасывает свою сохранённую копию мира, если вышла новая сборка
 world.build = Date.now()
 writeFileSync(`${DIR}/world.json`, JSON.stringify(world))

@@ -1,7 +1,9 @@
 import { GOOD, GOODS, journalAdd, type Good, type StateEcon } from './economy'
-import { invalidateEconomy, marketAt, sellable, stateReport, treasuryAt, type EconReport } from './econCalc'
+import { invalidateEconomy, marketAt, provincesOf, sellable, stateReport, treasuryAt, type EconReport } from './econCalc'
 import { dealSum, MONTH, type MarketTrade } from './market'
 import { banned, broken, expires, remaining, route, sites, spoilage, stockOf, works, type Movement } from './tradeRules'
+import { VENTURE_ACTIONS, ventureAction } from './ventureActions'
+import { built } from './ventures'
 import type { WorldData, WorldState } from './types'
 
 export type Action = Record<string, unknown>
@@ -23,6 +25,7 @@ export function commerceAction(w: WorldData, st: WorldState, date: number, a: Ac
   const other = w.states.find(x => x.id === a.other || x.base.name === a.other)
   const cash = treasuryAt(w,st,date)
   const finish = (text:string) => { invalidateEconomy(); return st.base.name + ' · ' + text }
+  if ((VENTURE_ACTIONS as readonly unknown[]).includes(a.type)) return finish(ventureAction(w,st,date,a))
   if (a.type === 'build') {
     const b = works.find(v => v.name === a.building)
     if (!b) throw Error('Неизвестная постройка')
@@ -113,9 +116,13 @@ export function clearMarket(w:WorldData, start:number, end:number, reps:Map<stri
     if (m.reserved) available.set(id+m.good,free(id,m.good) - m.reserved)
   }
   // Портится только то, что уже лежало на складе до закрытия.
-  for (const [id,e] of accounts) if (e.commerce?.moves?.length) for (const {key:g} of GOODS) {
-    const loss = Math.ceil(stockOf(e,g,end) * (spoilage[g] ?? 0) / 100)
+  for (const [id,e] of accounts) if (e.commerce?.moves?.length) {
+   const own = new Set(e.ventures?.length ? provincesOf(w,id,end).map(p => p.id) : [])
+   const slow = built(e,end,p => own.has(p)).some(p => p.keep)
+   for (const {key:g} of GOODS) {
+    const loss = Math.ceil(stockOf(e,g,end) * (spoilage[g] ?? 0) * (slow && g !== 'horses' && g !== 'wine' ? .5 : 1) / 100)
     if (loss) record(id,{good:g,qty:-loss,note:'Порча'})
+   }
   }
   for (const c of w.market?.direct ?? []) {
     if (c.accepted == null || c.accepted > end || expires(c,end) <= end || broken(w,c,end) || !accounts.has(c.a) || !accounts.has(c.b)) continue

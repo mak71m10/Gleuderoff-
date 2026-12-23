@@ -1,4 +1,6 @@
 import { TradeDesk } from './TradeDesk'
+import { Ventures } from './Ventures'
+import { owes } from '../ventures'
 import { Glyph } from './Glyph'
 import { useMemo } from 'react'
 import { useStore } from '../store'
@@ -37,8 +39,9 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
     mutate((w) => { const s = w.states.find((x) => x.id === st.id); if (s?.base.econ) decreeAt(s, { kind: 'tax', role, level }, date) })
   const incomeSum = r.income.reduce((x, l) => x + l.amount, 0), expenseSum = r.expense.reduce((x, l) => x + l.amount, 0)
   const avgContent = Math.round(Object.entries(r.content).reduce((s, [k, c]) => s + c! * (r.byRole[k as Role] ?? 0), 0) / Math.max(1, r.pop))
-  const debt = e.debts.reduce((s, d) => s + d.sum, 0)
-  const owedToUs = world.states.flatMap((s) => (s.base.econ?.debts ?? []).filter((d) => d.to === st.base.name).map((d) => ({ who: s.base.name, ...d })))
+  const debts = e.debts.filter((d) => owes(d, date))
+  const debt = debts.reduce((s, d) => s + d.sum, 0)
+  const owedToUs = world.states.flatMap((s) => (s.base.econ?.debts ?? []).filter((d) => d.to === st.base.name && owes(d, date)).map((d) => ({ who: s.base.name, ...d })))
   const turnover = r.trade.reduce((s, p) => s + p.value, 0)
   const maxTrade = Math.max(1, ...r.trade.map((p) => p.value))
   const roleTax = (role: Role): number => r.income.find((l) => l.name === `Подати: ${e.estates[role]}`)?.amount ?? 0
@@ -58,11 +61,12 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
         <div className="ew-tile"><span>Казна</span><b>{fmtMarks(r.treasury)}</b><i className={r.net < 0 ? 'neg' : 'pos'}>{r.net >= 0 ? '+' : ''}{fmtMarks(r.net)} за ход</i></div>
         <div className={`ew-tile ${r.food.yearPct < 100 ? 'bad' : ''}`}><span>Продовольствие за год</span><b>{r.food.yearPct >= 100 ? `хватает (${r.food.yearPct} %)` : `своего ${r.food.yearPct} %`}</b><i>в амбарах {round(r.food.stock)} мер</i></div>
         <div className={`ew-tile ${avgContent < e.threshold + 5 ? 'bad' : ''}`}><span>Довольство</span><b>{avgContent} — {word(avgContent)}</b><i>порог терпения {e.threshold}</i></div>
-        <div className={`ew-tile ${debt ? 'bad' : ''}`}><span>Долг</span><b>{debt ? fmtMarks(debt) : 'нет'}</b><i>{e.debts.length ? `${e.debts.length} долговых печатей` : 'никому не должна'}</i></div>
+        <div className={`ew-tile ${debt ? 'bad' : ''}`}><span>Долг</span><b>{debt ? fmtMarks(debt) : 'нет'}</b><i>{debts.length ? `${debts.length} долговых печатей` : 'никому не должна'}</i></div>
         <div className="ew-tile"><span>Монета</span><b>{e.coin.name}</b><i>1 = {String(e.coin.perMark).replace('.', ',')} марки</i></div>
       </div>
 
       <TradeDesk key={st.id} st={st} />
+      <Ventures key={'v' + st.id} st={st} r={r} />
       {r.events.length > 0 && (
         <div className="ed-events">
           {r.events.slice(0, 5).map((ev) => (
@@ -151,7 +155,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
           <div className="eco-level"><span className="eco-level-name">Деньги и торговля</span><span className="tech-dots">{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= money ? 'on' : ''} />)}</span><span className="eco-level-text">{TECH_LINES.find((l) => l.key === 'money')!.levels[money]}</span></div>
           {banks.length > 0 && <p className="small">Банки и меняльные дома: {banks.join(', ')}.</p>}
           <h4 className="ed-h4">Долговые печати страны</h4>
-          {e.debts.length ? e.debts.map((d, i) => (
+          {debts.length ? debts.map((d, i) => (
             <div key={i} className="ed-seal"><span><Glyph name="money" size={14}/> {d.to}</span><b>{fmtMarks(d.sum)}</b><span className="ew-muted small">{(d.rate * 100).toFixed(1).replace('.', ',')} % за ход · срок {d.due} г.</span></div>
           )) : <p className="ew-muted small">Страна никому не должна.</p>}
           {owedToUs.length > 0 && (

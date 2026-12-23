@@ -79,7 +79,9 @@ export interface StateEcon {
   treasury: number
   taxes: Partial<Record<Role, 'лёгкие' | 'обычные' | 'тяжёлые' | 'разорительные'>>
   /** долговые печати: кому, сколько марок, процент за ход, срок (год) */
-  debts: { to: string; sum: number; rate: number; due: number }[]
+  debts: { to: string; sum: number; rate: number; due: number; /** действует с даты */ from?: number; /** погашен, продан или списан с даты */ void?: number; /** печать выкуплена другой страной: проценты идут ей */ seal?: boolean }[]
+  /** большие дела казны: стройки, монополии, мастера, конторы (ventures.ts) */
+  ventures?: import('./ventures').Venture[]
   history: EconHistoryRow[]
   /** особые экономические механики страны: свои доходы и расходы за ход (пошлины Семи ворот, десятина, набеги…) */
   special?: { name: string; kind: 'income' | 'expense'; amount: number; text: string }[]

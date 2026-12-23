@@ -1,7 +1,10 @@
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron'
-import { join, basename, extname, normalize, sep } from 'path'
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, net, protocol, shell } from 'electron'
+import { dirname, join, basename, extname, normalize, sep } from 'path'
 import { pathToFileURL } from 'url'
 import { promises as fs, existsSync, watchFile } from 'fs'
+import { randomBytes } from 'crypto'
+import { buildUpdate } from './updateBuild'
+import { MASTER, badPath } from '../renderer/src/update/file'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
 import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCountry, replaceCountryLore } from './countryLoreMigration'
@@ -1712,6 +1715,47 @@ app.whenReady().then(async () => {
     await fs.mkdir(join(dir, 'assets', safeFolder), { recursive: true })
     await fs.copyFile(src, join(dir, rel))
     return rel
+  })
+
+  ipcMain.handle('world:default', async () => JSON.parse(await fs.readFile(join(defaultWorldSource(), 'world.json'), 'utf8')))
+  ipcMain.handle('world:backup', () => backupWorld(dir))
+  ipcMain.handle('world:putImage', async (_e, rel: string, data: Uint8Array) => {
+    const full = typeof rel === 'string' && !badPath(rel) ? insideWorld(dir, rel) : null
+    if (!full) throw Error('Недопустимый путь картинки')
+    await fs.mkdir(dirname(full), { recursive: true })
+    await fs.writeFile(full, data)
+  })
+  ipcMain.handle('world:buildUpdate', async (_e, o: { title: string; note: string; articles: Record<string, string> }) => {
+    const cfg = join(app.getPath('userData'), 'update.json')
+    let codesPath: string | undefined
+    try { codesPath = JSON.parse(await fs.readFile(cfg, 'utf8')).codes } catch { /* ещё не выбирали */ }
+    if (!codesPath || !existsSync(codesPath)) {
+      const res = await dialog.showOpenDialog({ title: 'Файл с кодами стран', properties: ['openFile'], filters: [{ name: 'Коды', extensions: ['json'] }] })
+      if (res.canceled || !res.filePaths[0]) return null
+      codesPath = res.filePaths[0]
+    }
+    const codes = JSON.parse(await fs.readFile(codesPath, 'utf8')) as Record<string, string>
+    if (!codes[MASTER]) { codes[MASTER] = randomBytes(16).toString('base64url'); await fs.writeFile(codesPath, JSON.stringify(codes, null, 2), 'utf8') }
+    await fs.writeFile(cfg, JSON.stringify({ codes: codesPath }), 'utf8')
+    const out = await dialog.showSaveDialog({ title: 'Куда сохранить файл обновления', defaultPath: `Gleuderoff-обновление-${new Date().toISOString().slice(0, 10)}.glu`, filters: [{ name: 'Обновление Gleuderoff', extensions: ['glu'] }] })
+    if (out.canceled || !out.filePath) return null
+    const src = defaultWorldSource()
+    const { bytes, info } = await buildUpdate({
+      ...o, codes, made: 'app', world: JSON.parse(await fs.readFile(join(dir, 'world.json'), 'utf8')),
+      faces: Object.values(o.articles).flatMap((t) => [...t.matchAll(/portrait:([\w-]+)/g)].map((m) => m[1])),
+      known: async (p) => { // у игроков уже есть картинки из приложения; свои отличаются размером
+        const [a, b] = await Promise.all([join(src, p), join(dir, p)].map((f) => fs.stat(f).catch(() => null)))
+        return !!a && (!b || a.size === b.size)
+      },
+      read: async (p) => {
+        const full = insideWorld(dir, p), raw = full && await fs.readFile(full).catch(() => null)
+        if (!raw) return null
+        const img = raw.length > 400000 && /^(portraits|assets)\/.*\.jpe?g$/i.test(p) ? nativeImage.createFromBuffer(raw) : undefined
+        return new Uint8Array(img && !img.isEmpty() && img.getSize().width > 900 ? img.resize({ width: 900 }).toJPEG(82) : raw)
+      }
+    })
+    await fs.writeFile(out.filePath, bytes)
+    return `Готово: ${out.filePath}, ${(info.size / 1048576).toFixed(1)} МБ, стран ${info.countries}, новых картинок ${info.images}.${info.missing.length ? ` Не нашлось файлов картинок: ${info.missing.length}.` : ''} Код мастера лежит в файле кодов, строка «${MASTER}».`
   })
 
   ipcMain.handle('world:openFolder', () => shell.openPath(dir))

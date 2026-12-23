@@ -5,6 +5,8 @@ import { setFixedEcon, type FixedEcon } from '../econCalc'
 import { access } from './local'
 import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
+import { addImage, aliases, installed, useAliases, useOverlay, type Opened } from '../update/overlay'
+import { fromJson, unb64 } from '../update/file'
 
 export const PLAYER = import.meta.env?.VITE_PLAYER === '1'
 /** открытый сайт: тот же вид, но без входа по коду */
@@ -20,6 +22,8 @@ interface Country {
   intel?: Record<string, Intel>
   reports?: FixedEcon['reports']
   inventions?: NonNullable<WorldData['techTree']>['nodes']
+  /** картинки из обновления, которые видит только эта страна */
+  files?: Record<string, string>
 }
 
 export type Range = [number, number]
@@ -69,18 +73,27 @@ function merge(w: WorldData, c: Country): WorldData {
   } as unknown as WorldData
 }
 
+let update: Opened | undefined
+const blockOf = async (base: string, id: string): Promise<Uint8Array> => update ? update.part('c/' + id) : new Uint8Array(await (await fetch(base + 'private/' + id + '.bin')).arrayBuffer())
 let home: string | null = null
 export const playerHome = () => home
 
 export async function loadPlayerWorld(base: string): Promise<WorldData> {
-  const w: WorldData = await (await fetch(base + 'world.json', { cache: 'no-cache' })).json()
+  let w: WorldData = await (await fetch(base + 'world.json', { cache: 'no-cache' })).json()
+  // установленное обновление новее приложения: мир, указатель кодов и закрытые части берутся из него
+  update = SITE ? undefined : await installed((w as { build?: number }).build)
+  if (update) try {
+    await useOverlay(update)
+    w = useAliases(await fromJson<WorldData>(await update.part('open')), await aliases(base))
+  } catch { update = undefined }
   const market = (w as unknown as { marketReports?: FixedEcon['market'] }).marketReports
   setFixedEcon({ market })
   const saved = SITE ? undefined : await access().catch(() => undefined)
   if (!saved) return w
   try {
-    const bytes = new Uint8Array(await (await fetch(base + 'private/' + saved.id + '.bin')).arrayBuffer())
-    const c = await decrypt(bytes, saved.id, saved.key)
+    const c = await decrypt(await blockOf(base, saved.id), saved.id, saved.key)
+    for (const [p, data] of Object.entries(c.files ?? {})) addImage(p, unb64(data))
+    if (update) useAliases(c, await aliases(base))
     const merged = merge(w, c)
     intel = c.intel ?? {}
     home = saved.id
@@ -93,12 +106,11 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
 
 /** Проверяет код и запоминает страну. Возвращает id страны или null */
 export async function enterCode(base: string, code: string): Promise<string | null> {
-  const dir: Directory = await (await fetch(base + 'directory.json')).json()
+  const dir: Directory = update ? JSON.parse(new TextDecoder().decode(await update.part('dir'))) : await (await fetch(base + 'directory.json')).json()
   const key = await importCode(code.trim())
   const id = await locate(dir, key)
   if (!id) return null
-  const bytes = new Uint8Array(await (await fetch(base + 'private/' + id + '.bin')).arrayBuffer())
-  await decrypt(bytes, id, key)
+  await decrypt(await blockOf(base, id), id, key)
   await access({ id, key })
   return id
 }

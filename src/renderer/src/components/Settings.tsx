@@ -3,7 +3,8 @@ import { useStore } from '../store'
 import { yearLength } from '../calendar'
 import { Button, DateField, NumberField, Section, TextField, assetUrl } from './ui'
 import { Icon } from './Icon'
-import { PlayerUpdates } from './PlayerUpdates'
+import { UpdateFile } from './UpdateFile'
+import { PLAYER, SITE } from '../player/full'
 
 export function SettingsView() {
   const world = useStore((s) => s.world!)
@@ -42,7 +43,7 @@ export function SettingsView() {
         </Button>
       </header>
 
-      <PlayerUpdates />
+      {!SITE && <UpdateFile />}
       <Section title="Календарь" icon="calendar">
         <div className="grid-2">
           <TextField label="Эра «после» (полностью)" value={cal.eraAfter} onChange={(v) => editCal((c) => (c.eraAfter = v))} />
