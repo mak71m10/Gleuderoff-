@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -107,7 +108,7 @@ function CasketSheet({ data, date, onOpen }: { data: CasketData; date: number; o
               <Hot key={h.id} expanded={selected === h.id} tip={`${h.name}: ${stakes[h.id]} куреней`} onClick={() => select(selected === h.id ? null : h.id)}>
                 {chosen && <path d={`M225 76L${x} ${FLOOR - height - 22}`} stroke="#ffd45a" strokeWidth="1.5" />}
                 <rect x={x - 26} y={FLOOR - height} width="52" height={height} rx="4" fill={h.color} stroke={selected === h.id || chosen ? '#fff' : '#0d0a08'} strokeWidth={chosen ? 2.5 : 1} />
-                <text x={x} y={FLOOR - height - 6} textAnchor="middle" fontSize="13" fontWeight="700" fill="#f1e6c8">{chosen ? '★ ' : ''}{stakes[h.id]}</text>
+                {chosen && <Seal name="star" x={x - 18} y={FLOOR - height - 11} size={13} />}<text x={x} y={FLOOR - height - 6} textAnchor="middle" fontSize="13" fontWeight="700" fill="#f1e6c8">{stakes[h.id]}</text>
                 <text x={x} y={FLOOR + 17} textAnchor="middle" fontSize="11.5" fill={h.color}>{h.name}</text>
               </Hot>
             )

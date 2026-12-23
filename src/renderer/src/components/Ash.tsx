@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -104,7 +105,7 @@ export function AshView({ data, onOpen }: { data: AshData; onOpen: (id: string) 
       onUnpick={() => setSel(null)}
       picked={king && (
         <div className="ash-card">
-            <span className="ash-face">{img.get(king.id) ? <img src={assetUrl(img.get(king.id)!)} alt="" /> : '🔥'}</span>
+            <span className="ash-face">{img.get(king.id) ? <img src={assetUrl(img.get(king.id)!)} alt="" /> : <Emblem name="fire" />}</span>
             <div>
               <b>{king.name}</b> <small>· {fy(king.from)}–{king.to ? fy(king.to) : 'ныне'} · {king.line === 'side' ? 'боковая ветвь' : 'прямая линия'}</small>
               <p>{king.note}</p>

@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -123,7 +124,7 @@ function SailsSheet({ data, date, onOpen }: { data: SailsData; date: number; onO
                     {j >= row.delivered && <path d="M2 2l12 14M14 2l-12 14" stroke="#e07a6a" strokeWidth="1.4" />}
                   </g>
                 ))}
-                {!r.thin ? null : r.leader.id === row.id && <text x="420" y={y + 19} textAnchor="end" fontSize="14" fill="#ffd45a">♛</text>}
+                {!r.thin ? null : r.leader.id === row.id && <Seal name="crown" x={413} y={y + 14} size={14} />}
               </Hot>
             )
           })}

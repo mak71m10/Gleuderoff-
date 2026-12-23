@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useCallback, useContext, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -130,7 +131,7 @@ export function PowerScreen({
       <header className="vl2-head">
         {ruler && (
           <button type="button" className="vl2-face" disabled={!go} onClick={go} aria-label={go ? `Открыть: ${ruler.name}` : ruler.name}>
-            {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || '♛'}</span>}
+            {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || <Emblem name="crown" />}</span>}
           </button>
         )}
         <div className="vl2-who">
@@ -169,7 +170,7 @@ export function PowerScreen({
       <div className={`vl2-stage${picked ? ' has-picked' : ''}`} ref={stage}>
         <div className="vl2-pic">
           {min === 0 ? picture : <Pic min={min ?? 340}>{picture}</Pic>}
-          {tap && <p className="vl2-tap"><span aria-hidden="true">☝</span> {tap}</p>}
+          {tap && <p className="vl2-tap"><span aria-hidden="true"><Emblem name="hand" /></span> {tap}</p>}
         </div>
         {picked && (
           <aside className="vl2-picked" ref={reveal}>
@@ -191,7 +192,7 @@ export function PowerScreen({
       )}
 
       <div className={`vl2-trouble ${trouble.tone ?? ''}`}>
-        <h4><span aria-hidden="true">⚠</span> Когда власть ломается</h4>
+        <h4><span aria-hidden="true"><Emblem name="warning" /></span> Когда власть ломается</h4>
         <p>{trouble.text}</p>
         {trouble.children && <div className="vl2-try">{trouble.children}</div>}
       </div>

@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { Pic, TrialToggle } from './PowerFrame'
@@ -115,7 +116,7 @@ function SalvosSheet({ data, date, onOpen }: { data: SalvosData; date: number; o
                 return <rect key={j} x={cx} y={cy} width="11" height="11" rx="2" fill={filled ? row.color : 'none'} stroke={claimed ? row.color : '#6a5a48'} strokeWidth="1.3" strokeDasharray={claimed && !filled ? '2 2' : undefined} opacity={filled || claimed ? 1 : 0.5} />
               })}
               <text x={x + 40} y="270" textAnchor="middle" fontSize="10" fill="#e8dcc0">{row.stock} / {row.issued}</text>
-              {!r.empty && r.leader.id === row.id && <text x={x + 40} y="101" textAnchor="middle" fontSize="14" fill="#ffd45a">♛</text>}
+              {!r.empty && r.leader.id === row.id && <Seal name="crown" x={x + 40} y={96} size={14} />}
               {row.blank > 0 && <text x={x + 40} y="290" textAnchor="middle" fontSize="10" fill="#e07a6a">холостых: {row.blank}</text>}
             </Hot>
           )

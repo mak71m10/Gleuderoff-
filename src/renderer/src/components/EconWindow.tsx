@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
@@ -53,7 +54,7 @@ export function EconWindow({ st, onClose }: { st: WorldState; onClose: () => voi
                 <tr key={a.id}>
                   <td><b>{a.name}</b></td>
                   <td>{fmtPeople(n)}</td>
-                  <td>{top.map((g) => `${GOOD[g].icon} ${GOOD[g].name}`).join(', ')}</td>
+                  <td>{top.map((g, i) => <span key={g}>{i > 0 && ', '}<Emblem name={g} /> {GOOD[g].name}</span>)}</td>
                   <td className={months < 2 ? 'bad' : ''}>на {months.toFixed(1).replace('.', ',')} хода</td>
                   <td className="ew-muted">{a.econ!.buildings.join(', ') || '—'}</td>
                 </tr>

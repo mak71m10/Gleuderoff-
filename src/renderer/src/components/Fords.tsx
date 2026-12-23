@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -49,7 +50,7 @@ export function FordsView({ data, onOpen }: { data: FordData; onOpen: (id: strin
     <PowerScreen kind="ford" cls="ford" onOpen={onOpen} rules={data.rules}
       ruler={year === 1010 ? { id: 'lore-kl-jasper', name: 'Яспер Хеемстра', role: 'Держатель Кулага' } : null}
       why="Правит Совет Семи Бродов, где Держатель — лишь один из семи; Дома связаны кольцом: наследник каждого растёт у соседа."
-      status={votes ? RES[dec.result]?.[0] : hot ? `⚠ Откол: ${cur.top}` : 'Кольцо держится'} tone={votes ? 'mute' : hot ? 'bad' : broken.size ? 'warn' : 'ok'}
+      status={votes ? RES[dec.result]?.[0] : hot ? <><Emblem name="warning" /> Откол: {cur.top}</> : 'Кольцо держится'} tone={votes ? 'mute' : hot ? 'bad' : broken.size ? 'warn' : 'ok'}
       stats={votes ? [
         { v: `${dec.yes} из 7`, l: `голосов «за», ${Math.floor(dec.year)} г.`, tone: dec.yes >= dec.need ? 'ok' : 'bad' },
         { v: dec.need, l: 'нужно для решения' }

@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useMemo, useState } from 'react'
 import { REL, type RelKind, type RelView, type Relation } from '../diplomacy'
 import { existsAt, resolve } from '../temporal'
@@ -95,7 +96,8 @@ function Around({ st, list, sel, onPick, date, mobile }: { st: WorldState; list:
             <circle cx={x} cy={y} r={size * 0.62} fill="rgba(10,12,18,.75)" stroke={c} strokeWidth="1.5" />
             <Coat st={r.other} date={date} x={x} y={y + 1} size={size * 0.9} />
             <text x={tx} y={ty} textAnchor={anchor} className={`dm-label${on ? ' on' : ''}`}>{short(r.other.base.name, on ? 26 : 18)}</text>
-            <text x={tx} y={ty + 13} textAnchor={anchor} className="dm-score" fill={c}>{REL[r.rec.kind].icon} {r.score > 0 ? '+' : ''}{r.score}</text>
+            <Seal name={REL[r.rec.kind].icon} x={tx + (left ? -31 : right ? 7 : -14)} y={ty + 9} size={13} />
+            <text x={tx + (left ? 0 : right ? 15 : 7)} y={ty + 13} textAnchor={anchor} className="dm-score" fill={c}>{r.score > 0 ? '+' : ''}{r.score}</text>
           </g>
         )
       })}
@@ -142,7 +144,7 @@ function WholeWorld({ world, st, date, onPick }: { world: WorldData; st: WorldSt
       <div className="dm-filter">
         {(['all', 'war', 'hostile', 'alliance', 'vassal'] as const).map((k) => (
           <button key={k} className={only === k ? 'on' : ''} onClick={() => setOnly(k)} style={k !== 'all' ? { borderColor: REL[k].color } : undefined}>
-            {k === 'all' ? 'Все связи' : `${REL[k].icon} ${REL[k].name}`} <b>{k === 'all' ? data.rels.length : data.rels.filter((r) => r.kind === k).length}</b>
+            {k === 'all' ? 'Все связи' : <><Emblem name={REL[k].icon} /> {REL[k].name}</>} <b>{k === 'all' ? data.rels.length : data.rels.filter((r) => r.kind === k).length}</b>
           </button>
         ))}
       </div>

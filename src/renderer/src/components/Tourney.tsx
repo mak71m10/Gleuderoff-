@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -89,7 +90,7 @@ function TourneySheet({ data, date, onOpen }: { data: TourneyData; date: number;
             return (
               <Hot key={r.key} expanded={selected === r.key} tip={`${r.name}: ${r.total} очков`} onClick={() => select(selected === r.key ? null : r.key)}>
                 <rect x="6" y={y - 8} width="438" height="38" rx="6" fill={selected === r.key ? '#3a302c' : 'transparent'} />
-                <text x="12" y={y + 8} fontSize="12" fontWeight="800" fill="#f0e6d0">{r.name}{r.blood ? ' ♦' : ''}</text>
+                {r.blood && <Seal name="diamond" x={15} y={y + 4} size={10} />}<text x={r.blood ? 23 : 12} y={y + 8} fontSize="12" fontWeight="800" fill="#f0e6d0">{r.name}</text>
                 <text x="12" y={y + 22} fontSize="9" fill="#a89e90">{r.stand} · {r.age} л.</text>
                 {(['w', 'c', 'd'] as const).map((k) => {
                   const width = r[k] * STEP
@@ -98,7 +99,7 @@ function TourneySheet({ data, date, onOpen }: { data: TourneyData; date: number;
                   return seg
                 })}
                 <text x={x + 8} y={y + 14} fontSize="12" fontWeight="800" fill="#fff">{r.total}</text>
-                {r === winner && <text x="428" y={y + 14} textAnchor="end" fontSize="16" fill="#ffd45a">♛</text>}
+                {r === winner && <Seal name="crown" x={420} y={y + 8} size={16} />}
               </Hot>
             )
           })}
@@ -108,7 +109,7 @@ function TourneySheet({ data, date, onOpen }: { data: TourneyData; date: number;
               <text x={X0 + i * 100 + 15} y="205" fontSize="10" fill="#c8bca8">{round.name} · {round.place}</text>
             </g>
           ))}
-          <text x="12" y="222" fontSize="9" fill="#8a7e70">♦ — родич вождя; золотая черта — порог наследника</text>
+          <Seal name="diamond" x={15} y={218} size={10} /><text x="23" y="222" fontSize="9" fill="#8a7e70">— родич вождя; золотая черта — порог наследника</text>
         </svg>
       }
       tap="Нажмите на претендента: кто он, откуда и как прошёл круги"

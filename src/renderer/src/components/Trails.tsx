@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -109,7 +110,7 @@ function TrailsSheet({ data, date, onOpen }: { data: TrailsData; date: number; o
                     ? <path key={j} d={`M${x} ${y + 36}l7 -20l7 20z M${x + 3} ${y + 28}h8`} fill={row.color} stroke="#0e0a06" strokeWidth="0.8" />
                     : <path key={j} d={`M${x} ${y + 36}l14 -3l-1 3z`} fill="none" stroke="#7a6a58" strokeWidth="1.2" opacity="0.7" />
                 })}
-                {r.thin && r.leader.id === row.id && <text x="428" y={y + 17} textAnchor="end" fontSize="14" fill="#ffd45a">♛</text>}
+                {r.thin && r.leader.id === row.id && <Seal name="crown" x={421} y={y + 12} size={14} />}
                 {!row.open && <text x="428" y={y + 34} textAnchor="end" fontSize="9" fill="#e87a6a">стёрта</text>}
               </Hot>
             )

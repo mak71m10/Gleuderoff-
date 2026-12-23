@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -78,7 +79,7 @@ export function ThreadsView({ data, onOpen }: { data: ThreadsData; onOpen: (id: 
               <circle cx={CX} cy={CY} r="46" fill={house.get(cur.house)!.bg} />
               {queen?.base.image
                 ? <><clipPath id="thd-face"><circle cx={CX} cy={CY} r="43" /></clipPath><image href={assetUrl(queen.base.image)} x={CX - 43} y={CY - 43} width="86" height="86" preserveAspectRatio="xMidYMin slice" clipPath="url(#thd-face)" /></>
-                : <text x={CX} y={CY + 11} textAnchor="middle" className="thd-crown">♛</text>}
+                : <Seal name="crown" x={CX} y={CY - 3} size={40} />}
               <text x={CX} y={CY + 64} textAnchor="middle" className="thd-qname">{short(house.get(cur.house)!.name)}</text>
           </Hot>
           </svg>
@@ -122,7 +123,7 @@ export function ThreadsView({ data, onOpen }: { data: ThreadsData; onOpen: (id: 
             <ul className="thd-deeds">
               {deeds.map((d, i) => (
                 <li key={i} className={d.op === '+' ? 'tie' : 'cut'}>
-                  <b>{d.op === '+' ? '🧵 нить повязана' : '✂ нить разрезана'}: {short(house.get(d.from)!.name)} {d.op === '+' ? 'должна' : 'вернула долг'} {short(house.get(d.to)!.name)}</b>
+                  <b>{d.op === '+' ? <><Emblem name="cloth" /> нить повязана</> : <><Emblem name="staffcut" /> нить разрезана</>}: {short(house.get(d.from)!.name)} {d.op === '+' ? 'должна' : 'вернула долг'} {short(house.get(d.to)!.name)}</b>
                   <span>{d.note}</span>
                   {secret && d.secret && <small className="thd-secret">{d.secret}</small>}
                 </li>

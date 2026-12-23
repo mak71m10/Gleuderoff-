@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -109,7 +110,7 @@ function YoungestSheet({ data, date, onOpen }: { data: YoungestData; date: numbe
                 ))}
                 <text x={x + 33} y="290" textAnchor="middle" fontSize="10" fontWeight="700" fill={row.color}>{row.name}</text>
                 <text x={x + 33} y="302" textAnchor="middle" fontSize="9" fill="#e8dcc0">вес {row.weight}</text>
-                {win && <text x={x + 33} y="320" textAnchor="middle" fontSize="12" fill="#ffd45a">♛ Хозяин</text>}
+                {win && <><Seal name="crown" x={x + 7} y={316} size={13} /><text x={x + 39} y="320" textAnchor="middle" fontSize="12" fill="#ffd45a">Хозяин</text></>}
               </Hot>
             )
           })}

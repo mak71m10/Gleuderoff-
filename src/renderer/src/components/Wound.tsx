@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -104,7 +105,7 @@ function WoundSheet({ data, date, onOpen }: { data: WoundData; date: number; onO
                 <path d={`M${x - w / 2} ${FLOOR}L${x - w / 2 + 6} ${FLOOR - h}H${x + w / 2 - 6}L${x + w / 2} ${FLOOR}Z`} fill={flame ? '#c8583a' : '#5a5560'} stroke={selected === row.id ? '#fff' : p.color} strokeWidth="2" />
                 {flame && <path d={`M${x} ${FLOOR - h - 26}c11 12 12 18 0 24c-12-6-11-12 0-24z`} fill="#ffb347" />}
                 <text x={x} y={FLOOR - h - (flame ? 30 : 6)} textAnchor="middle" fontSize="13" fontWeight="700" fill="#f4eee0">{row.weight}</text>
-                {leader === row.id && <text x={x} y={FLOOR + 36} textAnchor="middle" fontSize="18" fill="#ffd45a">♛</text>}
+                {leader === row.id && <Seal name="crown" x={x} y={FLOOR + 30} size={18} />}
                 <text x={x} y={FLOOR + 16} textAnchor="middle" fontSize="10.5" fill={p.color}>{p.name}</text>
               </Hot>
             )

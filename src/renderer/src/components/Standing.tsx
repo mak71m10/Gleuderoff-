@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -106,12 +107,12 @@ export function StandingView({ data, onOpen }: { data: Data; onOpen: (id: string
             <text x={X(data.need)} y={190 + y.cands.length * 30} textAnchor="middle" className="shd-needl">{data.need} склянок</text>
             {!!y.bell && <>
               <line x1={X(y.bell)} x2={X(y.bell)} y1="166" y2={176 + y.cands.length * 30} className="shd-bell" />
-              <text x={X(y.bell) - 4} y={190 + y.cands.length * 30} textAnchor="end" className="shd-belll">🔔 колокол</text>
+              <Seal name="bell" x={X(y.bell) - 62} y={185 + y.cands.length * 30} size={13} /><text x={X(y.bell) - 4} y={190 + y.cands.length * 30} textAnchor="end" className="shd-belll">колокол</text>
             </>}
           </svg>
           </Pic>
           <div className="shd-time">
-            <button type="button" className="vl2-btn" onClick={() => { if (!play && time >= end) setT(0); setPlay(!play) }}>{play ? '❚❚ Стоп' : '▶ Прокрутить день'}</button>
+            <button type="button" className="vl2-btn" onClick={() => { if (!play && time >= end) setT(0); setPlay(!play) }}>{play ? <><Emblem name="pause" /> Стоп</> : '▶ Прокрутить день'}</button>
             <input type="range" min={0} max={data.day} value={time} aria-label="Склянка" onChange={(e) => { setPlay(false); setT(Number(e.target.value)) }} />
             <b>склянка {time}</b>
           </div>

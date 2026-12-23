@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -131,7 +132,7 @@ function EggSheet({ data, date, onOpen }: { data: EggData; date: number; onOpen:
                   <circle cx={x + 28} cy={y + 18} r="10" fill={row.color} />
                   <text x={x + 28} y={y + 40} textAnchor="middle" fontSize="10" fontWeight="700" fill={row.color}>{row.name}</text>
                   <text x={x + 28} y={y + 54} textAnchor="middle" fontSize="9" fill={row.eligible ? '#c8d2e0' : '#e07a6a'}>{row.eligible ? `весна ${row.streak + 1} из ${data.streakMax}` : 'три весны'}</text>
-                  {win && <text x={x + 28} y={y + 22} textAnchor="middle" fontSize="12" fill="#101010">♛</text>}
+                  {win && <Seal name="crown" x={x + 28} y={y + 18} size={12} />}
                 </Hot>
               </g>
             )

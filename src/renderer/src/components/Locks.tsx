@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -125,7 +126,7 @@ function LocksSheet({ data, date, onOpen }: { data: LocksData; date: number; onO
                 ))}
                 <text x="84" y={y + 18} fontSize="10.5" fill="#ece6f6">{c.text.length > 50 ? c.text.slice(0, 49) + '…' : c.text}</text>
                 <text x="398" y={y + 18} textAnchor="end" fontSize="9" fill="#a89cbc">{REALM[c.realm]}</text>
-                <text x="424" y={y + 19} textAnchor="end" fontSize="13">{c.pass ? '✓' : '🔒'}</text>
+                {c.pass ? <text x="424" y={y + 19} textAnchor="end" fontSize="13">✓</text> : <Seal name="lock" x={417} y={y + 14} />}
               </Hot>
             )
           })}

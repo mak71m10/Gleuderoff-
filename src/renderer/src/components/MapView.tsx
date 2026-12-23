@@ -1,3 +1,4 @@
+import { emblemHtml } from './Herald'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { milAt } from '../orders'
 import L from 'leaflet'
@@ -837,7 +838,7 @@ export function MapView() {
       const merchants = list.reduce((n, s) => n + (s.merchant ? s.count : 0), 0)
       const counts = [warships && `${warships} воен.`, merchants && `${merchants} торг.`].filter(Boolean).join(' · ')
       const title = `${p.name}: ${list.map((s) => `${s.name} (${s.count}, ${s.merchant ? 'торговая' : 'военная'})`).join(', ')}`
-      L.marker([-p.y, p.x], { pane: 'armies', title, icon: L.divIcon({ className: 'army-wrap army-base-wrap', iconSize: [0, 0], html: `<div class="navy-anchor" style="--c:${color}">${warships ? '⚓' : '▣'}<b>${counts}</b></div>` }) }).addTo(layer)
+      L.marker([-p.y, p.x], { pane: 'armies', title, icon: L.divIcon({ className: 'army-wrap army-base-wrap', iconSize: [0, 0], html: `<div class="navy-anchor" style="--c:${color}">${warships ? emblemHtml('anchor') : '▣'}<b>${counts}</b></div>` }) }).addTo(layer)
     }
     for (const [pid, list] of byProv) {
       const p = provById.get(pid)

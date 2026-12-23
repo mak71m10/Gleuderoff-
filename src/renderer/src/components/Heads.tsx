@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { Pic, TrialToggle } from './PowerFrame'
@@ -127,7 +128,7 @@ function HeadsSheet({ data, date, onOpen }: { data: HeadsData; date: number; onO
                 <circle cx={x} cy={y} r={sel ? 22 : 19} fill={thin ? '#1c2c2a' : b.color} stroke={sel ? '#fff' : b.color} strokeWidth={sel ? 3 : 2} strokeDasharray={thin ? '4 3' : undefined} />
                 <circle cx={x - 6} cy={y - 3} r="2.4" fill="#0c1414" /><circle cx={x + 6} cy={y - 3} r="2.4" fill="#0c1414" />
                 <text x={x} y={y + 9} textAnchor="middle" fontSize="12" fontWeight="800" fill={thin ? b.color : '#0c1414'}>{h.necks}</text>
-                {lead && <text x={x} y={y - 26} textAnchor="middle" fontSize="15" fill="#ffd45a">♛</text>}
+                {lead && <Seal name="crown" x={x} y={y - 31} size={15} />}
                 <text x={x} y={y + 36} textAnchor="middle" fontSize="9.5" fill="#d8e4e0">{b.seat}</text>
               </Hot>
             </g>
@@ -136,7 +137,7 @@ function HeadsSheet({ data, date, onOpen }: { data: HeadsData; date: number; onO
         {r.stumps.map((s, i) => (
           <g key={s.id + i} transform={`translate(${18 + i * 56} 300)`}>
             <path d="M0 0h34v-14H0z" fill="#403030" /><path d="M-3 -14l14 -9 8 6 10 -6 8 9z" fill="#6a3a3a" />
-            <text x="17" y="-30" textAnchor="middle" fontSize="12" fill="#e07a6a">✂ {s.force}</text>
+            <Seal name="staffcut" x={6} y={-34} size={12} /><text x="22" y="-30" textAnchor="middle" fontSize="12" fill="#e07a6a">{s.force}</text>
           </g>
         ))}
         <text x="436" y="20" textAnchor="end" fontSize="10.5" fill="#d8e4e0">полных голов (≥{data.fullNecks} шей): {r.fullCount} · нужно {data.needFull}</text>

@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import type { ReactNode } from 'react'
 import type { Faction, Legislature, StateFields, Entry } from '../types'
 import { assetUrl } from './ui'
@@ -5,12 +6,12 @@ import './power-map.css'
 
 // Схема власти: правитель → органы → силы (фракции) → сословия. Текст — по клику, здесь только строение.
 const ESTATE: { key: string; name: string; icon: string }[] = [
-  { key: 'rulers', name: 'правят', icon: '👑' },
-  { key: 'servants', name: 'служат вере', icon: '✝' },
-  { key: 'learned', name: 'знают', icon: '📜' },
-  { key: 'makers', name: 'делают', icon: '⚒' },
-  { key: 'feeders', name: 'кормят', icon: '🌾' },
-  { key: 'unfree', name: 'несвободны', icon: '⛓' }
+  { key: 'rulers', name: 'правят', icon: 'crown' },
+  { key: 'servants', name: 'служат вере', icon: 'sign' },
+  { key: 'learned', name: 'знают', icon: 'scroll' },
+  { key: 'makers', name: 'делают', icon: 'rearm' },
+  { key: 'feeders', name: 'кормят', icon: 'grain' },
+  { key: 'unfree', name: 'несвободны', icon: 'chains' }
 ]
 const cut = (s: string, n = 80) => s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)) + '…'
 const COLORS = ['#d8b040', '#6ac070', '#5aa0d0', '#d0453a', '#b07ad0', '#e07a4a', '#8fb8a8', '#c8a0a0']
@@ -40,7 +41,7 @@ export function PowerMap({ f, ruler, organs, legislatures, factions, onOpen, onH
     <section className="pwm">
       <div className="pwm-head"><h3>Как устроена власть</h3><span className="hint">{f.government}</span></div>
       <div className="pwm-ruler" onClick={ruler?.entry ? () => onOpen(ruler.entry!.id) : undefined} role={ruler?.entry ? 'button' : undefined}>
-        {portrait ?? (img ? <img src={assetUrl(img)} alt="" /> : <span className="pwm-noimg">👑</span>)}
+        {portrait ?? (img ? <img src={assetUrl(img)} alt="" /> : <span className="pwm-noimg"><Emblem name="crown" /></span>)}
         <div><i>{f.rulerTitle || 'Правитель'}</i><b>{ruler?.name || f.ruler || '—'}</b></div>
       </div>
       {bodies.length > 0 && <>
@@ -79,7 +80,7 @@ export function PowerMap({ f, ruler, organs, legislatures, factions, onOpen, onH
         <div className="pwm-label">Сословия</div>
         <div className="pwm-estates">
           {ESTATE.filter((e) => estates[e.key]).map((e) => (
-            <div key={e.key} className={`pwm-estate pwm-${e.key}`}><span>{e.icon}</span><b>{estates[e.key]}</b><i>{e.name}</i></div>
+            <div key={e.key} className={`pwm-estate pwm-${e.key}`}><span><Emblem name={e.icon} size={20} /></span><b>{estates[e.key]}</b><i>{e.name}</i></div>
           ))}
         </div>
       </>}

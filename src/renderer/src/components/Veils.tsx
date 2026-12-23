@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import type { Entry } from '../types'
@@ -109,7 +110,7 @@ export function VeilsView({ data, onOpen }: { data: VeilsData; onOpen: (id: stri
         children: (
           <>
             {!PLAYER && <label className="vls-secret"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): имена знающих, настоящий счёт и лица Покровов</label>}
-          {dawn && <p className="vls-note">☀ <b>{dawn.title}.</b> {dawn.note}</p>}
+          {dawn && <p className="vls-note"><Emblem name="holy" /> <b>{dawn.title}.</b> {dawn.note}</p>}
           </>
         )
       }}

@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useState } from 'react'
 import type { Entry } from '../types'
 import { Faces } from './Faces'
@@ -79,7 +80,7 @@ export function HoardView({ data, onOpen }: { data: HoardData; onOpen: (id: stri
                   <text x={x} y={y - 4} textAnchor="middle" className="hrd-place">{data.pieces[n]}</text>
                   <rect x={x - 44} y={y + 8} width="88" height="22" rx="11" fill={c.bg} stroke={c.color} />
                   <text x={x} y={y + 23} textAnchor="middle" className="hrd-clan" fill={c.color}>{c.name.replace(/^Клан /, '').split(' ')[0]}</text>
-                  {moved && <text x={x + 46} y={y - 22} textAnchor="middle" className="hrd-moved">⚔</text>}
+                  {moved && <Seal name="swords" x={x + 46} y={y - 22 - 5} size={15} />}
                 </Hot>
               )
             })}
@@ -101,12 +102,12 @@ export function HoardView({ data, onOpen }: { data: HoardData; onOpen: (id: stri
         children: (
           <>
             {!PLAYER && <label><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Тайное (мастеру): подпиленные клинки и пустые сундуки</label>}
-            {openings.map((o) => <p key={o.title} className="hrd-open">⚓ <b>{o.title}.</b> {o.note}{secret && o.secret && <small className="hrd-secret"> {o.secret}</small>}</p>)}
+            {openings.map((o) => <p key={o.title} className="hrd-open"><Emblem name="anchor" /> <b>{o.title}.</b> {o.note}{secret && o.secret && <small className="hrd-secret"> {o.secret}</small>}</p>)}
             {moves.length > 0 && (
               <ul className="hrd-moves">
                 {moves.map((m, i) => (
                   <li key={i} style={{ borderLeftColor: clan.get(m.to)!.color }}>
-                    <b>⚔ «{data.pieces[m.piece]}» → {clan.get(m.to)!.name}</b> <small>({m.how})</small>
+                    <b><Emblem name="swords" /> «{data.pieces[m.piece]}» → {clan.get(m.to)!.name}</b> <small>({m.how})</small>
                     <span>{m.note}</span>
                     {secret && m.secret && <small className="hrd-secret">{m.secret}</small>}
                   </li>

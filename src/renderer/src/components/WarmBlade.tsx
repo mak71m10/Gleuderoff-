@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -105,7 +106,7 @@ function BladeSheet({ data, date, onOpen }: { data: BladeData; date: number; onO
                 <rect x={x - 24} y="164" width="48" height="9" rx="3" fill="#c9a23c" />
                 <rect x={x - 5} y="173" width="10" height="26" fill="#5a3424" />
                 <circle cx={x} cy="203" r="7" fill="#c9a23c" />
-                {leader === b.id && <text x={x} y="28" textAnchor="middle" fontSize="21" fill="#ffd45a">♛</text>}
+                {leader === b.id && <Seal name="crown" x={x} y={20} size={21} />}
                 {Array.from({ length: data.full }, (_, k) => (
                   <rect key={k} x={x - 33 + k * 14} y="235" width="11" height="12" rx="2" fill={k < b.heat ? '#ff6a30' : '#3a2e30'} />
                 ))}

@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { Pic, TrialToggle } from './PowerFrame'
@@ -110,7 +111,7 @@ function PaletteSheet({ data, date, onOpen }: { data: PaletteData; date: number;
               <text x={x + 36} y={y + 41} fontSize="9.5" fill="#cbbfe0">{(p.origin.split(', ')[1] ?? '').slice(0, 15)}</text>
               <text x={x + 36} y={y + 62} fontSize="15" fontWeight="800" fill={p.live ? '#fff' : '#a05a52'}>{p.bright}</text>
               {!p.live && <text x={x + 62} y={y + 62} fontSize="10" fill="#e07a6a">выцвела</text>}
-              {r.leader.id === p.dyer && p.live && !r.grey && <text x={x + 88} y={y + 14} textAnchor="end" fontSize="13" fill="#ffd45a">♛</text>}
+              {r.leader.id === p.dyer && p.live && !r.grey && <Seal name="crown" x={x + 81.5} y={y + 9} size={13} />}
             </Hot>
           )
         })}

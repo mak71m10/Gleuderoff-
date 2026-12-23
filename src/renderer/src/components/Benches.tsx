@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useStore } from '../store'
 import { Hot, PowerScreen } from './PowerScreen'
 import { clamp, TrialButtons, useSheet, yearSlider, type SheetRecord } from './orcsA'
@@ -84,7 +85,7 @@ function BenchSheet({ data, date, onOpen }: { data: BenchesData; date: number; o
                   const state = k < row.filled ? 'f' : k < row.filled + row.empty ? 'e' : 'c'
                   return <rect key={k} x={104 + k * (CELL + 3)} y={y} width={CELL} height="22" rx="3" fill={state === 'f' ? row.color : state === 'c' ? '#14120f' : 'none'} stroke={state === 'e' ? '#8d8576' : state === 'c' ? '#47403a' : '#1d1a15'} strokeDasharray={state === 'e' ? '3 3' : undefined} />
                 })}
-                {host === row.id && sits && <text x="426" y={y + 16} fontSize="15" fill="#ffd45a">♛</text>}
+                {host === row.id && sits && <Seal name="crown" x={433.5} y={y + 11} size={15} />}
               </Hot>
             )
           })}

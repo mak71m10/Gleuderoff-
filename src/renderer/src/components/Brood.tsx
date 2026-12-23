@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -71,7 +72,7 @@ export function BroodView({ data, onOpen }: { data: BroodData; onOpen: (id: stri
                   {face(c.id && byId.has(c.id) ? c.id : null, c.name, 'brood-face')}
                   <span className="brood-name">{c.name}</span>
                   <span className="brood-born">{c.born} · {e?.name ?? ''}</span>
-                  <span className="brood-fate">{done ? `${fateText(done)} ${Math.floor(done.at!)}` : state === 'winner' ? 'ярл' : state === 'in' ? 'в Жатве' : 'жив'}</span>
+                  <span className="brood-fate">{state === 'given' ? <Emblem name="chains" /> : state === 'winner' && <Emblem name="crown" />}{done ? `${fateText(done)} ${Math.floor(done.at!)}` : state === 'winner' ? 'ярл' : state === 'in' ? 'в Жатве' : 'жив'}</span>
                 </button>
               )
             })}

@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -148,7 +149,7 @@ function TributeSheet({ data, date, onOpen }: { data: TributeData; date: number;
                 <rect x="14" y={y} width="422" height="30" rx="8" fill="#1e2216" stroke={on1 ? '#fff' : '#35402a'} strokeWidth={on1 ? 2 : 1} />
                 <text x="24" y={y + 19} fontSize="11" fontWeight="700" fill={row.color}>{row.name}</text>
                 <rect x="170" y={y + 8} width={Math.max(2, w)} height="14" rx="4" fill={row.color} opacity={weak ? 0.45 : 0.9} />
-                <text x="426" y={y + 19} textAnchor="end" fontSize="12" fontWeight="700" fill={weak ? '#e87a6a' : grab ? '#ffd45a' : '#f4ecd0'}>{row.n}{weak ? ' ✕' : grab ? ' ♛' : ''}</text>
+                {grab && !weak && <Seal name="crown" x={420} y={y + 15} size={13} />}<text x={grab && !weak ? 410 : 426} y={y + 19} textAnchor="end" fontSize="12" fontWeight="700" fill={weak ? '#e87a6a' : grab ? '#ffd45a' : '#f4ecd0'}>{row.n}{weak ? ' ✕' : ''}</text>
               </Hot>
             )
           })}

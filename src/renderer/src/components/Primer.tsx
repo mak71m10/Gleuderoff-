@@ -56,7 +56,7 @@ export function PrimerView({ data, onOpen }: { data: Data; onOpen: (id: string) 
           return (
             <svg key={k} viewBox="0 0 40 62" className={v === -1 ? 'wait' : v ? 'ok' : 'no'}>
               <circle cx="20" cy="13" r="9" /><path d="M20 23 C 6 26 7 46 9 58 H31 C33 46 34 26 20 23 Z" />
-              <text x="20" y="48" textAnchor="middle">{v === -1 ? '?' : v ? '✓' : '✗'}</text>
+              <text x="20" y="48" textAnchor="middle">{v === -1 ? '?' : v ? '✓' : '✕'}</text>
             </svg>
           )
         })}

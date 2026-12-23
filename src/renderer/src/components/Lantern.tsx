@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -52,7 +53,7 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
     <PowerScreen kind="lantern" cls="lan" onOpen={onOpen} rules={data.rules}
       ruler={{ id: cur.rulerId, name: cur.ruler, role: 'Светочедержец' }}
       why={cur.by === 'pledge' ? `Очередь княжества ${data.order[cur.seatIdx].name} заложена: по залогу фонарь и власть над десятью княжествами у ${cur.house}.` : cur.by === 'dark' ? 'Пламя погасло — правление кончилось в тот же день, фонарь переходит следующему по кругу.' : `Держит фонарь: очередь княжества ${data.order[cur.seatIdx].name}${cur.seat === 'orhaim' ? ', столица сейчас в Орхайме' : ''}. Кто держит Светоч, тот правит всеми десятью.`}
-      status={cur.by === 'pledge' ? '⛓ По залогу' : cur.by === 'dark' ? '🕯 Тёмный год' : '🔥 Светоч горит'}
+      status={cur.by === 'pledge' ? <><Emblem name="chains" /> По залогу</> : cur.by === 'dark' ? <><Emblem name="candle" /> Тёмный год</> : <><Emblem name="fire" /> Светоч горит</>}
       tone={cur.by === 'pledge' ? 'warn' : cur.by === 'dark' ? 'bad' : 'ok'}
       stats={[
         { v: Math.floor(cur.to), l: 'год передачи фонаря' },
@@ -132,7 +133,7 @@ export function LanternView({ data, onOpen }: { data: LanternData; onOpen: (id: 
           <>
             <p className="lan-note">{data.chain.note}</p>
             <p><b>{cur.ruler}</b> ({cur.house}): {cur.note}</p>
-            {data.dark.map((d) => <p key={d.year} className="lan-final">🕯 {Math.floor(d.year)} г.: {d.note}</p>)}
+            {data.dark.map((d) => <p key={d.year} className="lan-final"><Emblem name="candle" /> {Math.floor(d.year)} г.: {d.note}</p>)}
           </>
         )
       }}

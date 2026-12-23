@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -54,7 +55,7 @@ export function AnvilView({ data, onOpen }: { data: Data; onOpen: (id: string) =
               {m.id === broke && <div className="anv-cracked" style={{ width: `${(m.lot / top) * 100}%` }} title="лопнувшая партия" />}
             </div>
             <b className="anv-num">{m.now}</b>
-              {!PLAYER && <button type="button" className={`vl2-btn anv-proof${broke === m.id ? ' on' : ''}`} onClick={() => setBroke(broke === m.id ? null : m.id)} disabled={!m.lot} title={`Проба: если лопнет партия года (${m.lot})`}>{broke === m.id ? 'Вернуть' : '🔨 Проба'}</button>}
+              {!PLAYER && <button type="button" className={`vl2-btn anv-proof${broke === m.id ? ' on' : ''}`} onClick={() => setBroke(broke === m.id ? null : m.id)} disabled={!m.lot} title={`Проба: если лопнет партия года (${m.lot})`}>{broke === m.id ? 'Вернуть' : <><Emblem name="hammer" /> Проба</>}</button>}
           </div>
         )
       })}

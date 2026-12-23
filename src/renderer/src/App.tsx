@@ -1,3 +1,4 @@
+import { Emblem } from './components/Herald'
 import logoUrl from './assets/logo.webp'
 import { PLAYER, SITE, playerHome } from './player/full'
 import { PublicWorld } from './player/PublicWorld'
@@ -196,5 +197,5 @@ function ExternalNote() {
   const [shown, setShown] = useState(0)
   useEffect(() => { if (!at) return; setShown(at); const t = setTimeout(() => setShown(0), 7000); return () => clearTimeout(t) }, [at])
   if (!shown) return null
-  return <div className="external-note">📜 Мир обновлён: внесены вердикты по приказам</div>
+  return <div className="external-note"><Emblem name="scroll" /> Мир обновлён: внесены вердикты по приказам</div>
 }

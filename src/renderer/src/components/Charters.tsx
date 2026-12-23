@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -98,7 +99,7 @@ function ChartersSheet({ data, date, onOpen }: { data: ChartersData; date: numbe
             )
           })}
           <circle cx={CX} cy={CY} r="34" fill={leader ? house(leader).color : '#38424a'} stroke="#c7a95c" strokeWidth="3" />
-          <text x={CX} y={CY + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill="#0c1218">{leader ? '♛' : '⛓'}</text>
+          <Seal name={leader ? "crown" : "chains"} x={CX} y={CY} />
           {rows.map((r, i) => (
             <g key={r.id} transform={`translate(${14 + i * 112} 312)`}>
               <rect width="10" height="10" y="-9" fill={house(r.id).color} />

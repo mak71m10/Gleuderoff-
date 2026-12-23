@@ -48,10 +48,12 @@ const G: Record<string, string> = {
 }
 const ALIAS: Record<string, string> = { guns_: 'guns', wine_: 'wine' }
 
+export const glyphPath = (name: string): string => G[ALIAS[name] ?? name] ?? G.star
+
 /** есть ли рисунок с таким именем */
 export const hasGlyph = (name: string): boolean => name in G || name in ALIAS
 export function Glyph({ name, size = 20, title }: { name: string; size?: number; title?: string }): ReactNode {
-  const [line, solid] = (G[ALIAS[name] ?? name] ?? G.star).split('|')
+  const [line, solid] = glyphPath(name).split('|')
   return (
     <svg className="glyph" viewBox="0 0 24 24" width={size} height={size} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {line && <path d={line} fill="currentColor" fillOpacity=".14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}

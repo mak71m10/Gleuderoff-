@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -50,7 +51,7 @@ export function CartView({ data, onOpen }: { data: CartData; onOpen: (id: string
     <PowerScreen kind="cart" cls="cart" onOpen={onOpen} rules={data.rules}
       ruler={year === 1010 ? { id: 'lore-kg-hans', name: 'Ханс Брасельхаузен', role: 'Староста Воза' } : null}
       why={stalled && !votes ? 'Груз тяжелее тянущих: Воз встал, и власть переходит к Общему Сходу.' : 'Правят шестьдесят Достойных, которые тянут общий Воз: слово весит только у того, кто исполнил своё Бремя.'}
-      status={votes ? RES[dec.result]?.[0] : stalled ? '⛔ Воз встал' : '🛞 Воз идёт'} tone={votes ? 'mute' : stalled ? 'bad' : 'ok'}
+      status={votes ? RES[dec.result]?.[0] : stalled ? <><Emblem name="stop" /> Воз встал</> : <><Emblem name="circle" /> Воз идёт</>} tone={votes ? 'mute' : stalled ? 'bad' : 'ok'}
       stats={votes ? [
         { v: dec.yes, l: `голосов «за», ${Math.floor(dec.year)} г.`, tone: dec.yes >= dec.need ? 'ok' : 'bad' },
         { v: dec.need, l: `нужно из ${data.seats}` }

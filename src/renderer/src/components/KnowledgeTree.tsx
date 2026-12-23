@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
@@ -227,7 +228,7 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
     <div className="kt-legend">
       {(Object.keys(marks) as Status[]).filter(s => s !== 'не знают').map(s => <Seal key={s} status={s} />)}
     </div>
-    <div className="kt-key"><span className="kt-bud"><Glyph name="bud" size={15} /> Почка: можно изучать</span> ● Знание　◆ Ресурс　◼ Учреждение　✦ Магия
+    <div className="kt-key"><span className="kt-bud"><Glyph name="bud" size={15} /> Почка: можно изучать</span> ● Знание　◆ Ресурс　◼ Учреждение　<Emblem name="reagents" /> Магия
       <span className="kt-in">↘ Что нужно</span><span className="kt-out">↗ Что откроет</span></div>
   </div>
 }

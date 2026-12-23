@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useState } from 'react'
 import type { Entry } from '../types'
 import { Faces } from './Faces'
@@ -65,7 +66,7 @@ export function OasesView({ data, onOpen }: { data: OasesData; onOpen: (id: stri
                   <circle cx={x} cy={y} r="30" fill={owner.color} className="oas-land" />
                   <circle cx={x} cy={y} r="11" fill={isDry ? '#3a2c18' : '#3aa0d8'} stroke={owner.color} />
                   {isDry && <path d={`M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12`} className="oas-cross" />}
-                  {fight && <text x={x + 16} y={y - 8} className="oas-fight">⚔</text>}
+                  {fight && <Seal name="swords" x={x + 16} y={y - 8 - 5} size={15} />}
               </Hot>
               )
             })}
@@ -114,7 +115,7 @@ export function OasesView({ data, onOpen }: { data: OasesData; onOpen: (id: stri
               <ul className="oas-fights">
                 {fights.map((f, i) => (
                   <li key={i} style={{ borderLeftColor: clan.get(f.who)!.color }}>
-                    <b>⚔ {wellName(f.well)}: {clan.get(f.who)!.name} против {clan.get(f.from)!.name} — {f.won ? 'колодец взят' : 'отбились'}</b>
+                    <b><Emblem name="swords" /> {wellName(f.well)}: {clan.get(f.who)!.name} против {clan.get(f.from)!.name} — {f.won ? 'колодец взят' : 'отбились'}</b>
                     <span>{f.note}</span>
                   </li>
                 ))}

@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
@@ -59,7 +60,7 @@ export function StatePanel({ id }: { id: string }) {
       {goods.length > 0 && (
         <div className="mp-block">
           <div className="field-label">Главные товары</div>
-          <div className="chip-list">{goods.map(({ g }) => <span key={g.key} className="chip">{g.icon} {g.name}</span>)}</div>
+          <div className="chip-list">{goods.map(({ g }) => <span key={g.key} className="chip"><Emblem name={g.key} /> {g.name}</span>)}</div>
         </div>
       )}
       {tech.length > 0 && (
@@ -100,7 +101,7 @@ export function ProvinceEcon({ p }: { p: Province }) {
   return (
     <div className="mp">
       <div className="mp-facts">
-        {p.res && <div><span>Промысел</span><b>{GOOD[p.res.good].icon} {GOOD[p.res.good].name}</b><i>{['', 'скудно', 'хорошо', 'богато'][p.res.rich]}</i></div>}
+        {p.res && <div><span>Промысел</span><b><Emblem name={p.res.good} /> {GOOD[p.res.good].name}</b><i>{['', 'скудно', 'хорошо', 'богато'][p.res.rich]}</i></div>}
         {p.pop != null && <div><span>Жителей в провинции</span><b>{fmtPeople(p.pop)}</b></div>}
       </div>
       {ae && area && (

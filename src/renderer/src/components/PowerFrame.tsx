@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -86,7 +87,7 @@ export function PowerHead({
   const clickable = !!(man && onOpen)
   const face = ruler ? (
     <button type="button" className="vl-face" disabled={!clickable} onClick={() => man && onOpen?.(man.id)} aria-label={clickable ? `Открыть: ${ruler.name}` : ruler.name}>
-      {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || '♛'}</span>}
+      {man?.base.image ? <img src={assetUrl(man.base.image)} alt="" /> : <span>{ruler.name.replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || <Emblem name="crown" />}</span>}
     </button>
   ) : null
   return (

@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { toParts } from '../calendar'
@@ -222,8 +223,9 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
               <text x="86" y="156" fill="#e89a78" fontSize="8.3">Налёты Яны: −{raidsLost}</text>
               <text x="86" y="170" fill="#d8b468" fontSize="8.3">Подряды: −{Math.round(data.graftRate * 100)}%</text>
               <rect x="26" y="236" width="124" height="16" rx="4" fill={curtain === 'shut' ? '#3a161c' : '#18241b'} />
+              {curtain === 'shut' && <Seal name="lock" x={39} y={244} size={13} />}
               <text x="88" y="247.5" textAnchor="middle" fill={curtain === 'shut' ? '#f49a9a' : '#a8dfa8'} fontSize="8.4" fontWeight="700">
-                {curtain === 'shut' ? '🔒 КЛЮЧИ ЗАПЕРТЫ' : '✓ ВЫДАЧА ПАЙКОВ'}
+                {curtain === 'shut' ? 'КЛЮЧИ ЗАПЕРТЫ' : '✓ ВЫДАЧА ПАЙКОВ'}
               </text>
             </g>
 
@@ -297,10 +299,10 @@ export function StipendView({ data, onOpen }: { data: StipendData; onOpen?: (id:
               <text x="531" y="83" fill="#ffd060" fontSize="9.2" fontWeight="700">III. СИККЭН</text>
               <text x="531" y="96" fill="#d8cca8" fontSize="8">{curtain === 'shut' ? 'ПРАВИТ ЗА ШИРМОЙ' : 'Держит книгу коку'}</text>
               <text x="490" y="122" fill="#e2d6b6" fontSize="8">
-                {curtain === 'shut' ? '★ Указ скреплён амбаром' : '• Ведёт 13 % смету сукна'}
+                {curtain === 'shut' ? <><Emblem name="star" /> Указ скреплён амбаром</> : '• Ведёт 13 % смету сукна'}
               </text>
               <text x="490" y="135" fill="#e2d6b6" fontSize="8">
-                {curtain === 'shut' ? '★ Союз с гаванью #1985' : '• Ждёт падения < 65 коку'}
+                {curtain === 'shut' ? <><Emblem name="star" /> Союз с гаванью #1985</> : '• Ждёт падения < 65 коку'}
               </text>
             </g>
 

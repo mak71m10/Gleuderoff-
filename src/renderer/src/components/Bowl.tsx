@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -131,7 +132,7 @@ function BowlSheet({ data, date, onOpen }: { data: BowlData; date: number; onOpe
               <Hot key={c.id} expanded={on1} tip={`${c.name}: удар ${c.weight}`} onClick={() => select(on1 ? null : c.id)}>
                 <rect x={x} y={270 - h} width="36" height={h} rx="6" fill={crown ? '#d8a040' : '#6a5a40'} stroke={on1 ? '#fff' : '#120e08'} strokeWidth={on1 ? 2 : 1} />
                 <text x={x + 18} y={270 - h - 5} textAnchor="middle" fontSize="12" fontWeight="700" fill="#f4e8c8">{c.weight}</text>
-                {crown && <text x={x + 18} y={270 - h - 19} textAnchor="middle" fontSize="15" fill="#ffd45a">♛</text>}
+                {crown && <Seal name="crown" x={x + 18} y={270 - h - 24} size={15} />}
                 <text x={x + 18} y="286" textAnchor="middle" fontSize="8.5" fill="#d8c8a0">{c.name.split(' ')[0]}</text>
               </Hot>
             )

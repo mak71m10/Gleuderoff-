@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -8,7 +9,7 @@ import { Pic } from './PowerFrame'
 type WillowData = NonNullable<Entry['base']['willow']>
 
 const STATE: Record<string, [string, string]> = { g: ['зелёная', '#7fc47a'], d: ['сохнет', '#d2a446'], b: ['голая', '#7d6a58'] }
-const SIGN: Record<string, [string, string]> = { fire: ['пожар рощи', '🔥'], drought: ['засуха', '☀'], defeat: ['поражение', '⚔'], spirit: ['жалоба духа', '✦'], vow: ['обет', '❦'] }
+const SIGN: Record<string, [string, string]> = { fire: ['пожар рощи', 'fire'], drought: ['засуха', 'holy'], defeat: ['поражение', 'swords'], spirit: ['жалоба духа', 'reagents'], vow: ['обет', 'bud'] }
 
 /**
  * «Ива» Эльфборна: Серебряная Ива с двенадцатью ветвями Домов Книги Побегов. Ползунок лет 981–1010: ветви зеленеют,
@@ -69,7 +70,7 @@ export function WillowView({ data, onOpen }: { data: WillowData; onOpen: (id: st
                   })}
                   <circle cx={x} cy={y} r="15" fill={h.bg} stroke={on ? '#fff' : col} strokeWidth={on ? 3 : 2.2} />
                   <text x={x} y={y + 4} textAnchor="middle" className="wil-name" fill={h.color}>{h.name.replace('Дом ', '').slice(0, 3)}</text>
-                  {hs.map((g, k) => <text key={k} x={x + 14 + k * 9} y={y - 12} className="wil-spark">{SIGN[g.kind]?.[1] ?? '·'}</text>)}
+                  {hs.map((g, k) => <Seal key={k} x={x + 18 + k * 12} y={y - 16} size={12} name={SIGN[g.kind]?.[1] ?? 'neutral'} />)}
                 </Hot>
               )
             })}
@@ -94,7 +95,7 @@ export function WillowView({ data, onOpen }: { data: WillowData; onOpen: (id: st
         text: 'Три знака за год — ветвь Дома сохнет. Зелёных четыре или меньше — Ночь Голых Ветвей; меньше трёх — правит Глашатай по жребию из незаписанных.',
         children: signs.length > 0 && (
               <ul className="wil-signs">
-                {signs.map((g, i) => <li key={i}><span>{SIGN[g.kind]?.[1]}</span> <b>{data.houses.find((h) => h.key === g.house)?.name}</b> — {SIGN[g.kind]?.[0]}: {g.note}</li>)}
+                {signs.map((g, i) => <li key={i}><span><Emblem name={SIGN[g.kind]?.[1] ?? 'neutral'} /></span> <b>{data.houses.find((h) => h.key === g.house)?.name}</b> — {SIGN[g.kind]?.[0]}: {g.note}</li>)}
               </ul>
         )
       }}

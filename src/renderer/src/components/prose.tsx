@@ -1,3 +1,4 @@
+import { markedText } from './Herald'
 // Простая разметка текста мира (описания, законы, экономика…): общая для кодекса, карточки государства и всех многострочных полей
 import type { ReactNode } from 'react'
 import type { WorldData } from '../types'
@@ -12,16 +13,16 @@ export function renderBody(body: string, world: WorldData, goto: (id: string) =>
         const eid = byName.get(target.trim().toLowerCase())
         return eid ? (
           <button key={key + i} className="wiki-link" onClick={() => goto(eid)}>
-            {label ?? target}
+            {markedText(label ?? target)}
           </button>
         ) : (
           <span key={key + i} className="wiki-link missing" title="Запись не найдена">
-            {label ?? target}
+            {markedText(label ?? target)}
           </span>
         )
       }
-      if (part.startsWith('**')) return <b key={key + i}>{part.slice(2, -2)}</b>
-      return part
+      if (part.startsWith('**')) return <b key={key + i}>{markedText(part.slice(2, -2))}</b>
+      return markedText(part)
     })
   return body.split(/\n\s*\n/).flatMap((block, i) => {
     const lines = block.trim().split('\n')

@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useState } from 'react'
 import type { Entry } from '../types'
 import { PowerScreen } from './PowerScreen'
@@ -132,7 +133,7 @@ export function VaultView({ data, onOpen }: { data: VaultData; onOpen: (id: stri
                           {data.chambers.map((x) => (k.votes[x.key] ? <i key={x.key} style={{ width: `${(k.votes[x.key] / width) * 100}%`, background: x.color }} title={`${x.name}: ${k.votes[x.key]}`}>{k.votes[x.key]}</i> : null))}
                           <em style={{ left: `${(31 / width) * 100}%` }} />
                         </span>
-                        <b className="vault-sum">{sum}{win ? ' ♛' : ''}</b>
+                        <b className="vault-sum">{sum}{win ? <> <Emblem name="crown" /></> : ''}</b>
                       </div>
                     )
                   })}

@@ -1,3 +1,4 @@
+import { markedText } from './Herald'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore, applyTemporal } from '../store'
 import { existsAt, resolve } from '../temporal'
@@ -285,7 +286,7 @@ function EntryEditor({ id }: { id: string }) {
           {entry.kind === 'note' && f.body && (
             <button className="book-open" onClick={() => setReading(true)}>
               <span className="book-open-cover" style={{ background: `linear-gradient(135deg, ${bookTheme(entry).cover[0]}, ${bookTheme(entry).cover[1]})`, color: bookTheme(entry).coverInk }}>
-                {bookTheme(entry).ornament}
+                {markedText(bookTheme(entry).ornament)}
               </span>
               <span>
                 <b>{DOC_OPEN[docKind(entry)]}</b>

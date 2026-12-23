@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -73,7 +74,7 @@ export function SacksView({ data, onOpen }: { data: Data; onOpen: (id: string) =
                 <g key={b.key} className={`bgs-sack ${open ? 'open' : ''}`}>
                   <path d={sackPath(x)} fill={b.color} />
                   <path d={`M${x - 26} 36 Q${x} 22 ${x + 26} 36`} className="bgs-string" />
-                  {y.keys.length < data.keys.length && <text x={x} y="30" textAnchor="middle" className="bgs-lock">🔒</text>}
+                  {y.keys.length < data.keys.length && <Seal name="lock" x={x} y={30 - 5} size={15} />}
                   <text x={x} y="96" textAnchor="middle" className="bgs-q">{y.quota[b.key]}</text>
                   <text x={x} y="142" textAnchor="middle" className="bgs-name">{b.name}</text>
                 </g>
@@ -104,7 +105,7 @@ export function SacksView({ data, onOpen }: { data: Data; onOpen: (id: string) =
           <div className="bgs-keys">
             {data.keys.map((k) => (
               <button key={k.key} type="button" className={y.keys.includes(k.key) ? 'on' : ''} onClick={() => onOpen(k.holder)} title={k.who}>
-                <span style={{ color: k.color }}>🗝</span>{k.name}<small>{y.keys.includes(k.key) ? k.who : 'не вложен'}</small>
+                <span style={{ color: k.color }}><Emblem name="key" /></span>{k.name}<small>{y.keys.includes(k.key) ? k.who : 'не вложен'}</small>
               </button>
             ))}
           </div>

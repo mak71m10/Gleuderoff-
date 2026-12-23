@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { fmtMarks } from '../economy'
@@ -15,7 +16,7 @@ export function TurnButton() {
   const total = pv ? pv.rows.reduce((s, r) => s + r.net, 0) : 0
   return (
     <>
-      <button className="turn-btn" onClick={() => setOpen(true)} title="Записать итог месяца в казну всех стран">📜 <span>Ход: {monthLabel(world, next)}</span></button>
+      <button className="turn-btn" onClick={() => setOpen(true)} title="Записать итог месяца в казну всех стран"><Emblem name="scroll" /> <span>Ход: {monthLabel(world, next)}</span></button>
       {open && pv && (
         <div className="turn-modal" onClick={() => setOpen(false)}>
           <div className="turn-box" onClick={(e) => e.stopPropagation()}>

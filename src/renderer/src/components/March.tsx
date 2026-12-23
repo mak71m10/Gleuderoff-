@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { formatDate } from '../calendar'
@@ -88,7 +89,7 @@ export function MarchView({ st, m }: { st: WorldState; m: StateMilitary }) {
         <p className="ew-muted small">Путь ищется по областям: мощёный тракт быстрее всего, дальше грунтовки и тропы, по бездорожью — по местности (лес, холмы, горы, снега, пустыня). Реки без моста задерживают переправой. Сезон — по дате шкалы. Каждый седьмой день — отдых.</p>
       </section>}
 
-      {plan && !plan.ok && <p className="mil-state">⛔ {plan.reason}. {plan.seasonNote}.</p>}
+      {plan && !plan.ok && <p className="mil-state"><Emblem name="stop" /> {plan.reason}. {plan.seasonNote}.</p>}
       {plan?.ok && (
         <>
           <div className="ew-tiles">
@@ -125,7 +126,7 @@ export function MarchView({ st, m }: { st: WorldState; m: StateMilitary }) {
           <h4 className="ed-h4">Походы на карте</h4>
           {marches.map((a) => (
             <div key={a.id} className="mil-order">
-              <div className="mil-order-head"><span>⚑</span><b>{a.name}</b><em>{formatDate(world.calendar, a.waypoints[0].date)} — {formatDate(world.calendar, a.waypoints.at(-1)!.date)}</em></div>
+              <div className="mil-order-head"><span><Emblem name="banner" /></span><b>{a.name}</b><em>{formatDate(world.calendar, a.waypoints[0].date)} — {formatDate(world.calendar, a.waypoints.at(-1)!.date)}</em></div>
               {master && <div className="dec-actions"><button className="link-btn" onClick={() => removeMarch(a.id)}>Отменить поход</button></div>}
             </div>
           ))}

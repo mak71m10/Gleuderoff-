@@ -1,3 +1,4 @@
+import { Emblem, markedText, markedHtml } from './Herald'
 // Листы без перелистывания: грамота / указ (свиток), письмо (сложенный лист с печатью), договор (две стороны и две печати).
 import { useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
@@ -42,7 +43,7 @@ export function DocSheet({ entry, onClose }: { entry: Entry; onClose: () => void
   const st1 = world.states.find((s) => s.base.name === p.state)
   const st2 = world.states.find((s) => s.base.name === p.state2)
   const signs = parseSigns(p.signs)
-  const html = useMemo(() => blocksHtml(toBlocks(f.body, theme, { assetUrl })), [f.body, theme])
+  const html = useMemo(() => markedHtml(blocksHtml(toBlocks(f.body, theme, { assetUrl }))), [f.body, theme])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -82,15 +83,15 @@ export function DocSheet({ entry, onClose }: { entry: Entry; onClose: () => void
             {kind === 'treaty' ? (
               <div className="doc-sides">
                 {arms(st1, 64)}
-                <div className="doc-and">{theme.ornament === '§' ? '§' : '⚖'}</div>
+                <div className="doc-and">{theme.ornament === '§' ? '§' : <Emblem name="balance" />}</div>
                 {arms(st2, 64)}
               </div>
             ) : (
               arms(st1, kind === 'letter' ? 48 : 78)
             )}
             <div className="doc-kicker">{p.kindLabel || DOC_LABEL[kind]}</div>
-            <h1 className="doc-title" dangerouslySetInnerHTML={{ __html: inlineMd(f.name) }} />
-            {f.title && <div className="doc-sub" dangerouslySetInnerHTML={{ __html: inlineMd(f.title) }} />}
+            <h1 className="doc-title" dangerouslySetInnerHTML={{ __html: markedHtml(inlineMd(f.name)) }} />
+            {f.title && <div className="doc-sub" dangerouslySetInnerHTML={{ __html: markedHtml(inlineMd(f.title)) }} />}
             {kind === 'treaty' && st1 && st2 && (
               <div className="doc-parties">
                 <b>{st1.base.name}</b>
@@ -104,7 +105,7 @@ export function DocSheet({ entry, onClose }: { entry: Entry; onClose: () => void
                 {p.to && <div>Кому: {p.to}</div>}
               </div>
             )}
-            <div className="doc-rule">{theme.ornament}</div>
+            <div className="doc-rule">{markedText(theme.ornament)}</div>
           </header>
           <div className="doc-body" dangerouslySetInnerHTML={{ __html: html }} />
           {(p.place || p.date) && <div className="doc-dateline">{[p.place, p.date].filter(Boolean).join(', ')}</div>}

@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -102,7 +103,7 @@ function TouchstoneSheet({ data, date, onOpen }: { data: TouchstoneData; date: n
                 <rect x={X0} y={y + 3} width={Math.max(2, px(row.proba) - X0)} height="12" rx="6" fill={row.color} opacity={row.black ? 0.45 : 1} />
                 <circle cx={px(row.proba)} cy={y + 9} r="3.5" fill="#fff" />
                 {row.black && <text x={px(row.proba) + 8} y={y + 13} fontSize="9" fill="#e07a6a">чёрный грош</text>}
-                {row.id === r.senior.id && !r.stoneYear && <text x="430" y={y + 15} textAnchor="end" fontSize="14" fill="#ffd45a">♛</text>}
+                {row.id === r.senior.id && !r.stoneYear && <Seal name="crown" x={423} y={y + 10} size={14} />}
               </Hot>
             )
           })}

@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useState } from 'react'
 import './secret.css'
 
@@ -54,7 +55,7 @@ export function FaceCard({ face, onOpen }: { face: FaceData; onOpen: (id: string
           {picked.realId && <button type="button" className="vl2-btn" onClick={() => onOpen(picked.realId!)}>{picked.who} →</button>}
         </div>
       ) : (
-        <p className="sl-hint">☝ Нажмите на должность: кто на самом деле за ней стоит</p>
+        <p className="sl-hint"><Emblem name="hand" /> Нажмите на должность: кто на самом деле за ней стоит</p>
       )}
     </div>
   )

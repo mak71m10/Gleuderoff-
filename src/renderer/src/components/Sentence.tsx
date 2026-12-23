@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
@@ -46,7 +47,7 @@ export function SentenceView({ data, onOpen }: { data: SentenceData; onOpen: (id
               const isFirst = first?.key === l.key
               return (
               <Hot key={l.key} className="snt-row" tip={`Род ${l.name}: срок ${l.years} лет`} onClick={() => onOpen(`lore-rh-line-${l.key}`)}>
-                  <text x="8" y={y + 14} className={`snt-name ${out ? 'out' : ''}`}>{isFirst ? '♛ ' : ''}{l.name}</text>
+                  {isFirst && <Seal name="crown" x={14} y={y + 10} size={13} />}<text x={isFirst ? 24 : 8} y={y + 14} className={`snt-name ${out ? 'out' : ''}`}>{l.name}</text>
                   <text x="112" y={y + 14} textAnchor="end" className="snt-brand">{roman(l.years)}</text>
                   <rect x={sx(l.from)} y={y + 3} width={Math.max(2, sx(l.ends) - sx(l.from))} height="15" rx="3" className={`snt-bar ${out ? 'out' : isFirst ? 'first' : ''}`} />
                   {l.from <= year && <rect x={sx(l.from)} y={y + 3} width={Math.max(0, Math.min(sx(year), sx(l.ends)) - sx(l.from))} height="15" rx="3" className="snt-served" />}

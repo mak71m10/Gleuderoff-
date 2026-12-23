@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -64,7 +65,7 @@ export function FleetView({ data, onOpen }: { data: FleetData; onOpen: (id: stri
     <PowerScreen kind="fleet" cls="fleet" onOpen={onOpen} rules={data.rules}
       ruler={admiralNow ? { id: admiralNow.id, name: admiralNow.name, role: 'Верховный адмирал' } : null}
       why={winner ? `Взял оба ветра: ${winner.flags} из 31 голоса Коллегии Флагов и ${winner.pen} из 500 вымпелов.` : storm ? 'Ветры не сошлись к 27-й вахте — год правит Регент-адмирал.' : `Идёт «${e.title}»: адмиралом станет тот, за кого сразу ${data.needFlags} голосов Коллегии и ${data.needPennants} вымпелов семей.${admiralNow ? ' Пока выше всех прежний адмирал.' : ''}`}
-      status={winner ? 'Адмирал избран' : storm ? '🌩 Штормовое право' : calm ? '⚓ Штиль: ветры разошлись' : `Вахта ${w.n} из 27`}
+      status={winner ? 'Адмирал избран' : storm ? <><Emblem name="battlemage" /> Штормовое право</> : calm ? <><Emblem name="anchor" /> Штиль: ветры разошлись</> : `Вахта ${w.n} из 27`}
       tone={winner ? 'ok' : storm ? 'bad' : calm ? 'warn' : 'mute'}
       stats={[
         { v: `${topF} / ${data.needFlags}`, l: 'голосов Коллегии у первого / нужно', tone: topF >= data.needFlags ? 'ok' : 'warn' },

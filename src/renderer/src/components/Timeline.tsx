@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { addMonths, addYears, eraOf, formatDate, formatYear, toParts, weekday, yearLength, yearStart } from '../calendar'
@@ -200,7 +201,7 @@ export function Timeline() {
         <button className="tl-wide" onClick={() => setDate(cal.present)} title="Настоящее время лора">
           Сейчас
         </button>
-        <button className="tl-now" onClick={() => setDate(cal.present)} title="Настоящее время лора">★</button>
+        <button className="tl-now" onClick={() => setDate(cal.present)} title="Настоящее время лора"><Emblem name="star" title="Настоящее время лора" /></button>
         <button className="tl-mode" onClick={() => setSlider(!slider)} title={slider ? 'Показать шкалу с событиями' : 'Показать ползунок'}>{slider ? '◆' : '━'}</button>
         <span className="tl-zoom">
           <button onClick={() => zoomBy(1.6)} aria-label="Отдалить шкалу">−</button>
@@ -266,7 +267,7 @@ export function Timeline() {
         })}
         {0 >= v0 && 0 <= v1 && (
           <div className="tl-epoch" style={{ left: x(0) }} title="Смерть последнего дракона">
-            <span>☬ Смерть последнего дракона</span>
+            <span><Emblem name="trophies" /> Смерть последнего дракона</span>
           </div>
         )}
         {(() => {

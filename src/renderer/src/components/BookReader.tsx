@@ -1,3 +1,4 @@
+import { emblemHtml, emblemUrl, markedHtml } from './Herald'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -24,7 +25,7 @@ const emblemSvg = (theme: BookTheme, size: number): string =>
 
 /** Размер шрифта, размеры страницы и цвета обложки — переменными CSS: одинаково для разметки и для книги. */
 const bookVars = (theme: BookTheme, w: number, h: number): string =>
-  `--bk-fs:${(w / 29).toFixed(2)}px;--bk-w:${w}px;--bk-h:${h}px;--bk-cover1:${theme.cover[0]};--bk-cover2:${theme.cover[1]};--bk-cover-ink:${theme.coverInk};--bk-orn:'${theme.ornament}'`
+  `--bk-fs:${(w / 29).toFixed(2)}px;--bk-w:${w}px;--bk-h:${h}px;--bk-cover1:${theme.cover[0]};--bk-cover2:${theme.cover[1]};--bk-cover-ink:${theme.coverInk};--bk-orn:url("${emblemUrl(theme.ornament)}")`
 
 /** Раскладка текста по страницам: каждая страница заполняется, пока текст помещается; абзацы режутся по предложениям. */
 function layout(blocks: BookBlock[], theme: BookTheme, w: number, h: number, breakH1 = true): Laid {
@@ -42,13 +43,13 @@ function layout(blocks: BookBlock[], theme: BookTheme, w: number, h: number, bre
   let initial = 'bk-initial'
   const fits = (): boolean => text.scrollHeight <= text.clientHeight + 1
   const fitsAlone = (html: string): boolean => {
-    text.insertAdjacentHTML('beforeend', html)
+    text.insertAdjacentHTML('beforeend', markedHtml(html))
     const ok = fits()
     text.lastElementChild?.remove()
     return ok
   }
   const render = (): void => {
-    text.innerHTML = cur.map((c) => c.html).join('')
+    text.innerHTML = markedHtml(cur.map((c) => c.html).join(''))
   }
   /** Сколько первых из count частей помещается на страницу (двоичный поиск: вмещаемость растёт монотонно). */
   const maxFit = (count: number, make: (c: number) => string): number => {
@@ -67,7 +68,7 @@ function layout(blocks: BookBlock[], theme: BookTheme, w: number, h: number, bre
     text.innerHTML = ''
   }
   const tryAdd = (html: string, kind: string): boolean => {
-    text.insertAdjacentHTML('beforeend', html)
+    text.insertAdjacentHTML('beforeend', markedHtml(html))
     if (fits()) {
       cur.push({ html, kind })
       return true
@@ -258,13 +259,13 @@ export function BookReader({ entry, onClose }: { entry: Entry; onClose: () => vo
     const frame = (cls: string, inner: string, hard = false): string => `<div class="bk-page ${cls}"${hard ? ' data-density="hard"' : ''}>${inner}</div>`
     const cover = frame(
       'bk-cover',
-      `<div class="bk-cover-frame"><div class="bk-cover-kind">${theme.kind}</div><div class="bk-cover-title">${inlineMd(f.name)}</div>${emblemSvg(theme, Math.round(w * 0.36))}<div class="bk-cover-orn">${theme.ornament}</div></div>`,
+      `<div class="bk-cover-frame"><div class="bk-cover-kind">${theme.kind}</div><div class="bk-cover-title">${inlineMd(f.name)}</div>${emblemSvg(theme, Math.round(w * 0.36))}<div class="bk-cover-orn">${emblemHtml(theme.ornament)}</div></div>`,
       true
     )
     const endpaper = frame('bk-endpaper', '', true)
     const titlePage = frame(
       'bk-content bk-titlepage',
-      `<div class="bk-tp-kind">${theme.kind}</div><div class="bk-tp-title">${inlineMd(f.name)}</div>${f.title ? `<div class="bk-tp-sub">${inlineMd(f.title)}</div>` : ''}<div class="bk-rule">${theme.ornament}</div>${
+      `<div class="bk-tp-kind">${theme.kind}</div><div class="bk-tp-title">${inlineMd(f.name)}</div>${f.title ? `<div class="bk-tp-sub">${inlineMd(f.title)}</div>` : ''}<div class="bk-rule">${emblemHtml(theme.ornament)}</div>${
         titleIll
           ? `<figure class="bk-figure bk-front"><img src="${assetUrl(`books/${titleIll.file}`)}" alt=""><figcaption>${titleIll.caption}</figcaption></figure>`
           : `<div class="bk-tp-emblem">${emblemSvg(theme, Math.round(w * 0.3))}</div>`
@@ -279,7 +280,7 @@ export function BookReader({ entry, onClose }: { entry: Entry; onClose: () => vo
     const tocFrames = Array.from({ length: tocPages }, (_, k) =>
       frame(
         'bk-content bk-toc',
-        `<div class="bk-toc-title">${k ? 'Оглавление (продолжение)' : 'Оглавление'}</div><div class="bk-rule">${theme.ornament}</div><ol>${tocItems
+        `<div class="bk-toc-title">${k ? 'Оглавление (продолжение)' : 'Оглавление'}</div><div class="bk-rule">${emblemHtml(theme.ornament)}</div><ol>${tocItems
           .slice(k * perToc, (k + 1) * perToc)
           .map((c) => `<li class="bk-toc-item" data-page="${first + c.page}"><span>${c.title}</span><i></i><b>${c.page + 1}</b></li>`)
           .join('')}</ol>`
@@ -295,14 +296,14 @@ export function BookReader({ entry, onClose }: { entry: Entry; onClose: () => vo
     })
     // обложка одна справа, дальше развороты, задняя обложка одна — внутренних страниц должно быть чётное число
     const inner = [endpaper, titlePage, ...tocFrames, ...content]
-    if (inner.length % 2) inner.push(frame('bk-content bk-blank', `<div class="bk-end-orn">${theme.ornament}</div>`))
-    const all = [cover, ...inner, frame('bk-endpaper', '', true), frame('bk-cover bk-back', `<div class="bk-cover-frame"><div class="bk-cover-orn">${theme.ornament}</div></div>`, true)]
+    if (inner.length % 2) inner.push(frame('bk-content bk-blank', `<div class="bk-end-orn">${emblemHtml(theme.ornament)}</div>`))
+    const all = [cover, ...inner, frame('bk-endpaper', '', true), frame('bk-cover bk-back', `<div class="bk-cover-frame"><div class="bk-cover-orn">${emblemHtml(theme.ornament)}</div></div>`, true)]
 
     const root = document.createElement('div')
     root.className = `bk bk-theme-${theme.key}`
     root.setAttribute('style', bookVars(theme, w, h))
     root.lang = 'ru'
-    root.innerHTML = all.join('')
+    root.innerHTML = markedHtml(all.join(''))
     host.appendChild(root)
     // иллюстрации, которые ещё не нарисованы, — пустая рамка с орнаментом
     for (const img of root.querySelectorAll('img')) {

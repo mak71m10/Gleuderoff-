@@ -1,3 +1,4 @@
+import { Emblem, Seal } from './Herald'
 import { useMemo, useState } from 'react'
 import type { Entry } from '../types'
 import { PowerScreen, Hot } from './PowerScreen'
@@ -91,7 +92,7 @@ export function HeightsView({ data, onOpen }: { data: HeightsData; onOpen: (id: 
     <PowerScreen kind="heights" cls="hts" onOpen={onOpen} rules={data.rules}
       ruler={latest ? { id: 'lore-hl-max', name: 'Максимилиан Адлерхорн', role: 'Князь' } : null}
       why="Чем выше над Подошвой очаг Дома, тем тяжелее его голос в Совете Венца, а высоту раз в год меняет князь."
-      status={night ? '🔔 После колокола' : undefined} tone="mute"
+      status={night ? <><Emblem name="bell" /> После колокола</> : undefined} tone="mute"
       stats={[
         { v: onCrown, l: `Домов на Венце, ${year} г.` },
         { v: placed[0]?.v ?? '—', l: 'саженей — самый тяжёлый голос' },
@@ -148,7 +149,7 @@ export function HeightsView({ data, onOpen }: { data: HeightsData; onOpen: (id: 
               return <circle key={f.i} cx={xr} cy={yOf(h)} r={f.gnome ? 2.4 : 2.8} className={`hts-folk ${f.gnome ? 'gnome' : 'dwarf'}`} />
             })}
             {/* очаг князя */}
-            <text x="320" y={TOP - 12} textAnchor="middle" className="hts-crown">♛</text>
+            <Seal name="crown" x={320} y={TOP - 19} size={20} />
             {/* подписи поясов */}
             {data.tiers.map((t) => (
               <g key={t.key}>
@@ -184,7 +185,7 @@ export function HeightsView({ data, onOpen }: { data: HeightsData; onOpen: (id: 
         text: 'Одного голоса князя не хватит против всех: если высоты сложатся против него, решение не пройдёт. Опущенный в Подошву Дом теряет всё — это хуже смерти.',
         children: (
           <>
-            {!PLAYER && <div className="hts-bell"><button className={`vl2-btn${night ? ' on' : ''}`} onClick={() => setNight(!night)} title="Вечерний колокол: подгорники уходят ниже Канатного пояса">🔔 {night ? 'Вернуть день' : 'Ударить в Вечерний колокол'}</button></div>}
+            {!PLAYER && <div className="hts-bell"><button className={`vl2-btn${night ? ' on' : ''}`} onClick={() => setNight(!night)} title="Вечерний колокол: подгорники уходят ниже Канатного пояса"><Emblem name="bell" /> {night ? 'Вернуть день' : 'Ударить в Вечерний колокол'}</button></div>}
             {changed.length > 0 && (
             <ul className="hts-changes">
               {changed.map(({ h, p }) => <li key={h.key}><b style={{ color: h.colors[1] }}>{h.name}</b> → {p.h} саж.: {p.note}</li>)}

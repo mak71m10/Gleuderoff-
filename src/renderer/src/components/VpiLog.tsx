@@ -1,3 +1,4 @@
+import { Emblem, markedText } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { formatDate } from '../calendar'
@@ -11,20 +12,20 @@ export function VpiLogView({ st }: { st: WorldState }) {
   if (!list.length) return null
   return (
     <section className="vpi-log">
-      <h3>📜 Приказы и вердикты</h3>
+      <h3><Emblem name="scroll" /> Приказы и вердикты</h3>
       {list.slice(0, 12).map((x) => (
         <div key={x.id} className="vpi-item">
           <button className="vpi-head" onClick={() => setOpen(open === x.id ? null : x.id)}>
             <span>{formatDate(world.calendar, x.date)}</span>
-            <b>{x.title}</b>
+            <b>{markedText(x.title)}</b>
             <i>{open === x.id ? '▾' : '▸'}</i>
           </button>
-          {x.public && <p className="vpi-public">{x.public}</p>}
+          {x.public && <p className="vpi-public">{markedText(x.public)}</p>}
           {open === x.id && (
             <div className="vpi-body">
-              {x.order && <p><b>Приказ:</b> {x.order}</p>}
-              {x.verdict && <p><b>Вердикт:</b> {x.verdict}</p>}
-              {x.changes?.length > 0 && <ul>{x.changes.map((c, i) => <li key={i}>{c}</li>)}</ul>}
+              {x.order && <p><b>Приказ:</b> {markedText(x.order)}</p>}
+              {x.verdict && <p><b>Вердикт:</b> {markedText(x.verdict)}</p>}
+              {x.changes?.length > 0 && <ul>{x.changes.map((c, i) => <li key={i}>{markedText(c)}</li>)}</ul>}
             </div>
           )}
         </div>

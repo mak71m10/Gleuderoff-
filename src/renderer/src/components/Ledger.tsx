@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useState } from 'react'
 import type { Entry } from '../types'
 import { PowerScreen } from './PowerScreen'
@@ -28,7 +29,7 @@ export function LedgerView({ data, onOpen }: { data: LedgerData; onOpen: (id: st
     <PowerScreen kind="ledger" cls="ldg" onOpen={onOpen} rules={data.rules}
       ruler={{ id: top[0] === 'gerald' ? 'lore-kaya-head' : undefined, name: col.get(top[0])?.name ?? '—', role: 'Старший стол' }}
       why={solo ? `У него ${top[1]} Долей из ${data.total}: банк и государство решает один.` : `У него больше всех Долей, но меньше ${data.need} — один решить не может.`}
-      status={solo ? '💰 Решает один' : '❗ Нужны союзники'} tone={solo ? 'ok' : 'warn'}
+      status={solo ? <><Emblem name="money" /> Решает один</> : <><Emblem name="warning" /> Нужны союзники</>} tone={solo ? 'ok' : 'warn'}
       stats={[
         { v: top[1], l: `Долей у первого, ${cur.year} г.`, tone: solo ? 'ok' : 'warn' },
         { v: data.need, l: `Долей из ${data.total} решают всё` }

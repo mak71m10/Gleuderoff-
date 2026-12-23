@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -114,7 +115,7 @@ function WitnessSheet({ data, date, onOpen }: { data: WitnessData; date: number;
               <Hot key={e.id} expanded={selected === e.id} tip={`${e.name}, ${record.year - e.born} лет: видел ${e.score}`} onClick={() => select(selected === e.id ? null : e.id)}>
                 <circle cx={x} cy="238" r="17" fill="#4b4630" stroke={mark ? '#ffd45a' : '#a2946a'} strokeWidth={mark ? 3 : 1.5} />
                 <text x={x} y="243" textAnchor="middle" fontSize="14" fontWeight="700" fill="#f4ecd0">{e.score}</text>
-                {head?.id === e.id && <text x={x} y="218" textAnchor="middle" fontSize="15" fill="#ffd45a">♛</text>}
+                {head?.id === e.id && <Seal name="crown" x={x} y={213} size={15} />}
                 <text x={x} y="268" textAnchor="middle" fontSize="9.5" fill="#e6dfc4">{e.name}</text>
                 <text x={x} y="281" textAnchor="middle" fontSize="8.5" fill="#a9a38a">{record.year - e.born} лет</text>
               </Hot>

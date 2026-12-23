@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { existsAt, resolve } from '../temporal'
@@ -90,7 +91,7 @@ export function DynastyTree({ dynastyId, onOpen }: { dynastyId: string; onOpen: 
     return (
       <button className={`ft-card ${role} ${ruler ? 'ruler' : ''} ${dead ? 'dead' : ''} ${f.props?.gender === 'Женский' ? 'fem' : ''}`} style={{ ['--bc' as string]: color } as CSSProperties} onClick={() => onOpen(e.id)}>
         <span className="ft-gen">{ROMAN[Math.min(gen, ROMAN.length - 1)]}</span>
-        {ruler && <span className="ft-crown" title="Правитель">♛</span>}
+        {ruler && <span className="ft-crown" title="Правитель"><Emblem name="crown" /></span>}
         <span className="ft-portrait">{f.image ? <img src={assetUrl(f.image)} alt="" /> : <Icon name="user" size={30} />}</span>
         <span className="ft-name">{f.name}</span>
         <span className="ft-years">{years(e)}</span>
@@ -118,7 +119,7 @@ export function DynastyTree({ dynastyId, onOpen }: { dynastyId: string; onOpen: 
           <Card e={e} role={role} gen={gen} color={color} tag={tag} />
           {spouses.map((s) => (
             <span key={s.id} className="ft-with">
-              <span className="ft-ring">⚭</span>
+              <span className="ft-ring"><Emblem name="rings" /></span>
               <Card e={s} role="spouse" gen={gen} color={color} />
             </span>
           ))}
@@ -168,7 +169,7 @@ export function DynastyTree({ dynastyId, onOpen }: { dynastyId: string; onOpen: 
             {span && <span>{span}</span>}
             {legend.length > 1 && <span className="ft-legend">{legend.map((l) => <em key={l.name}><i style={{ background: l.color }} />ветвь {l.name}</em>)}</span>}
           </div>
-          <p className="hint">Тяните мышью, приближайте колесом с Ctrl или кнопками справа. ♛ — правитель, ⚭ — брак; цвет линии — ветвь.</p>
+          <p className="hint">Тяните мышью, приближайте колесом с Ctrl или кнопками справа. <Emblem name="crown" /> — правитель, <Emblem name="rings" /> — брак; цвет линии — ветвь.</p>
           <PanZoom inline resetKey={dynastyId}>{tree()}</PanZoom>
           {full && <Fullscreen title={`Родословное древо — ${dynName}`} onClose={() => setFull(false)}><PanZoom resetKey={dynastyId}>{tree()}</PanZoom></Fullscreen>}
         </>

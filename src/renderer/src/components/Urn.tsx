@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -47,7 +48,7 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
     <PowerScreen kind="urn" cls="urn" onOpen={onOpen} rules={data.rules}
       ruler={winner ? { id: winner.id, name: winner.name, role: 'Протектор' } : null}
       why={winner ? `Выбран Соляной урной: ${total(winner.key)} белых шаров из 20, а нужно ${data.need}. Правит пожизненно.` : `Протектора ещё нет: Совет Двадцати голосует шарами, нужно ${data.need} белых из 20.`}
-      status={winner ? 'Протектор избран' : r >= 7 ? '⚔ Меч на столе' : r >= 3 ? '🔒 Палата заперта' : 'Идёт голосование'}
+      status={winner ? 'Протектор избран' : r >= 7 ? <><Emblem name="swords" /> Меч на столе</> : r >= 3 ? <><Emblem name="lock" /> Палата заперта</> : 'Идёт голосование'}
       tone={winner ? 'ok' : r >= 7 ? 'bad' : r >= 3 ? 'warn' : 'mute'}
       stats={[
         { v: `${lead} / ${data.need}`, l: 'белых шаров у первого / нужно', tone: lead >= data.need ? 'ok' : 'warn' },
@@ -62,7 +63,7 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
             <b>{e.title}. Круг:</b>
             {e.rounds.map((_, i) => (
               <button key={i} className={`vl2-btn${i === r ? ' on' : ''}`} onClick={() => setRi(i)} title={i >= 7 ? 'после седьмого круга — право Меча на урну' : i >= 3 ? 'палата заперта' : ''}>
-                {i >= 7 ? '⚔' : i >= 3 ? '🔒' : ''}{i + 1}
+                {i >= 7 ? <Emblem name="swords" /> : i >= 3 ? <Emblem name="lock" /> : ''}{i + 1}
               </button>
             ))}
           </div>
@@ -98,7 +99,7 @@ export function UrnView({ data, onOpen }: { data: UrnData; onOpen: (id: string) 
                       <i className="urn-need" style={{ bottom: `${(H / 20) * 100}%` }} />
                       {Object.entries(v).flatMap(([fk, k]) => Array.from({ length: k }, (_, j) => <span key={fk + j} className="urn-ball" style={{ borderColor: fac.get(fk)?.color }} title={fac.get(fk)?.name} />))}
                     </div>
-                    <b className="urn-n">{n}{won ? ' ♛' : ''}</b>
+                    <b className="urn-n">{n}{won ? <> <Emblem name="crown" /></> : ''}</b>
                     <button className="urn-cand-name" disabled={!c.id} onClick={() => c.id && onOpen(c.id)} style={{ color: colorOf.get(c.key) }}>{c.name}</button>
                     <small>{fac.get(c.faction)?.name ?? 'не из Совета'}</small>
                   </div>

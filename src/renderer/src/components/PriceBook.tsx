@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -141,7 +142,7 @@ function PriceSheet({ data, date, onOpen }: { data: PriceBookData; date: number;
                   )
                 })}
                 <text x={x} y={y - 5} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f1e6c8">{row.sum || '—'}</text>
-                {leader?.house === row.house && <text x={x} y={y - 18} textAnchor="middle" fontSize="17" fill="#ffd45a">♛</text>}
+                {leader?.house === row.house && <Seal name="crown" x={x} y={y - 24} size={17} />}
                 <text x={x} y={FLOOR + 15} textAnchor="middle" fontSize="10.5" fill={h.color}>{h.name}</text>
                 <text x={x} y={FLOOR + 33} textAnchor="middle" fontSize="9" fill="#b9c2cf">десятина {row.tax}</text>
                 <rect x={x - w / 2} y={FLOOR + 40} width={w} height="18" rx="9" fill={row.paid ? '#25482f' : '#5a2323'} stroke={row.paid ? '#7fc78f' : '#e07a6a'} />

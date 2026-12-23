@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TrialToggle } from './PowerFrame'
@@ -81,7 +82,7 @@ function VeinsSheet({ data, date, onOpen }: { data: VeinsData; date: number; onO
           <rect width="450" height="330" rx="12" fill="#14161a" />
           <path d="M10 300 L120 90 L180 150 L225 40 L290 140 L345 100 L440 300 Z" fill="#2a2c34" stroke="#44474f" />
           <path d="M225 40 l-12 22 l12 -8 l12 8 z" fill={r.empty ? '#5a5a62' : '#d8c060'} />
-          <text x="225" y="30" textAnchor="middle" fontSize="11" fill={r.empty ? '#e07a6a' : '#ffd45a'}>{r.empty ? 'венец снят на пороге' : '♛ венец'}</text>
+          {!r.empty && <Seal name="crown" x={200} y={26} size={13} />}<text x="225" y="30" textAnchor="middle" fontSize="11" fill={r.empty ? '#e07a6a' : '#ffd45a'}>{r.empty ? 'венец снят на пороге' : 'венец'}</text>
           {r.rows.map((row, i) => {
             const x = 52 + i * 128
             const h = 150

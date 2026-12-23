@@ -1,3 +1,4 @@
+import { Emblem } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -66,7 +67,7 @@ export function ThresholdView({ data, onOpen }: { data: ThresholdData; onOpen: (
     <PowerScreen wide kind="threshold" cls="thr" onOpen={onOpen} rules={data.rules}
       ruler={year === Y1 ? { id: 'lore-tm-foltest', name: 'Фольтест Темерский', role: 'Король' } : null}
       why="Король правит через пять Ключей-министров и держится Кровом: чем меньше семей под его защитой, тем слабее его слово."
-      status={status === 'hungry' ? '⚠ Голодный порог' : status === 'big' ? '🚪 Двери открыты' : '🕯 Слово короля в силе'} tone={status === 'hungry' ? 'bad' : 'ok'}
+      status={status === 'hungry' ? <><Emblem name="warning" /> Голодный порог</> : status === 'big' ? <><Emblem name="door" /> Двери открыты</> : <><Emblem name="candle" /> Слово короля в силе</>} tone={status === 'hungry' ? 'bad' : 'ok'}
       stats={[
         { v: fam.toLocaleString('ru'), l: `семей под кровом, ${year} г.`, tone: status === 'hungry' ? 'bad' : 'ok' },
         { v: data.hungry.toLocaleString('ru'), l: 'меньше — король теряет «Слово»' },

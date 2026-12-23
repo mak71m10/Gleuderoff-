@@ -1,3 +1,4 @@
+import { Seal } from './Herald'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { assetUrl } from './ui'
@@ -65,7 +66,7 @@ export function RoadView({ data, onOpen }: { data: Data; onOpen: (id: string) =>
                 <path d={`M${x - 18} ${yy + 12} V${yy - 12} L${x} ${yy - 28} L${x + 18} ${yy - 12} V${yy + 12} Z`} className="pil-house" />
                 <text x={x} y={yy + 6} textAnchor="middle" className="pil-score">{h.empty ? '—' : h.score}</text>
                 <text x={x} y={yy + 30} textAnchor="middle" className="pil-name">{h.land}</text>
-                <text x={x} y={yy + 45} textAnchor="middle" className="pil-dead">{h.empty ? 'никого' : `✝ ${h.dead}`}</text>
+                {!h.empty && <Seal name="sign" x={x - 11} y={yy + 41} size={11} />}<text x={x} y={yy + 45} textAnchor="middle" className="pil-dead">{h.empty ? 'никого' : h.dead}</text>
                 {cut === k && <g className="pil-gate"><rect x={x + 26} y={yy - 10} width="6" height="34" /><path d={`M${x + 29} ${yy - 8} L${x + 62} ${yy - 22}`} /></g>}
               </Hot>
             )
