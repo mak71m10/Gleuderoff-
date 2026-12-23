@@ -45,7 +45,7 @@ if ((W.version ?? 0) < NEED) { console.error(`Мир версии ${W.version}: 
 const save = (): void => {
   const dir = dirname(WORLD), bk = join(dir, 'backups')
   mkdirSync(bk, { recursive: true })
-  copyFileSync(WORLD, join(bk, `world-vpi-${new Date().toISOString().replace(/[:.]/g, '-')}.json`))
+  if (!has('--без-копии')) copyFileSync(WORLD, join(bk, `world-vpi-${new Date().toISOString().replace(/[:.]/g, '-')}.json`))
   writeFileSync(WORLD + '.tmp', JSON.stringify(W, null, 1), 'utf8'); renameSync(WORLD + '.tmp', WORLD)
 }
 const cal = W.calendar
@@ -416,7 +416,7 @@ if (cmd === 'досье' || cmd === 'dossier') {
   const notes: string[] = []
   for (const x of list) {
     const before = notes.length
-    for (const a of x.actions ?? []) applyAction({ state: x.state, ...a }, notes)
+    for (const a of x.actions ?? []) { try { applyAction({ state: x.state, ...a }, notes) } catch (e) { if (!has('--мягко')) throw e; notes.push(`✗ ${x.state}: ${a.type} — ${(e as Error).message}`) } } // --мягко: повтор хода из базы вердиктов, одна осечка не роняет остальные
     ;((W.vpiLog ??= []) as Json[]).push({ id: `v${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, date: DATE, at: new Date().toISOString(), state: findState(x.state).base.name, title: x.title ?? (x.order ?? '').slice(0, 80), order: x.order ?? '', verdict: x.verdict ?? '', public: x.public ?? '', changes: notes.slice(before) })
   }
   if (has('--проба') || has('--dry')) { console.log('ПРОБА — мир не изменён:\n' + notes.join('\n')) } else { save(); console.log(`Внесено в ${WORLD}:\n` + notes.join('\n')) }
