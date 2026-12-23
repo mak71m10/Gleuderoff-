@@ -14,6 +14,21 @@ export function nextTurn(world: WorldData): WorldDate {
   const m = p.month + 1
   return fromParts(world.calendar, m >= world.calendar.months.length ? { year: p.year + 1, month: 0, day: 1 } : { year: p.year, month: m, day: 1 })
 }
+/** lastTurn хранит начало уже закрытого месяца. Берём все записи с первого дня следующего. */
+export function turnBulletin(world: WorldData): string {
+  const since = nextTurn(world)
+  const lines = new Map<string, string[]>()
+  for (const entry of (world.vpiLog ?? []).filter(x => x.date >= since).sort((a, b) => a.date - b.date)) {
+    const line = entry.public?.trim()
+    if (!line) continue
+    const list = lines.get(entry.state) ?? []
+    list.push(line)
+    lines.set(entry.state, list)
+  }
+  return [...lines].sort(([a], [b]) => a.localeCompare(b, 'ru'))
+    .map(([name, list]) => [name, ...list].join('\n')).join('\n\n')
+}
+
 /** «Фраул 1010» */
 export function monthLabel(world: WorldData, date: WorldDate): string { const p = toParts(world.calendar, date); return `${world.calendar.months[p.month]?.name ?? '?'} ${p.year}` }
 const monthEnd = (world: WorldData, start: WorldDate): WorldDate => start + (world.calendar.months[toParts(world.calendar, start).month]?.days ?? 100) - 1

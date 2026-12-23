@@ -1,9 +1,10 @@
+import { Icon } from './Icon'
 import { Emblem } from './Herald'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { fmtMarks } from '../economy'
 import { formatDate } from '../calendar'
-import { applyTurn, monthLabel, nextTurn, turnPreview, undoTurn } from '../turn'
+import { applyTurn, monthLabel, nextTurn, turnBulletin, turnPreview, undoTurn } from '../turn'
 
 /** кнопка хода в боковом меню: показывает итоги месяца по странам и записывает их в казну; последний ход можно отменить */
 export function TurnButton() {
@@ -17,6 +18,7 @@ export function TurnButton() {
   return (
     <>
       <button className="turn-btn" onClick={() => setOpen(true)} title="Записать итог месяца в казну всех стран"><Emblem name="scroll" /> <span>Ход: {monthLabel(world, next)}</span></button>
+      <Bulletin />
       {open && pv && (
         <div className="turn-modal" onClick={() => setOpen(false)}>
           <div className="turn-box" onClick={(e) => e.stopPropagation()}>
@@ -37,4 +39,36 @@ export function TurnButton() {
       )}
     </>
   )
+}
+
+function Bulletin() {
+  const world = useStore(s => s.world!)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const [message, setMessage] = useState('')
+  const text = useMemo(() => turnBulletin(world), [world])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setMessage('Сводка скопирована')
+    } catch {
+      field.current?.focus()
+      field.current?.select()
+      setMessage('Текст выделен. Скопируйте его через меню устройства.')
+    }
+  }
+  return <>
+    <button className="turn-btn" title="Сводка" onClick={() => { setMessage(''); dialog.current?.showModal() }}>
+      <Icon name="note" size={16} /><span>Сводка</span>
+    </button>
+    <dialog ref={dialog} className="turn-bulletin" aria-labelledby="bulletin-title">
+      <h3 id="bulletin-title">Сводка с {formatDate(world.calendar, nextTurn(world))}</h3>
+      {text ? <textarea ref={field} readOnly aria-label="Текст сводки" value={text} /> : <p>Открытых сообщений пока нет.</p>}
+      <div className="dec-actions">
+        {text && <button className="eco-open" onClick={copy}>Скопировать</button>}
+        <button className="link-btn" onClick={() => dialog.current?.close()}>Закрыть</button>
+      </div>
+      <span role="status">{message}</span>
+    </dialog>
+  </>
 }

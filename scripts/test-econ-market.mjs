@@ -10,6 +10,20 @@ const mod = {}
 new Function('module','require',engine.outputFiles[0].text)(mod,null)
 const api = mod.exports
 const world = JSON.parse(readFileSync('resources/default-world/world.json','utf8'))
+{
+  const start = api.nextTurn(world)
+  const w = { ...world, vpi: { lastTurn: start } }
+  const date = api.nextTurn(w)
+  w.vpiLog = [
+    { date: date - 1, state: 'А', public: 'Уже закрыто' },
+    { date, state: 'Б', public: 'Вести', reply: 'Личное', verdict: 'Мастеру' },
+    { date: date + 2, state: 'А', public: 'Вторая' },
+    { date, state: 'А', public: ' Первая ' },
+    { date, state: 'В', public: ' ', order: 'Приказ' }
+  ]
+  assert.equal(api.turnBulletin(w), 'А\nПервая\nВторая\n\nБ\nВести')
+  assert.equal(api.turnBulletin({ ...w, vpiLog: [] }), '')
+}
 const d = world.calendar.present
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const baseline = Array.from({length:5},(_,i)=>Object.fromEntries([...api.worldReports(world,d+100*i)].map(([id,r])=>[id,digest(r)])))
