@@ -112,7 +112,7 @@ export function countryData(w) {
     if (countries.has(state.id) || !validId(state.id)) throw Error('Проверьте id стран')
     countries.set(state.id, {
       state, provinces: [], adminRegions: [], places: [], entries: [],
-      armies: [], legislatures: [], orders: [], trades: [],
+      armies: [], legislatures: [], replies: [], trades: [],
       direct: (w.market?.direct ?? []).filter(c => c.a === state.id || c.b === state.id),
       bans: (w.market?.bans ?? []).filter(c => c.a === state.id || c.b === state.id)
     })
@@ -147,7 +147,11 @@ export function countryData(w) {
   for (const t of w.market?.trades ?? []) countries.get(t.stateId)?.trades.push(t)
   for (const o of w.vpiLog ?? []) {
     const ids = byName.get(o.state)
-    if (ids?.length === 1) countries.get(ids[0]).orders.push(o)
+    // Заголовок может быть началом приказа. В закрытый блок — только ответ и привязка.
+    if (ids?.length === 1 && typeof o.reply === 'string' && o.reply.trim()) {
+      const { id, date, state, reply } = o
+      countries.get(ids[0]).replies.push({ id, date, state, reply })
+    }
   }
   return countries
 }

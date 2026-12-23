@@ -15,7 +15,7 @@ interface Country {
   state: WorldData['states'][number]
   provinces: NonNullable<WorldData['provinces']>
   adminRegions: unknown[]; places: WorldData['places']; entries: WorldData['entries']
-  armies: unknown[]; legislatures: NonNullable<WorldData['legislatures']>; orders: unknown[]; trades: unknown[]
+  armies: unknown[]; legislatures: NonNullable<WorldData['legislatures']>; replies?: WorldData['vpiLog']; trades: unknown[]
   direct?: unknown[]; bans?: unknown[]
   intel?: Record<string, Intel>
   reports?: FixedEcon['reports']
@@ -44,6 +44,12 @@ const byId = <T extends { id: string | number }>(list: T[] | undefined, add: T[]
   return [...(list ?? []).filter((x) => !ids.has(x.id)), ...add]
 }
 
+export function mergeChronicle(lines: WorldData['vpiLog'] = [], replies: WorldData['vpiLog'] = []) {
+  const log = new Map(lines.map(line => [line.id, line]))
+  for (const reply of replies) log.set(reply.id, { ...log.get(reply.id), ...reply })
+  return [...log.values()]
+}
+
 /** Своя страна поверх общего мира: полные записи заменяют открытые */
 function merge(w: WorldData, c: Country): WorldData {
   const x = w as unknown as Record<string, unknown>
@@ -58,7 +64,7 @@ function merge(w: WorldData, c: Country): WorldData {
     ...(x.armies ? { armies: byId(x.armies as { id: string }[], c.armies as { id: string }[]) } : {}),
     ...(x.adminRegions ? { adminRegions: byId(x.adminRegions as { id: string }[], c.adminRegions as { id: string }[]) } : {}),
     ...(w.techTree ? { techTree: { ...w.techTree, nodes: [...w.techTree.nodes, ...(c.inventions ?? [])] } } : {}),
-    vpiLog: c.orders,
+    vpiLog: mergeChronicle(w.vpiLog, c.replies),
     ...(w.market ? { market: { ...w.market, trades: c.trades, direct:c.direct, bans:c.bans } } : {})
   } as unknown as WorldData
 }

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { gzipSync, gunzipSync } from 'node:zlib'
 import sharp from 'sharp'
 import { exportWorld, prepare } from './player/export.mjs'
+import { playerWorld } from './player/full.mjs'
 import { makeUpdate } from './player/diff.mjs'
 import { install } from '../src/renderer/src/player/updates.ts'
 
@@ -37,7 +38,12 @@ const world = {
   ],
   provinces: [{ id: 1, areaId: 'area', state: 'a', owners: [[null, 'a']], pop: 12345 }],
   adminRegions: [{ id: 'area', econ: { granary: 12345 } }],
-  vpiLog: [{ state: 'А', date: 1, public: 'Цена сделки 15678', order: hidden }],
+  vpiLog: [
+    { id: '1', state: 'А', date: 1, public: 'Цена сделки 15678', reply: 'Ответ А', order: 'ПРИКАЗ', title: 'ПРИКАЗ', verdict: 'ВЕРДИКТ', changes: ['ПРАВКИ'] },
+    { id: '2', state: 'Б', date: 2, reply: 'Ответ Б', verdict: 'ВЕРДИКТ' },
+    { id: '3', state: 'Б', date: 2, public: 'Мир заключён' },
+    { id: '4', state: 'А', date: 2, verdict: 'ВЕРДИКТ', public: ' ' }
+  ],
   market: { trades: [{ stateId: 'a', price: 15678 }] },
   places: [{ id: 'home', base: { name: 'Град', stateId: 'a', description: hidden } }],
   entries: [
@@ -71,7 +77,23 @@ try {
   assert.throws(() => decrypt('b', start.blocks.a, codes.a))
   const own = decrypt('a', start.blocks.a, codes.a)
   assert.equal(own.entries[1].base.council, hidden)
-  assert.equal(own.orders[0].order, hidden)
+  assert.deepEqual(own.replies, [{ id: '1', state: 'А', date: 1, reply: 'Ответ А' }])
+  assert.doesNotMatch(JSON.stringify(own), /ПРИКАЗ|ВЕРДИКТ|ПРАВКИ|verdict|Ответ Б/)
+  // Полная сборка. Проверяем записанный общий мир и оба расшифрованных блока.
+  await json('full.json', { ...world, armies: [], provinces: [], market: undefined,
+    states: world.states.map(({ id, base }) => ({ id, base: { name: base.name }, history: [], factions: [] })) })
+  await playerWorld(path('full.json'), path('full'), path('keys.json'))
+  const shared = await readFile(path('full/world.json'), 'utf8')
+  assert.deepEqual(JSON.parse(shared).vpiLog, [
+    { id: '1', date: 1, state: 'А', public: 'Цена сделки 15678' },
+    { id: '3', date: 2, state: 'Б', public: 'Мир заключён' }
+  ])
+  assert.doesNotMatch(shared, /verdict|ВЕРДИКТ|ПРИКАЗ|ПРАВКИ|Ответ/)
+  for (const [id, state, num] of [['a', 'А', 1], ['b', 'Б', 2]]) {
+    const block = decrypt(id, await readFile(path('full/private/' + id + '.bin')), codes[id])
+    assert.deepEqual(block.replies, [{ id: String(num), state, date: num, reply: 'Ответ ' + state }])
+    assert.doesNotMatch(JSON.stringify(block), /verdict|ВЕРДИКТ|ПРИКАЗ|ПРАВКИ/)
+  }
   assert.equal(own.trades[0].price, 15678)
   assert.equal(own.adminRegions[0].econ.granary, 12345)
   assert.equal(own.state.base.secret, hidden)

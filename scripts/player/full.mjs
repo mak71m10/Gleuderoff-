@@ -95,7 +95,10 @@ export async function playerWorld(path, out, codesPath) {
     techTree: w.techTree && { ...w.techTree, nodes: w.techTree.nodes.filter((n) => !n.graft) },
     places: w.places,
     provinces: (w.provinces ?? []).map(({ econ, ...p }) => p),
-    adminRegions: [], armies: [], vpiLog: [], orders: [], intel: [],
+    adminRegions: [], armies: [], orders: [], intel: [],
+    // Явный список полей. Даже своей стране не передаём приказ, заголовок и заметки мастера.
+    vpiLog: site ? [] : (w.vpiLog ?? []).filter(o => typeof o.public === 'string' && o.public.trim())
+      .map(({ id, date, state, public: line }) => ({ id, date, state, public: line })),
     market: w.market ? { shocks: w.market.shocks, trades: [] } : undefined,
     marketReports: econ.market,
     player: true
