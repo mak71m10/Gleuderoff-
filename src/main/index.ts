@@ -1516,12 +1516,14 @@ async function migrateWorld(dir: string): Promise<void> {
       if (d && !String(e.base.body ?? '').trim()) e.base = { ...structuredClone(d), name: e.base.name, image: e.base.image || d.image, secret: e.base.secret || d.secret }
     }
   }
-  // v111: склад персонажей (качества, сильная сторона, слабость, примета); что мастер уже вписал сам, остаётся
-  if ((user.version ?? 1) < 111) {
+  // v112: карточки персонажей (черты, шкала, козырь, предыстория, афиша, примета); что мастер уже вписал сам, остаётся
+  if ((user.version ?? 1) < 112) {
     const sheets = new Map<string, Json>(def.entries.filter((e: Json) => e.base?.sheet).map((e: Json) => [e.id, e.base]))
     for (const e of user.entries) {
       const d = sheets.get(e.id)
-      if (d && !e.base.sheet) e.base.sheet = structuredClone(d.sheet)
+      if (d && !e.base.sheet?.stats) e.base.sheet = structuredClone(d.sheet)
+      if (d?.poster && !e.base.poster) e.base.poster = structuredClone(d.poster)
+      if (d && /\[данные|текст биографии:/.test(String(e.base.body ?? ''))) e.base.body = d.body
       if (d?.omen && !e.base.omen) e.base.omen = d.omen
     }
   }

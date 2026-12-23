@@ -13,7 +13,7 @@ import { AdvisorsGrid } from './Advisors'
 import { PowerScreens } from './PowerScreens'
 import { PowerView } from './PowerView'
 import { renderBody } from './prose'
-import { Sheet } from './Sheet'
+import { HeroHead, Sheet } from './Sheet'
 import './entry-page.css'
 
 export function EntryPage({ id }: { id: string }) {
@@ -46,7 +46,7 @@ export function EntryPage({ id }: { id: string }) {
   const near = world.entries.filter((x) => x.id !== id && Object.values(x.base.links ?? {}).includes(id)).slice(0, 40)
   return (
     <article className={`ep ep-${e.kind}`}>
-      <header className="ep-head">
+      {e.kind === 'character' && f.poster ? <HeroHead f={f} kind={lands.length ? lands.map((s) => resolve(s, date).name).join(', ') : e.to != null && e.to < date ? 'В могиле' : meta.label} /> : <header className="ep-head">
         {f.image ? <img className="ep-face" src={assetUrl(f.image)} alt="" /> : f.heraldry ? <CoatOfArms heraldry={f.heraldry} size={120} /> : null}
         <div>
           <p className="ep-kind">{meta.label}{e.to != null && e.to < date && e.kind === 'character' ? ' · в могиле' : ''}</p>
@@ -54,7 +54,8 @@ export function EntryPage({ id }: { id: string }) {
           {f.title && <p className="ep-title">{f.title}</p>}
           {f.summary && <p className="ep-lead">{f.summary}</p>}
         </div>
-      </header>
+      </header>}
+      {e.kind === 'character' && <Sheet key={id} f={f} />}
       <dl className="ep-facts">
         {e.from != null && <div><dt>{meta.fromLabel}</dt><dd>{formatDate(cal, e.from)}</dd></div>}
         {e.to != null && e.to <= date && <div><dt>{meta.toLabel}</dt><dd>{formatDate(cal, e.to)}</dd></div>}
@@ -65,7 +66,6 @@ export function EntryPage({ id }: { id: string }) {
       </dl>
       {law && <button className="ep-hall" onClick={() => setHall(true)}><Icon name="balance" size={20} /> Войти в зал собрания</button>}
       {hall && law && <PowerView legislature={law} onClose={() => setHall(false)} />}
-      {e.kind === 'character' && <Sheet sheet={f.sheet} omen={f.omen} />}
       {f.body && <div className="ep-text prose">{renderBody(f.body, world, go)}</div>}
       {texts.map((p) => <section key={p.key} className="ep-text prose"><h2>{p.label}</h2>{renderBody(f.props[p.key]!, world, go)}</section>)}
       <PowerScreens f={f} organ={{ name: f.name }} onOpen={go} />

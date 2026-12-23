@@ -15,6 +15,7 @@ import { BattleView } from './components/Battle'
 import { MarketView } from './components/Market'
 import { TurnButton } from './components/Turn'
 import { CodexView, StatesView } from './components/Codex'
+import { HeroesView } from './components/Heroes'
 import { SettingsView } from './components/Settings'
 import { Icon, type IconName } from './components/Icon'
 import './workspace.css'
@@ -26,12 +27,13 @@ const WORLD: Destination[] = [
   { view: 'map', label: 'Карта', icon: 'map' },
   { view: 'states', label: 'Государства', icon: 'crown' },
   { view: 'battle', label: 'Сражение', icon: 'sword' },
-  { view: 'market', label: 'Рынок', icon: 'balance' }
+  { view: 'market', label: 'Рынок', icon: 'balance' },
+  { view: 'heroes', label: 'Герои', icon: 'user' }
 ]
 const REFERENCE: Destination[] = KIND_ORDER.map((kind) => ({ view: kind, label: KINDS[kind].plural, icon: KINDS[kind].icon }))
 // Приложение игрока: вместо справочника мастера — то, что известно самому правителю; без кода — только общеизвестное
 const ABOUT: Destination = { view: 'world', label: 'О мире', icon: 'eye' }
-const OPEN: Destination[] = [WORLD[0], WORLD[1], ABOUT]
+const OPEN: Destination[] = [WORLD[0], WORLD[1], WORLD[4], ABOUT]
 const KNOWN: Destination[] = [
   { view: 'character', label: 'Известные лица', icon: KINDS.character.icon },
   { view: 'dynasty', label: 'Известные дома', icon: KINDS.dynasty.icon },
@@ -179,6 +181,7 @@ export default function App() {
           {view === 'states' && <StatesView />}
           {view === 'battle' && <BattleView />}
           {view === 'market' && <MarketView />}
+          {view === 'heroes' && <HeroesView />}
           {view === 'world' && <PublicWorld />}
           {view === 'settings' && <SettingsView />}
           {view in KINDS && <CodexView key={view} kind={view as keyof typeof KINDS} />}

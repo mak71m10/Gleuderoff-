@@ -44,10 +44,13 @@ export function countryData(w) {
     }
     countries.get(id)?.places.push(p)
   }
+  // правитель одной живой страны всегда свой для неё, даже если в метках записаны две
+  const reigns = new Map()
+  for (const s of w.states) if (s.base.rulerId && atDate(s, date)) reigns.set(s.base.rulerId, reigns.has(s.base.rulerId) ? null : s.id)
   for (const e of w.entries) {
     // Связь с правителем или союзником сама по себе не даёт права на его тайны.
     const ids = new Set((e.base.tags ?? []).flatMap(tag => byName.get(tag) ?? []))
-    const id = e.stateId ?? e.base.stateId ?? (ids.size === 1 ? [...ids][0] : undefined)
+    const id = e.stateId ?? e.base.stateId ?? reigns.get(e.id) ?? (ids.size === 1 ? [...ids][0] : undefined)
     countries.get(id)?.entries.push(e)
   }
   for (const a of w.armies ?? []) countries.get(a.stateId)?.armies.push(a)

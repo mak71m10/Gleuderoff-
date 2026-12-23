@@ -347,10 +347,11 @@ export interface EntryFields {
   links: Record<string, string>
   /** Тайное знание мастера — видно только в режиме мастера */
   secret?: string
-  /** Склад персонажа: чужим странам не виден */
+  /** Карточка персонажа: чужим странам не видна */
   sheet?: CharacterSheet
   /** Примета: странная мелочь, которую замечают все */
   omen?: string
+  poster?: Poster
   /** Герб (у династий и домов) */
   heraldry?: Heraldry
   /** Совет, выбирающий правителя из рода (у династий с выборной властью) */
@@ -794,8 +795,23 @@ export interface Bill {
   tally: { y: number; n: number; a: number; abs: number } | null
 }
 
-/** Склад персонажа: тело, рука, ум, слово, воля (1–5), сильная сторона и слабость: [название, в чём она] */
-export interface CharacterSheet { t: number[]; edge?: [string, string]; flaw?: [string, string] }
+/** Черта: название, область (Т тело, Р рука, У ум, С слово, В воля), сила 1–10 */
+export type HeroStat = [string, string, number]
+/** Личная часть карточки: шкала, козырь, след в стране, предыстория, тайна, путь */
+export interface Hero {
+  meter?: { name: string; now: number; max: number; how: string; full: string; care: string }
+  trace?: string
+  ace?: [string, string]
+  was?: string
+  mystery?: string
+  path?: string[]
+  reward?: string
+  hook?: string
+}
+/** Карточка персонажа. t — пять ступеней для броска (1–5), stats — черты, которые видит игрок */
+export interface CharacterSheet { t: number[]; stats?: HeroStat[]; edge?: [string, string]; flaw?: [string, string]; hero?: Hero }
+/** Открытая афиша героя: её видят все, когда выбирают, за кого играть */
+export interface Poster { theme: string; role?: string; hard?: number; play?: string; quote?: string }
 
 export interface WorldData {
   techTree?: { nodes: import('./techTree').Knowledge[] }
