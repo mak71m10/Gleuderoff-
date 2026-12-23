@@ -34,6 +34,9 @@ export function SettingsView() {
     })
   }
 
+  // игроку нужны только обновления: календарь и карты правит мастер
+  if (PLAYER) return <div className="page settings"><header className="page-head"><h1>Настройки</h1></header>{!SITE && <UpdateFile />}</div>
+
   return (
     <div className="page settings">
       <header className="page-head">
@@ -43,7 +46,7 @@ export function SettingsView() {
         </Button>
       </header>
 
-      {!SITE && <UpdateFile />}
+      <UpdateFile />
       <Section title="Календарь" icon="calendar">
         <div className="grid-2">
           <TextField label="Эра «после» (полностью)" value={cal.eraAfter} onChange={(v) => editCal((c) => (c.eraAfter = v))} />
