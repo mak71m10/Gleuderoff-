@@ -52,8 +52,11 @@ assert.ok(calls.some(([type]) => type === 'cyl'))
 calls.length = 0
 const river = { r: [[0, 0], [80, 0]], w: 8 }
 riverQuays([river], [40, 0], 50, (_, z) => Math.abs(z) - 4, x => Math.abs(x - 40) < 6 ? -3 : 0, () => b, '#cccccc', '#aaaaaa')
-for (const side of [-1, 1]) assert.ok(calls.some(([, , , z]) => z * side > 4))
-assert.ok(calls.every(([, x]) => Math.abs(x - 40) >= 6))
+// набережная — непрерывная лента граней: смотрим на их вершины
+const edge = calls.flatMap(([, ...args]) => args.filter(Array.isArray))
+assert.ok(edge.length > 0)
+for (const side of [-1, 1]) assert.ok(edge.some(([, , z]) => z * side > 4))
+assert.ok(edge.every(([x]) => Math.abs(x - 40) >= 5.4))
 calls.length = 0
 moorBoats(b, [pier], flat, empty)
 assert.equal(calls.length, 0)

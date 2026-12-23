@@ -22,11 +22,12 @@ const lineDist = (p, line) => Math.min(...line.slice(1).map((b, i) => segDist(p,
 const circle = (cx, cy, r, n = 24, a0 = 0) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(a0 + (i / n) * 2 * Math.PI), cy + r * Math.sin(a0 + (i / n) * 2 * Math.PI)])
 const ring = (pts) => [...pts, pts[0]]
 
-const R = 1000 // внешняя стена
-const RA = 570 // стена Альфы
-const SPAN = 34 // полуширина дистрикта, градусы (между ними — бульвары)
-const RL = 880 // кольцо, на котором стоят примечательные здания дистриктов
-const SUB = 250 // глубина предместий за стеной
+const R = 800 // внешняя стена
+const RA = 395 // стена Альфы
+const SPAN = 35.2 // полуширина дистрикта, градусы (между ними — только бульвар)
+const HOLD = 150 // радиус подножия белой цитадели
+const RL = 700 // кольцо, на котором стоят примечательные здания дистриктов
+const SUB = 285 // глубина предместий за стеной
 
 /** Узоры улиц: отображение «координаты кварталов» (u, v) → точка плана */
 const grid = (o, ang, warp = 0, seed = 1) => {
@@ -52,7 +53,9 @@ export default function buildHausser(c) {
 
   // ---- дистрикты: пятиугольники между бульварами ----
   // внутренний край — дуга за стеной Альфы (хорда между двумя точками срезала бы угол Альфы)
-  const sectorPoly = (a) => [polar(R * 0.9, (a - SPAN) * deg), polar(R * 0.975, a * deg), polar(R * 0.9, (a + SPAN) * deg), ...Array.from({ length: 9 }, (_, i) => polar(RA + 22, (a + SPAN - 3 - (i * (2 * SPAN - 6)) / 8) * deg))]
+  // стена Альфы — восьмиугольник: дистрикты повторяют его грани, лугов между ними нет
+  const oct = (b) => (RA * Math.cos(22.5 * deg)) / Math.cos((b - 45 * Math.round(b / 45)) * deg)
+  const sectorPoly = (a) => [...Array.from({ length: 41 }, (_, i) => polar(R * 0.972, (a - SPAN + (i * 2 * SPAN) / 40) * deg)), ...Array.from({ length: 25 }, (_, i) => { const b = a + SPAN - 0.6 - (i * (2 * SPAN - 1.2)) / 24; return polar(oct(b) + 15, b * deg) })]
   const alpha = circle(0, 0, RA, 8, 22.5 * deg)
   const D = [
     { ru: 'Омега', a: -90, roof: ['#6f7a5c', '#7a8566', '#65704f', '#808b6c'], fill: '#c8c9ac' },
@@ -66,7 +69,7 @@ export default function buildHausser(c) {
   // ---- бульвары между дистриктами: от площади у замка через ворота Альфы и городские ворота в тракт ----
   // внешняя стена повёрнута на полшага башен, чтобы ворота приходились на середину пролёта, а не на башню
   const gates = D.map((d) => (d.a + 36) * deg)
-  const boulevards = gates.map((a) => [polar(RA - 60, a), polar(R + SUB + 140, a)])
+  const boulevards = gates.map((a) => [polar(HOLD + 40, a), polar(R + SUB + 140, a)])
   for (const b of boulevards) roads.push({ type: 'LineString', width: 12, coordinates: b })
   const nearRoad = (p, pad) => boulevards.some((b) => segDist(p, b[0], b[1]) < 6 + pad) || roads.slice(5).some((q) => lineDist(p, q.coordinates) < q.width / 2 + pad)
 
@@ -83,26 +86,36 @@ export default function buildHausser(c) {
     prisms.push(shape)
   }
   // Альфа: замок Монстаргов в середине, амфитеатр и казармы стражи по краям дистрикта
-  const castle = [[-70, -40], [-30, -40], [-30, -78], [30, -78], [30, -40], [70, -40], [70, 40], [30, 40], [30, 78], [-30, 78], [-30, 40], [-70, 40]].map(([x, y]) => [x * 0.95, y * 0.95])
-  special('Замок Монстаргов', castle, 125)
-  special('Амфитеатр Альфы', circle(...polar(472, 198 * deg), 40, 24), 70)
-  special('Казармы Императорских стражей', blob(...polar(472, -90 * deg), 40, 28, 0), 62)
+  special('Замок Монстаргов', circle(0, 0, HOLD, 32, -Math.PI / 32).map((p) => p.map((v) => Math.max(-HOLD * 0.97, Math.min(HOLD * 0.97, v)))), HOLD + 36)
+  special('Амфитеатр Альфы', circle(...polar(300, 198 * deg), 40, 24), 58)
+  special('Казармы Императорских стражей', blob(...polar(300, -27 * deg), 40, 28, 0), 54)
   // Дельта: замок Верховного совета прямо у стены Альфы — «Дистрикт Власти»
   const [om, ma, de, be, br] = D
-  const big = (name, d, r, da, w, h) => special(name, blob(...at(d, r, da), w, h, (d.a + da + 90) * deg), Math.hypot(w, h) + 20)
-  big('Замок Верховного совета', de, RA + 70, -14, 50, 36)
-  big('Министерства', de, RL, 16, 42, 30)
-  big('Городская библиотека', ma, RL, -16, 38, 30)
-  big('Управа городской стражи', ma, RL, 16, 40, 32)
-  big('Верховная ставка', be, RL, -14, 44, 34)
-  big('Военная академия', be, RL, 18, 40, 30)
+  const big = (name, d, r, da, w, h) => special(name, blob(...at(d, r, da), w, h, (d.a + da + 90) * deg), Math.hypot(w, h) + 9)
+  big('Замок Верховного совета', de, RA + 90, -17, 50, 36)
+  big('Министерства', de, RL, 21, 42, 30)
+  big('Городская библиотека', ma, RL, -19, 38, 30)
+  big('Управа городской стражи', ma, RL, 18, 40, 32)
+  big('Верховная ставка', be, RL, -16, 44, 34)
+  big('Военная академия', be, RL, 19, 40, 30)
   big('Дом Сообщества рабочих', br, RL, -20, 40, 30)
   big('Большие цеха', br, RL, 20, 46, 26)
   big('Крысиный двор', om, RL, 20, 34, 28)
-  const free = (p) => !keepOut.some(([x, y, r]) => Math.hypot(p[0] - x, p[1] - y) < r)
+  const free = (p) => !(Math.abs(p[0]) < HOLD + 5 && Math.abs(p[1]) < HOLD + 5) && !keepOut.some(([x, y, r]) => Math.hypot(p[0] - x, p[1] - y) < r)
 
   /** Кварталы по узору: обходит клетки (u, v), застраивает их, оставляет здания внутри многоугольника и вне «дыр» */
-  const fill = ({ map, poly, us, vs, ur, vr, street, mode, depth = 12, lot = [8, 14], holes = [], keep = 1, margin = 8, gap = 2.2, bad = () => false }) => {
+  // занятые места: дом, который задел бы соседа, не ставится (зазор не меньше 0,5)
+  const cells = new Map()
+  const turn = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+  const cross = (a, b, c, d) => turn(a, b, c) !== turn(a, b, d) && turn(c, d, a) !== turn(c, d, b)
+  const near = (q, f) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); for (let i = Math.floor((Math.min(...xs) - 2) / 30); i <= Math.floor((Math.max(...xs) + 2) / 30); i++) for (let j = Math.floor((Math.min(...ys) - 2) / 30); j <= Math.floor((Math.max(...ys) + 2) / 30); j++) f(`${i}:${j}`) }
+  const clash = (q) => {
+    const seen = new Set(); let bad = false
+    near(q, (key) => { for (const o of cells.get(key) ?? []) if (!seen.has(o) && !bad) { seen.add(o); bad = q.some((p) => inside(p, o) || edgeDist(p, o) < 1) || o.some((p) => inside(p, q) || edgeDist(p, q) < 1) || q.some((p, i) => o.some((a, j) => cross(p, q[(i + 1) % q.length], a, o[(j + 1) % o.length]))) } })
+    return bad
+  }
+  const occupy = (q) => near(q, (key) => (cells.get(key) ?? cells.set(key, []).get(key)).push(q))
+  const fill = ({ r0, map, poly, us, vs, ur, vr, street, mode, depth = 12, lot = [8, 14], holes = [], keep = 1, margin = 5, gap = 2.2, bad = () => false }) => {
     const ok = (pts) => pts.every((p) => inside(p, poly) && edgeDist(p, poly) > margin && free(p) && !bad(p) && !nearRoad(p, 3) && !holes.some(([hx, hy, hr]) => Math.hypot(p[0] - hx, p[1] - hy) < hr + 4))
     const quad = (u0, v0, u1, v1) => {
       // длинные стороны — с промежуточными точками, чтобы на кольцах дома изгибались вместе с улицей
@@ -114,10 +127,15 @@ export default function buildHausser(c) {
       for (let i = 0; i < n; i++) pts.push(map(u0, v1 - ((v1 - v0) * i) / n))
       return pts
     }
-    const put = (q, into = buildings) => ok(q) && rand() < keep && into.push(q)
+    const size = (q) => { let a = 0; q.forEach((p, i) => { const n = q[(i + 1) % q.length]; a += p[0] * n[1] - n[0] * p[1] }); return Math.abs(a) / 2 }
+    const put = (q) => { if (size(q) > 34 && ok(q) && rand() < keep && !clash(q)) { occupy(q); buildings.push(q) } }
     for (let u = ur[0]; u < ur[1]; u += us)
-      for (let v = vr[0]; v + vs <= vr[1] + 1; v += vs) {
-        const u0 = u + street, u1 = u + us - street, v0 = v + street, v1 = v + vs - street
+{
+      // на кольцах длина считается в метрах своей окружности: у центра кварталов меньше, а дома той же ширины
+      const k = r0 ? r0 / (u + us / 2) : 1
+      const vstep = r0 ? (vr[1] - vr[0]) / Math.max(4, Math.round((vr[1] - vr[0]) / k / vs)) : vs
+      for (let v = vr[0]; v + vstep <= vr[1] + 1; v += vstep) {
+        const u0 = u + street, u1 = u + us - street, v0 = v + street * k, v1 = v + vstep - street * k
         if (mode === 'dense') {
           // трущобы: узкий квартал в две хибары глубиной, каждая выходит в проулок
           const m = (u0 + u1) / 2 + between(-2, 2)
@@ -129,9 +147,9 @@ export default function buildHausser(c) {
             }
         } else if (mode === 'villa') {
           // особняк посреди сада
-          const gu = (u1 - u0) * 0.14, gv = (v1 - v0) * 0.14
+          const gu = (u1 - u0) * 0.07, gv = (v1 - v0) * 0.07
           const g = quad(u0, v0, u1, v1)
-          if (rand() < 0.22) { if (ok(g)) greens.push(g); continue }
+          if (rand() < 0.07) { if (ok(g)) greens.push(g); continue }
           put(quad(u0 + gu * between(0.6, 1.4), v0 + gv * between(0.6, 1.4), u1 - gu * between(0.6, 1.4), v1 - gv * between(0.6, 1.4)))
         } else if (mode === 'hall') {
           // цеха и склады: квартал — один-два больших корпуса
@@ -139,47 +157,43 @@ export default function buildHausser(c) {
           else { const m = (v0 + v1) / 2; put(quad(u0 + 2, v0 + 2, u1 - 2, m - 2)); put(quad(u0 + 2, m + 2, u1 - 2, v1 - 2)) }
         } else {
           // обычный квартал: дома по периметру, внутри дворы
-          const d = Math.min(depth, (u1 - u0) / 2 - 1, (v1 - v0) / 2 - 1)
+          const d = Math.min(depth, (u1 - u0) / 2 - 1, (v1 - v0) / k / 2 - 1)
           for (const [s0, s1, side] of [[u0, u1, 0], [u0, u1, 1]])
             for (let a = s0; a < s1 - gap - 2; ) {
               const w = Math.min(between(...lot), s1 - a)
-              put(side ? quad(a, v1 - d, a + w - gap, v1) : quad(a, v0, a + w - gap, v0 + d))
+              put(side ? quad(a, v1 - d * k, a + w - gap, v1) : quad(a, v0, a + w - gap, v0 + d * k))
               a += w
             }
           for (const side of [0, 1])
-            for (let b = v0 + d + gap; b < v1 - d - gap - 2; ) {
-              const w = Math.min(between(...lot), v1 - d - gap - b)
-              put(side ? quad(u1 - d, b, u1, b + w - gap) : quad(u0, b, u0 + d, b + w - gap))
+            for (let b = v0 + (d + gap) * k; b < v1 - (d + gap + 2) * k; ) {
+              const w = Math.min(between(...lot) * k, v1 - (d + gap) * k - b)
+              put(side ? quad(u1 - d, b, u1, b + w - gap * k) : quad(u0, b, u0 + d, b + w - gap * k))
               b += w
             }
         }
       }
+    }
   }
 
   // Омега — лабиринт трущоб: кривая сетка узких кварталов
-  fill({ map: grid(at(om, 760), om.a * deg + 0.4, 9, 3), poly: om.poly, us: 26, vs: 34, ur: [-480, 480], vr: [-480, 480], street: 2.6, mode: 'dense', lot: [8, 12], keep: 0.68 })
+  fill({ map: grid(at(om, 600), om.a * deg + 0.4, 9, 3), poly: om.poly, us: 26, vs: 34, ur: [-480, 480], vr: [-480, 480], street: 2.2, mode: 'dense', lot: [10, 15], keep: 0.96 })
   // Матра — кольца вокруг своего центра, круглые площади на перекрёстках
-  const maC = at(ma, 740)
-  const maHoles = [[...maC, 34], [...at(ma, 610, -14), 24], [...at(ma, 620, 15), 22]]
-  fill({ map: rings(maC, 200), poly: ma.poly, us: 46, vs: 44, ur: [100, 470], vr: [0, 1257], street: 4, mode: 'block', depth: 11, lot: [10, 16], gap: 4.5, holes: maHoles })
+  const maC = at(ma, 590)
+  const maHoles = [[...maC, 34], [...at(ma, 480, -17), 22], [...at(ma, 485, 18), 20]]
+  fill({ r0: 200, map: rings(maC, 200), poly: ma.poly, us: 34, vs: 44, ur: [36, 470], vr: [0, 1257], street: 3, mode: 'block', depth: 12, lot: [9, 14], gap: 1.6, holes: maHoles })
   maHoles.forEach(([x, y, r]) => squares.push(circle(x, y, r, 20)))
   // Дельта — широкие кольца и лучи, особняки в садах, большая круглая площадь
-  const deC = at(de, 750, 0)
-  fill({ map: rings(deC, 260), poly: de.poly, us: 52, vs: 60, ur: [70, 520], vr: [0, 1634], street: 6, mode: 'villa', holes: [[...deC, 48]] })
-  squares.push(circle(...deC, 48, 28))
+  const deC = at(de, 600, 0)
+  fill({ r0: 260, map: rings(deC, 260), poly: de.poly, us: 34, vs: 36, ur: [52, 520], vr: [0, 1634], street: 4, mode: 'villa', holes: [[...deC, 46]] })
+  squares.push(circle(...deC, 44, 28))
   // Бета — прямая сетка казарм и плац
-  const beO = at(be, 720)
-  fill({ map: grid(beO, be.a * deg, 0, 7), poly: be.poly, us: 58, vs: 40, ur: [-450, 450], vr: [-450, 450], street: 5, mode: 'block', depth: 13, lot: [16, 30], holes: [[...beO, 76]] })
+  const beO = at(be, 595)
+  fill({ map: grid(beO, be.a * deg, 0, 7), poly: be.poly, us: 44, vs: 40, ur: [-450, 450], vr: [-450, 450], street: 3.4, mode: 'block', depth: 14, lot: [14, 24], gap: 1.8, holes: [[...beO, 72]] })
   squares.push([[-56, -46], [56, -46], [56, 46], [-56, 46]].map(([u, v]) => grid(beO, be.a * deg)(u, v)))
   // Браво — дуги вокруг центра города, большие цеха
-  fill({ map: rings([0, 0], 500), poly: br.poly, us: 44, vs: 50, ur: [RA, R], vr: [(br.a - 40) * deg * 500, (br.a + 40) * deg * 500], street: 5, mode: 'hall' })
+  fill({ r0: 500, map: rings([0, 0], 500), poly: br.poly, us: 38, vs: 46, ur: [RA, R], vr: [(br.a - 40) * deg * 500, (br.a + 40) * deg * 500], street: 3.4, mode: 'hall' })
   // Альфа — кольцо дворцов вокруг сада замка
-  greens.push(circle(0, 0, 104, 32))
-  fill({ map: rings([0, 0], 200), poly: alpha, us: 50, vs: 56, ur: [150, RA], vr: [0, 1257], street: 6, mode: 'block', depth: 14, lot: [22, 34], margin: 12, keep: 0.7, gap: 3.5 })
-  for (const d of D) for (const side of [-1, 1]) {
-    const g = circle(...polar(R * 0.9, (d.a + side * 40) * deg), between(30, 44), 16)
-    if (!boulevards.some((b) => g.some((p) => segDist(p, b[0], b[1]) < 10))) greens.push(g)
-  }
+  fill({ r0: 200, map: rings([0, 0], 200), poly: alpha, us: 42, vs: 48, ur: [HOLD + 38, RA], vr: [0, 1257], street: 3.6, mode: 'block', depth: 14, lot: [16, 26], margin: 9, gap: 2 })
 
   // ---- предместья за стеной: вдоль каждого тракта, с поперечными улочками ----
   const subs = []
@@ -195,7 +209,7 @@ export default function buildHausser(c) {
 
   // ---- поля за предместьями ----
   for (let k = 0; k < 5; k++)
-    for (let r = R + 60; r < R * 1.6; r += between(70, 110)) {
+    for (let r = R + 60; r < R * 1.5; r += between(70, 110)) {
       const a0 = gates[k] + 0.03, a1 = gates[(k + 1) % 5] + (k === 4 ? 2 * Math.PI : 0) - 0.03
       for (let a = a0; a < a1 - 0.02; ) {
         const da = Math.min(between(0.06, 0.13), a1 - a), dr = between(55, 95)

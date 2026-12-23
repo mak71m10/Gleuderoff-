@@ -1,14 +1,15 @@
 import type { Bucket } from './city3d'
 
 /** Особые здания: своя модель по смыслу названия с плана — амфитеатр, собор, биржа, кастра, верфь… */
-export type MonKind = 'longhouse' | 'adit' | 'pillar' | 'brinewell' | 'tarworks' | 'palace' | 'cathedral' | 'arena' | 'hall' | 'bank' | 'academy' | 'fort' | 'castle' | 'warehouse' | 'shipyard' | 'factory' | 'lighthouse' | 'belltower' | 'darktower'
+export type MonKind = 'whitecitadel' | 'longhouse' | 'adit' | 'pillar' | 'brinewell' | 'tarworks' | 'palace' | 'cathedral' | 'arena' | 'hall' | 'bank' | 'academy' | 'fort' | 'castle' | 'warehouse' | 'shipyard' | 'factory' | 'lighthouse' | 'belltower' | 'darktower'
 
 export function monumentKind(name: string, buildings: number): MonKind | null {
   const n = name.toLowerCase()
   if (/немая палата|серый дом/.test(n)) return 'darktower'
   if (/маяк(?! *совет)|маячн/.test(n)) return 'lighthouse'
   if (/амфитеатр/.test(n)) return 'arena'
-  if (/замок монстаргов|дворец|палаццо|летний двор/.test(n)) return 'palace'
+  if (/замок монстаргов|белая цитадель/.test(n)) return 'whitecitadel'
+  if (/дворец|палаццо|летний двор/.test(n)) return 'palace'
   if (/собор|великий храм/.test(n)) return buildings > 100 ? 'cathedral' : null
   if (/мануфактур|цеха|литейн|оружейн|солеварн|пивоварн/.test(n)) return 'factory'
   if (/кастра|казармы|ставка|комендатур|управа|морского ордена|святого ордена/.test(n)) return 'fort'
@@ -25,7 +26,7 @@ export function monumentKind(name: string, buildings: number): MonKind | null {
 /** Сколько места просит здание в большом городе: длина и ширина, м */
 export const MON_SIZE: Record<MonKind, [number, number]> = {
   longhouse: [26, 13], adit: [13, 10], pillar: [12, 12], brinewell: [9, 9], tarworks: [16, 11],
-  palace: [66, 42], cathedral: [52, 28], arena: [70, 56], hall: [40, 24], bank: [26, 18], academy: [38, 30], fort: [50, 40], castle: [58, 48],
+  palace: [66, 42], whitecitadel: [150, 150], cathedral: [52, 28], arena: [70, 56], hall: [40, 24], bank: [26, 18], academy: [38, 30], fort: [50, 40], castle: [58, 48],
   warehouse: [30, 13], shipyard: [34, 16], factory: [32, 15], lighthouse: [11, 11], belltower: [9, 9], darktower: [18, 18]
 }
 
@@ -107,6 +108,7 @@ export function buildMonument(kind: MonKind, P: Parts, x: number, z: number, rot
 
   const L2 = L / 2, W2 = W / 2
   switch (kind) {
+    case 'whitecitadel': // запасной вид: саму цитадель строит city3d/citadel.ts
     case 'palace': {
       const h = 13
       box(0, 0, -2, L * 0.46, h + 2, W * 0.62, st.wall)

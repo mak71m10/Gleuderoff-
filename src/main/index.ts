@@ -1500,6 +1500,14 @@ async function migrateWorld(dir: string): Promise<void> {
       if (crowned?.patch && !crowned.patch.heraldry) crowned.patch.heraldry = structuredClone(arms.get(st.id))
     }
   }
+  // v109: столица Империи перестроена — метки на её плане встают на новые здания
+  if ((user.version ?? 1) < 109) {
+    const spot = new Map<string, Json>(def.places.filter((p: Json) => p.mapId === 'map-city-hausser').map((p: Json) => [p.id, p]))
+    for (const p of user.places) {
+      const to = p.mapId === 'map-city-hausser' ? spot.get(p.id) : undefined
+      if (to) { p.x = to.x; p.y = to.y; p.building = to.building }
+    }
+  }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
     const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))

@@ -52,7 +52,7 @@ const gateSpan = (ux: number, uz: number, nx: number, nz: number, rd: { dx: numb
 }
 
 /** Высота прясла и поперечник надвратной башни по рангу */
-export const WALL_HEIGHT = [7, 8.6, 10.6, 13, 16]
+export const WALL_HEIGHT = [7, 8.6, 10.6, 13.5, 20]
 const gateTower = (rank: number): number => 4.8 + rank * 0.75
 /** Захаб перед воротами: длина вылета и толщина его стен */
 const OUTWORK = { len: 11, th: 1.8 }
@@ -742,7 +742,7 @@ export function buildWalls({
               ch.solid.box(...([on(2, o + 0.16)[0], my + wh * 0.84, on(2, o + 0.16)[1]] as V3), 1.9, 0.14, 0.16, '#c7a25b', rot)
             }
           }
-          if (detail >= 1) {
+          if (detail >= 1 || rank >= 3) {
             for (const sd of [1, -1]) crenel(ch, [A[0] + nx * o * sd, A[1] + nz * o * sd], [B[0] + nx * o * sd, B[1] + nz * o * sd], (ya + yb) / 2 + wh, wallColor, 0.4)
           }
           // верх стены — можно ходить; у башен отступаем

@@ -1,5 +1,5 @@
 {
- "version": 108,
+ "version": 109,
  "name": "Gleuderoff",
  "calendar": {
   "name": "Реквием (Имперский календарь)",
@@ -228755,9 +228755,9 @@
   {
    "id": "city-hausser-0",
    "mapId": "map-city-hausser",
-   "x": 1021.5,
-   "y": 923,
-   "building": 4334,
+   "x": 1024.2,
+   "y": 926,
+   "building": 4969,
    "base": {
     "name": "Замок Монстаргов",
     "type": "castle",
@@ -228774,9 +228774,9 @@
   {
    "id": "city-hausser-1",
    "mapId": "map-city-hausser",
-   "x": 778.8,
-   "y": 844.6,
-   "building": 4335,
+   "x": 844.7,
+   "y": 867.6,
+   "building": 4970,
    "base": {
     "name": "Амфитеатр Альфы",
     "type": "landmark",
@@ -228793,9 +228793,9 @@
   {
    "id": "city-hausser-2",
    "mapId": "map-city-hausser",
-   "x": 1021.4,
-   "y": 663.7,
-   "building": 4336,
+   "x": 1191.7,
+   "y": 840.1,
+   "building": 4971,
    "base": {
     "name": "Казармы Императорских стражей",
     "type": "castle",
@@ -228812,9 +228812,9 @@
   {
    "id": "city-hausser-3",
    "mapId": "map-city-hausser",
-   "x": 1297.6,
-   "y": 1149.2,
-   "building": 4337,
+   "x": 1268.5,
+   "y": 1109.1,
+   "building": 4972,
    "base": {
     "name": "Замок Верховного совета",
     "type": "assembly",
@@ -228831,9 +228831,9 @@
   {
    "id": "city-hausser-4",
    "mapId": "map-city-hausser",
-   "x": 1193.1,
-   "y": 1379.3,
-   "building": 4338,
+   "x": 1138.8,
+   "y": 1351.3,
+   "building": 4973,
    "base": {
     "name": "Министерства",
     "type": "landmark",
@@ -228850,9 +228850,9 @@
   {
    "id": "city-hausser-5",
    "mapId": "map-city-hausser",
-   "x": 845.5,
-   "y": 1375.8,
-   "building": 4341,
+   "x": 874.2,
+   "y": 1340.1,
+   "building": 4976,
    "base": {
     "name": "Верховная ставка",
     "type": "castle",
@@ -228869,9 +228869,9 @@
   {
    "id": "city-hausser-6",
    "mapId": "map-city-hausser",
-   "x": 633.7,
-   "y": 1212.1,
-   "building": 4342,
+   "x": 663.7,
+   "y": 1179.1,
+   "building": 4977,
    "base": {
     "name": "Военная академия",
     "type": "landmark",
@@ -228888,9 +228888,9 @@
   {
    "id": "city-hausser-7",
    "mapId": "map-city-hausser",
-   "x": 539.7,
-   "y": 944.5,
-   "building": 4343,
+   "x": 584,
+   "y": 941.9,
+   "building": 4978,
    "base": {
     "name": "Дом Сообщества рабочих",
     "type": "assembly",
@@ -228907,9 +228907,9 @@
   {
    "id": "city-hausser-8",
    "mapId": "map-city-hausser",
-   "x": 640.3,
-   "y": 628.9,
-   "building": 4344,
+   "x": 676.7,
+   "y": 655.4,
+   "building": 4979,
    "base": {
     "name": "Большие цеха",
     "type": "strike",
@@ -228926,9 +228926,9 @@
   {
    "id": "city-hausser-9",
    "mapId": "map-city-hausser",
-   "x": 1424.8,
-   "y": 651.1,
-   "building": 4339,
+   "x": 1375.6,
+   "y": 660.4,
+   "building": 4974,
    "base": {
     "name": "Городская библиотека",
     "type": "landmark",
@@ -228945,9 +228945,9 @@
   {
    "id": "city-hausser-10",
    "mapId": "map-city-hausser",
-   "x": 1509,
-   "y": 904.8,
-   "building": 4340,
+   "x": 1464.7,
+   "y": 925.3,
+   "building": 4975,
    "base": {
     "name": "Управа городской стражи",
     "type": "tower",
@@ -228964,9 +228964,9 @@
   {
    "id": "city-hausser-11",
    "mapId": "map-city-hausser",
-   "x": 1187.8,
-   "y": 468.1,
-   "building": 4345,
+   "x": 1174.3,
+   "y": 511.9,
+   "building": 4980,
    "base": {
     "name": "Крысиный двор",
     "type": "gallows",

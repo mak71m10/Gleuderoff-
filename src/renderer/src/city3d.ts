@@ -14,6 +14,7 @@ import { countryside, farms, riverQuays, moorBoats } from './city3d/landscape'
 import { hazeRange, skyAt } from './city3d/lighting'
 import { joinRoads, paintRoads, roadSurface } from './city3d/roads'
 import type { Heraldry, Province } from './types'
+import { buildCitadel, type CitadelOut } from './city3d/citadel'
 import { buildMonument, MON_SIZE, monumentKind, type MonOut, type MonStyle } from './city3dMonuments'
 import { createLife, type PersonInfo, type Speech } from './city3dLife'
 import type { Race } from './city3dRaces'
@@ -912,7 +913,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
 
   const profile = cityProfile(S.style, S.country || opts.state)
   // размах укреплений: у столиц стены вдвое выше, чем у городка
-  const rank = Math.min(4, Math.max(S.grand ?? 0, blds.length >= 1000 ? 3 : blds.length >= 450 ? 2 : blds.length >= 170 || type === 'castle' ? 1 : 0, type === 'capital' ? 2 : 0))
+  const rank = Math.min(4, Math.max(S.grand ?? 0, blds.length >= 3000 ? 4 : blds.length >= 1000 ? 3 : blds.length >= 450 ? 2 : blds.length >= 170 || type === 'castle' ? 1 : 0, type === 'capital' ? 2 : 0))
   const walls = planWalls({ rank, wallLines, roads: [...bridges, ...roads, ...planks], heightAt, fillLine, fillPoly, hasWater, bridgeList, S, k, orcCamp, type, material: profile.городская_стена })
   const { gatePts, towerSpots } = walls
 
@@ -1481,6 +1482,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     banner: S.style === 'styria' ? '#2a1a2a' : S.style === 'dctm' || S.style === 'nall' ? '#2a2228' : S.style === 'jaka' ? '#c99848' : S.style === 'yatagan' ? '#66123f' : S.style === 'noks' ? '#3c6e5c' : S.style === 'orda' ? '#a4523b' : S.style === 'ondr' ? '#8e1e2c' : S.style === 'lup' ? '#3a664c' : S.style === 'osh' ? '#f0eee8' : S.style === 'buv' ? '#7a2220' : S.style === 'church' ? '#d8c070' : '#8f2f2f',
     timber: st.timber
   }
+  const citadelOut: CitadelOut = { beats: [], flags: [] }
   const monOut: MonOut = { smoke: [], beacon: [] }
   const extraSmoke: V3[] = []
   const signs: Site[] = [], laundry: Site[] = [], barrels: Site[] = [], lamps: Site[] = []
@@ -1516,6 +1518,10 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const mod = townMod
   for (const m of mons) {
     const info: CustomMonInfo = { ...m, name: marks.get(m.i) ?? '', y: heightAt(m.x, m.z) }
+    if (m.kind === 'whitecitadel') {
+      tops[m.i] = buildCitadel(chunkAt(m.x, m.z), m.x, m.z, Math.min(m.L, m.W) / 2, Math.PI / 2, heightAt(m.x, m.z), !!opts.mobile, citadelOut)
+      continue
+    }
     const customTop = mod?.buildCustomLandmark?.(customCtx, info) ?? null
     tops[m.i] = customTop ?? buildLandmark(m, landmarks) ?? buildMonument(m.kind === 'market' ? 'hall' : m.kind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut)
   }
@@ -2345,6 +2351,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   }
 
   const { gateShut, updateGates, toggleGate, flagSites, beats } = buildWalls({ ...walls, rank, wallLines, heightAt, bridgeAt, S, st, type, orcCamp, abandoned, detail, chunkAt, centerOf, mixHex, crenel, addStair, climbs, scene, solidMat, disposable, newBucket: () => new Bucket() })
+  flagSites.push(...citadelOut.flags)
 
   // ---------- мосты и причалы ----------
   const solidAt = (x: number, z: number): Bucket => chunkAt(x, z).solid
@@ -3612,7 +3619,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // ---------- люди ----------
   const market = bazaar(scene, opts.mobile, stalls3d, signs, laundry, barrels)
   const skyLife = skyline(scene, opts.mobile, abandoned ? [] : flagSites, opts.heraldry, center, radius, deep || abandoned)
-  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats, rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
+  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats: [...citadelOut.beats, ...beats], rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned })
   let marksOn = false
 
   // ---------- дым из труб ----------

@@ -528,6 +528,25 @@ function renderCity(c, J, terrain = null) {
         return text(tx.toFixed(1), ty.toFixed(1), m.name.toUpperCase(), '34', '#2a1d12', 'letter-spacing="3" font-weight="bold" opacity="0.92"')
       }).join('')
     : ''
+  // белая цитадель сверху: ярусы, ряды домов на террасах, парадная лестница к югу и дворец (модель — city3d/citadel.ts)
+  const keep = c.custom === 'hausser-plan.mjs' ? B.filter((b) => b.special).sort((p, q) => area(q.r) - area(p.r))[0] : null
+  let keepSvg = ''
+  if (keep) {
+    const xs = keep.r.map(([x]) => x), ys = keep.r.map(([, y]) => y)
+    const kx = (Math.min(...xs) + Math.max(...xs)) / 2, ky = (Math.min(...ys) + Math.max(...ys)) / 2, kr = (Math.max(...xs) - Math.min(...xs)) / 2 + 1
+    const pt = (r, a) => `${(kx + Math.cos(a) * r).toFixed(1)} ${(ky + Math.sin(a) * r).toFixed(1)}`
+    const T = [1, 0.84, 0.69, 0.55, 0.42, 0.31]
+    T.forEach((t, i) => {
+      keepSvg += `<circle cx="${kx}" cy="${ky}" r="${(kr * t).toFixed(1)}" fill="${i % 2 ? '#f3f0e6' : '#e4dfd0'}" stroke="#8d8676" stroke-width="2"/>`
+      if (i < T.length - 1) for (let a = 0.24; a < 6.04; a += 0.1 / t) { const b = a + 0.075 / t, r0 = kr * (T[i + 1] + 0.02), r1 = r0 + kr * 0.055, q = Math.PI / 2; keepSvg += `<path d="M${pt(r0, q + a)}L${pt(r1, q + a)}L${pt(r1, q + b)}L${pt(r0, q + b)}Z" fill="#5f7389" stroke="#37465a" stroke-width="0.7"/>` }
+      for (let j = 0; j < [14, 12, 10, 8, 8, 6][i]; j++) keepSvg += `<circle cx="${pt(kr * t, Math.PI / 2 + ((j + 0.5) / [14, 12, 10, 8, 8, 6][i]) * 6.283).replace(' ', '" cy="')}" r="${(kr * 0.032).toFixed(1)}" fill="#50647c" stroke="#2f3c4e" stroke-width="0.8"/>`
+    })
+    const sw = kr * 0.115
+    keepSvg += `<rect x="${(kx - sw).toFixed(1)}" y="${(ky + kr * 0.29).toFixed(1)}" width="${(sw * 2).toFixed(1)}" height="${(kr * 0.91).toFixed(1)}" fill="#faf8f1" stroke="#8d8676" stroke-width="1.4"/>`
+    for (let q = 0; q < 22; q++) { const y = (ky + kr * (0.33 + q * 0.039)).toFixed(1); keepSvg += `<path d="M${(kx - sw).toFixed(1)} ${y}H${(kx + sw).toFixed(1)}" stroke="#b9b2a0" stroke-width="0.8"/>` }
+    const oct = (r, fill) => `<path d="M${Array.from({ length: 8 }, (_, i) => pt(r, (i + 0.5) * Math.PI / 4)).join('L')}Z" fill="${fill}" stroke="#37465a" stroke-width="1.4"/>`
+    keepSvg += oct(kr * 0.2, '#5f7389') + oct(kr * 0.12, '#74889d') + oct(kr * 0.05, '#cfae5a')
+  }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * px}" height="${H * px}" viewBox="0 0 ${W} ${H}">
 <defs>
   ${ang.map((a) => `<pattern id="furrow${a}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="7" height="7" fill="#b9b06e"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9e9558" stroke-width="2.2"/></pattern>`).join('')}
@@ -551,6 +570,7 @@ ${bridges.map((q) => `<path d="${d(q.r, false)}" fill="none" stroke="#4a4038" st
 <g opacity="0.3" transform="translate(2.5 2.5)">${B.map((b, i) => i === bowlMark?.b || caveMarks.has(i) ? '' : `<path d="${d(b.r)}" fill="#1c140e"/>`).join('')}</g>
 ${B.map((b, i) => i === bowlMark?.b || caveMarks.has(i) ? '' : `<path d="${d(b.r)}" ${bAttr(b, i)}/>`).join('')}
 ${bowlSvg}
+${keepSvg}
 ${caveSvg}
 ${walls.map((w) => `<path d="${d(w.r)}" fill="none" stroke="#3b342d" stroke-width="${w.w.toFixed(1)}" stroke-linejoin="round"/>${towers(w)}`).join('')}
 ${kranzFgSvg}
@@ -567,7 +587,7 @@ ${c.subtitle ? text(W / 2, 102, c.subtitle.toUpperCase(), 24, '#3a2a1c', 'font-w
   // здания для приложения: [квартал, особое, x,y,x,y…]
   // крупный органический город (меньше 1.5 px на метр): целый пиксель — до 0.4 м сдвига, и дом у дороги
   // наезжает на неё; там пишем с десятой долей пикселя, остальные планы — как раньше, целыми
-  const rd = c.custom === 'city-organic.mjs' && (s < 1.5 || town?.dense) ? (v) => Math.round(v * 10) / 10 : Math.round
+  const rd = c.custom === 'hausser-plan.mjs' || c.custom === 'city-organic.mjs' && (s < 1.5 || town?.dense) ? (v) => Math.round(v * 10) / 10 : Math.round
   const plan = {
     w: W, h: H,
     districts: districts.map((q) => { const [x, y] = centroid(q.r); return { name: q.name, x: +x.toFixed(1), y: +y.toFixed(1) } }),

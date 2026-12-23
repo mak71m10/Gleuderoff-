@@ -214,7 +214,7 @@ export function checkPlan(slug, plan) {
       if (Math.hypot(c[0] - m.cx, c[1] - m.cz) > m.L + 60) return
       let touch = r.some((p) => inRect(m, p[0], p[1], 1.5)) || cs.some((p) => pointIn(p, r))
       if (!touch) for (let e = 0; e < r.length && !touch; e++) for (let f = 0; f < 4 && !touch; f++) touch = segCross(r[e], r[(e + 1) % r.length], cs[f], cs[(f + 1) % 4]) !== null
-      if (touch) hit('П3', 1, at(c))
+      if (touch) hit('П3', 1, `${at(c)} у «${plan.landmarks.find((l) => l.b === b)?.name}»`)
     })
   }
 
@@ -316,7 +316,8 @@ export function checkPlan(slug, plan) {
 
   // ---------- П8: особые здания не ближе 12% ширины плана ----------
   {
-    const lms = (plan.landmarks || []).filter((l) => blds[l.b]?.length >= 3)
+    // белая цитадель занимает середину столицы и сама шире порога: её до соседей не меряем
+    const lms = (plan.landmarks || []).filter((l) => blds[l.b]?.length >= 3 && monumentKind(l.name, N) !== 'whitecitadel')
     for (let i = 0; i < lms.length; i++) for (let j = i + 1; j < lms.length; j++) {
       const a = cents[lms[i].b], b = cents[lms[j].b]
       // В плотном городе собор и ратуша стоят на одной площади. Порог принят в «Плотной улице».
