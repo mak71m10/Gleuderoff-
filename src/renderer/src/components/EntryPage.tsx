@@ -15,6 +15,7 @@ import { PowerView } from './PowerView'
 import { renderBody } from './prose'
 import { HeroHead, Sheet } from './Sheet'
 import './entry-page.css'
+import { BattleButton } from './BattleReplay'
 
 export function EntryPage({ id }: { id: string }) {
   const world = useStore((s) => s.world!)
@@ -51,6 +52,7 @@ export function EntryPage({ id }: { id: string }) {
         <div>
           <p className="ep-kind">{meta.label}{e.to != null && e.to < date && e.kind === 'character' ? ' · в могиле' : ''}</p>
           <h1>{f.name}</h1>
+          {e.kind === 'event' && <BattleButton event={id} />}
           {f.title && <p className="ep-title">{f.title}</p>}
           {f.summary && <p className="ep-lead">{f.summary}</p>}
         </div>

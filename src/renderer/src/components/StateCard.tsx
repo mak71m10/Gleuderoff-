@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { BattleButton } from './BattleReplay'
 import { useStore, applyTemporal, uid } from '../store'
 import { existsAt, regionOwner, resolve } from '../temporal'
 import { GOVERNMENTS, PLACE_TYPES } from '../constants'
@@ -597,6 +598,7 @@ function StateCardBody({ id }: { id: string }) {
                 {countryEvents.map((e) => <li key={e.id}>
                   <time>{formatDate(cal, e.from)}</time>
                   <button type="button" className="sc-fact-link" onClick={() => openEntry(e.id)}>{resolve(e, date).name}</button>
+                  <BattleButton event={e.id} />
                 </li>)}
               </ol>}
                 <HistoryList

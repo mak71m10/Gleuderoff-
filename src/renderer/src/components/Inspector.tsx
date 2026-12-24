@@ -1,6 +1,7 @@
 import { foundedOf } from '../growth'
 import { useEffect, useRef, useState } from 'react'
 import { PowerButton } from './PowerView'
+import { BattleButton } from './BattleReplay'
 import { useStore, applyTemporal, uid } from '../store'
 import { existsAt, regionOwner, resolve } from '../temporal'
 import { PLACE_TYPE_OPTIONS } from '../constants'
@@ -97,6 +98,7 @@ function PlaceInspector({ id }: { id: string }) {
   return (
     <div className="inspector-body">
       <div className="inspector-kicker">Место на карте</div>
+      <BattleButton place={id} />
       <TextField value={f.name} onChange={(name) => set({ name })} className="title-input" />
       {f.image && <img className="inspector-hero" src={assetUrl(f.image)} alt="" />}
       <EditModeSwitch />
@@ -617,6 +619,7 @@ function CityMapButton({ mapId }: { mapId: string }) {
       </span>
     </button>
     <TownPlaces mapId={mapId} />
+    <BattleButton city={mapId} />
     </>
   )
 }

@@ -471,6 +471,8 @@ export interface CityBuildOptions {
   /** Вести глашатаев на выбранную дату */
   news?: HeraldNews[]
   settlement?: NonNullable<Province['settlement']>['type']
+  /** Здесь идёт бой: жители попрятались, прилавки убраны, вдоль линии боя нет деревьев */
+  battle?: { path: P2[]; clear: number; /** Осада: открыты ли ворота сейчас */ gates?: () => boolean; /** Склоны ущелья: добавка к высоте земли */ rise?: (x: number, z: number) => number }
 }
 
 export function pixelsPerMeter(plan: CityPlan): number {
@@ -702,7 +704,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const edge = Math.min(1.5, Math.max(0, Math.max(-x, x - W, -z, z - H)) / margin)
     const wh = T ? worldH(x, z) * (0.28 + 0.72 * out) : 0
     const mtnFactor = T ? (T.cls >= 4 ? 0.95 : smooth(-25, 15, worldH(x, z)) * 0.75 + 0.25) : 1
-    let baseLand = 1.1 + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) + mtn(x, z) * mtnFactor
+    let baseLand = 1.1 + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) + mtn(x, z) * mtnFactor + (opts.battle?.rise?.(x, z) ?? 0)
     if (summit) {
       const d = Math.hypot(x - summit[0], z - summit[1]) - hillRadius * .85
       const lift = (2 - smooth(0, slope * .46, d) - smooth(slope * .51, slope, d)) * slope * .065
@@ -3121,7 +3123,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       for (const s of [-1, 1]) ch.solid.box(cx + s * 1.1, y + 0.8, cz, 0.15, 2.1, 0.15, st.timber)
       ch.solid.cyl(cx, y + 2.9, cz, 1.8, 1, 4, mixHex(st.roof[0], '#000', 0.1), 0, false, Math.PI / 4)
     }
-    const stalls = Math.min(opts.mobile ? 9 : 14, Math.floor(Math.sqrt(area) / 3.2))
+    const stalls = opts.battle ? 0 : Math.min(opts.mobile ? 9 : 14, Math.floor(Math.sqrt(area) / 3.2))
     if (area > 500 && detail >= 1) {
       for (let i = 0; i < 4; i++) {
         const a = si + i * Math.PI * 0.5 + 0.35, bx = cx + Math.cos(a) * 5.8, bz = cz + Math.sin(a) * 5.8
@@ -3243,6 +3245,10 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const y = heightAt(px, pz)
       if (y > .5) treeSpots.push({ x: px, z: pz, y, h: 6 + 3 * n1(px, pz), t: 0 })
     }
+  }
+  if (opts.battle) {
+    const { path, clear } = opts.battle
+    for (let i = treeSpots.length - 1; i >= 0; i--) if (path.some(([x, z]) => Math.hypot(treeSpots[i].x - x, treeSpots[i].z - z) < clear)) treeSpots.splice(i, 1)
   }
   const instanced: THREE.InstancedMesh[] = []
   const addTrees = (t: number): void => {
@@ -3636,7 +3642,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // ---------- люди ----------
   const market = bazaar(scene, opts.mobile, stalls3d, signs, laundry, barrels)
   const skyLife = skyline(scene, opts.mobile, abandoned ? [] : flagSites, opts.heraldry, center, radius, deep || abandoned)
-  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats: [...citadelOut.beats, ...beats], rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned, news: opts.news })
+  const life = createLife({ scene, streets, lamps, hub: hub0, heightAt: (x: number, z: number) => bridgeAt(x, z) ?? heightAt(x, z), gridAt, doors, pois, gates: gatePts, beats: [...citadelOut.beats, ...beats], rank, vendors, center, radius, size: [W, H], style: S.style, buildings: N, mobile: opts.mobile, rnd: R, dot, population, state: opts.state, culture: opts.culture, gov: opts.gov, abandoned: abandoned || !!opts.battle, news: opts.news })
   let marksOn = false
 
   // ---------- дым из труб ----------
@@ -4248,7 +4254,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (market.update(cam.position, nightNow)) dirty = true
     skyLife.tick(t, nightNow, cam.position)
     life.tick(dt, t, nightNow, tmpFocus, boost)
-    updateGates(cam.position.x, cam.position.z, camH, nightNow, dt)
+    updateGates(cam.position.x, cam.position.z, camH, nightNow, dt, opts.battle?.gates?.())
 
     upgradeNear(cam, dt)
     let puff = 0

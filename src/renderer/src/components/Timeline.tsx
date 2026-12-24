@@ -1,4 +1,6 @@
 import { Emblem } from './Herald'
+import { battles, BattleReplay } from './BattleReplay'
+import type { Battle } from '../battles/catalog'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { addMonths, addYears, eraOf, formatDate, formatYear, toParts, weekday, yearLength, yearStart } from '../calendar'
@@ -20,6 +22,7 @@ export function Timeline() {
   const [width, setWidth] = useState(1000)
   const [view, setView] = useState<[number, number]>(() => [yearStart(cal, cal.rangeFrom), yearStart(cal, cal.rangeTo)])
   const [playing, setPlaying] = useState(false)
+  const [replay, setReplay] = useState<Battle[] | null>(null)
   const [speed, setSpeed] = useState<Speed>('month')
   const [picker, setPicker] = useState(false)
   // на телефоне по умолчанию — крупный ползунок по годам (дорожку с событиями можно включить кнопкой)
@@ -55,6 +58,21 @@ export function Timeline() {
   const span = Math.max(v1 - v0, 10)
   const x = (d: number): number => ((d - v0) / span) * width
   const dateAt = (px: number): WorldDate => Math.round(v0 + (px / width) * span)
+  const history = useMemo(() => battles(world), [world])
+  const byEvent = useMemo(() => new Map(history.flatMap(b => b.eventIds.map(id => [id, b] as const))), [history])
+  const points: { px:number; list:Battle[] }[] = []
+  for (const battle of history) {
+    if (battle.date < v0 || battle.date > v1) continue
+    const px = Math.max(12, Math.min(width - 12, x(battle.date)))
+    const last = points.at(-1)
+    if (last && px - last.px < 24) last.list.push(battle)
+    else points.push({ px, list: [battle] })
+  }
+  const openBattles = (list:Battle[]) => {
+    setPlaying(false)
+    setReplay(list)
+    if (list.length === 1) setDate(list[0].date)
+  }
 
   const ticks = useMemo(() => {
     const out: { d: number; label: string; major: boolean }[] = []
@@ -228,6 +246,7 @@ export function Timeline() {
         )}
       </div>
       <div className="tl-sliderbox">
+        {history.length > 0 && <button type="button" className="br-open" onClick={()=>openBattles(history)}>Битвы</button>}
         <span>{formatYear(cal, cal.rangeFrom)}</span>
         <input
           type="range"
@@ -290,14 +309,21 @@ export function Timeline() {
               title={`${formatDate(cal, ev.from)}: ${ev.base.name}`}
               onPointerDown={(e) => {
                 e.stopPropagation()
-                setDate(ev.from!)
+                const battle = byEvent.get(ev.id)
+                if (battle) openBattles([battle])
+                else setDate(ev.from!)
               }}
             />
           ) : null
         )}
+        {points.map(({px,list}) => <button key={list[0].id} className="br-dot" style={{left:px}}
+          title={list.length === 1 ? list[0].title : 'Сражения и события · ' + list.length}
+          aria-label={'Открыть реконструкцию · ' + list[0].title}
+          onPointerDown={e=>e.stopPropagation()} onClick={()=>openBattles(list)}>{list.length>1 ? list.length : ''}</button>)}
         {cal.present >= v0 && cal.present <= v1 && <div className="tl-present" style={{ left: x(cal.present) }} title="Настоящее" />}
         <div className="tl-cursor" style={{ left: x(date) }} />
       </div>
+      {replay && <BattleReplay list={replay} close={()=>setReplay(null)} onPick={b=>setDate(b.date)}/>}
     </div>
   )
 }

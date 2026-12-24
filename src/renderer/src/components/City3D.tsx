@@ -12,6 +12,7 @@ import { useStore } from '../store'
 import { planAt, typeAt } from '../growth'
 import { placeVisible } from '../temporal'
 import { assetUrl, loadPlan } from './ui'
+import { BattleButton } from './BattleReplay'
 import type { MapDef } from '../types'
 
 export type View3D = 'orbit' | 'walk'
@@ -317,7 +318,8 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         let speech: { pos: THREE.Vector3; until: number } | null = null
         const frame = (now: number): void => {
           raf = requestAnimationFrame(frame)
-          if (document.hidden) return
+          // поверх города открыта битва: сам город ждёт и не тратит видеокарту
+          if (document.hidden || document.querySelector('.br-dialog')) return
           const dt = Math.min(0.08, (now - lastT) / 1000)
           lastT = now
           const st = state.current
@@ -530,6 +532,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
           {mode === 'orbit' && <button className={tour ? 'on' : ''} onClick={() => setTour(!tour)}>Облёт</button>}
           {mode === 'walk' && <button className={fly ? 'on' : ''} onClick={() => setFly(!fly)}>{fly ? 'Приземлиться' : 'Полёт'}</button>}
           {stages > 0 && <button title="Подойти к помосту и послушать вести этого года" onClick={toHerald}>Глашатай</button>}
+          <BattleButton city={mapDef.id} label="Битвы" />
           <button className={labels ? 'on' : ''} onClick={() => setLabels(!labels)}>Подписи</button>
           <button className={racesOn ? 'on' : ''} onClick={() => setRacesOn(!racesOn)}>Расы</button>
           <button className={diagOn ? 'on' : ''} onClick={() => setDiagOn(!diagOn)}>Диагностика</button>

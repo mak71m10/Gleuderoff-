@@ -1,4 +1,5 @@
 import { markedText } from './Herald'
+import { BattleButton } from './BattleReplay'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore, applyTemporal } from '../store'
 import { existsAt, resolve } from '../temporal'
@@ -265,6 +266,7 @@ function EntryEditor({ id }: { id: string }) {
 
   return (
     <article className={`entry entry-${entry.kind}`}>
+      {entry.kind === 'event' && <BattleButton event={id} />}
       <header className="entry-head">
         <div className="entry-media">
           <ImageField value={f.image} folder={entry.kind} shape={entry.kind === 'character' || entry.kind === 'god' ? 'round' : 'rect'} onChange={(image) => set({ image })} />

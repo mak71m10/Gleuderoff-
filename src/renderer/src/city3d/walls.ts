@@ -819,13 +819,13 @@ export function buildWalls({
       }
     }
   })
-  const updateGates = (x: number, z: number, camH: number, nightNow: number, dt: number): void => {
+  const updateGates = (x: number, z: number, camH: number, nightNow: number, dt: number, siege?: boolean): void => {
     // ворота: днём открыты, ночью закрыты, но открываются, когда к ним подходишь; тап — ручной выбор, пока не уйдёшь
     for (const g of gateList) {
       const dh = Math.hypot(x - g.x, z - g.z)
       if (g.manual !== null && dh > 60) g.manual = null
       const auto = nightNow < 0.5 || (dh < 20 && camH < 30)
-      g.target = (g.manual ?? auto) ? 1 : 0
+      g.target = (siege ?? g.manual ?? auto) ? 1 : 0
       if (g.open === g.target) continue
       g.open = g.target > g.open ? Math.min(g.target, g.open + dt / 1.5) : Math.max(g.target, g.open - dt / 1.5)
       const e = g.open * g.open * (3 - 2 * g.open)
