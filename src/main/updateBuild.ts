@@ -15,6 +15,8 @@ export interface BuildInput {
   articles?: Record<string, string>
   /** правки разведки из docs/игрок/разведка.json */
   override?: unknown
+  /** открытые файлы, на которые мир не ссылается по имени: перерисованные плитки большой карты */
+  extra?: string[]
   /** картинка есть в приложениях у игроков, класть не надо */
   known: (path: string) => Promise<boolean>
   read: (path: string) => Promise<Bytes | null>
@@ -41,7 +43,9 @@ export async function buildUpdate(o: BuildInput): Promise<{ bytes: Bytes; info: 
     const b = await o.read(p)
     if (b) files.set(p, b); else missing.push(p)
   }
+  for (const p of o.extra ?? []) if (!badPath(p) && !files.has(p)) { const b = await o.read(p); if (b) files.set(p, b); else missing.push(p) }
   const free = pathsOf(open), parts = new Map<string, Bytes>()
+  for (const p of o.extra ?? []) free.add(p)
   const hidden = (paths: Iterable<string>): Record<string, string> => Object.fromEntries([...paths].filter((p) => files.has(p) && !free.has(p)).map((p) => [p, b64(files.get(p)!)]))
   const built = Date.now()
   parts.set('open', await toJson({ ...open, build: built }))

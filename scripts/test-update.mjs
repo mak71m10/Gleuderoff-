@@ -53,4 +53,7 @@ assert.ok(!U.badPath('portraits/dep/я-1.webp'))
 const old = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8')), mine = structuredClone(old); mine.entries[5].base.summary = 'правка мастера'
 const t1 = Date.now(), r = U.mergeWorld(old, mine, full, 'mine'); assert.equal(r.changes.added, 1); assert.equal(r.changes.removed, 0); assert.equal(r.world.entries[5].base.summary, 'правка мастера'); console.log('слияние', Date.now() - t1, 'мс')
 assert.deepEqual(U.useAliases({ maps: [{ kind: 'world', tiles: { maxZoom: 2 }, terrainMap: 'x' }], a: ['p', { b: 'q' }] }, { paths: { q: 'Q' }, maxZoom: 1 }), { maps: [{ kind: 'world', tiles: { maxZoom: 1 } }], a: ['p', { b: 'Q' }] })
+{ // перерисованная плитка карты лежит открыто
+  const tile = 'maps/tiles/0/0_0.webp', o = await U.openUpdate(new Blob([(await mk({ extra: [tile, '../x.webp'], read: async () => new Uint8Array([1]) })).bytes])); assert.ok(o.has('f/' + tile)); assert.ok(!o.meta.parts.some((p) => p.name.includes('..')))
+}
 console.log('OK: единый файл обновления')

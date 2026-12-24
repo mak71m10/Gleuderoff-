@@ -9,6 +9,7 @@ import { useBack } from '../back'
 import { existsAt, placeVisible, regionOwner, resolve } from '../temporal'
 import { PLACE_TYPES } from '../constants'
 import { labelPoint, newPlace, ringArea } from '../model'
+import { overlayUrl } from '../update/overlay'
 import { assetUrl, loadPlan } from './ui'
 import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
@@ -263,7 +264,7 @@ export function MapView() {
     g.current.base = L.imageOverlay(assetUrl(mapDef.image), b, { className: 'map-base', pane: 'basePreview' }).addTo(map)
     if (mapDef.tiles) {
       const t = mapDef.tiles
-      g.current.tiles = L.tileLayer(`${window.api.assetBase}${t.path}/{z}/{x}_{y}.webp`, {
+      const layer = L.tileLayer(`${window.api.assetBase}${t.path}/{z}/{x}_{y}.webp`, {
         tileSize: t.size,
         minNativeZoom: t.minZoom,
         maxNativeZoom: t.maxZoom,
@@ -273,7 +274,11 @@ export function MapView() {
         noWrap: true,
         keepBuffer: 3,
         className: 'map-base map-tiles'
-      }).addTo(map)
+      })
+      // перерисованный кусок карты приходит файлом обновления
+      const own = layer.getTileUrl
+      layer.getTileUrl = function (c) { const z = Math.max(t.minZoom, Math.min(t.maxZoom, c.z)); return overlayUrl(`${t.path}/${z}/${c.x}_${c.y}.webp`) ?? own.call(this, c) }
+      g.current.tiles = layer.addTo(map)
     }
     const lb = L.latLngBounds(b as L.LatLngBoundsLiteral)
     const saved = savedViews.get(mapDef.id)
