@@ -22,6 +22,7 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
 const FRAG = `#version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 uniform sampler2D uProv;    // RGBA: R*256+G = номер провинции, A = суша
 uniform sampler2D uLut;     // строки: 0 цвет, 1 ключ группы + выделение, 2 ключ владельца
 uniform vec2 uOrigin;       // логические координаты левого верхнего угла холста
@@ -281,6 +282,7 @@ export const ProvinceRenderer = (LiveLayer as any).extend({
   _start(this: any, c: HTMLCanvasElement) {
     const gl = (this._gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false })) as WebGL2RenderingContext
     if (!gl) throw new Error('WebGL2 недоступен')
+    if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < this._image.naturalWidth) throw new Error('Карта больше, чем умеет видеокарта')
     softwareGraphics(gl)
     const sh = (type: number, src: string): WebGLShader => {
       const s = gl.createShader(type)!
@@ -330,11 +332,15 @@ export const ProvinceRenderer = (LiveLayer as any).extend({
     this._gl = null
   },
 
+  /** видеопамять вернули: таблица цветов заливается снова */
+  _again(this: any) { if (this._last) this.setLut(...this._last) },
+
   /**
    * Новая таблица цветов (при смене даты, режима, выделения). date — дата таблицы: если она недалеко от прежней,
    * показываемое время плавно доезжает до неё за долю секунды, и захваты растекаются, а не прыгают.
    */
   setLut(this: any, data: Uint8Array, width: number, rows: number, date: number) {
+    this._last = [data, width, rows, date]
     const gl = this._gl as WebGL2RenderingContext
     if (!gl) return
     gl.activeTexture(gl.TEXTURE1)
@@ -411,100 +417,49 @@ export const ProvinceRenderer = (LiveLayer as any).extend({
   setHover: (k: number) => void
 }
 
-/** Подписи на 2D-холсте: тысячи названий провинций рисуются быстро, только видимые */
-export interface TextLabel {
-  x: number
-  y: number
-  text: string
-  size: number
-  color: string
-  italic?: boolean
-  caps?: boolean
-  minPx?: number
-}
-
-interface Laid extends TextLabel { font: string; shown: string; w: number; bmp?: HTMLCanvasElement; fs?: number; seen?: number }
-const REF = 100
-
-export const TextRenderer = (LiveLayer as any).extend({
-  options: { maxDpr: 2, className: 'text-canvas' },
-  initialize(this: any, options?: L.LayerOptions) {
+/** Запасной слой стран без видеокарты: та же таблица цветов, картинка вдвое мельче. Хуже вблизи, зато есть на любом телефоне */
+export const FlatProvinces = (LiveLayer as any).extend({
+  options: { maxDpr: 1, className: 'province-canvas' },
+  initialize(this: any, mapW: number, mapH: number, raster: { width: number; height: number; ids: Uint16Array }, options?: L.LayerOptions) {
     L.setOptions(this, options)
-    this._labels = [] as Laid[]
-    this._tick = 0
+    Object.assign(this, { _mapW: mapW, _mapH: mapH, _raster: raster, _view: { opacity: 0.35, borders: true } })
   },
   _start(this: any, c: HTMLCanvasElement) { this._ctx = c.getContext('2d') },
-  _stop(this: any) { this._ctx = null },
-  /**
-   * Размер подписи растёт вместе с картой, поэтому наложения не зависят от масштаба:
-   * кто кого вытесняет, решаем один раз здесь, а не в каждом кадре.
-   */
-  setLabels(this: any, labels: TextLabel[]) {
-    const ctx = document.createElement('canvas').getContext('2d')!
-    const cells = new Map<string, [number, number, number, number][]>(), G = 160
-    const laid: Laid[] = []
-    for (const l of labels) {
-      const font = (fs: number): string => `${l.italic ? 'italic ' : ''}600 ${fs}px "Cormorant Garamond", serif`
-      const shown = l.caps ? l.text.toUpperCase() : l.text
-      ctx.font = font(REF)
-      const w = (ctx.measureText(shown).width / REF) * l.size, h = l.size
-      const box: [number, number, number, number] = [l.x - w / 2, l.y - h / 2, l.x + w / 2, l.y + h / 2]
-      const keys: string[] = []
-      for (let i = Math.floor(box[0] / G); i <= Math.floor(box[2] / G); i++) for (let j = Math.floor(box[1] / G); j <= Math.floor(box[3] / G); j++) keys.push(`${i}:${j}`)
-      if (keys.some((k) => cells.get(k)?.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]))) continue
-      for (const k of keys) (cells.get(k) ?? cells.set(k, []).get(k)!).push(box)
-      laid.push({ ...l, font: l.italic ? 'italic ' : '', shown, w })
+  _stop(this: any) { this._ctx = null; this._pic = null },
+  setLut(this: any, data: Uint8Array, width: number) {
+    const { width: W, height: H, ids } = this._raster, w = W >> 1, h = H >> 1
+    const pic = (this._pic ??= document.createElement('canvas')) as HTMLCanvasElement
+    pic.width = w; pic.height = h
+    const g = pic.getContext('2d')!, img = g.createImageData(w, h), out = new Uint32Array(img.data.buffer), at = (row: number, id: number): number => (row * width + id) * 4
+    // цвет провинции и чья она: один проход по таблице вместо миллионов чтений
+    const n = Math.min(width, 65536), fill = new Uint32Array(n), whose = new Uint32Array(n)
+    for (let id = 1; id < n; id++) {
+      const a = at(0, id), k = at(2, id), alpha = data[a + 3]
+      fill[id] = alpha ? ((alpha << 24) | (data[a + 2] << 16) | (data[a + 1] << 8) | data[a]) >>> 0 : 0
+      whose[id] = (data[k] << 16) | (data[k + 1] << 8) | data[k + 2]
     }
-    this._labels = laid
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * 2 * W + x * 2, id = ids[i]
+      if (!id) continue
+      const r = x + 1 < w ? ids[i + 2] : id, b = y + 1 < h ? ids[i + 2 * W] : id
+      out[y * w + x] = (r && whose[r] !== whose[id]) || (b && whose[b] !== whose[id]) ? 0xff0a1218 : fill[id]
+    }
+    g.putImageData(img, 0, 0)
     this.redraw()
   },
+  setView(this: any, v: Partial<ProvinceView>) { this._view = { ...this._view, ...v }; this.redraw() },
+  setHover() { /* подсветка под пальцем не нужна */ },
   _paint(this: any, c: HTMLCanvasElement, v: LiveView) {
-    const ctx = this._ctx as CanvasRenderingContext2D
-    if (!ctx) return
-    ctx.clearRect(0, 0, c.width, c.height)
-    const right = v.left + v.w / v.scale, bottom = v.top + v.h / v.scale
-    const now = ++this._tick
-    let fresh = 0, kept = 0
-    for (const l of this._labels as Laid[]) {
-      const px = l.size * v.scale
-      if (px < (l.minPx ?? 9) || px > 60 || l.x + l.w / 2 < v.left || l.x - l.w / 2 > right || l.y + l.size < v.top || l.y - l.size > bottom) {
-        if (l.bmp) { if (now - l.seen! > 240) l.bmp = undefined; else kept++ }
-        continue
-      }
-      const fs = Math.round(px * v.dpr * 2) / 2
-      const pad = Math.ceil(fs * 0.3) + 2
-      const ratio = l.bmp ? fs / l.fs! : 0
-      // на ходу растягиваем готовую картинку, резкую делаем, когда карта встала
-      if (!l.bmp || ratio < 0.6 || ratio > 1.7 || (!pace.moving && ratio !== 1)) {
-        if (pace.moving && ++fresh > 30) { if (!l.bmp) continue }
-        else {
-          const b = l.bmp ?? document.createElement('canvas')
-          b.width = Math.ceil(l.w * v.scale * v.dpr) + pad * 2
-          b.height = Math.ceil(fs * 1.3) + pad * 2
-          const g = b.getContext('2d')!
-          g.font = `${l.font}600 ${fs}px "Cormorant Garamond", serif`
-          g.textAlign = 'center'
-          g.textBaseline = 'middle'
-          g.lineJoin = 'round'
-          g.lineWidth = Math.max(2, fs * 0.22)
-          g.strokeStyle = 'rgba(8, 7, 5, 0.85)'
-          g.strokeText(l.shown, b.width / 2, b.height / 2)
-          g.fillStyle = l.color
-          g.fillText(l.shown, b.width / 2, b.height / 2)
-          l.bmp = b
-          l.fs = fs
-        }
-      }
-      l.seen = now
-      const k = fs / l.fs!, bw = l.bmp!.width * k, bh = l.bmp!.height * k
-      const x = (l.x - v.left) * v.scale * v.dpr - bw / 2, y = (l.y - v.top) * v.scale * v.dpr - bh / 2
-      // стоящая карта: целые пиксели, буквы резкие; на ходу дробные, чтобы не дрожали
-      if (pace.moving) ctx.drawImage(l.bmp!, x, y, bw, bh)
-      else ctx.drawImage(l.bmp!, Math.round(x), Math.round(y))
-    }
-    if (fresh > 30) this.redraw()
+    const g = this._ctx as CanvasRenderingContext2D
+    if (!g) return
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.clearRect(0, 0, c.width, c.height)
+    if (!this._pic) return
+    const k = v.scale * v.dpr
+    g.globalAlpha = Math.min(1, this._view.opacity)
+    g.drawImage(this._pic, -v.left * k, -v.top * k, this._mapW * k, this._mapH * k)
   }
-}) as unknown as new (options?: L.LayerOptions) => L.Layer & { setLabels: (l: TextLabel[]) => void }
+}) as unknown as new (mapW: number, mapH: number, raster: { width: number; height: number; ids: Uint16Array }, options?: L.LayerOptions) => InstanceType<typeof ProvinceRenderer>
 
 const sizeOf = (it: SettlementItem): number => SPRITE_LOGICAL * SETTLEMENT_SCALE[it.type] * (it.scale ?? 1)
 
@@ -519,6 +474,8 @@ export interface SettlementItem {
   key?: string
   /** множитель размера (в горах селения мельче) */
   scale?: number
+  /** вода ли в стольких единицах карты от поселения */
+  wet?: (dx: number, dy: number) => boolean
   /** план поселения: миниатюра строится по нему, как в 3D-виде */
   plan?: string
   /** местность провинции: цвет поляны под поселением */
@@ -675,7 +632,7 @@ export const SettlementRenderer = (LiveLayer as any).extend({
       slot.seen = tick
       const age = Math.min(1, (now - slot.born) / 220)
       if (age < 1) growing = true
-      const alpha = age * Math.max(0, Math.min(1, (size - SETTLEMENT_MIN_PX[it.type]) / 18))
+      const alpha = age * Math.max(0, Math.min(1, (size - SETTLEMENT_MIN_PX[it.type]) / 7))
       if (alpha > 0) out.push(it.x, it.y, logical, alpha, slot.layer)
     }
     wantMinis(want.sort((a, b) => a[0] - b[0]).slice(0, this._cap / 2).map(([, key, o]) => ({ key, o })), (rel) => loadPlan<CityPlan>(rel), (key, cv) => this._put(key, cv))

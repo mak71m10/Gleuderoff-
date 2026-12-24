@@ -13,7 +13,8 @@ import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
 import { cityOwner } from '../tidings'
 import { GlowRenderer, type GlowOptions } from './glowRenderer'
-import { ProvinceRenderer, SettlementRenderer, TextRenderer, type SettlementItem, type TextLabel } from './provinceRenderer'
+import { FlatProvinces, ProvinceRenderer, SettlementRenderer, type SettlementItem } from './provinceRenderer'
+import { NamesLayer, geoName, type MapName } from './mapNames'
 import { smoothZoom } from './liveMap'
 import { cityExists, foundedOf, growthAt, growthOf, planAt, stageName, typeAt } from '../growth'
 import { oldPlanSvg } from '../oldPlan'
@@ -61,6 +62,9 @@ interface PlaceMarker {
   minZoom: number
   group: string
   key: string
+  /** что уже выставлено на значке: лишний раз стили не трогаем */
+  show?: boolean
+  compact?: boolean
 }
 
 function escapeHtml(s: string): string {
@@ -125,6 +129,8 @@ export function MapView() {
     draw: L.LayerGroup
   } | null>(null)
   const polys = useRef(new Map<string, { poly: L.Polygon; rings: Region['rings']; sk?: string }>())
+  const nameLayer = useRef<InstanceType<typeof NamesLayer> | null>(null)
+  const liveView = useRef<(() => void) | null>(null)
   const labelEls = useRef<LabelInfo[]>([])
   const geoEls = useRef<LabelInfo[]>([])
   const placeMarkers = useRef(new Map<string, PlaceMarker>())
@@ -167,14 +173,28 @@ export function MapView() {
       l.el.style.display = px < 6 || px > 140 || !layers.geoLabels ? 'none' : ''
       l.el.style.opacity = String(px > 80 ? Math.max(0, 0.9 * (1 - (px - 80) / 60)) : 0.9)
     }
+    showPlaces()
+    setZoom(z)
+  }
+  /** значки мест: видимость и размер меняются прямо в движении, вместе с картой */
+  const showPlaces = (): void => {
+    const map = mapRef.current
+    if (!map) return
+    const z = map.getZoom(), { layers } = useStore.getState()
+    if (nameLayer.current) {
+      divRef.current?.setAttribute('data-names', '1')
+      divRef.current?.style.setProperty('--pk', String(Math.max(0.45, Math.min(2.2, Math.pow(2, z - POI_ZOOM - 0.4)))))
+    } else {
+      divRef.current?.removeAttribute('data-names')
+      divRef.current?.style.removeProperty('--pk')
+    }
     for (const pm of placeMarkers.current.values()) {
       const el = pm.marker.getElement()
       if (!el) continue
-      const groupOn = layers[pm.group as 'cities' | 'settlements' | 'poi']
-      el.style.display = groupOn && z >= pm.minZoom ? '' : 'none'
-      el.classList.toggle('pm-compact', z < pm.minZoom + 0.75)
+      const show = layers[pm.group as 'cities' | 'settlements' | 'poi'] && z >= pm.minZoom, compact = z < pm.minZoom + 0.75
+      if (pm.show !== show) { pm.show = show; el.style.display = show ? '' : 'none' }
+      if (pm.compact !== compact) { pm.compact = compact; el.classList.toggle('pm-compact', compact) }
     }
-    setZoom(z)
   }
 
   // --- создание карты ---
@@ -212,6 +232,7 @@ export function MapView() {
     const stopZoom = smoothZoom(map)
     // подписи и значки растут вместе с картой прямо на ходу: одна переменная вместо сотни стилей
     let base = NaN
+    map.on('zoom', () => { showPlaces(); liveView.current?.() })
     map.on('zoomend', () => { base = map.getZoom(); divRef.current?.style.setProperty('--zk', '1') })
     map.on('zoom', () => base === base && divRef.current?.style.setProperty('--zk', String(Math.pow(2, map.getZoom() - base))))
     // помним вид каждой карты: вернулись из плана — мир там же, где был
@@ -260,6 +281,11 @@ export function MapView() {
     map.fitBounds(lb, { animate: false })
     map.setMinZoom(map.getBoundsZoom(lb) - 1)
     if (saved) map.setView(saved.c, saved.z, { animate: false })
+    else if (mapDef.kind === 'world') {
+      // телефон держат стоя: весь мир по ширине слишком мелок, открываем по высоте — страны сразу читаются и нажимаются
+      const box = map.getSize()
+      if (box.y > box.x * 1.2) map.setView([-mapDef.height * 0.5, mapDef.width * 0.48], Math.log2((box.y * 0.95) / mapDef.height), { animate: false })
+    }
     curMapId.current = mapDef.id
     polys.current.forEach((p) => p.poly.remove())
     polys.current.clear()
@@ -634,10 +660,15 @@ export function MapView() {
     const lg = g.current!.labels
     lg.clearLayers()
     labelEls.current = []
+    const drawn: MapName[] = []
     const add = (stateId: string, x: number, y: number, size: number, angle: number): void => {
       const st = world.states.find((s) => s.id === stateId)
       if (!st || !existsAt(st, date)) return
       const name = resolve(st, date).name
+      if (nameLayer.current) {
+        drawn.push({ id: 'st:' + stateId, x, y, text: name, size, angle, font: 'sc', caps: true, spacing: 0.14, color: '#f7ecd0', opacity: 0.94, from: 7.5, to: 110, rank: 1 })
+        return
+      }
       const icon = L.divIcon({
         className: 'state-label-wrap',
         html: `<div class="state-label" style="--angle:${angle}deg">${escapeHtml(name)}</div>`,
@@ -672,14 +703,14 @@ export function MapView() {
         add(stateId, lx, ly, own ? own.size : Math.min((Math.sqrt(info.area) / Math.max(name.length, 4)) * 1.5, Math.sqrt(info.area) * 0.3), own ? own.angle : 0)
       }
     }
+    nameLayer.current?.setNames('states', layers.stateLabels ? drawn : [])
     refreshZoomStyles()
   }, [world.regions, world.states, labelDateKey, layers.stateLabels, mapDef.id, ownersKey, rasterTick])
 
   // --- провинции: WebGL-слой, режимы карты, наведение, кисть ---
   const mapMode = useStore((s) => s.mapMode)
   const provLayer = useRef<InstanceType<typeof ProvinceRenderer> | null>(null)
-  const textLayer = useRef<InstanceType<typeof TextRenderer> | null>(null)
-  const lutKeys = useRef<(string | null)[]>([])
+    const lutKeys = useRef<(string | null)[]>([])
   // наведение — без состояния React: иначе каждое движение мыши пересобирало таблицу и перерисовывало MapView
   const hoverKeyRef = useRef<string | null>(null)
   const keyNums = useRef<Map<string, number>>(new Map())
@@ -689,38 +720,57 @@ export function MapView() {
     provLayer.current?.setHover(key ? keyNums.current.get(key) ?? -1 : -1)
   }
   const tipRef = useRef<HTMLDivElement>(null)
+  // карта границ: пока её нет, страну не выбрать, поэтому говорим об этом прямо
+  const [borders, setBorders] = useState<'wait' | 'ok' | 'fail'>('wait')
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapDef.provinceMap) return
     let cancelled = false
+    setBorders('wait')
     loadRaster(assetUrl(mapDef.provinceMap)).then((raster) => {
       if (cancelled || !mapRef.current) return
+      setBorders('ok')
       rasterRef.current = raster
       if (!map.getPane('provinces')) {
         map.createPane('provinces').style.zIndex = '405'
         map.createPane('provtext').style.zIndex = '445'
         map.getPane('provtext')!.style.pointerEvents = 'none'
       }
+      // видеокарта отказала сразу или по дороге — страны рисует запасной слой: выбрать страну можно на любом телефоне
+      const flat = (): void => {
+        if (cancelled || !mapRef.current) return
+        if (provLayer.current) try { map.removeLayer(provLayer.current) } catch { /* слой не успел встать */ }
+        provLayer.current = new FlatProvinces(mapDef.width, mapDef.height, raster, { pane: 'provinces' })
+        map.addLayer(provLayer.current)
+        setRasterTick((t) => t + 1)
+      }
       try {
-        provLayer.current = new ProvinceRenderer(mapDef.width, mapDef.height, raster.image, { pane: 'provinces' })
+        provLayer.current = new ProvinceRenderer(mapDef.width, mapDef.height, raster.image, { pane: 'provinces', onFail: flat } as L.LayerOptions)
         map.addLayer(provLayer.current)
       } catch (e) {
-        console.error('Слой провинций не запустился', e)
+        console.warn('Слой провинций идёт без видеокарты:', e)
+        flat()
       }
-      textLayer.current = new TextRenderer({ pane: 'provtext' })
-      map.addLayer(textLayer.current)
+      try {
+        const names = new NamesLayer({ pane: 'provtext' })
+        map.addLayer(names)
+        nameLayer.current = names
+      } catch (e) {
+        console.warn('Названия идут обычными надписями:', e)
+      }
       setRasterTick((t) => t + 1)
-    })
+    }).catch(() => !cancelled && setBorders('fail'))
     return () => {
       cancelled = true
       if (provLayer.current) map.removeLayer(provLayer.current)
-      if (textLayer.current) map.removeLayer(textLayer.current)
+      if (nameLayer.current) map.removeLayer(nameLayer.current)
       provLayer.current = null
-      textLayer.current = null
+      nameLayer.current = null
       rasterRef.current = null
     }
-  }, [mapDef.id, mapDef.provinceMap])
+  }, [mapDef.id, mapDef.provinceMap, attempt])
 
   // --- походы армий: маршрут, пройденный путь и знамя армии на нужную дату ---
   const selStateId = selection?.type === 'state' ? selection.id : null
@@ -936,6 +986,8 @@ export function MapView() {
       return
     }
     const items: SettlementItem[] = []
+    const sea = rasterRef.current
+    const wetAt = (x: number, y: number) => (sea ? (dx: number, dy: number): boolean => !provinceAt(sea, mapDef.width, mapDef.height, x + dx, y + dy) : undefined)
     const present = world.calendar.present
     const planOf = new Map(world.maps.filter((m) => m.plan).map((m) => [m.id, m.plan!]))
     for (const p of provinces ?? [])
@@ -951,6 +1003,7 @@ export function MapView() {
           culture: p.culture,
           variant: p.id,
           key: `prov:${p.id}`,
+          wet: wetAt(p.settlement.x, p.settlement.y),
           plan: p.cityMapId ? planOf.get(p.cityMapId) : undefined,
           terrain: p.terrain,
           // в горах и снегах — маленькие хутора
@@ -974,11 +1027,34 @@ export function MapView() {
       const g = mapOf ? growthOf(world, mapOf, date) : 1
       if (g < 0) continue
       const plan = planOf.get(pl.innerMapId ?? '') ?? (near ? planOf.get(near) : undefined)
-      items.push({ x: pl.x, y: pl.y, type: typeAt(type, g), g, id: mapOf, culture: pv?.culture ?? 'imperial', variant: pl.id.length * 7 + pl.id.charCodeAt(0), key: `place:${pl.id}`, plan, terrain: pv?.terrain, minZoom: isPoi(resolve(pl, date).type) ? POI_ZOOM : undefined })
+      items.push({ x: pl.x, y: pl.y, type: typeAt(type, g), g, id: mapOf, culture: pv?.culture ?? 'imperial', variant: pl.id.length * 7 + pl.id.charCodeAt(0), key: `place:${pl.id}`, wet: wetAt(pl.x, pl.y), plan, terrain: pv?.terrain, minZoom: isPoi(resolve(pl, date).type) ? POI_ZOOM : undefined })
     }
     layer.setItems(items)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rasterTick, provinces, world.places, placesDateKey, growthKey, layers.models, mapDef.id, world.maps])
+
+  // названия городов и мест: размер в единицах карты, у столиц — по размеру страны
+  const townNames = useMemo(() => {
+    if (!provinces) return []
+    const { townOf } = townPois(world)
+    const big = new Map(world.states.filter((st) => st.label && existsAt(st, date)).map((st) => [resolve(st, date).capitalId, st.label!.size]))
+    const out: MapName[] = []
+    for (const p of world.places) {
+      if (p.mapId !== mapDef.id || !placeVisible(p, date) || !cityExists(world, p.innerMapId, date) || townOf.has(p.id)) continue
+      const f = resolve(p, date), meta = PLACE_TYPES[f.type] ?? PLACE_TYPES.landmark
+      if (!layers[meta.group as 'cities' | 'settlements' | 'poi']) continue
+      const model = (p.model as SettlementType | undefined) ?? PLACE_MODEL[f.type], body = model && layers.models ? SPRITE_LOGICAL * SETTLEMENT_SCALE[model] : 14
+      const size = f.type === 'capital' ? Math.max(16, Math.min(30, 10 + (big.get(p.id) ?? 30) * 0.13)) : meta.group === 'cities' ? 14 : meta.group === 'settlements' ? 12 : 8
+      const under = p.y + body * 0.2 + size * 0.5, over = p.y - body * 0.42 - size * 0.4
+      out.push({ id: 'pl:' + p.id, x: p.x, y: under, alt: [under, over], text: f.name, size, color: f.type === 'capital' ? '#f3d692' : f.type === 'battle' ? '#ffd2b0' : '#fbf3df', italic: f.type === 'battle', from: meta.group === 'cities' ? 10 : 12, to: 150, rank: f.type === 'capital' ? 2 : meta.group === 'poi' ? 4 : 3 })
+    }
+    return out
+  }, [world, provinces, date, mapDef.id, layers.cities, layers.settlements, layers.poi, layers.models])
+  const townKey = useMemo(() => townNames.map((t) => `${t.id}${t.text}${t.x},${t.y},${t.size}`).join('|'), [townNames])
+  useEffect(() => {
+    nameLayer.current?.setNames('towns', townNames)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [townKey, rasterTick])
 
   // таблица цветов: дата, режим, выделение (наведение — отдельно, uniform в шейдере).
   // От даты зависят только политический режим, религии и выделенная страна (её провинции на дату);
@@ -1006,6 +1082,9 @@ export function MapView() {
 
   // вид слоя: заливка, границы, линии провинций при приближении
   useEffect(() => {
+    // считается от живого масштаба в каждом кадре: заливка не меняется скачком, когда карта остановилась
+    const apply = (): void => {
+    const zoom = mapRef.current?.getZoom() ?? 0
     provLayer.current?.setView({
       // вблизи политические цвета тают, чтобы были видны горы, леса и реки
       // вблизи заливка почти исчезает (как у Paradox): остаются границы и лёгкое свечение, видна сама земля
@@ -1014,13 +1093,16 @@ export function MapView() {
       provLines: mapMode === 'provinces' ? 0.8 : zoom >= 0.5 ? Math.min(0.7, zoom - 0.5) : 0,
       glowPx: mapMode === 'political' ? 8 + 10 * Math.min(1, Math.max(0, zoom + 2) / 3) : 4
     })
-  }, [rasterTick, layers.political, layers.politicalOpacity, layers.borders, zoom, mapMode])
+    }
+    liveView.current = apply
+    apply()
+  }, [rasterTick, layers.political, layers.politicalOpacity, layers.borders, mapMode])
 
   // подписи провинций, областей, регионов
   useEffect(() => {
-    if (!textLayer.current || !provinces) return
+    if (!nameLayer.current || !provinces) return
     const admin = world.adminRegions ?? []
-    const labels: TextLabel[] = []
+    const labels: MapName[] = []
     const centers = new Map<string, { x: number; y: number; w: number }>()
     const areaToRegion = new Map(admin.filter((a) => a.level === 'area').map((a) => [a.id, a.parentId ?? '']))
     const regionToCont = new Map(admin.filter((a) => a.level === 'region').map((a) => [a.id, a.parentId ?? '']))
@@ -1039,13 +1121,13 @@ export function MapView() {
     if (mapMode === 'regions' || mapMode === 'continents') {
       for (const a of admin) {
         if (a.level !== (mapMode === 'regions' ? 'region' : 'continent') || !centers.get(a.id)) continue
-        labels.push({ ...at(a.id), text: a.name, size: a.level === 'region' ? 70 : 200, color: '#fff4dc', caps: true, minPx: 8 })
+        labels.push({ ...at(a.id), id: 'ad:' + a.id, text: a.name, size: a.level === 'region' ? 70 : 200, color: '#fff4dc', caps: true, from: 8, to: 110, rank: 0 })
       }
     }
     if (mapMode === 'areas' || mapMode === 'provinces') {
       for (const a of admin) {
         if (a.level !== 'area' || !centers.get(a.id)) continue
-        labels.push({ ...at(a.id), text: a.name, size: 30, color: '#fff4dc', italic: true, minPx: 9 })
+        labels.push({ ...at(a.id), id: 'ad:' + a.id, text: a.name, size: 30, color: '#fff4dc', italic: true, from: 9, to: 80, rank: 0 })
       }
     }
     // места автора (города, крепости) подписаны сами — название провинции рядом с ними не дублируем
@@ -1056,9 +1138,9 @@ export function MapView() {
       const y = st ? st.y + SPRITE_LOGICAL * SETTLEMENT_SCALE[st.type] * 0.22 : p.y
       if (own.some((pl) => Math.abs(pl.x - x) < 40 && Math.abs(pl.y - y) < 30)) continue
       if (p.settlement?.founded != null && date < p.settlement.founded) continue
-      labels.push({ x, y, text: p.name, size: 11, color: '#f3ead2', minPx: 11 })
+      labels.push({ id: 'pr:' + p.id, x, y, text: p.name, size: 11, color: '#f3ead2', from: 9.5, to: 130, rank: 5 })
     }
-    textLayer.current.setLabels(labels)
+    nameLayer.current.setNames('provinces', labels)
   }, [rasterTick, provinces, world.adminRegions, world.places, mapMode])
 
   // наведение, выбор и кисть по провинциям
@@ -1209,8 +1291,9 @@ export function MapView() {
       const el = m.getElement()?.querySelector('.geo-label') as HTMLElement | null
       if (el) geoEls.current.push({ el, units: lb.size })
     }
+    nameLayer.current?.setNames('geo', layers.geoLabels ? (world.mapLabels ?? []).filter((l) => l.mapId === mapDef.id && l.id !== selLabel).map(geoName) : [])
     refreshZoomStyles()
-  }, [world.mapLabels, mapDef.id, selection, tool.kind, layers.geoLabels])
+  }, [world.mapLabels, mapDef.id, selection, tool.kind, layers.geoLabels, rasterTick])
 
   // --- места ---
   useEffect(() => {
@@ -1261,7 +1344,7 @@ export function MapView() {
         })
       })
       marker.addTo(group)
-      placeMarkers.current.set(p.id, { marker, minZoom: selected ? -99 : mapDef.kind === 'world' && meta.group === 'poi' ? POI_ZOOM : meta.minZoom, group: meta.group, key })
+      placeMarkers.current.set(p.id, { marker, show: undefined, compact: undefined, minZoom: selected ? -99 : mapDef.kind === 'world' && meta.group === 'poi' ? POI_ZOOM : meta.minZoom, group: meta.group, key })
     }
     for (const [id, pm] of placeMarkers.current) {
       if (!seen.has(id)) {
@@ -1430,6 +1513,8 @@ export function MapView() {
       {region && vertexEdit && tool.kind === 'select' && vertexCount <= MAX_HANDLES && (
         <div className="map-hint subtle">Тяните вершины. Клик по полупрозрачной точке добавляет вершину, Alt+клик удаляет.</div>
       )}
+      {mapDef.provinceMap && borders === 'wait' && <div className="map-hint map-hint-wait">Загружаю границы стран…</div>}
+      {mapDef.provinceMap && borders === 'fail' && <button className="map-hint map-hint-fail" onClick={() => setAttempt((n) => n + 1)}>Границы стран не загрузились. Нажмите, чтобы повторить</button>}
       <div className="zoom-indicator">×{Math.pow(2, zoom).toFixed(2)}</div>
     </div>
   )

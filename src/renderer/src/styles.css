@@ -3680,3 +3680,9 @@ button.pw-chip:hover { background: var(--panel-2); }
 .city-unborn button { margin: 6px; padding: 10px 18px; font-size: 16px; color: #f0e6cc; background: #3a2f1a; border: 1px solid var(--gold-dim); border-radius: 8px; cursor: pointer; }
 .city-unborn button:hover { background: #4d3f23; }
 .city-age { color: var(--gold-2); }
+
+/* на карте мира названия рисует слой mapNames.ts; здесь остаются только места для нажатия */
+[data-names] .pm-name, [data-names] .geo-label:not(.geo-selected) { opacity: 0 !important; }
+[data-names] .pm-name { pointer-events: none; }
+[data-names] .pm { transform: scale(var(--pk, 1)); }
+.map-hint-fail { cursor: pointer; pointer-events: auto; border-color: var(--gold); color: var(--gold-2); font: inherit; }

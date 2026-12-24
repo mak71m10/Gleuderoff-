@@ -30,6 +30,18 @@ export const LiveLayer = L.Layer.extend({
     c.style.position = 'absolute'
     c.style.pointerEvents = 'none'
     this.getPane().appendChild(c)
+    // телефон может отобрать у страницы видеопамять: просим вернуть и собираем слой заново
+    c.addEventListener('webglcontextlost', (e) => {
+      if (this._canvas !== c) return
+      e.preventDefault()
+      this._gl = null
+      this._lost = window.setTimeout(() => this._canvas === c && !this._gl && this.options.onFail?.(), 2500)
+    })
+    c.addEventListener('webglcontextrestored', () => {
+      if (this._canvas !== c) return
+      window.clearTimeout(this._lost)
+      try { this._start?.(c); this._again?.(); this.redraw() } catch { this.options.onFail?.() }
+    })
     this._start?.(c)
     // «move» приходит уже внутри кадра: рисуем тут же, иначе слой отстаёт от карты на кадр и дрожит
     map.on('move', this.paintNow, this)

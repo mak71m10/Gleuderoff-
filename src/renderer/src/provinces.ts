@@ -79,24 +79,39 @@ export interface ProvinceRaster {
   image: HTMLImageElement
 }
 const rasterCache = new Map<string, Promise<ProvinceRaster>>()
+/** Картинка по плохой связи: шесть попыток с растущей паузой, оборванная загрузка не считается концом */
+async function patientImage(url: string): Promise<HTMLImageElement> {
+  for (let n = 0; ; n++) {
+    const img = new Image()
+    try {
+      img.crossOrigin = 'anonymous'
+      img.src = n ? `${url}${url.includes('?') ? '&' : '?'}try=${n}` : url
+      await img.decode()
+      return img
+    } catch (e) {
+      if (n >= 5) throw e
+      await new Promise((r) => setTimeout(r, 800 * 2 ** n))
+    }
+  }
+}
+
 export function loadRaster(url: string): Promise<ProvinceRaster> {
   let p = rasterCache.get(url)
   if (!p) {
     p = (async () => {
-      const img = new Image()
-      img.crossOrigin = 'anonymous'
-      img.src = url
-      await img.decode()
+      const img = await patientImage(url)
       const c = document.createElement('canvas')
       c.width = img.naturalWidth
       c.height = img.naturalHeight
       const ctx = c.getContext('2d', { willReadFrequently: true })!
       ctx.drawImage(img, 0, 0)
       const data = ctx.getImageData(0, 0, c.width, c.height).data
-      const ids = new Uint16Array(c.width * c.height)
+      const width = c.width, height = c.height, ids = new Uint16Array(width * height)
+      c.width = c.height = 0 // память телефону нужнее
       for (let i = 0; i < ids.length; i++) ids[i] = data[i * 4 + 3] ? (data[i * 4] << 8) | data[i * 4 + 1] : 0
-      return { width: c.width, height: c.height, ids, image: img }
+      return { width, height, ids, image: img }
     })()
+    p.catch(() => rasterCache.delete(url)) // неудача не запоминается: следующая попытка начнёт заново
     rasterCache.set(url, p)
   }
   return p

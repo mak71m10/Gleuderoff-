@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { areaOf, centerOf, ringOf, STYLES, type CityPlan, type PlanLine } from './city3d'
-import type { SettlementType, Sprite } from './settlements3d'
+import { SETTLEMENT_SCALE, SPRITE_LOGICAL, type SettlementType, type Sprite } from './settlements3d'
 import { planAt } from './growth'
 
 /**
@@ -136,7 +136,7 @@ const SNOW = new THREE.Color('#f2f4f5')
 const PINE = ['#3f5a3a', '#47623f', '#38523a']
 
 /** Собрать миниатюру: дома — призмы с шатровой крышей, стены — тонкий гребень, площади — мощёные пятна */
-function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, ruins: boolean, terrain = 1): THREE.Group {
+function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, ruins: boolean, terrain = 1, wet?: (x: number, z: number) => boolean): THREE.Group {
   const S = plan.scene as (CityPlan['scene'] & { plaster?: string[] }) | undefined
   const st = STYLES[S?.style ?? 'empire'] ?? STYLES.empire
   const plasters = S?.plaster ?? st.plaster
@@ -330,6 +330,7 @@ function build(plan: CityPlan, seed: number, fill: number, ground: THREE.Color, 
         z = Math.sin(a) * d
       }
       if (Math.abs(x) > VIEW - 0.6 || Math.abs(z) > 13.5) continue
+      if (wet?.(x, z)) continue // в море деревья не растут
       const cr = cr0 * (0.75 + rnd() * 0.5)
       if (foot.some((f) => Math.hypot(f[0] - x, f[1] - z) < f[2] + cr)) continue
       px = x; pz = z; have = true; i++
@@ -373,8 +374,11 @@ const STEPS = [0, 0.05, 0.13, 0.27, 0.46, 0.7, 0.9]
 export const miniLevel = (g: number): number => { let k = -1; while (k + 1 < STEPS.length && g >= STEPS[k + 1]) k++; return k }
 const SHARE = [0, 0.09, 0.2, 0.36, 0.58, 0.8, 1]
 
-interface Job { terrain?: number; key: string; plan: CityPlan; seed: number; fill: number; ground: string; ruins: boolean }
-export interface MiniSource { g?: number; id?: string; plan?: string; type: SettlementType; culture: string; variant: number; terrain?: number }
+interface Job { terrain?: number; key: string; plan: CityPlan; seed: number; fill: number; ground: string; ruins: boolean; wet?: (x: number, z: number) => boolean }
+export interface MiniSource {
+  /** вода ли в стольких единицах карты от поселения */
+  wet?: (dx: number, dy: number) => boolean
+  g?: number; id?: string; plan?: string; type: SettlementType; culture: string; variant: number; terrain?: number }
 
 // Очередь миниатюр: каждый кадр карта говорит, что ей нужно сейчас, ближнее к центру первым.
 // Кто уехал с экрана, из очереди выпадает, поэтому быстрый пролёт не оставляет хвоста работы.
@@ -399,8 +403,9 @@ function jobOf(key: string, o: MiniSource, plan: CityPlan | null): Job {
   const own = !!plan?.buildings?.length
   const level = miniLevel(o.g ?? 1), share = SHARE[Math.max(0, level)]
   const full = own ? plan! : synthPlan(o.type, o.culture, o.variant % 8)
+  const k = (SPRITE_LOGICAL * SETTLEMENT_SCALE[o.type]) / (2 * VIEW)
   // круг застройки растёт вместе с городом: дом на карте всегда одного размера
-  return { key, terrain: o.terrain, plan: planAt(full, share, o.id ?? key, 1), seed: o.variant, fill: (FILL[o.type] ?? 4) * (level >= 6 ? 1 : 0.42 + 0.58 * Math.sqrt(share)), ground: groundOf(o.terrain), ruins: !own && o.type === 'ruins' }
+  return { key, terrain: o.terrain, plan: planAt(full, share, o.id ?? key, 1), seed: o.variant, fill: (FILL[o.type] ?? 4) * (level >= 6 ? 1 : 0.42 + 0.58 * Math.sqrt(share)), ground: groundOf(o.terrain), ruins: !own && o.type === 'ruins', wet: o.wet && o.plan ? (x, z) => o.wet!(x * k, z * k) : undefined }
 }
 function pump(): void {
   pumping = false
@@ -430,7 +435,7 @@ function pump(): void {
 function render(job: Job): Sprite {
   if (!renderer) setup()
   const gc = new THREE.Color(job.ground)
-  const group = build(job.plan, job.seed, job.fill, gc, job.ruins, job.terrain)
+  const group = build(job.plan, job.seed, job.fill, gc, job.ruins, job.terrain, job.wet)
   scene.add(group)
   renderer!.render(scene, camera)
   scene.remove(group)

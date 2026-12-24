@@ -517,17 +517,17 @@ export const SETTLEMENT_SCALE: Record<SettlementType, number> = {
   tower: 0.95,
   grandport: 1.6
 }
-/** С какого экранного размера спрайта поселение видно */
+/** С какого экранного размера спрайта поселение видно: домики появляются чуть раньше названия (townNames в MapView) */
 export const SETTLEMENT_MIN_PX: Record<SettlementType, number> = {
-  village: 80,
-  fishing: 80,
-  town: 60,
-  city: 40,
-  capital: 30,
-  castle: 64,
-  port: 56,
-  temple: 72,
-  ruins: 72,
-  tower: 64,
+  village: 38,
+  fishing: 38,
+  town: 32,
+  city: 34,
+  capital: 22,
+  castle: 42,
+  port: 34,
+  temple: 38,
+  ruins: 38,
+  tower: 40,
   grandport: 16
 }
