@@ -237,7 +237,7 @@ export function createCitizens(scene: T.Scene, capacity: number) {
     let g = gear.get(f)
     if (!g) {
       if (!act) return
-      const make = (bone: T.Bone): T.Mesh => { const m = new T.Mesh(undefined, folkKit()!.cloth); m.userData.shared = true; m.castShadow = true; bone.add(m); return m }
+      const make = (bone: T.Bone): T.Mesh => { const m = new T.Mesh(undefined, folkKit()!.cloth); m.userData.shared = true; bone.add(m); return m }
       gear.set(f, (g = { held: make(f.bones.foreR), worn: make(f.bones.trunk) }))
       g.held.position.set(f.J.wristR[0] - f.J.elbowR[0], f.J.wristR[1] - f.J.elbowR[1] - 0.07, f.J.wristR[2] - f.J.elbowR[2] + 0.03)
       g.held.rotation.x = 0.9

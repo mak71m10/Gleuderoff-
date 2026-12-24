@@ -85,6 +85,8 @@ const GUARD: Record<string, string> = { styria: '#1e1a22', church: '#e6e0d0', so
 
 export interface Life {
   tick: (dt: number, t: number, night: number, focus: THREE.Vector3, boost: number) => void
+  /** куда падают тени прохожих: направление на солнце */
+  setSun: (dir: THREE.Vector3) => void
   setMarks: (on: boolean) => void
   pick: (o: THREE.Vector3, d: THREE.Vector3, maxT: number) => PersonInfo | null
   /** Ближайший житель впереди (до range м), который «заговаривает»; после реплики молчит 30 с */
@@ -132,7 +134,7 @@ export function createLife(o: {
   news?: HeraldNews[]
 }): Life {
   if (o.abandoned) {
-    return { tick() {}, setMarks() {}, pick: () => null, speak: () => null, setNews() {}, crying: () => null, stages: [], census: [], dispose() {} }
+    return { tick() {}, setSun() {}, setMarks() {}, pick: () => null, speak: () => null, setNews() {}, crying: () => null, stages: [], census: [], dispose() {} }
   }
   const { scene, streets, heightAt, doors, pois, gates, rnd: R } = o
   // помосты глашатаев занимают место на площади: остальные обходят их, как фонтан
@@ -550,10 +552,11 @@ export function createLife(o: {
     p.look!.skirt ??= color
   }
   const robes = people.filter(p => p.look!.skirt)
-  const torso = inst(torsoG, people.length, true), skirt = inst(skirtG, robes.length, true)
-  const legs = inst(legG, (people.length - robes.length) * 2, true)
+  // карта теней города неподвижна, поэтому тень идущего рисуется отдельно (см. shadeG), иначе она отстаёт от хозяина
+  const torso = inst(torsoG, people.length), skirt = inst(skirtG, robes.length)
+  const legs = inst(legG, (people.length - robes.length) * 2)
   const head = inst(headG, people.length), hair = inst(hairG, people.length)
-  const gear = inst(gearG, guards.length, true), longM = inst(longG, longHaired.length)
+  const gear = inst(gearG, guards.length), longM = inst(longG, longHaired.length)
   const featCount = new Map<Feat, number>()
   people.forEach((p) => featOf(p).forEach((f) => featCount.set(f, (featCount.get(f) ?? 0) + 1)))
   const featMeshes = new Map<Feat, THREE.InstancedMesh>()
@@ -599,6 +602,41 @@ export function createLife(o: {
   const longIdx = new Map(longHaired.map((p, i) => [p, i]))
   const gearIdx = new Map(guards.map((p, i) => [p, i]))
 
+  // мягкая тень под каждым: вытянута от солнца и ходит вместе с хозяином
+  const shadeG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, .5)
+  const soft8 = new Uint8Array(32 * 32 * 4)
+  for (let i = 0; i < 1024; i++) {
+    // темнее всего у ступней, к голове тает
+    const u = Math.abs(((i % 32) + .5) / 16 - 1), v = 1 - (Math.floor(i / 32) + .5) / 32, S = THREE.MathUtils.smoothstep
+    soft8[i * 4 + 3] = 255 * (1 - S(u, .25, 1)) * S(v, 0, .22) * (1 - S(v, .3, 1))
+  }
+  const shadeT = new THREE.DataTexture(soft8, 32, 32)
+  shadeT.magFilter = shadeT.minFilter = THREE.LinearFilter
+  shadeT.needsUpdate = true
+  const shadeMat = new THREE.MeshBasicMaterial({ color: '#0d0c14', map: shadeT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -60 })
+  const shades = new THREE.InstancedMesh(shadeG, shadeMat, people.length + 90)
+  shades.count = 0
+  shades.frustumCulled = false
+  shades.name = 'Тени прохожих'
+  scene.add(shades)
+  meshes.push(shades)
+  disposable.push(shadeG, shadeMat, shadeT)
+  const sunWay = { x: .7, z: -.7, long: .8 }
+  const S0 = new THREE.Vector3(), SX = new THREE.Vector3(), SY = new THREE.Vector3(), SZ = new THREE.Vector3(), SM = new THREE.Matrix4()
+  const shade = (x: number, y: number, z: number, w: number, h: number): void => {
+    if (shades.count >= people.length + 90) return
+    const long = Math.min(1.9, h * sunWay.long), fx = x + sunWay.x * long, fz = z + sunWay.z * long
+    // тень ложится по склону; упёрлась в стену или обрыв, остаётся пятном под ногами
+    let end = gridAt(fx, fz) === 0 ? groundY(fx, fz) : y, reach = long
+    if (gridAt(fx, fz) !== 0 || Math.abs(end - y) > long * .7) { end = y; reach = .15 }
+    const r = w * .5
+    SZ.set(sunWay.x * (reach + r * 2), end - y, sunWay.z * (reach + r * 2))
+    SX.set(sunWay.z * w, 0, -sunWay.x * w)
+    SY.crossVectors(SZ, SX).normalize()
+    S0.set(x - sunWay.x * r, y + .07, z - sunWay.z * r)
+    shades.setMatrixAt(shades.count++, SM.makeBasis(SX, SY, SZ).setPosition(S0))
+  }
+
   // метки рас: цветной круг под ногами в режиме «Расы»
   const discG = new THREE.CircleGeometry(0.62, 14)
   discG.rotateX(-Math.PI / 2)
@@ -640,7 +678,7 @@ export function createLife(o: {
     b.cyl(0, -.99, 0, .059, 1, 8, '#674027', .11)
     b.cyl(0, -1.047, .013, .081, .108, 8, '#352620', .071)
   }), carts.length * 4)
-  const cartM = inst(soft(cartG), carts.length, true)
+  const cartM = inst(soft(cartG), carts.length)
 
   // ---- животные ----
   interface Beast { x: number; z: number; a: number; v: number; rest: number; type: number; home: P2 }
@@ -669,7 +707,7 @@ export function createLife(o: {
   const paws = inst(part(b => b.cyl(0, -.31, 0, .027, .32, 6, '#eeeeee', .041)), beasts.filter(b => b.type === 1).length * 4)
   const TINT = [['#e8e0d0', '#c9843a', '#3a3a3a', '#a85a30'], ['#6e4a2c', '#3a3028', '#b8a888'], ['#e6e0d2', '#d8d2c4', '#c9c2b2'], ['#7a5a3c', '#d8cdbc', '#3a3028']]
   TINT.push(['#ffffff','#beb7b0'], ['#ffffff','#dfdfef'])
-  const bm = GEO.map((g, t) => inst(g, beasts.filter((b) => b.type === t).length, t > 1))
+  const bm = GEO.map((g, t) => inst(g, beasts.filter((b) => b.type === t).length))
   bm[4].name = 'Кошки'
   bm[5].name = 'Голуби'
   const byType = GEO.map((_, t) => beasts.filter((b) => b.type === t))
@@ -761,7 +799,8 @@ export function createLife(o: {
       }
     }
     const out = night > 0.55
-    fire.count = handles.count = 0
+    fire.count = handles.count = shades.count = 0
+    shadeMat.opacity = .66 - .3 * night
     lit.clear()
     for (let i = 0; i < people.length; i++) {
       const p = people[i]
@@ -904,6 +943,7 @@ export function createLife(o: {
       const y = p.y + (moving ? Math.abs(Math.sin(p.ph)) * 0.04 : 0)
       p.dx = x
       p.dz = z
+      if (boost < 4 && (x - focus.x) ** 2 + (z - focus.z) ** 2 < (o.mobile ? 70 : 170) ** 2) shade(x, p.y, z, .72 * p.race.w * p.scale, 1.7 * p.race.h * p.scale)
       p.moving = moving
       Q.setFromAxisAngle(UP, p.a)
       const sh = p.scale * p.race.h * body, sw = p.scale * p.race.w * body
@@ -1014,6 +1054,7 @@ export function createLife(o: {
       Sc.setScalar(body)
       M.compose(Pos, Q, Sc)
       cartM.setMatrixAt(i, M)
+      shade(c.x, Pos.y, c.z, 2.3, 1.3); shade(c.x + Math.sin(c.a) * 2, Pos.y, c.z + Math.cos(c.a) * 2, 1.4, 1.4)
       for (let j = 0; j < 4; j++) {
         const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
         L.set(side * .708, .414, front * .7 - .5).applyMatrix4(M)
@@ -1048,6 +1089,7 @@ export function createLife(o: {
         Sc.setScalar(body)
         M.compose(Pos, Q, Sc)
         bm[t].setMatrixAt(i, M)
+        if (t > 1) shade(b.x, Pos.y, b.z, t === 2 || t === 3 ? 1.1 : .4, t === 2 || t === 3 ? .8 : .25)
         if (t === 1) for (let j = 0; j < 4; j++) {
           const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
           paws.setColorAt(4*i+j,tints[t][original])
@@ -1064,6 +1106,7 @@ export function createLife(o: {
         if (paws.instanceColor) paws.instanceColor.needsUpdate = true
       }
     })
+    shades.instanceMatrix.needsUpdate = true
   }
 
   // первая расстановка, чтобы не мелькало в нуле
@@ -1090,6 +1133,7 @@ export function createLife(o: {
 
   return {
     tick,
+    setSun: (dir) => { const h = Math.hypot(dir.x, dir.z) || 1; sunWay.x = -dir.x / h; sunWay.z = -dir.z / h; sunWay.long = Math.min(1.2, h / Math.max(.1, dir.y)) },
     census,
     stages: boards,
     setNews: (list) => stages.forEach((s, i) => { const next = list[i] ?? list[0] ?? null; if (next === s.news) return; s.news = next; s.line = 0; s.clock = 0 }),

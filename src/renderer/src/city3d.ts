@@ -4151,6 +4151,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     hemi.groundColor.set(k.gnd)
     hemi.intensity = k.hemiK * (S.style === 'styria' ? 1 + nightK * 0.7 : 1)
     skyUni.uSun.value.copy(dir)
+    life.setSun(dir)
     waterUni.uSunDir.value.copy(dir)
     sun.color.set(k.sun)
     sun.intensity = k.sunK * (1 - grey * .88)

@@ -106,7 +106,7 @@ export function wearFolk(f: FolkShape, k: FolkKit): Folk {
   for (const n of FOLK_BONES) { const b = (bones[n] = new T.Bone()), p = parent[n], o = p ? spot[p] : [0, 0, 0]; b.position.set(spot[n][0] - o[0], spot[n][1] - o[1], spot[n][2] - o[2]); (p ? bones[p] : mesh).add(b) }
   mesh.updateMatrixWorld(true)
   mesh.bind(new T.Skeleton(FOLK_BONES.map((n) => bones[n])))
-  mesh.castShadow = f.fine
+  mesh.castShadow = false // тень прохожего рисует city3dLife: общая карта теней неподвижна
   mesh.receiveShadow = true
   mesh.name = f.fine ? 'Житель вблизи' : 'Житель на улице'
   if (f.spear) {
