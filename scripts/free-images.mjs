@@ -151,13 +151,13 @@ async function drawPoll(text, seed) {
 }
 async function draw(text, seed = 1) {
   if (IMG_MODEL === 'pollinations') { const r = await drawPoll(text, seed); lastKeyed = !!r?.keyed; return r?.buf || null }
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 12; i++) {
     const r = await fetch(API + '/images/generations', { method: 'POST', headers: H, body: JSON.stringify({ model: IMG_MODEL, prompt: text, n: 1, size: '1024x1024', response_format: 'b64_json' }) })
     const j = await r.json().catch(() => ({}))
     const b = j.data?.[0]?.b64_json; if (b) return Buffer.from(b, 'base64')
     const u = j.data?.[0]?.url; if (u) return Buffer.from(await (await fetch(u)).arrayBuffer())
     console.log('   повтор:', r.status, JSON.stringify(j.error || j).slice(0, 160))
-    await new Promise((s) => setTimeout(s, 15000 * (i + 1)))
+    await new Promise((s) => setTimeout(s, r.status === 502 ? 20000 : 15000 * Math.min(i + 1, 3)))
   }
   return null
 }
