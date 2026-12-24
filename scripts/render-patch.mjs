@@ -24,7 +24,7 @@ let total = 0
 const MW = FW / 4, MH = SH * K / 4, mid = Buffer.alloc(MW * MH * 3)
 for (let r = 0; r < SH * K; r += 1024) { const hh = Math.min(1024, SH * K - r); (await sharp(region(0, r, FW, hh), { raw: { width: FW, height: hh, channels: 3 }, limitInputPixels: false }).resize(MW, hh / 4, { kernel: 'lanczos3', fit: 'fill' }).raw().toBuffer()).copy(mid, r / 4 * MW * 3) }
 const midImg = () => sharp(mid, { raw: { width: MW, height: MH, channels: 3 }, limitInputPixels: false })
-const tile = async (img, tw, th, z, t) => { await sharp(img, { raw: { width: tw, height: th, channels: 3 } }).extend({ right: TILE - tw, bottom: TILE - th, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, effort: 4, alphaQuality: 60 }).toFile(`${MAPS}/tiles/${z}/${t}.webp`); total++ }
+const tile = async (img, tw, th, z, t) => { if (img.length !== tw * th * 3) throw Error(`плитка ${z}/${t}: лишние каналы цвета`); await sharp(img, { raw: { width: tw, height: th, channels: 3 } }).extend({ right: TILE - tw, bottom: TILE - th, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, effort: 4, alphaQuality: 60 }).toFile(`${MAPS}/tiles/${z}/${t}.webp`); total++ }
 for (let z = 2; z >= -4; z--) {
   const s = 2 ** (2 - z), lw = FW / s, lh = Math.round(SH * K / s), need = new Set()
   for (const [x, y, w, h] of crops) for (let ty = Math.floor(y * K / s / TILE); ty <= Math.floor(((y + h) * K - 1) / s / TILE); ty++) for (let tx = Math.floor(x * K / s / TILE); tx <= Math.floor(((x + w) * K - 1) / s / TILE); tx++) need.add(tx + '_' + ty)
@@ -34,7 +34,7 @@ for (let z = 2; z >= -4; z--) {
     // мелкие уровни собираем полосами, чтобы не держать всю карту в памяти
     const step = Math.max(s, Math.floor(2048 / s) * s), rows = []
     for (let r = 0; r < h; r += step) { const hh = Math.min(step, h - r); rows.push({ input: await sharp(region(X, Y + r, w, hh), { raw: { width: w, height: hh, channels: 3 }, limitInputPixels: false }).resize(tw, Math.max(1, Math.round(hh / s)), { kernel: 'lanczos3', fit: 'fill' }).raw().toBuffer(), raw: { width: tw, height: Math.max(1, Math.round(hh / s)), channels: 3 }, left: 0, top: Math.round(r / s) }) }
-    const img = await sharp({ create: { width: tw, height: th, channels: 3, background: '#000' } }).composite(rows).raw().toBuffer()
+    const img = await sharp({ create: { width: tw, height: th, channels: 3, background: '#000' } }).composite(rows).removeAlpha().raw().toBuffer() // composite добавляет прозрачность: без removeAlpha плитка выходит полосатой
     await tile(img, tw, th, z, t)
   }
 }

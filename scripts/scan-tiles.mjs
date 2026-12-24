@@ -4,6 +4,7 @@
 //  - дыры: прозрачные/чисто чёрные пятна внутри плитки (не у края мира);
 //  - швы: резкий скачок яркости ровно по границе соседних плиток;
 //  - «кислотные» пиксели: чистые отладочные цвета (пурпур, ярко-жёлтый, ярко-зелёный), которых в палитре карты нет;
+//  - частокол: вся плитка в тонких полосах (перепутаны каналы цвета);
 //  - полосы: строка или столбец, резко отличающиеся от соседей по всей длине (сбой полосы рендера).
 import { readdirSync, existsSync, mkdirSync } from 'fs'
 import sharp from 'sharp'
@@ -42,6 +43,10 @@ for (const f of files) {
     for (let x = 0; x < T; x += 8) { const i = (y * T + x) * 4; if (!b[i + 3]) continue; d += Math.min(Math.abs(lum(b, i) - lum(b, i - T * 4)), Math.abs(lum(b, i) - lum(b, i + T * 4))); n++ }
     if (n > 60 && d / n > 25) { await note(f, 512, y, `полоса-строка (разница ${Math.round(d / n)})`); break }
   }
+  // частокол: соседние точки по всей плитке чередуются светлое-тёмное (перепутаны каналы цвета)
+  let zig = 0, zn = 0
+  for (let y = 4; y < T; y += 8) for (let x = 4; x < T - 4; x += 3) { const i = (y * T + x) * 4; if (!b[i + 3]) continue; zig += Math.abs(b[i] - b[i + 4]) + Math.abs(b[i + 1] - b[i + 5]); zn++ }
+  if (zn && zig / zn > 45) await note(f, 512, 512, `частокол (${Math.round(zig / zn)}): перепутаны каналы цвета`)
   // 3) шов с правой и нижней соседкой
   for (const [nf, side] of [[`${tx + 1}_${ty}.webp`, 'x'], [`${tx}_${ty + 1}.webp`, 'y']]) {
     const nb = files.includes(nf) ? await load(nf) : null
