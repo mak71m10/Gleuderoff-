@@ -20,8 +20,9 @@ const rich = (w, s) => { s.base.econ.treasury = 1e6; return s }
   const one = line(rep(w, s), 'Монополия').amount, five = line(rep(w, s, d + 500), 'Монополия').amount
   assert.ok(one > 0 && five < one, `${one} → ${five}`); assert.equal(rep(w, s).content.makers, was.content.makers - 4)
   act(w, s, { type: 'customs', closed: true }); assert.ok(line(rep(w, s, d + 500), 'Монополия').amount > five)
-  fails(() => act(w, s, { type: 'monopoly', good: 'salt', closed: true }), /Не больше/)
-  act(w, s, { type: 'monopoly', good: 'salt', closed: false }); assert.equal(line(rep(w, s), 'Монополия'), undefined)
+  fails(() => act(w, s, { type: 'monopoly', good: 'salt', closed: true }), /уже есть/)
+  for (const good of ['iron', 'cloth', 'wood']) act(w, s, { type: 'monopoly', good, closed: true })
+  for (const good of ['salt', 'iron', 'cloth', 'wood']) act(w, s, { type: 'monopoly', good, closed: false }); assert.equal(line(rep(w, s), 'Монополия'), undefined)
   console.log('монополия на соль, Аргус:', one, '→ через 5 мес.', five)
 }
 { // слава края
@@ -36,7 +37,7 @@ const rich = (w, s) => { s.base.econ.treasury = 1e6; return s }
   act(w, s, { type: 'project', what: 'университет', province: p.id })
   assert.equal(line(rep(w, s), 'Стройка').amount, Math.round(5000 / 15)); assert.equal(line(rep(w, s, d + 1500), 'Стройка'), undefined)
   let paid = 0; for (let t = 0; t < 20; t++) paid += line(rep(w, s, d + t * 100), 'Стройка')?.amount ?? 0; assert.ok(Math.abs(paid - 5000) < 20, String(paid))
-  fails(() => act(w, s, { type: 'project', what: 'великий храм', province: p.id }), /за раз/)
+  act(w, s, { type: 'project', what: 'великий храм', province: p.id }) // вторая стройка сразу — можно, хватило бы денег
   assert.ok(rep(w, s, d + 1500).content.learned >= Math.min(100, was.content.learned + 1)); assert.equal(api.studyDiscount(w, s, d + 1500), 0.15)
   w.provinces = w.provinces.map((x) => (x.id === p.id ? { ...x, owners: [...x.owners, [d + 100, by(w, 'Империя').id]] } : x)); api.invalidateEconomy(); assert.equal(api.studyDiscount(w, s, d + 1500), 0)
 }
@@ -61,10 +62,14 @@ const rich = (w, s) => { s.base.econ.treasury = 1e6; return s }
   act(w, I, { type: 'default' }); assert.equal(rep(w, I).expense.filter((l) => l.name.startsWith('Проценты')).length, 0); assert.equal(line(rep(w, s), 'Печать'), undefined)
   fails(() => act(w, I, { type: 'repay', to: 'Семья Каяя' }), /Нет такого/)
 }
-{ // просьба месяца: одна, ответ меняет довольство на время
-  const w = fresh(), s = rich(w, by(w, 'Графство Мангениум')), r = rep(w, s), q = api.demandOf(s, d, r)
-  assert.ok(q.cost >= 20); act(w, s, { type: 'demand', yes: true }); assert.equal(rep(w, s).content[q.role], Math.min(100, r.content[q.role] + 6)); assert.equal(rep(w, s, d + 500).content[q.role], api.worldReports(world, d + 500).get(s.id).content[q.role])
-  fails(() => act(w, s, { type: 'demand', yes: false }), /уже ответили/); console.log(`${q.who} ${q.text}: ${q.cost} мар.`)
+{ // у каждой страны своя цена и срок; своя великая стройка; отклик сословия на событие
+  const w = fresh(), s = rich(w, by(w, 'Корона Аргус')), was = rep(w, s), p = api.ventureSites(w, s, d, 'project', 'большая дорога')[0], role = Object.keys(was.content)[0]
+  act(w, s, { type: 'project', what: 'большая дорога', province: p.id, cost: 1800, span: 6 }); assert.equal(line(rep(w, s), 'Стройка').amount, 300); assert.equal(line(rep(w, s, d + 600), 'Стройка'), undefined)
+  fails(() => act(w, s, { type: 'project', what: 'Маяк', province: p.id }), /Своя стройка/)
+  act(w, s, { type: 'project', what: 'Маяк', does: 'корабли идут и ночью', province: p.id, cost: 1000, span: 4, income: 90, content: { makers: 2 } })
+  assert.equal(line(rep(w, s, d + 400), 'Маяк').amount, 90); assert.equal(line(rep(w, s, d + 300), 'Маяк'), undefined)
+  act(w, s, { type: 'mood', role, delta: -4, span: 2, text: 'сожгли рынок' }); assert.equal(rep(w, s).content[role], Math.max(0, was.content[role] - 4)); assert.equal(rep(w, s, d + 200).content[role], api.worldReports(world, d + 200).get(s.id).content[role])
+  fails(() => act(w, s, { type: 'demand', yes: true }), /./); console.log('своя цена дороги 1800, маяк +90, отклик −4')
 }
 { // контрабанда при высокой пошлине; товары на изучение
   assert.equal(api.tariffLeak(20, false), 0); assert.equal(api.tariffLeak(40, false), 0.4); assert.equal(api.tariffLeak(40, true), 0.2)
@@ -72,9 +77,9 @@ const rich = (w, s) => { s.base.econ.treasury = 1e6; return s }
   assert.equal(x.qty, 42); assert.ok(x.cost > 0); s.base.econ.commerce = { moves: [{ date: d, good: 'iron', qty: 100, note: '' }] }
   assert.equal(api.studySupplies(w, s, d, n, true).cost, 0); assert.equal(api.stockOf(s.base.econ, 'iron', d), 58)
 }
-{ // у каждой страны есть просьба и хоть одно доступное большое дело; ход и откат с делами работают
+{ // у каждой страны есть хоть одно доступное большое дело; ход и откат с делами работают
   let none = []
-  for (const s of live) { assert.ok(api.demandOf(s, d, api.worldReports(world, d).get(s.id)), s.base.name); if (!api.PROJECTS.some((p) => api.ventureSites(world, s, d, 'project', p.name).length) && !api.GOODS.some((g) => api.ventureSites(world, s, d, 'fame', g.key).length)) none.push(s.base.name) }
+  for (const s of live) { if (!api.PROJECTS.some((p) => api.ventureSites(world, s, d, 'project', p.name).length) && !api.GOODS.some((g) => api.ventureSites(world, s, d, 'fame', g.key).length)) none.push(s.base.name) }
   assert.deepEqual(none, [])
   const w = fresh(), s = rich(w, by(w, 'Корона Аргус')); act(w, s, { type: 'customs', closed: true }); const n = s.base.econ.journal?.length ?? 0
   api.applyTurn(w, api.turnPreview(w)); assert.equal(s.base.econ.journal.length, n + 1); api.undoTurn(w); assert.equal(s.base.econ.journal.length, n)

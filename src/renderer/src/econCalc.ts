@@ -386,8 +386,8 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   for (const v of live(e, date)) {
     const p = v.kind === 'project' ? projectOf(v) : undefined
     if (p && date < readyAt(v)) expense.push({ name: `Стройка · ${p.name}`, amount: instalment(p), note: `ещё ${Math.ceil((readyAt(v) - date) / 100)} мес.` })
-    else if (v.kind === 'masters') expense.push({ name: `Мастера · ${v.what}`, amount: HIRE.wage, note: 'жалованье приезжим' })
-    else if (v.kind === 'customs') expense.push({ name: 'Таможенная стража', amount: guardCost(nAreas), note: 'заставы и досмотр: контрабанды вдвое меньше' })
+    else if (v.kind === 'masters') expense.push({ name: `Мастера · ${v.what}`, amount: v.monthly ?? HIRE.wage, note: 'жалованье приезжим' })
+    else if (v.kind === 'customs') expense.push({ name: 'Таможенная стража', amount: v.monthly ?? guardCost(nAreas), note: 'заставы и досмотр: контрабанды вдвое меньше' })
   }
   for (const s of world.states) if (s.id !== st.id) for (const d of s.base.econ?.debts ?? []) if (d.seal && d.to === st.base.name && d.from! <= date && owes(d, date)) income.push({ name: `Печать · ${s.base.name}`, amount: Math.round(d.sum * d.rate), note: 'проценты по выкупленному долгу' })
   for (const d of e.debts) if (owes(d, date) && (d.from == null || d.from <= date)) expense.push({ name: `Проценты: ${d.to}`, amount: Math.round(d.sum * d.rate), note: `долговая печать на ${Math.round(d.sum).toLocaleString('ru-RU')} мар., срок ${d.due} г.` })
@@ -522,7 +522,7 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     for (const v of of(acc, date, 'office')) {
       if (broken(world, { id: '', date: v.date, good: 'grain', qty: 1, price: 1, months: 1, a: id, b: v.other! }, date)) continue
       const p = partners.find((x) => x.id === v.other)
-      earn(`Контора · ${stById.get(v.other!)?.base.name}`, (p?.value ?? 0) * OFFICE.share - OFFICE.upkeep, '5 % торговли между странами минус содержание')
+      earn(`Контора · ${stById.get(v.other!)?.base.name}`, (p?.value ?? 0) * (v.gain ?? OFFICE.share) - (v.monthly ?? OFFICE.upkeep), `${+((v.gain ?? OFFICE.share) * 100).toFixed(1)} % торговли между странами минус содержание`)
     }
     partners.sort((a, b) => b.value - a.value)
     const top = partners.slice(0, 6)
@@ -541,12 +541,17 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     r.income.push({ name: 'Пошлины и торговля', amount: duty, note: `оборот ≈ ${Math.round(turnover).toLocaleString('ru-RU')} мар. за ход` })
     r.net += duty
     const provs = owned.get(id)!, own = new Set(acc.ventures?.length ? provs.map((p) => p.id) : [])
-    for (const p of built(acc, date, (x) => own.has(x))) if (p.trade) earn(p.name[0].toUpperCase() + p.name.slice(1), turnover * p.trade, `${p.trade * 100} % торгового оборота`)
+    for (const p of built(acc, date, (x) => own.has(x))) {
+      const title = p.name[0].toUpperCase() + p.name.slice(1)
+      if (p.trade) earn(title, turnover * p.trade, `${+(p.trade * 100).toFixed(1)} % торгового оборота`)
+      if (p.income && p.income > 0) earn(title, p.income, p.does)
+      else if (p.income) { r.expense.push({ name: title, amount: -p.income, note: 'содержание' }); r.net += p.income }
+    }
     for (const v of of(acc, date, 'fame')) {
       const at = provs.find((p) => p.id === v.province), g = v.good!
       if (!at || !famous(v, date)) continue
       const qty = provs.filter((p) => p.areaId === at.areaId && p.res?.good === g).reduce((s, p) => s + (YIELD[g] * p.res!.rich * (p.pop ?? 0)) / 1000, 0)
-      earn(`Слава края · ${GOOD[g].name}`, qty * P[g] * FAME.bonus, `${at.name}: ${qty.toFixed(0)} мер с клеймом, на 30 % дороже`)
+      earn(`Слава края · ${GOOD[g].name}`, qty * P[g] * (v.gain ?? FAME.bonus), `${at.name}: ${qty.toFixed(0)} мер с клеймом, на ${Math.round((v.gain ?? FAME.bonus) * 100)} % дороже`)
     }
     for (const v of of(acc, date, 'monopoly')) {
       const lost = smuggled(v, date, guard), sum = (r.consumption[v.good!] ?? 0) * P[v.good!] * MONOPOLY.share

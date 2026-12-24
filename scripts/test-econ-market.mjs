@@ -72,12 +72,12 @@ const buyer = names.filter(s => s.base.name !== seller && reps0.get(s.id).treasu
   act(w,a,{type:'embargo',other:seller,closed:true}); act(w,a,{type:'embargo',other:seller,closed:false}); turns(w,1)
   assert.equal(a.base.econ.commerce.moves.length,1,'после эмбарго договор мёртв')
 }
-{ // пошлина: доход появляется, мастера довольны, кормильцы нет; больше 40 % нельзя
+{ // пошлина: доход появляется, мастера довольны, кормильцы нет; больше 100 % не бывает
   const w = fresh(), t = api.nextTurn(w)
   const st = names.map(s => by(w,s.base.name)).find(s => { const q = structuredClone(world); api.invalidateEconomy(); const x = by(q,s.base.name); act(q,x,{type:'tariff',good:'cloth',side:'in',rate:20}); return api.worldReports(q,t).get(x.id).income.some(l => l.name.startsWith('Ввоз') && l.amount > 0) })
   api.invalidateEconomy()
   const before = api.worldReports(w,t).get(st.id)
-  fails(() => act(w,st,{type:'tariff',good:'cloth',side:'in',rate:41}),/Пошлина/)
+  fails(() => act(w,st,{type:'tariff',good:'cloth',side:'in',rate:101}),/Пошлина/)
   act(w,st,{type:'tariff',good:'cloth',side:'in',rate:20})
   const after = api.worldReports(w,t).get(st.id), line = after.income.find(l => l.name.startsWith('Ввоз'))
   if (before.content.makers < 98) assert.equal(after.content.makers,before.content.makers+2)

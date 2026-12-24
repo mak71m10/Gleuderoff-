@@ -9,7 +9,7 @@ import { execSync } from 'child_process'
 import { commerceAction } from '../../src/renderer/src/commerce'
 import { invalidateEconomy, worldReports, provincesOf, treasuryAt, monthStart } from '../../src/renderer/src/econCalc'
 import { GOOD, journalAdd } from '../../src/renderer/src/economy'
-import { PROJECTS, demandOf, live, of, owes, projectOf, readyAt } from '../../src/renderer/src/ventures'
+import { PROJECTS, live, of, owes, projectOf, readyAt } from '../../src/renderer/src/ventures'
 import { studyDiscount, studySupplies, ventureSites } from '../../src/renderer/src/ventureActions'
 import { applyTurn, nextTurn, turnPreview } from '../../src/renderer/src/turn'
 import { forecast, decideProfile, TOPICS, actTitle, levelAt, taxesAt, type Decision, type Topic, type Act } from '../../src/renderer/src/decisions'
@@ -82,11 +82,10 @@ function dossier(st: WorldState): string {
     if (b.econ?.debts?.some((d) => owes(d, DATE))) out.push(`Долги: ${b.econ.debts.filter((d) => owes(d, DATE)).map((d) => `${d.to} ${Math.round(d.sum)} под ${(d.rate * 100).toFixed(1).replace(".", ",")} %`).join('; ')}`)
   }
   if (rep) {
-    const ask = demandOf(st, monthStart(W, DATE), rep), pn = (id?: number): string => W.provinces?.find((p) => p.id === id)?.name ?? '', sn = (id?: string): string => W.states.find((s) => s.id === id)?.base.name ?? ''
-    if (ask) out.push(`Просьба месяца: ${ask.who} [${ask.role}] ${ask.text}, цена ${ask.cost} мар.${ask.answered == null ? ' (ответ — действие demand; промолчать можно)' : ask.answered ? ' — исполнено' : ' — отказано'}`)
-    const v = live(b.econ, DATE).filter((x) => x.kind !== 'demand')
-    if (v.length) out.push(`Большие дела: ${v.map((x) => [x.kind, x.what, x.good && GOOD[x.good].name, pn(x.province), sn(x.other), x.kind === 'project' ? (readyAt(x) > DATE ? `готово ${fd(readyAt(x))}` : 'работает') : x.end ? `до ${fd(x.end)}` : ''].filter(Boolean).join(' ')).join('; ')}`)
-    out.push(`Места для великих строек (project → province): ${PROJECTS.map((p) => { const s = ventureSites(W, st, DATE, 'project', p.name).sort((x, y) => (y.pop ?? 0) - (x.pop ?? 0)); return s.length ? `${p.name} ${p.cost} мар. — ${s.slice(0, 3).map((x) => `${x.id}=${x.name}`).join(', ')}` : '' }).filter(Boolean).join('; ') || 'нет'}`)
+    const pn = (id?: number): string => W.provinces?.find((p) => p.id === id)?.name ?? '', sn = (id?: string): string => W.states.find((s) => s.id === id)?.base.name ?? ''
+    const v = live(b.econ, DATE)
+    if (v.length) out.push(`Большие дела: ${v.map((x) => [x.kind === 'mood' ? `настроение ${(x.delta ?? 0) > 0 ? '+' : ''}${x.delta ?? 0}${x.role ? ' ' + x.role : ''}:` : x.kind, x.what, x.good && GOOD[x.good].name, pn(x.province), sn(x.other), x.kind === 'project' ? (readyAt(x) > DATE ? `готово ${fd(readyAt(x))}` : 'работает') : x.end ? `до ${fd(x.end)}` : ''].filter(Boolean).join(' ')).join('; ')}`)
+    out.push(`Места для великих строек (project → province; цена обычная, ставь свою по стране; игрок может придумать и свою стройку в любой своей области): ${PROJECTS.map((p) => { const s = ventureSites(W, st, DATE, 'project', p.name).sort((x, y) => (y.pop ?? 0) - (x.pop ?? 0)); return s.length ? `${p.name} ${p.cost} мар. — ${s.slice(0, 3).map((x) => `${x.id}=${x.name}`).join(', ')}` : '' }).filter(Boolean).join('; ') || 'нет'}`)
   }
   const m = milAt(b.military as StateMilitary | undefined, DATE)
   if (m) {
@@ -328,7 +327,7 @@ function applyAction(a: Json, notes: string[]): void {
     case 'note': notes.push(`${b.name}: ${a.text}`); break
     case 'trade': case 'limit': case 'supply': case 'acceptSupply': case 'tariff':
     case 'embargo': case 'build': case 'warehouse': case 'store':
-    case 'fame': case 'monopoly': case 'customs': case 'masters': case 'project': case 'office': case 'demand': case 'repay': case 'seal': case 'default':
+    case 'fame': case 'monopoly': case 'customs': case 'masters': case 'project': case 'office': case 'mood': case 'repay': case 'seal': case 'default':
       notes.push(commerceAction(W,st,DATE,a)); break
     case 'market': { // { good, mult, days, note } — потрясение рынка с текущей даты
       ((W.market ??= { shocks: [] }).shocks as Json[]).push({ id: id('sh'), good: a.good, mult: a.mult, from: DATE, to: DATE + (a.days ?? 200), note: a.note ?? '' })

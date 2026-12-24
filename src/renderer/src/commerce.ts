@@ -31,12 +31,15 @@ export function commerceAction(w: WorldData, st: WorldState, date: number, a: Ac
     if (!b) throw Error('Неизвестная постройка')
     const p = sites(w,id,date,b).find(x => x.id === a.province)
     if (!p) throw Error('Нужна своя свободная провинция от 500 жителей. Условие — ' + b.needs)
-    check(cash >= b.cost,'Не хватает казны')
+    // ориентир из списка либо своя цена и срок этой страны
+    const cost = (a.cost as number) ?? b.cost, span = (a.span as number) ?? b.months
+    check(whole(cost) && whole(span,600),'cost и span — целые числа больше нуля')
+    check(cash >= cost,'Не хватает казны')
     const area = w.adminRegions!.find(x => x.id === p.areaId)!.econ!
     const index = area.buildings.push(b.name) - 1
-    ;(area.construction ??= {})[index] = { province:p.id, start:date, ready:date + b.months * MONTH }
-    journalAdd(e,date,-b.cost,b.name + ' · ' + p.name,'order')
-    return finish(b.name + ' · ' + p.name + ' · ' + b.cost + ' мар. · ' + b.months + ' мес.')
+    ;(area.construction ??= {})[index] = { province:p.id, start:date, ready:date + span * MONTH }
+    journalAdd(e,date,-cost,b.name + ' · ' + p.name,'order')
+    return finish(b.name + ' · ' + p.name + ' · ' + cost + ' мар. · ' + span + ' мес.')
   }
   if (a.type === 'acceptSupply') {
     const c = w.market?.direct?.find(x => x.id === a.id && x.b === id)
@@ -57,14 +60,14 @@ export function commerceAction(w: WorldData, st: WorldState, date: number, a: Ac
   check(GOODS.some(x => x.key === good),'Неизвестный товар')
   if (a.type === 'tariff') {
     const rate = a.rate as number
-    if ((a.side !== 'in' && a.side !== 'out') || !Number.isInteger(rate) || rate < 0 || rate > 40) throw Error('Пошлина от 0 до 40 % на ввоз или вывоз')
+    if ((a.side !== 'in' && a.side !== 'out') || !Number.isInteger(rate) || rate < 0 || rate > 100) throw Error('Пошлина от 0 до 100 % на ввоз или вывоз')
     ;((e.commerce ??= {}).tariffs ??= []).push({ date,good,side:a.side,rate })
     return finish(GOOD[good].name + (a.side === 'in' ? ' · ввоз ' : ' · вывоз ') + rate + ' %')
   }
   check(typeof qty === 'number' && whole(Math.abs(qty)),'Укажите целое число мер от 1 до 100 000 000')
   const label = GOOD[good].name + ' · ' + Math.abs(qty)
   if (a.type === 'limit' || a.type === 'supply') {
-    check(whole(months,60) && typeof price === 'number' && price >= 0.01 && price <= 10000 && +price.toFixed(2) === price,'Срок 1–60 месяцев, цена 0,01–10 000 с точностью до сотой')
+    check(whole(months,600) && typeof price === 'number' && price >= 0.01 && price <= 10000 && +price.toFixed(2) === price,'Срок в целых месяцах, цена 0,01–10 000 с точностью до сотой')
     const order = { id:uid(),date,good,qty,price,months }
     if (a.type === 'supply') {
       check(!route(w,id,other!.id,date).closed,'Война или эмбарго')
@@ -85,7 +88,7 @@ export function commerceAction(w: WorldData, st: WorldState, date: number, a: Ac
   const warehouse = a.type === 'warehouse'
   const contract = !warehouse && a.kind === 'contract'
   check(a.kind == null || a.kind === 'deal' || contract,'Неверный вид сделки')
-  if (contract) check(whole(months ?? 1,60),'Срок 1–60 месяцев')
+  if (contract) check(whole(months ?? 1,600),'Срок в целых месяцах')
   const quote = marketAt(w,date).price[good], sum = dealSum(qty,quote)
   check(sum > 0,'Стоимость меньше марки')
   if (qty < 0) check(-qty <= (warehouse ? stockOf(e,good,date) : sellable(w,id,good,date)),'Недостаточно товара')
