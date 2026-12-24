@@ -1,6 +1,8 @@
 // База вердиктов Gleuderoff. Работает без основного проекта: нужен только Node 20+ и git.
 //   node v.mjs старт "<страна>"             — свежие данные всех чатов, досье на сейчас, память страны
 //   node v.mjs прогноз|поход|оценка|бой …   — расчёты (как в vpi.mjs, мир уже с учётом всех прошлых вердиктов)
+//   node v.mjs мир ["<страна>"]             — что случилось во всех странах по вердиктам (с названием — глазами этой страны)
+//   node v.mjs кто "<имя>"                 — всё о человеке, городе, ордене, доме, законе или событии из любой страны
 //   node v.mjs проба <файл.json>            — примерить вердикт, ничего не записывая
 //   node v.mjs готово <файл.json>           — проверить, записать в память страны, отправить в GitHub
 //   node v.mjs сводка [--с 1010.1.1]        — общая сводка всех стран: сводки/<дата>.md
@@ -67,23 +69,71 @@ function read(file) {
   for (const k of ['title', 'order', 'reply', 'verdict', 'public']) if (!String(v[k] ?? '').trim()) fail(`в вердикте пусто поле ${k}`)
   if (/тайна мастера|🔒/i.test(v.reply + v.public)) fail('в ответе игроку или в сводке пометка тайны: уберите тайное в verdict')
   if (v.reply.length < 1500 && (v.actions ?? []).length) console.log(`! ответ игроку короткий: ${v.reply.length} знаков, нужно 1500–4000 (слог.md)`)
+  if (v.echo != null && !Array.isArray(v.echo)) fail('echo — список: [{ "to": "<страна>|соседи|все", "text": "…", "open": true }]')
+  for (const e of v.echo ?? []) { if (!String(e.text ?? '').trim()) fail('в echo пустой text'); if (!['соседи', 'все'].includes(e.to)) e.to = country(e.to); if (e.open !== false && /тайна мастера|🔒/i.test(e.text)) fail('в открытом echo пометка тайны') }
   // кости бросаются один раз и остаются в файле: повтор мира даёт тот же исход
   for (const a of v.actions ??= []) { if (a.type === 'invent' && a.roll == null && !a.outcome) a.roll = 1 + Math.floor(Math.random() * 100); if (a.type === 'battle') a.seed ??= 1 + Math.floor(Math.random() * 1e6) }
   return v
+}
+/** кто этой стране сосед и с кем у неё договоры или вражда — по миру на сегодня */
+function around(name) {
+  const w = JSON.parse(readFileSync(WORLD, 'utf8')), P = w.vpi?.date ?? w.calendar.present, own = new Map(), title = new Map(w.states.map((s) => [s.id, s.base.name])), me = w.states.find((s) => s.base.name === name && (s.to == null || s.to > P))?.id
+  for (const p of w.provinces) { let o = null; for (const [d, id] of p.owners ?? []) if (d == null || d <= P) o = id; own.set(p.id, o) }
+  const near = new Map()
+  for (const p of w.provinces) if (own.get(p.id) === me) for (const n of p.neighbors ?? []) { const o = own.get(n); if (o && o !== me && title.has(o)) near.set(title.get(o), 'сосед') }
+  for (const x of w.relations ?? []) if (x.kind !== 'neutral' && (x.a === me || x.b === me) && (x.from == null || x.from <= P) && (x.to == null || x.to > P)) { const o = title.get(x.a === me ? x.b : x.a); if (o) near.set(o, [near.get(o), KIND[x.kind] ?? x.kind].filter(Boolean).join(', ')) }
+  return near
+}
+const KIND = { alliance: 'союз', war: 'война', vassal: 'вассалитет', trade: 'торговля', tension: 'трения', hostile: 'вражда' }
+const short = (t, n) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + ' …' : t }
+/** события других стран: открытое знают все, скрытое — только судье, чтобы мир сходился */
+function news(st, name) {
+  const near = name ? around(name) : new Map(), list = st.all.filter((x) => x.path.startsWith('приказы/') && x.state !== name), out = []
+  const mine = (x) => near.has(x.state) || (x.echo ?? []).some((e) => e.to === name || e.to === 'все') || (name && JSON.stringify([x.order, x.verdict, x.actions]).includes(name)), when = (x) => x.когда ?? x.at.slice(0, 10)
+  if (!list.length) return 'Вердиктов в других странах ещё не было: мир такой, как в лоре.'
+  const heard = list.flatMap((x) => (x.echo ?? []).filter((e) => name && (e.to === name || e.to === 'все' || (e.to === 'соседи' && /сосед/.test(near.get(x.state) ?? '')))).map((e) => `- ${x.state} (${when(x)}): ${e.text}${e.open === false ? ' [СКРЫТО: страна видит только следствие, причины не знает]' : ''}`))
+  if (heard.length) out.push(`## Дошло до страны «${name}» прямо\n${heard.slice(-30).join('\n')}`)
+  const pub = (x) => `- ${x.state}${near.get(x.state) ? ` [${near.get(x.state)}]` : ''} (${when(x)}): ${x.public}`
+  const a = list.filter(mine), b = list.filter((x) => !mine(x))
+  if (a.length) out.push(`## Открыто: ${name ? 'соседи, союзники и враги' : 'все страны'}\n${a.slice(-60).map(pub).join('\n')}`)
+  if (b.length) out.push(`## Открыто: остальной мир\n${b.slice(-60).map(pub).join('\n')}`)
+  const hid = (name ? a : list).slice(-25)
+  if (hid.length) out.push(`## ТОЛЬКО СУДЬЕ: подоплёка\nПо этому считай последствия. В reply и public ни слова, ни намёка; игрок узнаёт такое лишь разведкой (intel).\n${hid.map((x) => `- ${x.state}: ${short(x.verdict, 700)}${x.memory ? ` Дальше: ${short(x.memory, 300)}` : ''}`).join('\n')}`)
+  return out.join('\n\n')
+}
+const words = (t) => String(t ?? '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z0-9]+/g) ?? [], runs = (t, n = 6) => { const w = words(t); return w.slice(0, Math.max(0, w.length - n + 1)).map((_, i) => w.slice(i, i + n).join(' ')) }
+/** чужое скрытое, попавшее в ответ игроку или в сводку слово в слово */
+function leaks(v, st) {
+  const others = st.all.filter((x) => x.path.startsWith('приказы/') && x.state !== v.state), open = new Set([...others.flatMap((x) => runs(x.public)), ...st.all.filter((x) => x.state === v.state).flatMap((x) => [...runs(x.reply), ...runs(x.order)]), ...runs(v.order), ...others.flatMap((x) => (x.echo ?? []).filter((e) => e.open !== false).flatMap((e) => runs(e.text)))])
+  const said = new Set([...runs(v.reply), ...runs(v.public), ...(v.echo ?? []).flatMap((e) => runs(e.text))])
+  for (const x of others) for (const t of [x.order, x.reply, x.verdict, x.memory, ...(x.echo ?? []).filter((e) => e.open === false && e.to !== v.state && e.to !== 'соседи' && e.to !== 'все').map((e) => e.text)]) for (const g of runs(t)) if (said.has(g) && !open.has(g)) return `утечка из чужого вердикта (${x.state}): «${g}». Игрок этого не знает: перепиши reply, public и echo без этого`
+}
+/** карточка любой записи мира */
+function who(q) {
+  const w = JSON.parse(readFileSync(WORLD, 'utf8')), f = (s) => String(s ?? '').toLowerCase().replace(/ё/g, 'е'), n = f(q).trim(), by = new Map(w.entries.map((e) => [e.id, e])), P = w.vpi?.date ?? w.calendar.present, yr = (d) => d == null ? '?' : d >= 0 ? Math.floor(d / 500) + 1 : Math.floor(d / 500)
+  if (!n) fail('кого искать: node v.mjs кто "<имя>"')
+  const exact = w.entries.filter((e) => f(e.base.name) === n), hit = exact.length ? exact : w.entries.filter((e) => n.split(/\s+/).every((k) => f(e.base.name).includes(k)))
+  if (hit.length > 8) return `Нашлось ${hit.length}, уточните:\n` + hit.slice(0, 40).map((e) => `- ${e.base.name}${e.base.title ? `, ${e.base.title}` : ''} (${(e.base.tags ?? []).join(', ')})`).join('\n')
+  const places = w.places.filter((p) => f(p.name ?? p.base?.name) === n).slice(0, 5), one = (e) => { const b = e.base, s = b.sheet, h = s?.hero, sec = e.secret ?? b.secret ?? b.props?.secret, kin = Object.entries(b.links ?? {}).flatMap(([k, v]) => [v].flat().map((id) => by.get(id) && `${({ dynasty: 'дом', father: 'отец', mother: 'мать', spouse: 'супруг(а)', founder: 'основатель' })[k] ?? k}: ${by.get(id).base.name}`)).filter(Boolean), kids = w.entries.filter((x) => x.base.links?.father === e.id || x.base.links?.mother === e.id).map((x) => x.base.name)
+    return [`# ${b.name}${b.title ? `, ${b.title}` : ''}`, `${(b.tags ?? []).join(', ')}. Годы: ${yr(e.from)}–${e.to != null ? yr(e.to) : ''}${e.to != null && e.to <= P ? ' (в прошлом)' : ''}`, kin.length || kids.length ? `Родство: ${[...kin, kids.length ? 'дети: ' + kids.join(', ') : ''].filter(Boolean).join('; ')}` : '', b.summary, b.body, s?.stats ? `Черты: ${s.stats.map(([a, , v]) => `${a} ${v}`).join('; ')}. Сила: ${s.edge?.join(' — ') ?? '—'} Слабость: ${s.flaw?.join(' — ') ?? '—'}${h?.ace ? ` Козырь: ${h.ace.join(' — ')}` : ''}` : '', sec || h?.mystery ? `ТОЛЬКО СУДЬЕ, тайна: ${[sec, h?.mystery].filter(Boolean).join(' ')}` : ''].filter(Boolean).join('\n\n') }
+  return [...hit.map(one), ...places.map((p) => `# Место: ${p.name ?? p.base?.name}\n${p.description ?? p.base?.description ?? ''}`)].join('\n\n---\n\n') || `«${q}» в мире нет. Не придумывай: ищи иначе или обойдись безымянным.`
 }
 const attempt = (v) => { mkdirSync('.cache', { recursive: true }); writeFileSync('.cache/try.json', JSON.stringify(v)); return tool(['внести', '.cache/try.json', '--проба']).split('\n').slice(1).filter(Boolean) }
 
 if (cmd === 'старт') {
   const name = country(rest.join(' ')), st = sync(); world(st)
-  const mem = memory(st, name), others = st.all.filter((x) => x.path.startsWith('приказы/') && x.state !== name && JSON.stringify([x.order, x.public, x.actions]).includes(name))
+  const mem = memory(st, name), about = st.all.filter((x) => x.path.startsWith('приказы/') && x.state !== name && JSON.stringify([x.public, x.actions]).includes(name))
   console.log(`# ${name}\n${tool(['дата'])}${st.online ? '' : '\n! GitHub недоступен: данные других стран могут быть старыми'}\nЛор, люди и тайны: страны/${name}.md — прочитать перед первым вердиктом\n\n# Память страны: вердиктов ${mem.length}\n${mem.slice(-12).map(show).join('\n') || 'Приказов ещё не было.'}`)
   if (mem.length > 12) console.log(`Старые: папка приказы/${name}`)
-  if (others.length) console.log('\n# Что о стране решили в других чатах\n' + others.slice(-15).map((x) => `- ${x.state}: ${x.public}`).join('\n'))
+  if (about.length) console.log('\n# Что о стране решили в других чатах\n' + about.slice(-15).map((x) => `- ${x.state}: ${x.public}`).join('\n'))
+  writeFileSync('.cache/мир-сейчас.md', `# Что происходит в мире\n\n${news(st, name)}\n`); console.log('\n# Что происходит в мире\nПрочитай целиком: .cache/мир-сейчас.md (новости других стран и их подоплёка)')
   writeFileSync('.cache/досье.md', tool(['досье', name])); console.log('\n# Досье на сейчас\nПрочитай целиком: .cache/досье.md')
 } else if (['прогноз', 'поход', 'оценка', 'бой', 'досье'].includes(cmd)) { if (rest.length < NEED[cmd]) fail('как вызвать: ' + HELP[cmd]); world(sync()); console.log(tool([cmd, ...rest])) }
-else if (cmd === 'проба') { world(sync()); console.log(attempt(read(rest[0])).join('\n') || 'Действий нет, вердикт только словами.') }
+else if (cmd === 'мир') { const st = sync(); world(st); console.log(news(st, rest.length ? country(rest.join(' ')) : undefined)) }
+else if (cmd === 'кто') { world(sync()); console.log(who(rest.join(' '))) }
+else if (cmd === 'проба') { const st = sync(); world(st); const v = read(rest[0]), bad = leaks(v, st); if (bad) fail(bad); console.log(attempt(v).join('\n') || 'Действий нет, вердикт только словами.') }
 else if (cmd === 'готово') {
-  const st = sync(); world(st); const v = read(rest[0]); v.changes = attempt(v); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
+  const st = sync(); world(st); const v = read(rest[0]), bad = leaks(v, st); if (bad) fail(bad); v.changes = attempt(v); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
   const n = memory(st, v.state).reduce((m, x) => Math.max(m, parseInt(x.path.split('/').pop(), 10) || 0), 0) + 1, path = `приказы/${v.state}/${String(n).padStart(3, '0')}.json`
   mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(v, null, 1) + '\n')
   if (rest[0].replace(/\\/g, '/') !== path) rmSync(rest[0], { force: true })
@@ -99,4 +149,4 @@ else if (cmd === 'готово') {
   console.log(tool(['ход', ...(until ? [until] : []), '--без-копии'])); rmSync('.cache/key', { force: true })
   mkdirSync('ходы', { recursive: true }); writeFileSync(file, JSON.stringify({ at, until }) + '\n'); push([file], 'Конец месяца')
 } else if (cmd === 'страны') { const st = sync(); for (const s of LIST) { const n = memory(st, s).length; console.log((n ? `* ${s} — ${n}` : `  ${s}`)) } }
-else console.log(readFileSync('v.mjs', 'utf8').split('\n').slice(1, 9).join('\n').replace(/^\/\/ ?/gm, ''))
+else console.log(readFileSync('v.mjs', 'utf8').split('\n').slice(1, 11).join('\n').replace(/^\/\/ ?/gm, ''))
