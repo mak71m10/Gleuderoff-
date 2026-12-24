@@ -1529,6 +1529,15 @@ async function migrateWorld(dir: string): Promise<void> {
   }
   // v113: год основания у городов; места, стоявшие в море, вынесены на берег (сдвинутые мастером далеко не трогаем)
   if ((user.version ?? 1) < 113) {
+    // планы, которых не хватает после старых обновлений, добавляются; планы и привязки мастера остаются как были
+    const have = new Set<string>((user.maps ?? []).map((m: Json) => m.id)), home = new Map<number, Json>((def.provinces ?? []).map((p: Json) => [p.id, p]))
+    user.maps = [...(user.maps ?? []), ...structuredClone(def.maps.filter((m: Json) => !have.has(m.id)))]
+    for (const m of def.maps) have.add(m.id)
+    for (const p of user.provinces ?? []) {
+      const d = home.get(p.id)
+      if (d?.cityMapId && !have.has(p.cityMapId)) p.cityMapId = d.cityMapId
+      if (d?.settlement && !p.settlement) p.settlement = structuredClone(d.settlement)
+    }
     const born = new Map<string, number>((def.maps ?? []).filter((m: Json) => m.founded != null).map((m: Json) => [m.id, m.founded]))
     for (const m of user.maps ?? []) if (m.founded == null && born.has(m.id)) m.founded = born.get(m.id)
     const seats = new Map<number, Json>((def.provinces ?? []).filter((p: Json) => p.settlement).map((p: Json) => [p.id, p.settlement]))
