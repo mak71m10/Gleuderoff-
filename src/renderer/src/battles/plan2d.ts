@@ -20,6 +20,7 @@ export function plan2d(canvas: HTMLCanvasElement, b: Battle, place: Place, mobil
   g.fillStyle = S.earth ? water : land; g.fillRect(mid.x - half, mid.z - half, half * 2, half * 2)
   if (S.earth) { trace(ringOf(S.earth, k)); g.fillStyle = land; g.fill(); g.strokeStyle = '#4b7480'; g.lineWidth = 0.7; g.stroke() }
   for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? '#ffffff10' : '#2a24140d'; g.beginPath(); g.ellipse(mid.x + (noise(i + 3) - 0.5) * half * 2, mid.z + (noise(i + 777) - 0.5) * half * 2, 0.6 + noise(i + 40) * 5, 0.4 + noise(i + 50) * 2.4, i, 0, 7); g.fill() }
+  if (place.real && S.scale !== 'village') for (const q of S.dist) { trace(ringOf(q, k)); g.fillStyle = b.snow ? '#cdd3d3' : '#b5a280'; g.fill() }
   for (const q of S.fields) { const r = ringOf(q, k); trace(r); g.fillStyle = '#c8b46a66'; g.fill() }
   for (const q of S.greens) { trace(ringOf(q, k)); g.fillStyle = '#7f9a5a'; g.fill() }
   for (const q of S.water) { const r = ringOf(q, k); trace(r); g.fillStyle = water; g.fill(); g.strokeStyle = '#4b7480'; g.lineWidth = 0.4; g.stroke() }
