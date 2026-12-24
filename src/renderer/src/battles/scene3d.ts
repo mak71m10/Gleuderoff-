@@ -15,7 +15,17 @@ import type { Kind } from './soldiers'
  * Сценарий говорит, где отряд в каждый миг; здесь по пройденному пути выбирается движение и разворот.
  */
 export type Shot = 'all' | 'near' | 'free'
-interface Past { ox: number; oz: number; x: number; z: number; way: number; a: number; v: number }
+interface Past {
+  ox: number; oz: number; x: number; z: number; way: number; a: number; v: number
+  /** Пройденные циклы шага: при переходе с шага на бег ноги не сбиваются */
+  beat: number; gait: 0 | 1 | 2
+  /** На лестнице или уже на стене; высота меняется плавно */
+  up: boolean; y: number
+  /** Прошлое движение, из которого тело переходит в новое */
+  clip: Clip; at: number; was: Clip; wasAt: number; blend: number
+}
+/** Быстрее этого никто не бежит, м/с: боец всегда доходит до места ногами */
+const FAST = 5.2, FLEET = 16
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t
 const nap = (): Promise<void> => new Promise((r) => setTimeout(r, 16))
 
@@ -167,31 +177,41 @@ export async function scene3d(canvas: HTMLCanvasElement, b: Battle, place: Place
     list.length = 0
     const flags: { x: number; y: number; z: number; lean: number; a: number }[][] = [[], []], ride: Parameters<NonNullable<typeof horses>['show']>[0] = [], ships: Parameters<ReturnType<typeof createShips>['show']>[0][] = [[], []], sec = f.time * duration, over = f.time > 0.84
     for (const u of f.units) {
-      let climb = -1, tall = -1, x = u.x, z = u.z
+      let climb = -1, tall = -1, rung = false, x = u.x, z = u.z
       if (siege && place.wall && !b.peaceful) {
         if (u.side && u.file === 0 && Math.abs(z) > 3.5) tall = 1
-        else if (!u.side && b.ladders && u.file < 2) { const n = ladders.findIndex((d) => Math.abs(z - d) < 0.75); if (n >= 0 && f.time > 0.5) { climb = (f.time - 0.5 - u.file * 0.09) / 0.2; z = ladders[n] } }
+        else if (!u.side && b.ladders && u.file < 2) { const n = ladders.findIndex((d) => Math.abs(z - d) < 0.75); if (n >= 0 && f.time > 0.4) { rung = true; climb = Math.max(0, (f.time - 0.5 - u.file * 0.09) / 0.2); z = ladders[n] } }
       }
       let p = spot(x, z), y: number, tilt = 0
       if (tall > 0 && place.wall) { p = place.wall(z * 1.25); y = wallTop(z * 1.25) }
-      else if (climb > 0 && place.wall) {
+      else if (rung && place.wall) {
         const w = place.wall(z), t = Math.min(1, climb), g = city.heightAt(w.x + Math.sin(w.a) * 2.4, w.z + Math.cos(w.a) * 2.4), h = wallTop(z)
-        const out = t < 1 ? mix(2.55, 0.75, t) : -0.4
-        p = { x: w.x + Math.sin(w.a) * out, z: w.z + Math.cos(w.a) * out, a: w.a + Math.PI }; y = mix(g, h, t); tilt = t < 1 ? 0.16 : 0
+        const out = climb <= 0 ? 2.6 + u.file * 1.1 : t < 1 ? mix(2.55, 0.75, t) : -0.4
+        p = { x: w.x + Math.sin(w.a) * out, z: w.z + Math.cos(w.a) * out, a: w.a + Math.PI }; y = climb > 0 ? mix(g, h, t) : g; tilt = climb > 0 && t < 1 ? 0.16 : 0
       } else y = ground(p.x, p.z)
       let s = past.get(u.index)
-      const free0 = tall > 0 || climb > 0 ? [0, 0] : around(p)
+      const free0 = tall > 0 || rung ? [0, 0] : around(p)
       const to = p.a + (u.dir > 0 ? 0 : Math.PI)
-      if (!s || jumped) past.set(u.index, (s = { ox: free0[0], oz: free0[1], x: p.x + free0[0], z: p.z + free0[1], way: noise(u.index) * 3, a: to, v: 0 }))
+      if (!s || jumped) past.set(u.index, (s = { ox: free0[0], oz: free0[1], x: p.x + free0[0], z: p.z + free0[1], way: noise(u.index) * 3, a: to, v: 0, beat: noise(u.index), gait: 0, up: climb > 0, y, clip: 'stand', at: 0, was: 'stand', wasAt: 0, blend: 0 }))
       if (!u.down) { const q = Math.min(1, dt * 3.5); s.ox += (free0[0] - s.ox) * q; s.oz += (free0[1] - s.oz) * q }
       p = { x: p.x + s.ox, z: p.z + s.oz, a: p.a }
-      if (tall < 0 && climb <= 0) y = ground(p.x, p.z)
-      const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz), v = step > 1e-4 ? d / step : 0
+      let dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz)
+      if (climb <= 0) s.up = false
+      else if (d < 0.6) s.up = true
+      // павший лежит, где упал; живой не может оказаться на месте быстрее, чем добежит
+      const most = u.down && !sea ? 0 : (sea || u.mounted ? FLEET : FAST) * Math.max(0, step)
+      if (d > most) { const q = d > 1e-6 ? most / d : 0; dx *= q; dz *= q; d *= q; p = { x: s.x + dx, z: s.z + dz, a: p.a } }
+      if (s.up) { const rise = 2.6 * Math.max(0, step); y = s.y + Math.max(-rise, Math.min(rise, y - s.y)) } else { if (tall < 0) y = ground(p.x, p.z); climb = -1; tilt = 0 }
+      s.y = y
+      const v = step > 1e-4 ? d / step : 0
       if (step > 1e-4) s.v += (v - s.v) * Math.min(1, dt * 7)
       s.way += d; s.x = p.x; s.z = p.z
       // идёт лицом по ходу, в схватке лицом к врагу, но спиной вперёд не бежит
-      const run = s.v > 2.3, move = s.v > 0.32, face = tall > 0 ? p.a : climb > 0 ? p.a : move && !u.down ? Math.atan2(dx, dz) : to
-      if (!(step <= 1e-4) || jumped) { let q = face - s.a; q = Math.atan2(Math.sin(q), Math.cos(q)); s.a += q * Math.min(1, dt * (u.down ? 0 : 7)) }
+      if (step > 1e-4 || jumped) s.gait = s.v > (s.gait === 2 ? 1.9 : 2.6) ? 2 : s.v > (s.gait ? 0.22 : 0.42) ? 1 : 0
+      const run = s.gait === 2, move = s.gait > 0
+      s.beat += d / (run ? GAIT.run : GAIT.walk)
+      const face = tall > 0 ? p.a : climb > 0 ? p.a : move && !u.down ? Math.atan2(dx, dz) : to
+      if (!(step <= 1e-4) || jumped) { let q = face - s.a; q = Math.atan2(Math.sin(q), Math.cos(q)); s.a += u.down ? 0 : Math.max(-dt * 6, Math.min(dt * 6, q * Math.min(1, dt * 7))) }
       if (sea) {
         const sc = b.ships ? 1.15 : 1.35, bob = Math.sin(now * 0.8 + u.index) * 0.16
         ships[u.side].push({ x: p.x, z: p.z, a: s.a, y: 0.35 + bob, roll: Math.sin(now * 0.7 + u.index * 2) * 0.05, pitch: Math.cos(now * 0.6 + u.index) * 0.025, scale: sc })
@@ -209,14 +229,18 @@ export async function scene3d(canvas: HTMLCanvasElement, b: Battle, place: Place
       else if (climb > 0 && climb < 1) { clip = 'climb'; t = climb * 5 + seedU }
       else if (tall > 0 || climb >= 1) { const hot = f.time > 0.36 && f.time < 0.82; clip = !hot ? 'stand' : shooter ? 'aim' : climb >= 1 || Math.abs(Math.abs(z) - 14) < 5 ? 'fight' : 'guard'; t = hot ? sec / (clip === 'aim' ? 2.4 : 1.25) + seedU * 7 : t }
       else if (u.mounted) { clip = 'ride'; t = now * 1.4 }
-      else if (move) { clip = run ? 'run' : 'walk'; t = s.way / (run ? GAIT.run : GAIT.walk) + seedU }
+      else if (move) { clip = run ? 'run' : 'walk'; t = s.beat }
       else if (u.civilian) { if (b.kind === 'city' && f.time > 0.3 && f.time < 0.75 && seedU < 0.14 && !u.down) clip = 'cower'; else { clip = f.time > 0.3 && f.time < 0.75 ? 'crowd' : 'stand'; t = now * 0.33 + seedU * 9 } }
       else if (u.swing && u.file < 2 && !shooter) { clip = 'fight'; t = sec / (1.15 + seedU * 0.35) + seedU * 5 }
       else if (shooter && !quiet && f.time > 0.24 && f.time < 0.5) { const t0 = 0.29 + noise(u.index + 1) * 0.045; clip = 'aim'; t = Math.max(0, Math.min(0.999, 0.6 + ((f.time - t0) * duration) / 2.6)) }
       else if (!quiet && !over && f.time > 0.3 && !u.civilian) { clip = 'guard'; t = now * 0.5 + seedU * 5 }
       else if (over && !quiet && b.kind !== 'city' && u.side !== b.retreat && !b.peaceful && seedU < 0.6) { clip = 'cheer'; t = now * 0.7 + seedU * 4 }
+      if (jumped) { s.clip = clip; s.blend = 0 }
+      if (clip !== s.clip) { s.was = s.clip; s.wasAt = s.at; s.blend = 1; s.clip = clip }
+      s.at = t
+      s.blend = Math.max(0, s.blend - dt * 4.5)
       const lie = u.down > 0.5
-      list.push({ variant, x: p.x, y: y + (u.mounted ? 0.62 : 0), z: p.z, a: s.a, tilt, scale: kind.look.race.h * (0.95 + seedU * 0.09), clip, at: t, near: eyeD < (mobile ? 9 : 17), tone: lie ? 0.82 : 0.9 + noise(u.index + 14) * 0.2, hue: u.civilian ? noise(u.index + 27) : undefined })
+      list.push({ variant, x: p.x, y: y + (u.mounted ? 0.62 : 0), z: p.z, a: s.a, tilt, scale: kind.look.race.h * (0.95 + seedU * 0.09), clip, at: t, was: s.was, wasAt: s.wasAt, blend: s.blend, near: eyeD < (mobile ? 9 : 17), tone: lie ? 0.82 : 0.9 + noise(u.index + 14) * 0.2, hue: u.civilian ? noise(u.index + 27) : undefined })
       if (u.mounted) ride.push({ x: p.x, y, z: p.z, a: s.a, ph: s.way / 3.2 + seedU, speed: Math.min(1, s.v / 3), down: 0 })
       if (u.standard) flags[u.side].push({ x: p.x + Math.cos(s.a) * 0.25, y: y + 0.35, z: p.z - Math.sin(s.a) * 0.25, lean: 0.07, a: s.a - 1.1 })
       // пыль из под ног

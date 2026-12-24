@@ -214,13 +214,15 @@ function geometry(f: FolkShape, s: Solid): T.BufferGeometry {
 }
 
 const HEAD = `
-attribute vec4 aBone; attribute vec4 aPull; attribute float aFrame;
+attribute vec4 aBone; attribute vec4 aPull; attribute vec3 aFrame;
 uniform highp sampler2D uFilm;
-mat4 boneOf(float b) {
-  int x = int(b + .5) * 3, y = int(aFrame + .5);
+mat4 boneAt(float b, float row) {
+  int x = int(b + .5) * 3, y = int(row + .5);
   vec4 r0 = texelFetch(uFilm, ivec2(x, y), 0), r1 = texelFetch(uFilm, ivec2(x + 1, y), 0), r2 = texelFetch(uFilm, ivec2(x + 2, y), 0);
   return mat4(r0.x, r1.x, r2.x, 0., r0.y, r1.y, r2.y, 0., r0.z, r1.z, r2.z, 0., r0.w, r1.w, r2.w, 1.);
 }
+// z: сколько ещё осталось от прошлого движения
+mat4 boneOf(float b) { mat4 now = boneAt(b, aFrame.x); return aFrame.z > .004 ? now * (1. - aFrame.z) + boneAt(b, aFrame.y) * aFrame.z : now; }
 mat4 poseNow() { return boneOf(aBone.x) * aPull.x + boneOf(aBone.y) * aPull.y + boneOf(aBone.z) * aPull.z + boneOf(aBone.w) * aPull.w; }
 `
 function animated<M extends T.Material>(m: M, film: { value: T.Texture }): M {
@@ -234,7 +236,7 @@ function animated<M extends T.Material>(m: M, film: { value: T.Texture }): M {
   return m
 }
 
-export interface Fighter { variant: number; x: number; y: number; z: number; a: number; tilt?: number; scale: number; clip: Clip; at: number; near: boolean; tone: number; hue?: number }
+export interface Fighter { variant: number; x: number; y: number; z: number; a: number; tilt?: number; scale: number; clip: Clip; at: number; was?: Clip; wasAt?: number; blend?: number; near: boolean; tone: number; hue?: number }
 interface Suit { far: T.InstancedMesh; near: T.InstancedMesh; frameFar: T.InstancedBufferAttribute; frameNear: T.InstancedBufferAttribute; height: number; film: T.DataTexture; mats: T.Material[]; loose: { dispose(): void }[] }
 
 /** Собирает все костюмы боя; пока портной работает, сцена уже видна */
@@ -246,7 +248,7 @@ export async function createSoldiers(scene: T.Scene, kinds: Kind[], capacity: nu
     freeFolk(doll)
     const mats = [kit.skin, kit.hair, kit.cloth].map((m) => animated(m.clone(), map)), dark = animated(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), map)
     const make = (g: T.BufferGeometry, n: number, name: string): [T.InstancedMesh, T.InstancedBufferAttribute] => {
-      const m = new T.InstancedMesh(g, mats, n), a = new T.InstancedBufferAttribute(new Float32Array(n), 1)
+      const m = new T.InstancedMesh(g, mats, n), a = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3)
       a.setUsage(T.DynamicDrawUsage); m.instanceMatrix.setUsage(T.DynamicDrawUsage)
       g.setAttribute('aFrame', a)
       m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3)
@@ -258,6 +260,7 @@ export async function createSoldiers(scene: T.Scene, kinds: Kind[], capacity: nu
     ok({ far, near, frameFar, frameNear, height: shape.height, film: reel, mats: [...mats, dark], loose: [far.geometry, near.geometry] })
   }))))
   const o = new T.Object3D(), tone = new T.Color()
+  const rowOf = (clip: Clip, at: number): number => { const n = CLIPS[clip]; return START[clip] + (clip === 'back' || clip === 'front' ? Math.round(Math.min(1, Math.max(0, at)) * (n - 1)) : Math.floor((((at % 1) + 1) % 1) * n)) }
   return {
     ready: suits.every(Boolean),
     show(list: Fighter[]) {
@@ -265,11 +268,11 @@ export async function createSoldiers(scene: T.Scene, kinds: Kind[], capacity: nu
       for (const f of list) {
         const s = suits[f.variant]
         if (!s) continue
-        const n = CLIPS[f.clip], once = f.clip === 'back' || f.clip === 'front', frame = START[f.clip] + (once ? Math.round(Math.min(1, Math.max(0, f.at)) * (n - 1)) : Math.floor((((f.at % 1) + 1) % 1) * n))
+        const frame = rowOf(f.clip, f.at), k = f.blend ?? 0
         const fine = f.near && s.near.count < close, m = fine ? s.near : s.far
         if (m.count >= m.instanceMatrix.count) continue
         o.position.set(f.x, f.y, f.z); o.rotation.set(f.tilt ?? 0, f.a, 0, 'YXZ'); o.scale.setScalar((f.scale * 1.78) / s.height); o.updateMatrix()
-        m.setMatrixAt(m.count, o.matrix); m.setColorAt(m.count, f.hue === undefined ? tone.setScalar(f.tone) : tone.setHSL(f.hue, 0.13, 0.62).multiplyScalar(f.tone * 1.35)); (fine ? s.frameNear : s.frameFar).array[m.count++] = frame
+        m.setMatrixAt(m.count, o.matrix); m.setColorAt(m.count, f.hue === undefined ? tone.setScalar(f.tone) : tone.setHSL(f.hue, 0.13, 0.62).multiplyScalar(f.tone * 1.35)); (fine ? s.frameNear : s.frameFar).setXYZ(m.count++, frame, k > 0 ? rowOf(f.was ?? f.clip, f.wasAt ?? 0) : frame, k * k * (3 - 2 * k))
       }
       for (const s of suits) if (s) for (const [m, a] of [[s.far, s.frameFar], [s.near, s.frameNear]] as const) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = m.instanceColor!.needsUpdate = a.needsUpdate = true }
     },

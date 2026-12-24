@@ -64,6 +64,8 @@ interface Person {
   /** Идёт слушать глашатая: место в толпе */
   hear?: { x: number; z: number; a: number; stage: Stage; there: boolean }
   crier?: boolean
+  /** Куда хочет повернуться гуляющий без цели */
+  aim?: number
 }
 /** Место дела: житель стоит в точке и смотрит вдоль a */
 interface Spot { act: Act; x: number; z: number; a: number; busy: boolean }
@@ -186,7 +188,7 @@ export function createLife(o: {
   const guaranteed: Race[] = N > 150 ? o.population.map((q) => q.race).slice(0, Math.min(o.population.length, 60)) : o.population.filter((q) => q.weight / total > 0.02).map((q) => q.race)
   const add = (kind: K, x: number, z: number, a: number, race = drawRace()): Person => {
     const small = kind === K.Child
-    const p: Person = { kind, x, z, a, ph: R() * 6.28, speed: (1 + R() * 0.55) * (0.75 + race.h * 0.3), side: (R() - 0.5) * (N > 150 ? 3.6 : 1.7), scale: small ? 0.62 : 0.94 + R() * 0.12, path: null, seg: 0, laneX: 0, laneZ: 0, rest: 0, home: [x, z], inside: false, race, slots: [], shown: true, y: 0, wander: false, dx: x, dz: z, moving: false, look: null }
+    const p: Person = { kind, x, z, a, ph: R() * 6.28, speed: (1 + R() * 0.55) * (0.75 + race.h * 0.3), side: (0.12 + R() * 0.42) * (N > 150 ? 3.6 : 1.7), scale: small ? 0.62 : 0.94 + R() * 0.12, path: null, seg: 0, laneX: 0, laneZ: 0, rest: 0, home: [x, z], inside: false, race, slots: [], shown: true, y: 0, wander: false, dx: x, dz: z, moving: false, look: null }
     if (small) p.speed *= 1.25
     people.push(p)
     return p
@@ -207,10 +209,15 @@ export function createLife(o: {
     }
     return d
   }
-  const nextTrip = (p: Person, teleport = false): void => {
+  /** Поворот за кадр: быстро, но не рывком */
+  const turnBy = (da: number, dt: number): number => Math.max(-dt * 5, Math.min(dt * 5, da * Math.min(1, dt * 6)))
+  /** Человек остаётся ровно там, где его видно: сдвиг к краю улицы входит в само место */
+  const settle = (p: Person): void => { p.x += p.laneX; p.z += p.laneZ; p.laneX = p.laneZ = 0 }
+  const nextTrip = (p: Person, teleport = !p.path): void => {
     if (!streets || !doors.length) return
     // кто вышел из дома — выходит рядом с тем местом, куда смотрят: большой город не кажется пустым
-    const from: P2 = p.path && !teleport ? [p.x, p.z] : nearDoor()
+    if (!teleport) settle(p)
+    const from: P2 = teleport ? nearDoor() : [p.x, p.z]
     // чаще всего — к соседям: по переулкам, а не всем скопом по главной улице
     const roll = R()
     let to = roll < 0.15 && pois.length ? pick(pois) : nearDoor()
@@ -218,7 +225,16 @@ export function createLife(o: {
       const d = pick(doors)
       if (Math.hypot(d[0] - from[0], d[1] - from[1]) < 45) { to = d; break }
     }
-    p.path = trip(from, to) ?? trip(nearDoor(), nearDoor()) ?? trip(pick(doors), pick(doors))
+    const path = trip(from, to)
+    if (!teleport) {
+      // дороги отсюда нет: возвращается, откуда пришёл, а не переносится в другой квартал
+      if (!path && p.path) for (let i = 0, back = p.path.slice(), n = back.length / 2; i < n; i++) { p.path[i * 2] = back[(n - 1 - i) * 2]; p.path[i * 2 + 1] = back[(n - 1 - i) * 2 + 1] }
+      else p.path = path
+      p.seg = 0
+      if (!p.path) p.wander = true
+      return
+    }
+    p.path = path ?? trip(nearDoor(), nearDoor()) ?? trip(pick(doors), pick(doors))
     p.seg = 0
     p.laneX = p.laneZ = 0
     if (p.path) { p.x = p.path[0]; p.z = p.path[1] }
@@ -366,7 +382,7 @@ export function createLife(o: {
     if (p.kind === K.Woman && j.load === 'sack') j.load = 'carry'
     p.path = trip([p.x, p.z], [best.x, best.z])
     p.seg = 0; p.laneX = p.laneZ = 0; p.rest = 0
-    if (!p.path) { p.x = best.x; p.z = best.z }
+    if (!p.path) { best.busy = false; j.spot = null; j.left = 4 }
   }
   {
     const hands = people.filter((p) => p.wander && (p.kind === K.Man || p.kind === K.Woman) && p.race.h < 1.4 && p.race.id !== 'vampires' && !p.talking)
@@ -407,14 +423,17 @@ export function createLife(o: {
       if (!p) break
       if (!now && Math.hypot(p.x - x, p.z - z) > 60) { n = size; break }
       n++
+      if (!now) settle(p)
+      const way = now ? null : trip([p.x, p.z], [x, z])
+      if (!now && !way) continue
       p.hear = { x, z, a: a + Math.PI, stage: s, there: now }
       p.act = now ? 'listen' : undefined
       p.wander = false; p.inside = false; p.rest = 0; p.laneX = p.laneZ = 0; p.seg = 0
-      if (now) { p.x = x; p.z = z; p.a = a + Math.PI; p.path = null } else p.path = trip([p.x, p.z], [x, z])
+      if (now) { p.x = x; p.z = z; p.a = a + Math.PI; p.path = null } else p.path = way
       s.crowd.push(p)
     }
   }
-  const dismiss = (s: Stage): void => { for (const p of s.crowd) { p.hear = undefined; p.act = undefined; p.path = null; p.wander = true; p.rest = R() * 4; p.a += Math.PI + (R() - 0.5) * 1.5 } s.crowd = [] }
+  const dismiss = (s: Stage): void => { for (const p of s.crowd) { p.hear = undefined; p.act = undefined; p.path = null; p.wander = false; nextTrip(p, false); p.rest = R() * 5 } s.crowd = [] }
   for (const s of stages) {
     const [x, z] = onStage(s, PODIUM.stand[0], PODIUM.stand[1])
     Object.assign(s.man, { x, z, a: s.a, high: s.y + PODIUM.h, act: 'cry' })
@@ -432,7 +451,7 @@ export function createLife(o: {
     }
     if (s.phase === 'cry') {
       p.act = 'cry'
-      p.a = s.a
+      p.a += turnBy(Math.atan2(Math.sin(s.a - p.a), Math.cos(s.a - p.a)), dt)
       s.clock += dt
       const text = s.news?.lines[s.line] ?? ''
       if (s.clock > 3.2 + text.length * 0.062) { s.clock = 0; s.line++; for (const q of s.crowd) if (q.hear?.there) q.act = lot(s.line * 97 + Math.round(q.x * 31)) < 0.22 ? 'cheer' : 'listen' }
@@ -441,10 +460,10 @@ export function createLife(o: {
     }
     p.act = undefined
     const order = s.phase === 'up' ? [0, 1, 2] : [2, 1, 0], from = order[s.way], to = order[s.way + 1]
-    if (to === undefined) { if (s.phase === 'up') { s.phase = 'cry'; s.line = 0; s.clock = 0 } else { s.phase = 'wait'; s.clock = 22 + R() * 16; p.a = s.a } return false }
+    if (to === undefined) { if (s.phase === 'up') { s.phase = 'cry'; s.line = 0; s.clock = 0 } else { s.phase = 'wait'; s.clock = 22 + R() * 16 } return false }
     const dx = route[to][0] - p.x, dz = route[to][1] - p.z, l = Math.hypot(dx, dz), st = 1.05 * dt, whole = Math.hypot(route[to][0] - route[from][0], route[to][1] - route[from][1]) || 1
     if (l <= st) { p.x = route[to][0]; p.z = route[to][1]; p.high = high[to]; s.way++ } else {
-      p.x += (dx / l) * st; p.z += (dz / l) * st; p.a = Math.atan2(dx, dz)
+      p.x += (dx / l) * st; p.z += (dz / l) * st; p.a += turnBy(Math.atan2(Math.sin(Math.atan2(dx, dz) - p.a), Math.cos(Math.atan2(dx, dz) - p.a)), dt)
       p.high = high[to] + (high[from] - high[to]) * Math.min(1, l / whole)
     }
     return true
@@ -462,6 +481,15 @@ export function createLife(o: {
     keeper.stop = stop
     keeper.lamplighter = true
     stop.wait = 1 + keepers++*.81
+  }
+
+  // У каждого взрослого есть куда идти. Бесцельно по улице бегают только дети с обручем.
+  for (const p of people) if (p.wander && p.act !== 'hoop') {
+    p.wander = false
+    nextTrip(p, true)
+    if (!p.path) { p.wander = true; continue }
+    p.seg = Math.floor(R() * (p.path.length / 2 - 1)) * 2
+    p.x = p.path[p.seg]; p.z = p.path[p.seg + 1]
   }
 
   // Несколько прохожих могут выбрать одну дверь. Разводим их перед первым кадром,
@@ -720,16 +748,16 @@ export function createLife(o: {
       if (Math.hypot(p.x - focus.x, p.z - focus.z) < nearR * 1.8) continue
       if (p.wander) {
         const d = nearDoor()
-        p.x = d[0]; p.z = d[1]; p.rest = 0
+        p.x = d[0]; p.z = d[1]; p.inside = true; p.rest = 0.5 + R() * 4
         continue
       }
       nextTrip(p, true)
       if (p.path) {
-        p.seg = Math.floor(R() * Math.max(0, p.path.length / 2 - 1)) * 2
-        p.x = p.path[p.seg]
-        p.z = p.path[p.seg + 1]
-        p.inside = false
-        p.rest = 0
+        const seg = Math.floor(R() * Math.max(0, p.path.length / 2 - 1)) * 2
+        // вблизи люди выходят из дверей, а не возникают посреди улицы
+        if (boost > 2 || Math.hypot(p.path[seg] - focus.x, p.path[seg + 1] - focus.z) > 60) {
+          p.seg = seg; p.x = p.path[seg]; p.z = p.path[seg + 1]; p.inside = true; p.rest = 0.1
+        } else { p.inside = true; p.rest = 0.5 + R() * 4 }
       }
     }
     const out = night > 0.55
@@ -748,7 +776,7 @@ export function createLife(o: {
         const to = p.hear ?? p.job!.spot
         if (!to) { p.job!.left -= dt; if (p.job!.left <= 0) nextJob(p) } else {
           const dx = to.x - p.x, dz = to.z - p.z, l = Math.hypot(dx, dz), st = p.speed * dt
-          if (l > st && l > 0.02) { p.x += (dx / l) * st; p.z += (dz / l) * st; const da = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.a), Math.cos(Math.atan2(dx, dz) - p.a)); p.a += da * Math.min(1, dt * 7); moving = true; p.act = p.job?.load } else {
+          if (l > st && l > 0.02) { p.x += (dx / l) * st; p.z += (dz / l) * st; const da = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.a), Math.cos(Math.atan2(dx, dz) - p.a)); p.a += turnBy(da, dt); moving = true; p.act = p.job?.load } else {
             const da = Math.atan2(Math.sin(to.a - p.a), Math.cos(to.a - p.a))
             p.a += Math.max(-dt * 3, Math.min(dt * 3, da))
             if (Math.abs(da) > 0.05) p.act = undefined
@@ -785,7 +813,7 @@ export function createLife(o: {
             let da = Math.atan2(hx, hz) - p.a
             while (da > Math.PI) da -= 6.283
             while (da < -Math.PI) da += 6.283
-            p.a += da * Math.min(1, dt * 6)
+            p.a += turnBy(da, dt)
           }
           const gx = tr[k] + Math.cos(p.a) * p.side - p.x, gz = tr[k + 1] - Math.sin(p.a) * p.side - p.z, g = Math.hypot(gx, gz)
           const st = g > 9 ? g : Math.min(g, p.speed * 1.5 * dt)
@@ -795,20 +823,27 @@ export function createLife(o: {
       } else if (p.stop) moving = visit(p, p.stop, dt)
       else if (p.rest > 0) p.rest -= dt
       else if (p.wander) {
+        p.inside = false
+        p.aim ??= p.a
+        const off = Math.atan2(Math.sin(p.aim - p.a), Math.cos(p.aim - p.a))
+        p.a += Math.max(-dt * 3.4, Math.min(dt * 3.4, off))
         const st = p.speed * dt, ax = Math.sin(p.a), az = Math.cos(p.a)
+        if (Math.abs(off) > 0.7) { /* сперва повернуться, потом идти */ } else
         if (gridAt(p.x + ax * 1.6, p.z + az * 1.6) !== 0 || groundY(p.x + ax * 1.6, p.z + az * 1.6) < 0.2) {
           // застрял внутри фонтана/площади/здания (клетка занята): вытолкнуть на ближайшую свободную
           if (gridAt(p.x, p.z) !== 0 && gridAt(p.x, p.z) !== -3) unstick(p)
-          p.a += 0.8 + R() * 2.4
-          if (R() < 0.08) p.rest = 1 + R() * 5
+          for (let k = 0; k < 8; k++) { p.aim = p.a + (R() < 0.5 ? -1 : 1) * (0.8 + R() * 2.3); if (gridAt(p.x + Math.sin(p.aim) * 3, p.z + Math.cos(p.aim) * 3) === 0) break }
+          if (R() < 0.3) p.rest = 1 + R() * 4
         } else {
           p.x += ax * st; p.z += az * st
           moving = true
-          if (R() < dt * 0.25) p.a += (R() - 0.5) * 1.6
+          if (R() < dt * 0.25) p.aim += (R() - 0.5) * 1.2
           if (R() < dt * 0.04) p.rest = 2 + R() * 7
         }
       } else if (p.path) {
-        let left = p.speed * dt
+        // на развороте сбавляет шаг, а не едет боком
+        const tx = p.path[p.seg + 2], tz = p.path[p.seg + 3], turn = tx === undefined || Math.hypot(tx - p.x, tz - p.z) < 0.3 ? 1 : Math.max(0.12, Math.cos(Math.atan2(tx - p.x, tz - p.z) - p.a))
+        let left = p.speed * dt * turn
         while (left > 0 && p.path) {
           const nx = p.path[p.seg + 2], nz = p.path[p.seg + 3]
           if (nx === undefined) {
@@ -829,7 +864,7 @@ export function createLife(o: {
             let da = Math.atan2(dx, dz) - p.a
             while (da > Math.PI) da -= 6.283
             while (da < -Math.PI) da += 6.283
-            p.a += da * Math.min(1, dt * 6)
+            p.a += turnBy(da, dt)
             moving = true
           }
         }
@@ -846,7 +881,10 @@ export function createLife(o: {
       }
       // Поперечный сдвиг меняется постепенно, без скачка через улицу на повороте.
       if (p.path && moving) {
-        const ox = Math.cos(p.a) * p.side - p.laneX, oz = -Math.sin(p.a) * p.side - p.laneZ
+        // держится правой стороны, но не дальше стены
+        let side = p.side
+        for (let q = 0; q < 3 && side; q++) { if (gridAt(p.x + Math.cos(p.a) * side, p.z - Math.sin(p.a) * side) === 0) break; side = q < 2 ? side * 0.5 : 0 }
+        const ox = Math.cos(p.a) * side - p.laneX, oz = -Math.sin(p.a) * side - p.laneZ
         const k = Math.min(1, dt * .7 / (Math.hypot(ox, oz) || 1))
         p.laneX += ox * k
         p.laneZ += oz * k
