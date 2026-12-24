@@ -52,7 +52,7 @@ async function batch(list) {
         if (q.length !== st.length || new Set(short.map((y) => y.toLowerCase())).size !== short.length || long.some((y, i) => (i !== 3 || !own) && (BAD.test(y) || y.length < 8 || y.length > 330)) || short.some((y) => BAD.test(y) || y.length < 3 || y.length > 34) || (own && !c.base.secret) || [short[0], short[1], short[2]].some((y) => names.has(y.toLowerCase()))) { bad++; continue }
         for (const y of short.slice(0, 3)) names.add(y.toLowerCase())
         const old = done[c.id] ?? {}
-        done[c.id] = { quote: long[0].replace(/^«|»$/g, ''), stats: q.map((y, i) => [str(y).replace(/^./, (z) => z.toUpperCase()), st[i][1]]), ace: [short[0], long[1]], was: long[2], ...(c.base.secret ? {} : { mystery: long[3] }), edge: old.edge ?? [short[1], long[4]], flaw: old.flaw ?? [short[2], long[5]], omen: old.omen ?? long[6], by: m }; ok++; n++
+        done[c.id] = { quote: long[0].replace(/^«|»$/g, ''), stats: q.map((y, i) => [str(y).replace(/\s*(?:[—–:-]|\()\s*(?:очень\s+)?(?:средн|мал|мног|умерен|выс|низ|сильн|слаб|хорош|плох|один|два|три|четыре|пять|\d)[а-яё]*\)?\s*$/i, '').replace(/^./, (z) => z.toUpperCase()), st[i][1]]), ace: [short[0], long[1]], was: long[2], ...(c.base.secret ? {} : { mystery: long[3] }), edge: old.edge ?? [short[1], long[4]], flaw: old.flaw ?? [short[2], long[5]], omen: old.omen ?? long[6], by: m }; ok++; n++
       }
       if (n) { save(); return }
     } catch (e) { if (!(e instanceof SyntaxError)) rest.set(m, Date.now() + 20000) }
