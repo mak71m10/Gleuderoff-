@@ -201,7 +201,7 @@ export async function scene3d(canvas: HTMLCanvasElement, b: Battle, place: Place
       // павший лежит, где упал; живой не может оказаться на месте быстрее, чем добежит
       const most = u.down && !sea ? 0 : (sea || u.mounted ? FLEET : FAST) * Math.max(0, step)
       if (d > most) { const q = d > 1e-6 ? most / d : 0; dx *= q; dz *= q; d *= q; p = { x: s.x + dx, z: s.z + dz, a: p.a } }
-      if (s.up) { const rise = 2.6 * Math.max(0, step); y = s.y + Math.max(-rise, Math.min(rise, y - s.y)) } else { if (tall < 0) { const to = rung ? city.heightAt(p.x, p.z) : ground(p.x, p.z), rise = 3.5 * Math.max(0, step); y = s.y + Math.max(-rise, Math.min(rise, to - s.y)) } climb = -1; tilt = 0 }
+      if (s.up) { const rise = 2.6 * Math.max(0, step); y = s.y + Math.max(-rise, Math.min(rise, y - s.y)) } else { const to = tall > 0 ? y : rung ? city.heightAt(p.x, p.z) : ground(p.x, p.z), rise = 3.5 * Math.max(0, step); y = s.y + Math.max(-rise, Math.min(rise, to - s.y)); climb = -1; tilt = 0 }
       s.y = y
       const v = step > 1e-4 ? d / step : 0
       if (step > 1e-4) s.v += (v - s.v) * Math.min(1, dt * 7)
