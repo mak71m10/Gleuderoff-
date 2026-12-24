@@ -246,7 +246,7 @@ function applyAction(a: Json, notes: string[]): void {
       journalAdd(b.econ, DATE, -cost, `изучают: ${n.name}`, 'other')
       notes.push(`${b.name}: изучают «${n.name}», ${cost} мар.${things ? ` (в них ${GOOD[things.good].name.toLowerCase()}: ${things.qty} мер, со склада ${things.stock})` : ''}, до ${fd(DATE + days)}`); break
     }
-    case 'invent': { // { name, what, from: [id | название опоры], reach?: near|step|leap, gives?, boon?: {kind: good|army|content, good?, pct}, money?, helper?, roll? (1–100), outcome? } — изобретение игрока: новая ветвь древа
+    case 'invent': { // { name, what, from: [id | название опоры], reach?: near|step|leap, gives?, boon?: {kind: good|army|content, good?, pct}, money?, helper?, cost?, days?, chance?, roll? (1–100), outcome? } — изобретение игрока: новая ветвь древа
       const t = b.tech; if (!t?.tree) throw new Error(`${b.name}: нет древа познаний`)
       const idea = { ...a, from: [a.from].flat().filter(Boolean) } as unknown as Idea
       if (!idea.name || !idea.what) throw new Error('у изобретения нужны name и what')
@@ -254,7 +254,7 @@ function applyAction(a: Json, notes: string[]): void {
       if (!v.ok && !a.force) throw new Error(`${b.name}: «${idea.name}» — ${v.why.join(' ')}`)
       if (!v.parents.length) throw new Error('не к чему привить')
       const going = Object.values(growTree(st.id, t.levels as Record<string, number>, t.tree, landsOf(W, st.id, DATE), DATE).tree).filter((x) => x?.s === 'осваивают' && x.until != null).length
-      if (going >= 3 && !a.force) throw new Error(`${b.name}: уже осваивают три дела`)
+      if (v.notes.length || going >= 3) notes.push(`${b.name}: «${idea.name}» — ${[...v.notes, ...(going >= 3 ? [`Мастера разрываются: в работе уже ${going}.`] : [])].join(' ')}`)
       const roll = Number(a.roll ?? 1 + Math.floor(Math.random() * 100)), res = (a.outcome ?? outcomeOf(roll, v.chance)) as Outcome
       const node = graft(W, st, idea, v, res, DATE, toParts(cal, DATE).year), cost = res === 'провал' ? Math.round(v.cost / 2) : v.cost
       journalAdd(b.econ, DATE, -cost, `изобретают: ${idea.name}`, 'other')

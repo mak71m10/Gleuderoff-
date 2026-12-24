@@ -18,7 +18,7 @@ export function Invent({ root, stateId, busy }: { root: Knowledge; stateId: stri
   const idea: Idea = { name, what, from: [root.id], reach, boon, helper: helper.trim() || undefined }
   const t = useMemo(() => weigh(world, st, idea, date), [world, st, name, reach, kind, good, helper, date]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return <button className="kt-invent-open" onClick={() => setOpen(true)}>Придумать своё на этой основе</button>
-  const ready = name.trim().length > 3 && what.trim().length > 15 && t.ok && busy < STUDY_SLOTS
+  const ready = name.trim().length > 3 && what.trim().length > 15 && t.ok
   const apply = (): void => {
     const out = outcomeOf(1 + Math.floor(Math.random() * 100), t.chance)
     mutate((w) => {
@@ -38,9 +38,10 @@ export function Invent({ root, stateId, busy }: { root: Knowledge; stateId: stri
       {kind === 'good' && <label>Какой товар<select value={good} onChange={(e) => setGood(e.target.value as Good)}>{GOODS.map((g) => <option key={g.key} value={g.key}>{g.name}</option>)}</select></label>}
       <label>Кто ведёт работу<input value={helper} maxLength={60} onChange={(e) => setHelper(e.target.value)} placeholder="Мастер, учёный, цех (не обязательно)" /></label>
       {t.why.length > 0 && name.trim().length > 3 ? <ul className="kt-invent-no">{t.why.map((x) => <li key={x}>{x}</li>)}</ul> : <>
+        {t.notes.map((x) => <p key={x}>{x}</p>)}
         <p><b>Шанс {t.chance} %</b>: {t.reasons.map(([k, n]) => `${k} ${n > 0 ? '+' : '−'}${Math.abs(n)}`).join(', ')}.</p>
-        <p>{fmtMarks(t.cost)}, {(t.days / 100).toLocaleString('ru-RU')} мес.{boon && ` Даст: ${boonText(boon)}.`}{t.like && ` Похоже на «${t.like.name}»: мастер может счесть это тем же.`}</p></>}
-      {busy >= STUDY_SLOTS && <p>Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</p>}
+        <p>Для ориентира: {fmtMarks(t.cost)}, {(t.days / 100).toLocaleString('ru-RU')} мес.{boon && ` Даст: ${boonText(boon)}.`}{t.like && ` Похоже на «${t.like.name}»: мастер может счесть это тем же.`}</p></>}
+      {busy >= STUDY_SLOTS && <p>Мастера разрываются: в работе уже {busy}.</p>}
       <button disabled={!ready} onClick={apply}>Испытать удачу</button>
       <button onClick={() => setOpen(false)}>Закрыть</button>
       {msg && <p role="status">{msg}</p>}

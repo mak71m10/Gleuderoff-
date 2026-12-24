@@ -1,6 +1,7 @@
 // Изобретения: игрок придумывает новое, вердикт прививает его к подходящей ветви, и древо растёт в эту сторону.
 // Новое знание ложится в world.techTree.nodes с полем graft (к чему привито). На нём тоже можно изобретать: так вырастает целая ветвь.
-// Правила одни и те же для любой выдумки: опора, ступень, новизна, шанс, цена, срок, польза, распространение.
+// Рамок нет: слабая опора, смелый прыжок или большая польза не запрещают выдумку, а делают путь труднее (notes).
+// Цена, срок и шанс здесь только ориентир: мастер ставит свои (cost, days, chance) по стране и замыслу.
 import type { Good } from './economy'
 import { GOOD } from './economy'
 import { SPROUTS, growTree, landsOf, settled, studyCost, studyDays } from './techGrowth'
@@ -13,13 +14,13 @@ export const REACH: Record<Reach, { name: string; tier: number; cost: number; ti
   step: { name: 'следующий шаг', tier: 1, cost: 1.6, time: 1.4, chance: 55 },
   leap: { name: 'прыжок через ступень', tier: 2, cost: 3, time: 2.2, chance: 25 }
 }
-/** польза в числах: выпуск товара, содержание войска или довольство; предел растёт со ступенью */
+/** польза в числах: выпуск товара, содержание войска или довольство; boonLimit — обычная величина на ступени, не потолок */
 export interface Boon { kind: 'good' | 'army' | 'content'; good?: Good; pct: number }
 export const boonLimit = (tier: number, kind: Boon['kind'] = 'good'): number => kind === 'content' ? 1 + Math.floor(tier / 2) : kind === 'army' ? 2 + tier : 3 + tier * 2
 export const boonText = (b: Boon): string => b.kind === 'good' ? `выпуск: ${GOOD[b.good!].name.toLowerCase()} +${b.pct} %` : b.kind === 'army' ? `содержание войска −${b.pct} %` : `довольство +${b.pct}`
 
-export interface Idea { name: string; what: string; from: string[]; reach?: Reach; gives?: string[]; boon?: Boon; money?: number; helper?: string }
-export interface Trial { ok: boolean; why: string[]; parents: Knowledge[]; tier: number; cost: number; days: number; chance: number; reasons: [string, number][]; like?: Knowledge }
+export interface Idea { name: string; what: string; from: string[]; reach?: Reach; gives?: string[]; boon?: Boon; money?: number; helper?: string; cost?: number; days?: number; chance?: number }
+export interface Trial { ok: boolean; why: string[]; /** чем труден путь: не запрет */ notes: string[]; parents: Knowledge[]; tier: number; cost: number; days: number; chance: number; reasons: [string, number][]; like?: Knowledge }
 
 const LAST = 5
 const stems = (t: string): Set<string> => new Set((t.toLowerCase().match(/[а-яё]{4,}/g) ?? []).map((x) => x.slice(0, 5)))
@@ -31,28 +32,31 @@ const knows = (a?: Attainment): boolean => a?.s === 'знают' || a?.s === 'т
 
 /** Разбор идеи: можно ли, сколько стоит, каков шанс. Мир не меняет. */
 export function weigh(w: WorldData, st: WorldState, idea: Idea, date: number): Trial {
-  const nodes = allKnowledge(w), tree = treeOf(w, st, date), why: string[] = []
+  const nodes = allKnowledge(w), tree = treeOf(w, st, date), why: string[] = [], notes: string[] = [], hard: [string, number][] = []
   const parents = idea.from.map((k) => nodes.find((n) => n.id === k || n.name.toLowerCase() === k.toLowerCase())).filter((n): n is Knowledge => !!n)
-  if (!parents.length) why.push('Не на что опереться: назовите знание, из которого это выросло.')
-  if (parents.length < idea.from.length) why.push('Часть опор в древе не нашлась.')
-  for (const p of parents) if (!knows(tree[p.id])) why.push(`Сначала нужно освоить: «${p.name}».`)
-  const R = REACH[idea.reach ?? 'step'], base = Math.max(0, ...parents.map((p) => p.tier)), tier = base + R.tier
-  if (tier > LAST) why.push('Мысль обгоняет век: таких ступеней мир ещё не знает. Разбейте её на шаги поменьше.')
+  if (!parents.length) { // опору не назвали: берём самое близкое по смыслу из того, что страна умеет
+    const text = `${idea.from.join(' ')} ${idea.name} ${idea.what}`, root = nodes.filter((n) => knows(tree[n.id])).map((n) => ({ n, k: near(text, `${n.name} ${n.what}`) })).sort((a, b) => b.k - a.k)[0]?.n
+    if (root) { parents.push(root); notes.push(`Опора не названа. Ближе всего у страны «${root.name}».`); hard.push(['мысль без опоры', -10]) } else why.push('Не на что опереться: страна пока ничего не умеет.')
+  } else if (parents.length < idea.from.length) notes.push('Часть опор в древе не нашлась.')
+  const raw = parents.filter((p) => !knows(tree[p.id]))
+  if (raw.length) { notes.push(`Ещё не освоено: ${raw.map((p) => `«${p.name}»`).join(', ')}. Придётся доходить своим умом.`); hard.push(['опора ещё не освоена', -Math.min(30, raw.length * 15)]) }
+  const R = REACH[idea.reach ?? 'step'], base = Math.max(0, ...parents.map((p) => p.tier)), tier = Math.min(LAST, base + R.tier)
+  if (base + R.tier > LAST) { notes.push('Мысль обгоняет век. Легче идти к ней шагами поменьше.'); hard.push(['мысль обгоняет век', -15]) }
   // новизна: то, что уже есть в древе, изучают, а не изобретают
   const like = nodes.filter((n) => !parents.includes(n)).map((n) => ({ n, k: near(idea.name, n.name) })).sort((a, b) => b.k - a.k)[0]
-  if (like && like.k >= 0.99) why.push(knows(tree[like.n.id]) ? `Это уже умеют: «${like.n.name}».` : like.n.tier <= LAST ? `Такое знание в древе уже есть: «${like.n.name}». Его изучают, а не изобретают.` : 'Время этой мысли ещё не пришло.')
-  if (idea.boon) { const top = boonLimit(tier, idea.boon.kind); if (!(idea.boon.pct > 0 && idea.boon.pct <= top)) why.push(`Польза великовата: на ступени ${tier} не больше ${top}.`); if (idea.boon.kind === 'good' && !GOOD[idea.boon.good!]) why.push('Нет такого товара.') }
-  const reasons: [string, number][] = [[R.name, R.chance]]
+  if (like && like.k >= 0.99) { if (knows(tree[like.n.id])) why.push(`Это уже умеют: «${like.n.name}». Расскажите, чем ваше отличается.`); else notes.push('Похожее где-то уже делают. Страна дойдёт до этого своей дорогой.') }
+  if (idea.boon) { const top = boonLimit(tier, idea.boon.kind); if (!(idea.boon.pct > 0)) why.push('Польза должна быть больше нуля.'); else if (idea.boon.pct > top) { notes.push(`Польза необычно велика: чаще на этой ступени выходит до ${top}.`); hard.push(['замах на большую пользу', -Math.min(25, Math.ceil((idea.boon.pct / top - 1) * 10))]) } if (idea.boon.kind === 'good' && !GOOD[idea.boon.good!]) why.push('Нет такого товара.') }
+  const reasons: [string, number][] = [[R.name, R.chance], ...hard]
   const line = parents[0]?.line, level = line ? ((st.base.tech?.levels ?? {}) as Record<string, number>)[line] ?? base : 0
   if (level !== tier) reasons.push([level > tier ? 'страна сильна в этом деле' : 'дело стране внове', Math.max(-20, Math.min(10, (level - tier) * 8))])
   if (parents.length > 1) reasons.push(['сошлись знания из разных дел', Math.min(10, (parents.length - 1) * 5)])
   if (idea.helper) reasons.push([`ведёт ${idea.helper}`, 8])
   const kin = nodes.filter((n) => n.graft && parents.some((p) => p.id === n.graft || p.graft === n.graft) && knows(tree[n.id])).length
   if (kin) reasons.push(['своя школа в этом деле', Math.min(12, kin * 4)])
-  const probe = { tier: Math.min(LAST, tier) } as Knowledge, cost = Math.round(studyCost(probe) * R.cost / 10) * 10, days = Math.round(studyDays(probe) * R.time / 10) * 10
+  const probe = { tier: Math.min(LAST, tier) } as Knowledge, cost = Math.round(studyCost(probe) * R.cost / 10) * 10, days = Math.round(studyDays(probe) * R.time * (1 + raw.length * 0.3) / 10) * 10
   if (idea.money && idea.money > cost) reasons.push(['денег не жалеют', Math.min(15, Math.round((idea.money / cost - 1) * 15))])
-  const chance = Math.max(5, Math.min(95, reasons.reduce((s, x) => s + x[1], 0)))
-  return { ok: !why.length, why, parents, tier, cost: Math.max(cost, idea.money ?? 0), days, chance, reasons, like: like?.k >= 0.6 ? like.n : undefined }
+  const chance = idea.chance != null ? Math.max(1, Math.min(100, idea.chance)) : Math.max(5, Math.min(95, reasons.reduce((s, x) => s + x[1], 0)))
+  return { ok: !why.length, why, notes, parents, tier, cost: idea.cost ?? Math.max(cost, idea.money ?? 0), days: idea.days ?? days, chance, reasons, like: like?.k >= 0.6 ? like.n : undefined }
 }
 
 export type Outcome = 'удача' | 'частично' | 'провал'
