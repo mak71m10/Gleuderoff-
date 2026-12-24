@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useBack } from '../back'
 import { Icon } from './Icon'
 
 /**
@@ -104,6 +105,7 @@ export function PanZoom({ children, inline = false, resetKey }: { children: Reac
 
 /** Окно на весь экран поверх приложения. */
 export function Fullscreen({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
+  useBack(true, onClose)
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()

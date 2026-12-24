@@ -1,6 +1,7 @@
 import { emblemHtml, emblemUrl, markedHtml } from './Herald'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useBack } from '../back'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PageFlip } from 'page-flip'
 import { useStore } from '../store'
@@ -193,6 +194,7 @@ function layout(blocks: BookBlock[], theme: BookTheme, w: number, h: number, bre
 }
 
 export function BookReader({ entry, onClose }: { entry: Entry; onClose: () => void }) {
+  useBack(true, onClose)
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
   const select = useStore((s) => s.select)

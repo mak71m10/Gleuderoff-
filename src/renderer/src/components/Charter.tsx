@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { useBack } from '../back'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
 import { formatDate } from '../calendar'
@@ -26,6 +27,7 @@ const ENDINGS: Record<string, string[]> = {
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 
 export function Charter({ L, bill: b, number, sponsor, onClose }: { L: Legislature; bill: Bill; number: number; sponsor: string; onClose: () => void }) {
+  useBack(true, onClose)
   const world = useStore((s) => s.world!)
   const cal = world.calendar
   const st = world.states.find((s) => s.id === L.stateId)

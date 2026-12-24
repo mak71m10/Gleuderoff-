@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
+import { useBack } from '../back'
 import { resolve } from '../temporal'
 import { formatDate, toParts } from '../calendar'
 import { assetUrl } from './ui'
@@ -78,6 +79,7 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
   const voteOf = (b: Bill, m: LegislatureMember): V | ' ' => (b.votes ? (b.votes[mIndex.get(m.id)!] as V) : ' ')
   const sel = L.members.find((m) => m.id === member) ?? null
 
+  useBack(true, onClose)
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()

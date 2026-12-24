@@ -17,6 +17,7 @@ import './styles.css'
 import './books.css'
 import App from './App'
 import { useStore } from './store'
+import { startBack } from './back'
 import type { Api } from '../../preload'
 import type { WorldData } from './types'
 import { PLAYER, loadPlayerWorld } from './player/full'
@@ -31,6 +32,7 @@ declare global {
 
 // Без Electron (просмотр интерфейса в обычном браузере): мир из resources, сохранение в localStorage
 if (!window.api) {
+  startBack()
   // в разработке правки живут до перезагрузки; localStorage['gleuderoff.persist'] = '1' включает хранение
   const persist = !import.meta.env.DEV || localStorage.getItem('gleuderoff.persist') === '1'
   const shipped = async (): Promise<WorldData> => (await fetch('default-world/world.json', { cache: 'no-cache' })).json()

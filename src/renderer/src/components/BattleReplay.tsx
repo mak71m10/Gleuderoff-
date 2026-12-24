@@ -12,6 +12,7 @@ import { cityOwner } from '../tidings'
 import { resolve } from '../temporal'
 import { formatDate } from '../calendar'
 import { useStore } from '../store'
+import { useBack } from '../back'
 import type { WorldData } from '../types'
 import { Flag } from './Heraldry'
 import { assetUrl, loadPlan } from './ui'
@@ -45,6 +46,7 @@ export function BattleReplay({list,close,onPick}:{list:Battle[];close:()=>void;o
   const cal = useStore(s=>s.world!.calendar)
   const [selected,select] = useState(list.length===1 ? list[0] : null)
   const [query,search] = useState('')
+  useBack(true,close)
   useEffect(()=>{
     const el=dialog.current!
     el.showModal()

@@ -48,7 +48,7 @@ export function StateCard() {
   const close = useStore((s) => s.openStateCard)
   if (!id) return null
   return (
-    <Modal wide onClose={() => close(null)}>
+    <Modal wide back={false} onClose={() => close(null)}>
       <StateCardBody key={id} id={id} />
     </Modal>
   )

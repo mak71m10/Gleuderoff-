@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { milAt } from '../orders'
 import L from 'leaflet'
 import { useStore, applyTemporal, uid } from '../store'
+import { useBack } from '../back'
 import { existsAt, placeVisible, regionOwner, resolve } from '../temporal'
 import { PLACE_TYPES } from '../constants'
 import { labelPoint, newPlace, ringArea } from '../model'
@@ -299,6 +300,7 @@ export function MapView() {
 
   // 3D-вид поселения поверх карты; при переходе на другую карту — снова план
   const [view3d, setView3d] = useState<View3D | null>(null)
+  useBack(!!view3d, () => setView3d(null))
   useEffect(() => setView3d(null), [mapDef?.id])
   // вернулись из 3D: карта под оверлеем «зависала» (клики проходили только по подписям) —
   // пересчитываем размер, возвращаем перетаскивание и сбрасываем «залипшее» наведение холста

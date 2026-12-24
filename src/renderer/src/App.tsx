@@ -5,6 +5,7 @@ import { PublicWorld } from './player/PublicWorld'
 import { PlayerBar } from './components/PlayerBar'
 import { useEffect, useRef, useState } from 'react'
 import { useStore, type View } from './store'
+import { useBack } from './back'
 import { KINDS, KIND_ORDER } from './constants'
 import { MapView } from './components/MapView'
 import { MapToolbar, LayersPanel, MapModeBar } from './components/MapControls'
@@ -57,6 +58,7 @@ export default function App() {
   const navToggle = useRef<HTMLButtonElement>(null)
   const navClose = useRef<HTMLButtonElement>(null)
   const main = useRef<HTMLElement>(null)
+  useBack(navOpen, closeNavigation)
 
   useEffect(() => {
     load()

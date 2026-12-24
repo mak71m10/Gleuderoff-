@@ -2,6 +2,7 @@ import { Emblem } from './Herald'
 import { useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
+import { useBack } from '../back'
 import { GOOD, fmtPeople, type Good } from '../economy'
 import { EAT } from '../econCalc'
 import { ownerAt } from '../provinces'
@@ -15,6 +16,7 @@ import type { WorldState } from '../types'
 export function EconWindow({ st, onClose }: { st: WorldState; onClose: () => void }) {
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
+  useBack(true, onClose)
   useEffect(() => {
     const h = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', h)

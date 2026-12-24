@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { useStore } from '../store'
+import { useBack } from '../back'
 import { formatDate, fromParts, toParts } from '../calendar'
 import type { WorldDate } from '../types'
 import { renderBody } from './prose'
@@ -324,7 +325,8 @@ export function DateLabel({ date }: { date: WorldDate | null | undefined }) {
   )
 }
 
-export function Modal({ children, onClose, wide }: { children: ReactNode; onClose: () => void; wide?: boolean }) {
+export function Modal({ children, onClose, wide, back = true }: { children: ReactNode; onClose: () => void; wide?: boolean; back?: boolean }) {
+  useBack(back, onClose)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const h = (e: KeyboardEvent): void => {

@@ -3,6 +3,7 @@ import { Emblem, markedText, markedHtml } from './Herald'
 import { useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
+import { useBack } from '../back'
 import { resolve } from '../temporal'
 import { DOC_LABEL, blocksHtml, bookTheme, docKind, findLinkTarget, inlineMd, toBlocks } from '../books'
 import { CoatOfArms } from './Heraldry'
@@ -45,6 +46,7 @@ export function DocSheet({ entry, onClose }: { entry: Entry; onClose: () => void
   const signs = parseSigns(p.signs)
   const html = useMemo(() => markedHtml(blocksHtml(toBlocks(f.body, theme, { assetUrl }))), [f.body, theme])
 
+  useBack(true, onClose)
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
