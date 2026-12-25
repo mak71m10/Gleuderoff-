@@ -9,6 +9,7 @@ import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
 import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCountry, replaceCountryLore } from './countryLoreMigration'
 import { migrateOldPolish } from './oldPolishMigration'
+import { OLD_PORTRAIT, OLD_TEXT, print } from './worldV114'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -85,6 +86,13 @@ async function migrateWorld(dir: string): Promise<void> {
       await fs.mkdir(old, { recursive: true })
       await fs.rename(join(to, f), join(old, f))
     }
+  }
+  // v114: каноничные портреты глав Домов — прежние файлы откладываются в portraits-before-v114
+  if ((user.version ?? 1) < 114) for (const [f, size] of Object.entries(OLD_PORTRAIT)) {
+    const was = join(dir, 'portraits', f), old = join(dir, 'portraits-before-v114')
+    if ((await fs.stat(was).catch(() => null))?.size !== size) continue
+    await fs.mkdir(old, { recursive: true })
+    await fs.rename(was, join(old, f))
   }
   // портреты персонажей (если есть) — копируются, не затирая картинки автора
   await fs.cp(join(defaultWorldSource(), 'portraits'), join(dir, 'portraits'), { recursive: true, force: false }).catch(() => undefined)
@@ -1551,6 +1559,14 @@ async function migrateWorld(dir: string): Promise<void> {
     for (const p of user.places) {
       const d = spots.get(p.id)
       if (d && p.mapId === 'world' && d.mapId === 'world' && Math.hypot(d.x - p.x, d.y - p.y) < 45) { p.x = d.x; p.y = d.y }
+    }
+  }
+  // v114: ветви народов, лист Исо, биография Сатоко; новые народы добавятся ниже
+  if ((user.version ?? 1) < 114) {
+    const next = new Map<string, Json>(def.entries.filter((e: Json) => OLD_TEXT[e.id]).map((e: Json) => [e.id, e.base]))
+    for (const e of user.entries) for (const [k, was] of Object.entries(OLD_TEXT[e.id] ?? {})) {
+      const d = next.get(e.id)
+      if (d && print(e.base[k]) === was) e.base[k] = structuredClone(d[k])
     }
   }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
