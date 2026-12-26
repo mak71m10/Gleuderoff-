@@ -25,7 +25,7 @@ async function worker() {
     const id = q.shift(), key = id + tag, t0 = Date.now()
     if (fs.existsSync(f(id))) continue
     while (!jobs[key] && Date.now() < END) {
-      const { s, j } = await call('async', { method: 'POST', body: JSON.stringify({ prompt: ALL[id] + '. Fully clothed. No text, no frame.', params: { width: 832, height: 1024, steps: 8, cfg_scale: 1, sampler_name: 'k_euler', n: 1 }, models: [model], nsfw: false, censor_nsfw: true, r2: false, slow_workers: true, shared: false }) })
+      const { s, j } = await call('async', { method: 'POST', body: JSON.stringify({ prompt: ALL[id] + '. Fully clothed. No text, no frame.', params: { width: 832, height: 1024, steps: 8, cfg_scale: 1, sampler_name: 'k_euler', n: 1 }, models: model.split('+'), nsfw: false, censor_nsfw: true, r2: false, slow_workers: true, shared: false }) })
       if (j.id) { jobs[key] = j.id; save() } else { const m = `${s} ${JSON.stringify(j).slice(0, 220)}`; if (m !== said) console.log(said = m); if (s && s !== 429 && s < 500) return; await sleep(25000 + Math.random() * 20000) }
     }
     while (jobs[key] && Date.now() < END) {
