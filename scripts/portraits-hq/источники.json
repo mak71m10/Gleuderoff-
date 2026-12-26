@@ -1,10 +1,4 @@
 {
- "goblins": {
-  "из": "Battle for Wesnoth",
-  "файл": "core_goblins_spearman",
-  "лицензия": "GPL v2+",
-  "ссылка": "https://www.wesnoth.org/"
- },
  "merfolk": {
   "из": "Battle for Wesnoth",
   "файл": "Dead_Water_kai_krellis",
@@ -56,18 +50,6 @@
  "hobgoblins": {
   "из": "Battle for Wesnoth",
   "файл": "core_orcs_grunt-5",
-  "лицензия": "GPL v2+",
-  "ссылка": "https://www.wesnoth.org/"
- },
- "half-orcs": {
-  "из": "Battle for Wesnoth",
-  "файл": "core_orcs_grunt",
-  "лицензия": "GPL v2+",
-  "ссылка": "https://www.wesnoth.org/"
- },
- "leshy": {
-  "из": "Battle for Wesnoth",
-  "файл": "core_woses_wose",
   "лицензия": "GPL v2+",
   "ссылка": "https://www.wesnoth.org/"
  },
