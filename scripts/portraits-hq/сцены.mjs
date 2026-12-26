@@ -1,6 +1,6 @@
 // Большие картинки к статьям стран (art-<id> → src/renderer/src/articles/img/<id>.webp) и слабые картинки богов. Сцены взяты из самих статей.
 export const ASTYLE = 'Epic fantasy matte painting, breathtaking wide cinematic scene, premium fantasy game key art, dramatic magical light, glowing accents, deep atmosphere, crisp intricate detail, rich saturated colours. '
-export const GSTYLE = 'Epic fantasy icon of a deity, ornate dark gilded oil painting, monumental low angle, chest-up, dramatic rim light, luminous halo of thin golden lines, intricate detail, floating embers of light. '
+export const GSTYLE = 'Epic fantasy art of a deity, ornate dark oil painting with gilded details, monumental, dramatic rim light, unique silhouette, intricate detail, magical atmosphere. '
 export const gods = {
   'house-light': 'Colossal white and gold cathedral of the Sun god at dawn, giant sunburst disc above the altar, rays of white-gold light, tiny pilgrims, no crosses',
   'house-dark': 'Immense black marble temple of the Mother of Darkness, violet flames in bronze bowls, veiled giant statue of a goddess, burgundy glow, crescent symbols',
@@ -38,7 +38,7 @@ const S = {
   '4fed0a17-7': 'Old orc matriarch in black veils in a huge smoky lodge of mammoth bones, empty carved seats with ghostly green spirits, candles',
   '506562d8-4': 'Snow valley prison-castle with giant broken chains on its walls, hunters with a branded forehead mark and wolves at sunrise',
   '52c1c684-a': 'Warrior queen with long black braids in scarlet cape before an altar with four glowing red-hot swords, cathedral of iron, embers',
-  '55b59de9-b': 'Red-bearded ram-horned folk scholars reading a huge glowing book aloud from a seaside amphitheatre, white cliffs, turquoise sea',
+  '55b59de9-b': 'Tall non-human people with smooth bone-white chitin shells, crests of chitin horns and dark eyes, scholars reading a huge glowing book aloud from a seaside amphitheatre, white cliffs, turquoise sea',
   '57ee9bc7-b': 'Imperial eastern-style city of red pagodas and gold roofs, colossal jade decree board glowing with characters, river lanterns at dusk',
   '58816f59-4': 'Mercenary captain in ornate steel armour with twelve big keys at a town gate, five coloured quarter banners, evening sun',
   '59092cbe-9': 'Grand dwarven parliament hall carved inside a mountain, dwarves and gnomes facing each other, glowing forge rivers, giant stone statues',
@@ -105,5 +105,32 @@ const S = {
   'fbb47726-c': 'Crimson guards with copper-ringed spears auctioning an imperial throne on palace steps, mountain of coins, seven gates',
   'fcd356cc-2': 'Gigantic silver willow with twelve glowing branches, five of them bright green, elves in robes around it, starry night',
   'fe23f15c-c': 'Desert bazaar at night with giant golden scales and glowing weights, sheikh judge, hundreds of lamps and silk canopies',
+}
+// Боги не должны быть одинаковыми людьми в нимбах: облик из лора, у каждого своя поза и цвет. У кальтранцев костяной панцирь, у скугга когти и крылья.
+const NH = 'NON-HUMAN deity, clearly not a human. ', KAL = NH + 'Tall KALTRAN god: smooth bone-white chitin shell instead of skin, ridged plated face without nose and hair, crest of chitin horns on the head, deep dark eyes. '
+export const gods2 = {
+  oramey: NH + 'Colossal being made entirely of white-gold sunlight, faceless radiant head like a burning sun, six wings of light, holding a gigantic blazing sword that splits the sky above tiny mountains',
+  nalla: NH + 'Demon queen of Hell, coal-black skin with glowing crimson cracks, tall crown of curved horns, burning red eyes, dress of living shadow, seated on a throne of demons, seen from the side',
+  'nalla-sisters': NH + 'Three gigantic sea titanesses with blue scaled skin, coral crowns and hair of foam sinking into a midnight abyss, wrapped in whale-sized waves',
+  bodhisattva: NH + 'Serene six-armed colossus of living white marble with golden veins, calm carved face with an angry glow behind the eyes, sitting cross-legged above clouds',
+  fatal: NH + 'Trickster god with a head of floating broken mirror shards reflecting many different faces, violet robe, sitting on impossible stairs of an endless labyrinth',
+  argentu: NH + 'Star maiden whose whole body is the transparent night sky filled with galaxies, eyes like two white stars, hair flowing into the Milky Way, placing a star into a constellation',
+  moraun: NH + 'Blood god, gaunt skinless giant of dark flowing blood and black bone, crown of thorns of bone, no face but a burning mouth, wielding a flaming sword on a red sea plain',
+  yunona: NH + 'Weaver goddess of time with eight slender arms, porcelain skin with golden cracks, blindfolded, sitting inside a vast glowing web-loom of fate threads, silver and teal light',
+  malal: NH + 'Shapeshifting god of balance split exactly in half, one half pure black with a goat horn, other half pure white with an antler, three theatre masks for a face, huge war drum, monochrome',
+  ditoremus: NH + 'Night demoness half-goddess with obsidian blue-black skin, long swept horns, torn bat wings, a big glowing scar across the cheek, sly smile, holding a cracked golden mask, moonlight, fully dressed in dark silk',
+  grilinor: NH + 'Terrifying burning demon of broken hearts, body of cracked black coal with fire inside, broken horns, molten tears, holding a shattered glowing crystal heart gently in claws',
+  malakar: NH + 'God of disorder, tall winged humanoid with four ragged raven wings, face like a moth skull with green glowing eyes, plague mist, perched on a ruined tower',
+  lernik: KAL + 'God of trade and cunning, sly posture, rich crimson and gold merchant robes, many rings, juggling glowing coins, scales and treasure behind',
+  tur: KAL + 'Enormously fat jolly war god in impenetrable bronze armour, gigantic axe on the shoulder, huge roasted leg in the other hand, summer feast fires behind',
+  kairi: NH + 'Warrior goddess with polished steel skin, wings made of sword blades, glowing white eyes, kneeling with a spear on a battlefield at dawn, self-sacrifice',
+  elu: NH + 'Goddess of clarity made of transparent crystal and clear water, light refracting into rainbows inside her body, one large calm glowing eye in her palm, river shore',
+  ubergal: NH + 'Cosmic god of time, giant hooded void with a rotating golden astrolabe instead of a face, many floating clock rings, long star-dust hands, flying castle behind, purple lightning',
+  amaterasu: NH + 'Mother goddess of the earth, moss-green bark skin, great blossoming antlers, hair of vines and flowers, deer and birds around her, rising out of a hill, warm green light',
+  'cr-laentar': NH + 'God of light in the fog, giant figure of thick sea mist with a burning lighthouse lantern instead of a head, guiding a small ship between rocks',
+  'cr-merissa': NH + 'Goddess of fair wind, living wooden ship figurehead with carved oak skin, hair and dress of white sails and wind, hand on a helm, gulls, bright turquoise sea',
+  'cr-talvir': NH + 'Judge of the drowned, enormous translucent blue-green spirit with a beard of seaweed and shells and pearl eyes, holding a single candle under water, souls like small lights',
+  'ly-mnemea': NH + 'Goddess of memory, living white marble statue with glowing golden letters running over her skin, carving a name into a wall with a chisel, dim archive hall',
+  mormor: NH + 'Goddess of death and creator of the skugga, very pale ashen skin, long claws, immense dark leathery wings, black crown, weighing a glowing soul on scales in a moonlit cave of bones',
 }
 export const arts = Object.fromEntries(Object.entries(S).map(([k, v]) => ['art-' + k, v]))
