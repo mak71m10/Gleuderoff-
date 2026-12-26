@@ -19,6 +19,7 @@ if (process.argv[2] !== 'publish') {
   const text = JSON.stringify(w)
   let gone = 0
   for (const f of readdirSync(`${OUT}/default-world/portraits`)) if (f.endsWith('.webp') && !text.includes('portraits/' + f)) { rmSync(`${OUT}/default-world/portraits/${f}`); gone++ }
+  cpSync("resources/default-world/portraits/ИСТОЧНИКИ.txt", `${OUT}/default-world/portraits/sources.txt`) // авторы и лицензии чужих артов
   for (const f of readdirSync(`${OUT}/assets`)) if (f.endsWith('.woff') || /-(greek|greek-ext|vietnamese|devanagari|math)-\d+-/.test(f)) rmSync(`${OUT}/assets/${f}`)
   const html = readFileSync(`${OUT}/index.html`, 'utf8').replace(/<title>.*?<\/title>/, '<title>Gleuderoff — карта и страны мира</title>\n    <meta name="description" content="Мир Gleuderoff: карта, государства, города и летопись.">')
   writeFileSync(`${OUT}/index.html`, html); writeFileSync(`${OUT}/404.html`, html); writeFileSync(`${OUT}/.nojekyll`, '')
