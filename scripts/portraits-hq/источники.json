@@ -1,0 +1,104 @@
+{
+ "goblins": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_goblins_spearman",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "merfolk": {
+  "из": "Battle for Wesnoth",
+  "файл": "Dead_Water_kai_krellis",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "tritons": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_merfolk_triton",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "snakefolk": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_nagas_naga-ringcaster",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "djinn": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_monsters_jinn",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "ghouls": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_undead_soulless",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "skeletons": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_undead_skeleton",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "mummies": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_undead_ancient-lich",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "yeti": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_monsters_yeti",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "hobgoblins": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_orcs_grunt-5",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "half-orcs": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_orcs_grunt",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "leshy": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_woses_wose",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "swamp-orcs": {
+  "из": "Battle for Wesnoth",
+  "файл": "Heir_To_The_Throne_sea-orc",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "hill-dwarves": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_dwarves_fighter-2",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "cave-trolls": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_trolls_troll-rocklobber",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "sirens": {
+  "из": "Battle for Wesnoth",
+  "файл": "Under_the_Burning_Suns_melusand",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ },
+ "dhampirs": {
+  "из": "Battle for Wesnoth",
+  "файл": "core_humans_dark-adept",
+  "лицензия": "GPL v2+",
+  "ссылка": "https://www.wesnoth.org/"
+ }
+}

@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import * as D from './описания.mjs'
 const L = JSON.parse(fs.readFileSync(new URL('./люди.json', import.meta.url))), ids = process.argv[2].split(','), END = Date.now() + (+process.argv[3] || 1.6) * 60e3
 const O = 'E:/AI-data/portraits-new/проба/'; fs.mkdirSync(O, { recursive: true })
-const H = { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
+const H = { 'Content-Type': 'application/json', apikey: (fs.readFileSync('E:/AI-data/office-keys.env', 'utf8').match(/^AIHORDE_KEY=(\S+)/m) || [, '0000000000'])[1], 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
 const M = { albedo31: ['AlbedoBase XL 3.1', 14, 6, 'k_euler_a'], jugger: ['Juggernaut XL', 14, 5, 'k_euler_a'] }
 const NEG = 'photo, 3d render, anime, nude, cleavage, bare shoulders, deformed hands, extra fingers, text, watermark, frame, blurry'
 const w = (ms) => new Promise((r) => setTimeout(r, ms)); let n = 0

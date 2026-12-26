@@ -1,4 +1,4 @@
-// node scripts/portraits-hq/horde.mjs <модель> <минут> <параллельно> [id,id…] [метка] — то же, что рисовать.mjs, но через открытую сеть AI Horde (без ключа).
+// node scripts/portraits-hq/horde.mjs <модель> <минут> <параллельно> [id,id…] [метка] — то же, что рисовать.mjs, но через открытую сеть AI Horde (ключ AIHORDE_KEY в office-keys.env, без него анонимно).
 // Заявки не теряются: номера лежат в E:/AI-data/portraits-new/jobs.json, повторный запуск их дожидается.
 import fs from 'node:fs'
 import sharp from 'sharp'
@@ -14,7 +14,7 @@ const f = (id) => `${OUT}${id}${tag}.webp`
 const [part, parts] = (process.env.PART || '0/1').split('/').map(Number) // две модели делят список: PART=0/2 и 1/2
 const q = (only ? only.split(',') : Object.keys(ALL)).filter((i) => ALL[i] && !fs.existsSync(f(i)) && (jobs[i + tag] || Object.keys(ALL).indexOf(i) % parts === part))
 q.sort((a, b) => !!jobs[b + tag] - !!jobs[a + tag]) // после перезапуска сперва забрать поданное: готовое хранится недолго
-const H = { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
+const H = { 'Content-Type': 'application/json', apikey: (fs.readFileSync('E:/AI-data/office-keys.env', 'utf8').match(/^AIHORDE_KEY=(\S+)/m) || [, '0000000000'])[1], 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), END = Date.now() + min * 60e3
 let gate = Promise.resolve(); const slot = () => { const p = gate; gate = gate.then(() => sleep(1300)); return p }
 const call = async (u, o = {}) => { await slot(); try { const r = await fetch(A + u, { headers: H, signal: AbortSignal.timeout(60000), ...o }); return { s: r.status, j: await r.json() } } catch (e) { return { s: 0, j: { message: e.message } } } }
