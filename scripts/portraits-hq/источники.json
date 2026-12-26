@@ -100,5 +100,86 @@
   "файл": "core_humans_dark-adept",
   "лицензия": "GPL v2+",
   "ссылка": "https://www.wesnoth.org/"
+ },
+ "she-diego": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma152263",
+  "картина": "Portrait of a Man",
+  "автор": "Tanzio da Varallo (Italian, c. 1575/80–1635)",
+  "год": "c. 1620",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1985.143"
+ },
+ "ruprecht-morving": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma137135",
+  "картина": "Portrait of Vincenzo Guarignoni",
+  "автор": "Giovanni Battista Moroni (Italian, 1525–1578)",
+  "год": "c. 1572",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1962.1"
+ },
+ "lothar-mardorf": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma97156",
+  "картина": "Portrait of an Old Man",
+  "автор": "Giulio Campi (Italian, c. 1500–1572)",
+  "год": "mid-1500s",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1916.794"
+ },
+ "johannes-kronau": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma122334",
+  "картина": "Portrait of a Monk",
+  "автор": "Gerard David (Netherlandish, 1450/60–1523)",
+  "год": "early 1500s",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1942.632"
+ },
+ "rp-wilma-tirnau": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma124091",
+  "картина": "Portrait of a Woman",
+  "автор": "Andrea del Sarto (Italian, 1486–1530)",
+  "год": "c. 1518",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1944.92"
+ },
+ "tos-vittoria": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma97191",
+  "картина": "Portrait of a Woman as Saint Catherine",
+  "автор": "Pier Francesco Foschi (Italian, 1502–1567)",
+  "год": "c. 1560",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1916.825"
+ },
+ "vuf-elvira": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma153603",
+  "картина": "Portrait of Machtelt Suijs",
+  "автор": "Maerten van Heemskerck (Dutch, 1498–1574)",
+  "год": "c. 1540–45",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1987.136"
+ },
+ "rp-agnes-erlach": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma146469",
+  "картина": "Portrait of a Woman",
+  "автор": "Agnolo Bronzino (Italian, 1503–1572)",
+  "год": "c. 1550",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1972.121"
+ },
+ "tos-orlando": {
+  "из": "Cleveland Museum of Art",
+  "файл": "cma127571",
+  "картина": "Portrait of a Man, Possibly Girolamo Rosati",
+  "автор": "Lorenzo Lotto (Italian, 1480–1556)",
+  "год": "1533–34",
+  "лицензия": "CC0",
+  "ссылка": "https://clevelandart.org/art/1950.250"
  }
 }
