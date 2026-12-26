@@ -7,6 +7,6 @@ for (const a of process.argv.slice(2)) {
   let W = Math.round(m.width * w), H = Math.round(W * 1.25); if (H > m.height * (1 - y)) { H = Math.floor(m.height * (1 - y)); W = Math.round(H / 1.25) }
   const left = Math.min(m.width - W, Math.round(m.width * x + (m.width * w - W) / 2)), top = Math.round(m.height * y)
   await sharp(f).extract({ left: Math.max(0, left), top, width: W, height: H }).resize(640, 800, { kernel: 'lanczos3' }).modulate({ brightness: 1.08 }).webp({ quality: 90 }).toFile(`${R}out/${id}.webp`)
-  src[id] = { из: 'Cleveland Museum of Art', файл: k, картина: L[k].t, автор: L[k].a, год: L[k].y, лицензия: 'CC0', ссылка: L[k].u }; console.log('✓', id, W, '|', L[k].t, '|', L[k].a)
+  src[id] = { из: L[k].из || 'Cleveland Museum of Art', файл: k, картина: L[k].t, автор: L[k].a, год: L[k].y, лицензия: L[k].из ? 'общественное достояние' : 'CC0', ссылка: L[k].u }; console.log('✓', id, W, '|', L[k].t, '|', L[k].a)
 }
 fs.writeFileSync(SF, JSON.stringify(src, null, 1))
