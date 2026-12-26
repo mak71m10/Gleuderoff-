@@ -12,6 +12,7 @@ const P = (o, s) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, s +
 const ALL = { ...P(D.rulers, D.STYLE), ...P(D.peoples, D.PSTYLE), ...P(extra, D.STYLE) }
 const f = (id) => `${OUT}${id}${tag}.webp`
 const q = (only ? only.split(',') : Object.keys(ALL)).filter((i) => ALL[i] && !fs.existsSync(f(i)))
+q.sort((a, b) => !!jobs[b + tag] - !!jobs[a + tag]) // после перезапуска сперва забрать поданное: готовое хранится недолго
 const H = { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), END = Date.now() + min * 60e3
 let gate = Promise.resolve(); const slot = () => { const p = gate; gate = gate.then(() => sleep(1300)); return p }
@@ -23,7 +24,7 @@ async function worker() {
     const id = q.shift(), key = id + tag, t0 = Date.now()
     if (fs.existsSync(f(id))) continue
     while (!jobs[key] && Date.now() < END) {
-      const { s, j } = await call('async', { method: 'POST', body: JSON.stringify({ prompt: ALL[id] + '. No text, no frame.', params: { width: 832, height: 1024, steps: 8, cfg_scale: 1, sampler_name: 'k_euler', n: 1 }, models: [model], nsfw: false, censor_nsfw: true, r2: false, slow_workers: true, shared: false }) })
+      const { s, j } = await call('async', { method: 'POST', body: JSON.stringify({ prompt: ALL[id] + '. Fully clothed. No text, no frame.', params: { width: 832, height: 1024, steps: 8, cfg_scale: 1, sampler_name: 'k_euler', n: 1 }, models: [model], nsfw: false, censor_nsfw: true, r2: false, slow_workers: true, shared: false }) })
       if (j.id) { jobs[key] = j.id; save() } else { const m = `${s} ${JSON.stringify(j).slice(0, 220)}`; if (m !== said) console.log(said = m); if (s && s !== 429 && s < 500) return; await sleep(25000 + Math.random() * 20000) }
     }
     while (jobs[key] && Date.now() < END) {

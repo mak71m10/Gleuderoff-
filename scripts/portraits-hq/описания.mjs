@@ -3,7 +3,7 @@
 // el-illendel здесь нет намеренно: арт утверждён автором.
 const ORC = 'ORC, not a human: grey-green rough skin, heavy sloping brow, flat snout-like nose, big lower tusks jutting over the upper lip, wolf-like ears, reddish eyes'
 const SHE = 'female ORC, not a human and not an elf: grey-green rough skin, strong heavy jaw, broad flat nose, lower tusks jutting over the lip, wolf-like ears, reddish eyes'
-const ZL = 'human of a golden mountain people, fair skin with a faint golden sheen, amber eyes, rounded human ears'
+const ZL = 'ordinary human, Northern European face, small round human ears, golden-blond hair, amber eyes, fair skin'
 const M = 'human man, Northern European face, rounded ears', F = 'human woman, Northern European face, rounded ears'
 
 export const rulers = {
@@ -78,7 +78,7 @@ export const rulers = {
 'gv-irma': `Weathered resolute 50-year-old abbess, ${F}, scar over the left eyebrow, greying blonde braid. Heavy maroon wool wrap over a mountain habit. Snowy mountain pass shelter with a lit door behind`,
 'dq-han-rui': `Wise strict 48-year-old ${F}, ash-blonde hair pinned with a jade pin, scar across the thumb. Dark green crossed-collar silk robe with cloud patterns, smoothing a sheet of paper. River workshop with drying paper sheets behind`,
 'zs-kato': `Grim lean ${ZL}, man with a close-cropped bronze-gold beard, heavy stare. Bronze lamellar armour and a dark cloak with a burnt charred edge. Burning border city on the horizon behind`,
-'zk-vladislav': `Broad-shouldered ${ZL}, mature man with a light brown beard with golden sparks. Simple grey kaftan without jewels, a sealed scroll in his hand. Carved wooden throne chamber behind`,
+'zk-vladislav': `Broad-shouldered ${ZL}, mature man with a light brown beard with golden sparks. Wears a thick grey wool kaftan buttoned up to the chin, no jewels, a sealed scroll in his hand. Carved wooden throne chamber behind`,
 'ln-anora': `Young warrior queen, ${ZL}, black braids, thin white scar on the chin, proud look. Scarlet cape over chainmail, slender silver crown, hands on a sword. Castle battlements at sunrise behind`,
 'zd-jeon': `Fit ${ZL}, man with a short wheat-gold beard, precise polite look. Narrow blue kaftan with a row of buttons shaped like tiny scales, brass balance scales beside. Merchant counting house behind`,
 'zo-garond': `Dry upright very old ${ZL}, man with a bald crown and three thin white braids at the temples, half-asleep wise eyes. White and gold elder robe, wooden staff. Round council hall behind`,

@@ -28,7 +28,7 @@ for (const e of w.entries) {
     : /эльф|ладэс|элуин/i.test(r) ? `${s} ELF, fine elegant face, long pointed ears`
     : /дварф/i.test(r) ? `${s} DWARF, short and very stocky, broad face${f ? ', thick braids' : ', big long braided beard'}, rounded ears`
     : /гном/i.test(r) ? `${s} GNOME, tiny person, very large prominent nose, tanned face, bright eyes, sticking-out hair`
-    : /златай/i.test(r) ? `${s} human of a golden mountain people, fair skin with a faint golden sheen, amber eyes, rounded ears`
+    : /златай/i.test(r) ? `${s} ordinary human, Northern European face, small round human ears, golden-blond hair, amber eyes, fair skin`
     : /человек|норд|момит/i.test(r) ? `${s} human, Northern European face, rounded ears` : null
   if (!R) continue
   const hairless = /кальтр|ящер|драконорож|табакси/i.test(r)
