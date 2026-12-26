@@ -1,6 +1,6 @@
 // Большие картинки к статьям стран (art-<id> → src/renderer/src/articles/img/<id>.webp) и слабые картинки богов. Сцены взяты из самих статей.
 export const ASTYLE = 'Epic fantasy matte painting, breathtaking wide cinematic scene, premium fantasy game key art, dramatic magical light, glowing accents, deep atmosphere, crisp intricate detail, rich saturated colours. '
-export const GSTYLE = 'Epic fantasy art of a deity, ornate dark oil painting with gilded details, monumental, dramatic rim light, unique silhouette, intricate detail, magical atmosphere. '
+export const GSTYLE = 'Epic fantasy art of a deity, full bleed painting without borders, monumental, dramatic coloured rim light, unique silhouette, extremely intricate ornament on fabric and armour, rich varied colours, magical atmosphere. '
 export const HSTYLE = 'Epic fantasy architecture painting, one monumental building fills the picture, no people in the foreground, dramatic magical light, intricate detail, rich colours, deep atmosphere. '
 export const houses = {
   'house-light': 'Colossal white and gold cathedral of the Sun god at dawn, giant sunburst disc above the altar, rays of white-gold light, tiny pilgrims, no crosses',
@@ -15,7 +15,7 @@ export const gods = {
 }
 const S = {
   '05734278-d': 'Old white-bearded norse king with a shield in a circle of ten giant rune stones, young warrior striking the shield with an axe, northern lights, snow',
-  '0745991d-c': 'Bronze-armoured golden-haired general standing over glowing embers of a burnt frontier fortress, white columned hill city behind, red sunset',
+  '0745991d-c': 'Close view of a bronze-armoured general with a clearly visible stern bearded face and golden hair, standing over glowing embers of a burnt frontier fortress, white columned hill city behind, red sunset',
   '0766b6e5-3': 'Twelve ornate daggers stuck in a frozen stone table, lone young jarl in furs behind them, throne hall carved in blue ice and silver ore',
   '114cbdfb-d': 'Gigantic underground gate with three glowing locks in a cavern city, pale dark elves with lanterns on bridges over an abyss, purple crystals',
   '1267a158-7': 'Mountain monastery pass in a night blizzard, two guides with bright golden lanterns leading travellers over a stone bridge, huge peaks',
@@ -129,9 +129,9 @@ export const gods2 = {
   kairi: NH + 'Warrior goddess with polished steel skin, wings made of sword blades, glowing white eyes, kneeling with a spear on a battlefield at dawn, self-sacrifice',
   elu: NH + 'Goddess of clarity made of transparent crystal and clear water, light refracting into rainbows inside her body, one large calm glowing eye in her palm, river shore',
   ubergal: NH + 'Cosmic god of time, giant hooded void with a rotating golden astrolabe instead of a face, many floating clock rings, long star-dust hands, flying castle behind, purple lightning',
-  amaterasu: NH + 'Mother goddess of the earth, moss-green bark skin, great blossoming antlers, hair of vines and flowers, deer and birds around her, rising out of a hill, warm green light',
+  amaterasu: NH + 'Mother goddess of the earth, moss-green bark skin, great blossoming antlers, hair of vines and flowers, wearing a long heavy robe of leaves and white blossoms closed up to the neck, deer and birds around her, rising out of a hill, warm green light',
   'cr-laentar': NH + 'God of light in the fog, giant figure of thick sea mist with a burning lighthouse lantern instead of a head, guiding a small ship between rocks',
-  'cr-merissa': NH + 'Goddess of fair wind, living wooden ship figurehead with carved oak skin, hair and dress of white sails and wind, hand on a helm, gulls, bright turquoise sea',
+  'cr-merissa': NH + 'Goddess of fair wind, close view of a living wooden ship figurehead on the bow of a great ship, face and body of carved oak with visible wood grain, long carved robe up to the neck, hair turning into white sails, gulls, bright turquoise sea',
   'cr-talvir': NH + 'Judge of the drowned, enormous translucent blue-green spirit with a beard of seaweed and shells and pearl eyes, holding a single candle under water, souls like small lights',
   'ly-mnemea': NH + 'Goddess of memory, living white marble statue with glowing golden letters running over her skin, carving a name into a wall with a chisel, dim archive hall',
   mormor: NH + 'Goddess of death and creator of the skugga, very pale ashen skin, long claws, immense dark leathery wings, black crown, weighing a glowing soul on scales in a moonlit cave of bones',
