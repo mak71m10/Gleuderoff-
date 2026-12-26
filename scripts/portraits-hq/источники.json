@@ -460,5 +460,455 @@
   "файл": "Sceptre_of_Fire_thursagan",
   "лицензия": "GPL v2+",
   "ссылка": "https://www.wesnoth.org/"
+ },
+ "dy-kre-beata": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga51",
+  "картина": "Portrait of a Lady",
+  "автор": "Rogier van der Weyden",
+  "год": "c. 1460",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/51"
+ },
+ "ch-beatora": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46119",
+  "картина": "Cardinal Francesco Cennini",
+  "автор": "Giovanni Francesco Barbieri, called Guercino",
+  "год": "1625",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46119"
+ },
+ "she-archbishop": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga41638",
+  "картина": "Cardinal Pietro Bembo",
+  "автор": "Titian",
+  "год": "1539/1540",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/41638"
+ },
+ "ch-okrupij": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46153",
+  "картина": "Portrait of an Ecclesiastic",
+  "автор": "French 15th Century",
+  "год": "c. 1480",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46153"
+ },
+ "dy-ig-matilda": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga204092",
+  "картина": "Portrait of a Woman Aged Sixty-Eight",
+  "автор": "Maarten de Vos",
+  "год": "1569",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/204092"
+ },
+ "dy-bol-gerardw": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga74",
+  "картина": "Portrait of a Woman Aged Sixty",
+  "автор": "Frans Hals",
+  "год": "1633",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/74"
+ },
+ "ch-feast-keeper": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga3202",
+  "картина": "Portrait of a Lady",
+  "автор": "German 16th Century",
+  "год": "1532",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/3202"
+ },
+ "ch-hieronym": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46165",
+  "картина": "Portrait of a Donor",
+  "автор": "Follower of Dirck Bouts",
+  "год": "c. 1470/1475",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46165"
+ },
+ "ch-oshomorid-nil": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga131993",
+  "картина": "Bearded Man with a Beret",
+  "автор": "Jan Lievens",
+  "год": "c. 1630",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/131993"
+ },
+ "hm-kaspar": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga1197",
+  "картина": "Head of Saint Matthew",
+  "автор": "Rembrandt Workshop",
+  "год": "probably early 1660s",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/1197"
+ },
+ "sty-tobias": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga1202",
+  "картина": "Study of an Old Man",
+  "автор": "Follower of Rembrandt van Rijn",
+  "год": "probably late 17th century",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/1202"
+ },
+ "nt-rolf": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga85",
+  "картина": "A Polish Nobleman",
+  "автор": "Rembrandt van Rijn",
+  "год": "1637",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/85"
+ },
+ "rp-hinrich-fracht": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga53",
+  "картина": "Portrait of Diego de Guevara (?)",
+  "автор": "Michel Sittow",
+  "год": "c. 1515/1518",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/53"
+ },
+ "gf-ulrich2": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga73",
+  "картина": "Portrait of a Man",
+  "автор": "Hans Leonard Schäufelein",
+  "год": "c. 1507",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/73"
+ },
+ "ottokar-steinmark": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga399",
+  "картина": "Portrait of a Venetian Gentleman",
+  "автор": "Cariani",
+  "год": "c. 1510/1515",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/399"
+ },
+ "she-michele": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga12207",
+  "картина": "Head of One of the Three Kings: Melchior, The Assyrian King",
+  "автор": "Sir Peter Paul Rubens and Studio",
+  "год": "c. 1618",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/12207"
+ },
+ "sm-carlo": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga1177",
+  "картина": "Portrait of Lorenzo di Credi",
+  "автор": "Pietro Perugino",
+  "год": "1488",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/1177"
+ },
+ "dy-kul-rink": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga395",
+  "картина": "Portrait of a Venetian Gentleman",
+  "автор": "Giovanni Bellini",
+  "год": "c. 1500",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/395"
+ },
+ "dy-mg-lukas-g": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga323",
+  "картина": "Portrait of a Young Man",
+  "автор": "Giovanni Bellini",
+  "год": "c. 1490",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/323"
+ },
+ "felix-littenau": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga36",
+  "картина": "Portrait of a Young Man in Red",
+  "автор": "Giovanni Bellini",
+  "год": "c. 1480",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/36"
+ },
+ "nr-tommaso": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga21",
+  "картина": "Portrait of a Youth",
+  "автор": "Sandro Botticelli",
+  "год": "c. 1482/1485",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/21"
+ },
+ "tm-richard": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga1235",
+  "картина": "Portrait of a Young Man",
+  "автор": "Venetian 16th Century",
+  "год": "c. 1505",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/1235"
+ },
+ "ag-bertram": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46178",
+  "картина": "Portrait of a Young Man",
+  "автор": "Follower of Antonis Mor",
+  "год": "1558",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46178"
+ },
+ "dy-ig-erich-r": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga59",
+  "картина": "Portrait of a Gentleman",
+  "автор": "Antonis Mor",
+  "год": "1569",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/59"
+ },
+ "obl-felix": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga72072",
+  "картина": "Portrait of a Member of the Quaratesi Family",
+  "автор": "French 16th Century",
+  "год": "1561",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/72072"
+ },
+ "ch-flame": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46137",
+  "картина": "Portrait of a Humanist",
+  "автор": "Sebastiano del Piombo",
+  "год": "c. 1520",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46137"
+ },
+ "bt-martin": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga34147",
+  "картина": "Portrait of a Man",
+  "автор": "French 17th Century",
+  "год": "mid 17th century",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/34147"
+ },
+ "rf-oswin": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga89",
+  "картина": "Portrait of a Young Man",
+  "автор": "Follower of Diego Velázquez",
+  "год": "c. 1650",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/89"
+ },
+ "fn-walter": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga41600",
+  "картина": "Portrait of a Clergyman (Johann Dorsch?)",
+  "автор": "Albrecht Dürer",
+  "год": "1516",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/41600"
+ },
+ "hm-jakob": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga42398",
+  "картина": "Portrait of a Man",
+  "автор": "Attributed to Bartholomaeus Bruyn the Elder",
+  "год": "c. 1530/1540",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/42398"
+ },
+ "gi-ruggero": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga45886",
+  "картина": "Portrait of a Man",
+  "автор": "Lucas Cranach the Elder",
+  "год": "1522",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/45886"
+ },
+ "dy-kre-bd": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga45887",
+  "картина": "Portrait of a Woman",
+  "автор": "Lucas Cranach the Elder",
+  "год": "1522",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/45887"
+ },
+ "bt-tobias": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga50293",
+  "картина": "Portrait of a Man",
+  "автор": "Corneille de Lyon",
+  "год": "c. 1536/1540",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/50293"
+ },
+ "sty-erwin": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga50722",
+  "картина": "Portrait of a Man, possibly Jan Snoeck",
+  "автор": "Jan Gossaert",
+  "год": "c. 1530",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/50722"
+ },
+ "sty-ludwig": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga398",
+  "картина": "Portrait of a Gentleman",
+  "автор": "Bartolomeo Veneto",
+  "год": "c. 1520",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/398"
+ },
+ "al-valerio": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46144",
+  "картина": "Doge Andrea Gritti",
+  "автор": "Titian",
+  "год": "c. 1546/1550",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46144"
+ },
+ "kl-sjoukje": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga82",
+  "картина": "A Woman Holding a Pink",
+  "автор": "Rembrandt van Rijn",
+  "год": "1656",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/82"
+ },
+ "dy-xm7a": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga1190",
+  "картина": "Portrait of a Young Woman",
+  "автор": "Florentine 16th Century",
+  "год": "1530/1540",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/1190"
+ },
+ "ly-cornelia": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga41726",
+  "картина": "Portrait of a Lady",
+  "автор": "Francesco Salviati",
+  "год": "c. 1555",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/41726"
+ },
+ "dy-sim-tw": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga371",
+  "картина": "Portrait of a Lady in White",
+  "автор": "Moretto da Brescia",
+  "год": "c. 1540",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/371"
+ },
+ "dy-alk-marta": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga44",
+  "картина": "Portrait of a Lady",
+  "автор": "Bernardino Luini",
+  "год": "1520/1525",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/44"
+ },
+ "kg-matilda": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga172",
+  "картина": "Portrait of a Young Woman",
+  "автор": "Giuliano Bugiardini",
+  "год": "c. 1525",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/172"
+ },
+ "ct-sihra": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga1203",
+  "картина": "Head of an Aged Woman",
+  "автор": "Rembrandt Workshop",
+  "год": "1655/1660",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/1203"
+ },
+ "kj-adelheid": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga573",
+  "картина": "Portrait of a Flemish Lady",
+  "автор": "Sir Anthony van Dyck",
+  "год": "probably 1618",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/573"
+ },
+ "of-kamil": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga572",
+  "картина": "Man in Oriental Costume",
+  "автор": "Rembrandt van Rijn and Workshop (Probably Govaert Flinck)",
+  "год": "c. 1635",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/572"
+ },
+ "kg-guntram": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga43515",
+  "картина": "Portrait of an Almoner of Antwerp",
+  "автор": "Antwerp 16th Century",
+  "год": "1542",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/43515"
+ },
+ "nx-konrad": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga49",
+  "картина": "Portrait of a Man with an Arrow",
+  "автор": "Hans Memling",
+  "год": "c. 1470/1475",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/49"
+ },
+ "rd-ruetger": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga151105",
+  "картина": "A Young Man Holding a Staff",
+  "автор": "Pieter Claesz Soutman",
+  "год": "1640",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/151105"
+ },
+ "dy-ig-walter-p": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga42394",
+  "картина": "Head of a Young Man",
+  "автор": "Sir Anthony van Dyck",
+  "год": "c. 1617/1618",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/42394"
+ },
+ "hl-dietrich": {
+  "из": "National Gallery of Art, Washington",
+  "файл": "nga46063",
+  "картина": "Imaginary Self-Portrait of Titian",
+  "автор": "Pietro della Vecchia",
+  "год": "probably 1650s",
+  "лицензия": "общественное достояние",
+  "ссылка": "https://www.nga.gov/artworks/46063"
  }
 }

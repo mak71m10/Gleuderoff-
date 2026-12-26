@@ -1,0 +1,12 @@
+// Старинные портреты Национальной галереи искусства, Вашингтон (открытые данные, CC0) → E:/AI-data/portraits-new/арты/музеи/nga*.jpg + список-nga.json
+import fs from 'node:fs'
+const R = 'E:/AI-data/portraits-new/арты/', O = R + 'музеи/', LF = O + 'список-nga.json', L = fs.existsSync(LF) ? JSON.parse(fs.readFileSync(LF)) : {}, END = Date.now() + 75e3
+const csv = (f) => { const s = fs.readFileSync(R + 'nga/' + f, 'utf8'), rows = []; let r = [], c = '', q = false; for (let i = 0; i < s.length; i++) { const h = s[i]; if (q) { if (h === '"') { if (s[i + 1] === '"') { c += h; i++ } else q = false } else c += h } else if (h === '"') q = true; else if (h === ',') { r.push(c); c = '' } else if (h === '\n') { r.push(c.replace(/\r$/, '')); rows.push(r); r = []; c = '' } else c += h } const H = rows.shift(); return [H, rows] }
+const [oh, or] = csv('objects.csv'), oi = (n) => oh.indexOf(n), ob = new Map()
+for (const r of or) if (r[oi('classification')] === 'Painting' && +r[oi('endyear')] <= 1700 && +r[oi('beginyear')] >= 1420) ob.set(r[0], r)
+const [ph, pr] = csv('published_images.csv'), pi = (n) => ph.indexOf(n), q = []
+for (const r of pr) { const o = ob.get(r[pi('depictstmsobjectid')]); if (!o || r[pi('viewtype')] !== 'primary' || r[pi('openaccess')] !== '1' || +r[pi('height')] < +r[pi('width')] * 1.08) continue
+  const t = o[oi('title')], d = r[pi('assistivetext')]; if (/portrait|man|woman|lady|boy|girl|gentleman|cardinal|bishop|knight|doge|self|head|duke|soldier|friar|monk|scholar|prince|duchess|warrior|officer/i.test(t) && !/Madonna|Christ|Virgin|Crucif|Nativity|Adoration|Annunciation|landscape|Venus/i.test(t)) q.push({ k: 'nga' + o[0], u: r[pi('iiifurl')] + '/full/!700,900/0/default.jpg', m: { t, a: o[oi('attribution')], y: o[oi('displaydate')], u: 'https://www.nga.gov/artworks/' + o[0], из: 'National Gallery of Art, Washington', d: d.slice(0, 400) } }) }
+console.log('картин', ob.size, 'подходит', q.length); let bad = 0
+const z = q.filter((x) => !L[x.k]); await Promise.all([0, 1, 2, 3].map(async () => { while (z.length && Date.now() < END && bad < 6) { const x = z.shift(), r = await fetch(x.u, { redirect: 'follow' }).catch(() => 0); if (r.ok) { fs.writeFileSync(`${O}${x.k}.jpg`, Buffer.from(await r.arrayBuffer())); L[x.k] = x.m } else { bad++; console.log(r.status, x.u) } } }))
+fs.writeFileSync(LF, JSON.stringify(L, null, 1)); console.log('всего', Object.keys(L).length, 'осталось', z.length)
