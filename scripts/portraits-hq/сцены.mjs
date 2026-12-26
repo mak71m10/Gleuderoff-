@@ -1,11 +1,14 @@
 // Большие картинки к статьям стран (art-<id> → src/renderer/src/articles/img/<id>.webp) и слабые картинки богов. Сцены взяты из самих статей.
 export const ASTYLE = 'Epic fantasy matte painting, breathtaking wide cinematic scene, premium fantasy game key art, dramatic magical light, glowing accents, deep atmosphere, crisp intricate detail, rich saturated colours. '
 export const GSTYLE = 'Epic fantasy art of a deity, ornate dark oil painting with gilded details, monumental, dramatic rim light, unique silhouette, intricate detail, magical atmosphere. '
-export const gods = {
+export const HSTYLE = 'Epic fantasy architecture painting, one monumental building fills the picture, no people in the foreground, dramatic magical light, intricate detail, rich colours, deep atmosphere. '
+export const houses = {
   'house-light': 'Colossal white and gold cathedral of the Sun god at dawn, giant sunburst disc above the altar, rays of white-gold light, tiny pilgrims, no crosses',
   'house-dark': 'Immense black marble temple of the Mother of Darkness, violet flames in bronze bowls, veiled giant statue of a goddess, burgundy glow, crescent symbols',
   'house-chaos': 'Shattered obsidian spire floating over a bottomless void, broken rings of cold light, violet lightning, twisting stairways leading nowhere',
-  'house-freedom': 'Ruined open-air temple of the destroyed House of Freedom, broken chains hanging from giant winged statues, blue ghostly fire, wild flowers breaking through the marble, starry sky',
+  'house-freedom': 'Ruined open-air temple of the destroyed House of Freedom, broken chains hanging between huge broken columns, blue ghostly fire, wild flowers breaking through the marble, starry sky',
+}
+export const gods = {
   'god-leto': 'God of law and creator of the golden-haired people, wise majestic man with a long wheat-gold beard, white and gold robes, a glowing raw gold nugget floating above his open palm, stone tablets with shining lines, high mountain peak behind',
   'god-holo': 'Goddess of wisdom and old age, very old kind woman with long silver hair and deep wrinkles, midnight-blue shawl embroidered with stars, glowing owl on her shoulder, warm hearth light',
   'god-mira': 'Merciless joyful god of war, golden-haired warrior man with a fierce smile, gilded battle armour, two red-hot glowing swords, storm of sparks and torn banners behind',

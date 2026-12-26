@@ -10,7 +10,7 @@ const JF = `${ROOT}jobs-${short}${process.env.LANE || ""}.json`, jobs = fs.exist
 const save = () => fs.writeFileSync(JF, JSON.stringify(jobs))
 const pf = new URL('./люди.json', import.meta.url), extra = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {}
 const P = (o, s) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, s + v]))
-const ALL = { ...P(C.gods, C.GSTYLE), ...P(C.gods2, C.GSTYLE), ...P(C.arts, C.ASTYLE), ...P(D.rulers, D.STYLE), ...P(D.peoples, D.PSTYLE), ...P(extra, D.STYLE) }
+const ALL = { ...P(C.houses, C.HSTYLE), ...P(C.gods, C.GSTYLE), ...P(C.gods2, C.GSTYLE), ...P(C.arts, C.ASTYLE), ...P(D.rulers, D.STYLE), ...P(D.peoples, D.PSTYLE), ...P(extra, D.STYLE) }
 const f = (id) => `${OUT}${id}${tag}.webp`
 const [part, parts] = (process.env.PART || '0/1').split('/').map(Number) // две модели делят список: PART=0/2 и 1/2
 const q = (only ? only.split(',') : Object.keys(ALL)).filter((i) => ALL[i] && !fs.existsSync(f(i)) && (jobs[i + tag] || Object.keys(ALL).indexOf(i) % parts === part))

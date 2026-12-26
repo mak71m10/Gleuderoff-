@@ -1,8 +1,8 @@
 // Описания для портретов высокого качества: правители (по биографиям из world.json) и картинки народов.
 // Правило: раса первой фразой и ещё раз в конце; люди с северноевропейскими лицами; одежда средневековая.
 // el-illendel здесь нет намеренно: арт утверждён автором.
-const ORC = 'ORC, not a human: grey-green rough skin, heavy sloping brow, broad flat green orc nose of the same colour as the face, big lower tusks jutting over the upper lip, wolf-like ears, reddish eyes'
-const SHE = 'female ORC, not a human and not an elf: grey-green rough skin, strong heavy jaw, broad flat nose, lower tusks jutting over the lip, wolf-like ears, reddish eyes'
+const ORC = 'ORC, not a human: grey-green rough skin, heavy sloping brow, broad flat green orc nose of the same colour as the face, big lower tusks jutting over the upper lip, large pointed green ears, reddish eyes'
+const SHE = 'female ORC, not a human and not an elf: grey-green rough skin, strong heavy jaw, broad flat nose, lower tusks jutting over the lip, large pointed green ears, reddish eyes'
 const ZL = 'ordinary human, Northern European face, small round human ears, golden-blond hair, amber eyes, fair skin'
 const M = 'human man, Northern European face, rounded ears', F = 'human woman, Northern European face, rounded ears'
 
@@ -79,7 +79,7 @@ export const rulers = {
 'dq-han-rui': `Wise strict 48-year-old ${F}, ash-blonde hair pinned with a jade pin, scar across the thumb. Dark green crossed-collar silk robe with cloud patterns, smoothing a sheet of paper. River workshop with drying paper sheets behind`,
 'zs-kato': `Grim lean ${ZL}, man with a close-cropped bronze-gold beard, heavy stare. Bronze lamellar armour and a dark cloak with a burnt charred edge. Burning border city on the horizon behind`,
 'zk-vladislav': `Broad-shouldered ${ZL}, mature man with a light brown beard with golden sparks. Wears a thick grey wool kaftan buttoned up to the chin, no jewels, a sealed scroll in his hand. Carved wooden throne chamber behind`,
-'ln-anora': `Portrait of a beautiful young woman, warrior queen, feminine face, ordinary human with rounded ears, Northern European face, two long jet-black braids over the shoulders, thin white scar on the chin, proud look. Scarlet cape over chainmail, slender silver crown. Castle battlements at sunrise behind`,
+'ln-anora': `Portrait of a beautiful young woman, warrior queen, feminine face, ordinary human with rounded ears, Northern European face, BLACK hair, brunette, two long black braids over the shoulders, thin white scar on the chin, proud look. Scarlet cape over chainmail, slender silver crown. Castle battlements at sunrise behind`,
 'zd-jeon': `Fit ${ZL}, man with a short wheat-gold beard, precise polite look. Narrow blue kaftan with a row of buttons shaped like tiny scales, brass balance scales beside. Merchant counting house behind`,
 'zo-garond': `Dry upright very old ${ZL}, man with a bald crown and three thin white braids at the temples, half-asleep wise eyes. White and gold elder robe, wooden staff. Round council hall behind`,
 'zp-loren': `Stately gentle ${ZL}, man with soft features and shoulder-length wheat-gold hair, clean-shaven. White order cloak over light armour, raw gold nugget on a leather cord. Quiet sunlit order hall behind`,
@@ -102,9 +102,9 @@ export const rulers = {
 
 export const peoples = {
 'kenku': 'RAVEN FOLK person: a humanoid with the full head of a black raven, big black beak, glossy black feathers on the head, neck and shoulders, clever shiny bird eyes, black clawed hands. Patched dark cloak with stolen trinkets. City attic window over rooftops',
-'swamp-orcs': 'SWAMP ORC: short stocky orc with dark green wet skin, lower tusks, flat nose, webbed fingers, sparse hair, wolf-like ears. Old woman guide in reed cloak with a long pole. Foggy bog with stilt houses',
+'swamp-orcs': 'SWAMP ORC: short stocky orc with dark green wet skin, lower tusks, flat nose, webbed fingers, sparse hair, large pointed green ears. Old woman guide in reed cloak with a long pole. Foggy bog with stilt houses',
 'goblins': 'GOBLIN scribe: small creature with olive-green skin, huge pointed ears, long nose, sharp teeth, grasping fingers. Ink-stained vest, abacus and scroll. Cave office with candles',
-'harpies': 'HARPY: woman face and feathered body, big brown wings instead of arms, bird legs with talons, dense feathers covering the whole chest and neck like a garment. Perched on a sea cliff nest above waves',
+'harpies': 'HARPY: fierce beautiful woman with a human face and long wild hair, huge brown feathered wings, thick feather garment covering the body up to the neck, bird talons for feet. Perched on a sea cliff nest above waves',
 'owl-folk': 'OWL FOLK person: humanoid with the full round head of a brown owl, facial disc, huge amber eyes, small beak, brown folded wings. Scholar shawl. Ruined tower in a night forest',
 'lion-folk': 'LION FOLK warrior: humanoid with the full head of a male lion, sandy fur, big mane decorated with coloured beads. Leather harness and red cloth. Golden savanna',
 'lamias': 'LAMIA NAGA, half woman half snake, one single creature without legs: woman upper body in a sand-coloured veil and wrapped cloth up to the neck, from the waist down a huge thick scaly sand-coloured serpent tail in place of legs, coiled in front of her in big loops. Desert ruins at sunset',
@@ -136,8 +136,8 @@ export const peoples = {
 'fox-folk': 'FOX FOLK merchant: humanoid with the full head of a red fox, sly smile, fluffy tail, nimble fingers. Bright travelling merchant coat, coins and hats for sale. Covered wagon on the road',
 'djinn': 'DJINN: powerful being with blue skin, lower body of swirling smoke, golden bracelets and earrings, black topknot, glowing eyes, embroidered vest. Desert ruins with an old brass vessel',
 'succubi': 'Demonic noble couple, a man and a woman with small horns and leathery wings, pale skin, dark elegant high-collared red court clothing. Candle-lit city salon at night',
-'half-dwarves': 'HALF-DWARF dock worker: very broad shoulders, low height, thick brows, patchy uneven beard, tool belt, big hammer. Shipyard dock',
-'deer-folk': 'DEER FOLK elder: humanoid with the full head of a deer, antlers hung with ribbons, brown fur, hoofed slender legs, woven shawl. Misty forest edge',
+'half-dwarves': 'HALF-DWARF dock worker: very broad shoulders, low height, round human ears, thick brows, patchy uneven beard, thick wool shirt and leather apron, tool belt, big hammer. Shipyard dock',
+'deer-folk': 'DEER FOLK elder: old druid standing upright on two legs like a person, person body in a long woven robe and shawl, human-like hands holding a carved staff, the head of a stag with big antlers hung with ribbons. Misty forest edge',
 'sun-elves': 'SUN ELF: bronze skin, copper-red hair, eyes like liquid gold, long pointed ears, sunset-orange robe. Giant sacred willow tree in golden light',
 'half-orcs': 'HALF-ORC guard: greenish skin, short lower tusks, heavy jaw, human brown eyes, short dark hair, worn mail. Border town gate',
 'vallins': 'Vallin family elder, human man with fair skin and light brown hair, several layers of warm wool clothes, barley and cabbages growing around him in a warm house with an opening roof',
