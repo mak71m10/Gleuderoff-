@@ -5,7 +5,7 @@ const out = {}
 for (const e of w.entries) {
   const k = e.id.replace(/^lore-/, ''), t = L[k]; if (!t || e.kind !== 'character') continue
   const r = e.base.props.race, f = /жен/i.test(e.base.props.gender || ''), s = f ? 'female' : 'male'
-  const orc = (x = '') => `${s} ORC, not a human${f ? ' and not an elf' : ''}: ${x || 'grey-green'} rough skin, ${f ? 'strong heavy jaw' : 'heavy sloping brow'}, broad flat snout-like nose, lower tusks jutting over the lip, wolf-like ears, reddish eyes, no horns`
+  const orc = (x = '') => `${s} ORC, not a human${f ? ' and not an elf' : ''}: ${x || 'grey-green'} rough skin, ${f ? 'strong heavy jaw' : 'heavy sloping brow'}, broad flat green orc nose of the same colour as the face, lower tusks jutting over the lip, wolf-like ears, reddish eyes, no horns`
   const R = /полуорк/i.test(r) ? `${s} HALF-ORC: greenish skin, short lower tusks, heavy jaw, human eyes`
     : /степной/i.test(r) ? orc('olive') : /орк/i.test(r) ? orc()
     : /тролл/i.test(r) ? `${s} TROLL, a huge monster, not a human: grey stone-like cracked skin, big drooping nose, tiny dull eyes, wide mouth with uneven lower tusks, big ears, massive arms${f ? ', coarse long tangled hair' : ''}`

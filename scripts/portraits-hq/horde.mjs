@@ -11,7 +11,8 @@ const pf = new URL('./люди.json', import.meta.url), extra = fs.existsSync(pf
 const P = (o, s) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, s + v]))
 const ALL = { ...P(D.rulers, D.STYLE), ...P(D.peoples, D.PSTYLE), ...P(extra, D.STYLE) }
 const f = (id) => `${OUT}${id}${tag}.webp`
-const q = (only ? only.split(',') : Object.keys(ALL)).filter((i) => ALL[i] && !fs.existsSync(f(i)))
+const [part, parts] = (process.env.PART || '0/1').split('/').map(Number) // две модели делят список: PART=0/2 и 1/2
+const q = (only ? only.split(',') : Object.keys(ALL)).filter((i) => ALL[i] && !fs.existsSync(f(i)) && (jobs[i + tag] || Object.keys(ALL).indexOf(i) % parts === part))
 q.sort((a, b) => !!jobs[b + tag] - !!jobs[a + tag]) // после перезапуска сперва забрать поданное: готовое хранится недолго
 const H = { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), END = Date.now() + min * 60e3
@@ -30,7 +31,7 @@ async function worker() {
     while (jobs[key] && Date.now() < END) {
       await sleep(25000 + Math.random() * 10000)
       const { s, j } = await call('check/' + jobs[key])
-      if (s === 404 || j.faulted) { delete jobs[key]; save(); q.push(id); break }
+      if (s === 404 || j.faulted) { console.log('заявка пропала', key, s, (Date.now() - t0) / 1000 | 0); delete jobs[key]; save(); q.unshift(id); break } // очередь долгая: пропавшее — сразу заново, не в конец
       if (!j.done) continue
       const g = (await call('status/' + jobs[key])).j.generations?.[0]; delete jobs[key]; save()
       if (g?.img && !g.censored) { await sharp(Buffer.from(g.img, 'base64')).resize(640, 800, { fit: 'cover', position: 'top' }).webp({ quality: 90 }).toFile(f(id)); ok++; console.log('✓', key, (Date.now() - t0) / 1000 | 0) } else console.log('скрыто фильтром', key)

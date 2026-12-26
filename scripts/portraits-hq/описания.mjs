@@ -1,7 +1,7 @@
 // Описания для портретов высокого качества: правители (по биографиям из world.json) и картинки народов.
 // Правило: раса первой фразой и ещё раз в конце; люди с северноевропейскими лицами; одежда средневековая.
 // el-illendel здесь нет намеренно: арт утверждён автором.
-const ORC = 'ORC, not a human: grey-green rough skin, heavy sloping brow, flat snout-like nose, big lower tusks jutting over the upper lip, wolf-like ears, reddish eyes'
+const ORC = 'ORC, not a human: grey-green rough skin, heavy sloping brow, broad flat green orc nose of the same colour as the face, big lower tusks jutting over the upper lip, wolf-like ears, reddish eyes'
 const SHE = 'female ORC, not a human and not an elf: grey-green rough skin, strong heavy jaw, broad flat nose, lower tusks jutting over the lip, wolf-like ears, reddish eyes'
 const ZL = 'ordinary human, Northern European face, small round human ears, golden-blond hair, amber eyes, fair skin'
 const M = 'human man, Northern European face, rounded ears', F = 'human woman, Northern European face, rounded ears'
@@ -148,7 +148,7 @@ export const peoples = {
 'homunculi': 'HOMUNCULUS: tiny artificial creature with a big bald pale head, thin fingers, large dark eyes, small apron, standing among giant glass flasks on an alchemist table',
 'vodyanoy': 'VODYANOY: fat old water spirit with greenish wet skin, beard made of river weeds, bulging fish eyes, webbed hands, clay pipe. Dark mill pond with water lilies',
 'leshy': 'LESHY: forest spirit with a beard of moss, eyes like glowing swamp lights, tree branches instead of arms, bark skin, antler-like twigs. Deep old forest',
-'kikimoras': 'KIKIMORA: thin long-nosed little hag spirit with tangled hair, rags and cobwebs, long fingers spinning yarn on a spindle. Dusty village attic',
+'kikimoras': 'KIKIMORA, not a human: close view of an ugly little old hag house spirit, very long crooked nose, wrinkled grey face, big round yellow eyes, tangled hair, rags and cobwebs, long fingers spinning yarn on a spindle. Dusty village attic',
 }
 // трейлеры: одинаковый стиль с лучшими картинками народов
 export const STYLE = 'Chest-up fantasy character portrait, rich detailed oil painting, masterpiece concept art for a premium tabletop role-playing book, visible brush strokes, natural warm colours, soft daylight on the face, sharp expressive eyes, softly painted background fills the whole image. '
