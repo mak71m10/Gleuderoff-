@@ -5,6 +5,7 @@ import hairUrl from '../assets/folk/hair.webp'
 import eyesUrl from '../assets/folk/eyes.webp'
 import { shapeFolk, FOLK_BONES, type FolkShape } from './folkShape'
 import type { Look } from './wardrobe'
+import { Cloth } from './cloth'
 
 /** Краски и сборка жителей на экране; фигуры считает folkShape.ts в отдельном потоке */
 export interface FolkKit { skin: T.Material; hair: T.Material; cloth: T.Material; dispose: () => void }
@@ -93,7 +94,7 @@ export function folkTailor(): Promise<(l: Look, fine: boolean, done: Job) => voi
   })())
 }
 
-export interface Folk { mesh: T.SkinnedMesh; bones: Record<string, T.Bone>; J: Record<string, number[]>; hipY: number; height: number; fine: boolean; tris: number }
+export interface Folk { mesh: T.SkinnedMesh; bones: Record<string, T.Bone>; J: Record<string, number[]>; hipY: number; height: number; fine: boolean; tris: number; cloths: Cloth[]; legR: number }
 export function wearFolk(f: FolkShape, k: FolkKit): Folk {
   const { J, hipY, height } = f, geo = new T.BufferGeometry(), set = (n: string, a: T.TypedArray, w: number, norm = false): void => { geo.setAttribute(n, new T.BufferAttribute(a, w, norm)) }
   set('position', f.pos, 3); set('normal', f.nor, 3); set('uv', f.uv, 2); set('color', f.col, 3); set('skinIndex', f.si, 4); set('skinWeight', f.sw, 4, true)
@@ -104,8 +105,10 @@ export function wearFolk(f: FolkShape, k: FolkKit): Folk {
   const spot: Record<string, number[]> = { trunk: [0, hipY, 0], neck: J.neck, armL: J.shoulderL, foreL: J.elbowL, armR: J.shoulderR, foreR: J.elbowR, hipL: J.hipL, kneeL: J.kneeL, footL: J.ankleL, hipR: J.hipR, kneeR: J.kneeR, footR: J.ankleR }
   const parent: Record<string, string> = { neck: 'trunk', armL: 'trunk', armR: 'trunk', foreL: 'armL', foreR: 'armR', kneeL: 'hipL', kneeR: 'hipR', footL: 'kneeL', footR: 'kneeR' }
   for (const n of FOLK_BONES) { const b = (bones[n] = new T.Bone()), p = parent[n], o = p ? spot[p] : [0, 0, 0]; b.position.set(spot[n][0] - o[0], spot[n][1] - o[1], spot[n][2] - o[2]); (p ? bones[p] : mesh).add(b) }
+  const free = new T.Bone(); mesh.add(free)
   mesh.updateMatrixWorld(true)
-  mesh.bind(new T.Skeleton(FOLK_BONES.map((n) => bones[n])))
+  mesh.bind(new T.Skeleton([...FOLK_BONES.map((n) => bones[n]), free]))
+  const cloths = f.sheets.map((s) => { const c = new Cloth(s, f.hull); c.pivot = hipY; return c })
   mesh.castShadow = false // тень прохожего рисует city3dLife: общая карта теней неподвижна
   mesh.receiveShadow = true
   mesh.name = f.fine ? 'Житель вблизи' : 'Житель на улице'
@@ -120,6 +123,6 @@ export function wearFolk(f: FolkShape, k: FolkKit): Folk {
     spear.position.set(J.wristL[0] - J.elbowL[0], J.wristL[1] - J.elbowL[1] - 0.075, J.wristL[2] - J.elbowL[2] + 0.02)
     spear.rotation.x = 1.22
   }
-  return { mesh, bones, J, hipY, height, fine: f.fine, tris: f.idx.length / 3 }
+  return { mesh, bones, J, hipY, height, fine: f.fine, tris: f.idx.length / 3, cloths, legR: f.hull.leg[0] }
 }
 export function freeFolk(f: Folk): void { f.mesh.removeFromParent(); f.mesh.geometry.dispose(); f.mesh.skeleton.dispose(); f.mesh.traverse((o) => { if (o !== f.mesh && (o as T.Mesh).isMesh && !o.userData.shared) (o as T.Mesh).geometry.dispose() }) }

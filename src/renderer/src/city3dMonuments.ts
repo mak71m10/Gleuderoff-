@@ -1,3 +1,4 @@
+import type { Penned } from './city3d/livestock'
 import type { Bucket } from './city3d'
 
 /** Особые здания: своя модель по смыслу названия с плана — амфитеатр, собор, биржа, кастра, верфь… */
@@ -30,8 +31,8 @@ export const MON_SIZE: Record<MonKind, [number, number]> = {
   warehouse: [30, 13], shipyard: [34, 16], factory: [32, 15], lighthouse: [11, 11], belltower: [9, 9], darktower: [18, 18]
 }
 
-export interface MonStyle { wall: string; stone: string; roof: string; dark: string; pillar: string; banner: string; timber: string }
-export interface MonOut { smoke: [number, number, number][]; beacon: [number, number, number][] }
+export interface MonStyle { wall: string; stone: string; roof: string; dark: string; pillar: string; banner: string; timber: string; /** плоские кровли: южные города */ flat?: boolean }
+export interface MonOut { /** скот в загонах */ herd?: Penned[]; smoke: [number, number, number][]; beacon: [number, number, number][]; /** крылья мельниц и водяные колёса */ spin?: { x: number; y: number; z: number; rot: number; r: number; wheel?: boolean }[] }
 interface Parts { solid: Bucket; roof: Bucket; glow: Bucket }
 
 /** Строит здание с центром x, z; L — вдоль оси rot, W — поперёк, «перед» смотрит в сторону +v. Возвращает высоту верха. */

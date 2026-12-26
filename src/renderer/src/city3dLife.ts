@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { cat, pigeon, hen, quadruped, wheel, cow, sheep, soft } from './city3d/livestock'
+import { cat, pigeon, hen, quadruped, cow, sheep, soft } from './city3d/livestock'
+import { cartFrame, cartWheel, horseBody, horseShin, horseThigh } from './city3d/horse'
 import { gatherings, meetingPlaces, visit, type Stop } from './city3d/market'
 import { Bucket } from './city3d'
 import type { Streets } from './city3dStreets'
@@ -27,6 +28,9 @@ interface Person {
   path: Float32Array | null
   seg: number
   laneX: number
+  /** шаг в сторону от встречного */
+  pushX: number
+  pushZ: number
   laneZ: number
   rest: number
   home: P2
@@ -190,7 +194,7 @@ export function createLife(o: {
   const guaranteed: Race[] = N > 150 ? o.population.map((q) => q.race).slice(0, Math.min(o.population.length, 60)) : o.population.filter((q) => q.weight / total > 0.02).map((q) => q.race)
   const add = (kind: K, x: number, z: number, a: number, race = drawRace()): Person => {
     const small = kind === K.Child
-    const p: Person = { kind, x, z, a, ph: R() * 6.28, speed: (1 + R() * 0.55) * (0.75 + race.h * 0.3), side: (0.12 + R() * 0.42) * (N > 150 ? 3.6 : 1.7), scale: small ? 0.62 : 0.94 + R() * 0.12, path: null, seg: 0, laneX: 0, laneZ: 0, rest: 0, home: [x, z], inside: false, race, slots: [], shown: true, y: 0, wander: false, dx: x, dz: z, moving: false, look: null }
+    const p: Person = { kind, x, z, a, ph: R() * 6.28, speed: (1 + R() * 0.55) * (0.75 + race.h * 0.3), side: (0.12 + R() * 0.42) * (N > 150 ? 3.6 : 1.7), scale: small ? 0.62 : 0.94 + R() * 0.12, path: null, seg: 0, laneX: 0, laneZ: 0, pushX: 0, pushZ: 0, rest: 0, home: [x, z], inside: false, race, slots: [], shown: true, y: 0, wander: false, dx: x, dz: z, moving: false, look: null }
     if (small) p.speed *= 1.25
     people.push(p)
     return p
@@ -652,8 +656,8 @@ export function createLife(o: {
   disposable.push(discG, discMat)
 
   // ---- повозки ----
-  interface Cart { path: Float32Array; seg: number; dir: number; x: number; z: number; a: number; along: number }
-  const carts: Cart[] = []
+  interface Cart { path: Float32Array; seg: number; x: number; z: number; a: number; along: number; /** ось телеги едет за лошадью */ bx: number; bz: number; rest: number; side: number; load: number; hide: string; go: number }
+  const carts: Cart[] = [], HITCH = 2.7, HIDES = ['#93674a', '#7a5540', '#b99a76', '#b5afa8', '#5d4b42', '#a2765a']
   if (streets && N > 60 && doors.length) {
     const from = gates.length ? gates : doors.slice(0, 6)
     const to = pois.length ? pois : doors
@@ -662,23 +666,16 @@ export function createLife(o: {
       const path = trip(pick(from), pick(to))
       if (!path || path.length < 12) continue
       const seg = Math.floor(R() * (path.length / 2 - 1)) * 2
-      carts.push({ path, seg, dir: 1, x: path[seg], z: path[seg + 1], a: 0, along: 0 })
+      const a = Math.atan2(path[seg + 2] - path[seg], path[seg + 3] - path[seg + 1])
+      carts.push({ path, seg, x: path[seg], z: path[seg + 1], a, along: R() * 9, bx: path[seg] - Math.sin(a) * HITCH, bz: path[seg + 1] - Math.cos(a) * HITCH, rest: 0, side: 0, load: i % 3, hide: pick(HIDES), go: 0 })
     }
   }
-  const cartG = part((b) => {
-    b.box(0, 0.62, -0.5, 1.25, 0.14, 2.1, '#7a5a38')
-    for (const sd of [-1, 1]) {
-      b.box(sd * 0.62, 0.76, -0.5, 0.07, 0.42, 2.1, '#6a4a2c')
-    }
-    b.box(0, 0.8, -0.8, 0.9, 0.42, 0.9, '#c9b57a')
-    quadruped(b, true)
-  })
-  const wheels = inst(part(wheel).rotateZ(Math.PI / 2), carts.length * 4)
-  const hoof = inst(part(b => {
-    b.cyl(0, -.99, 0, .059, 1, 8, '#674027', .11)
-    b.cyl(0, -1.047, .013, .081, .108, 8, '#352620', .071)
-  }), carts.length * 4)
-  const cartM = inst(soft(cartG), carts.length)
+  // лошадь и телега раздельно: на повороте телега идёт следом, а не вертится на месте вместе с лошадью
+  const frames = [0, 1, 2].map((q) => inst(cartFrame(q), carts.filter((c) => c.load === q).length))
+  const wheels = inst(cartWheel(), carts.length * 2)
+  const horses = inst(horseBody(), carts.length), thighF = inst(horseThigh(false), carts.length * 2), thighH = inst(horseThigh(true), carts.length * 2), shins = inst(horseShin(), carts.length * 4)
+  horses.name = 'Лошади'
+  const cartMeshes = [...frames, wheels, horses, thighF, thighH, shins]
 
   // ---- животные ----
   interface Beast { x: number; z: number; a: number; v: number; rest: number; type: number; home: P2 }
@@ -773,6 +770,50 @@ export function createLife(o: {
   const index = new Map(people.map((p, i) => [p, i]))
   let nightNow = 0
 
+  /** Прохожие расходятся: каждый сдвигается вбок от соседа, стоящий за делом не двигается, повозку обходят все */
+  const crowdCells = new Map<number, Person[]>()
+  const spread = (dt: number, focus: THREE.Vector3, boost: number): void => {
+    if (boost > 3) return
+    crowdCells.clear()
+    const R2 = (o.mobile ? 40 : 75) ** 2, near: Person[] = []
+    for (const p of people) {
+      if (!p.shown || p.high !== undefined || (p.dx - focus.x) ** 2 + (p.dz - focus.z) ** 2 > R2) { p.pushX *= 0.9; p.pushZ *= 0.9; continue }
+      const k = Math.floor(p.dx) * 8191 + Math.floor(p.dz), c = crowdCells.get(k)
+      c ? c.push(p) : crowdCells.set(k, [p])
+      near.push(p)
+    }
+    for (const p of near) {
+      const fixed = !p.moving && (!!p.job || !!p.hear || !!p.stop || !!p.crier || p.kind === K.Vendor), mine = 0.34 * p.race.w * p.scale
+      let fx = 0, fz = 0
+      const i = Math.floor(p.dx), j = Math.floor(p.dz)
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of crowdCells.get((i + a) * 8191 + j + b) ?? []) {
+        if (q === p || (p.lead && (q === p.lead || q.lead === p.lead))) continue
+        let dx = p.dx - q.dx, dz = p.dz - q.dz, l = Math.hypot(dx, dz)
+        const need = mine + 0.34 * q.race.w * q.scale + 0.06
+        if (l >= need) continue
+        if (l < 0.02) { dx = Math.cos(p.ph + p.speed * 9); dz = Math.sin(p.ph + p.speed * 9); l = 1 }
+        const k = (need - l) / l
+        fx += dx * k; fz += dz * k
+        // встречные обходят справа, а не упираются лбами
+        if (p.moving) { const s = 0.5 * (need - l); fx += Math.cos(p.a) * s; fz -= Math.sin(p.a) * s }
+      }
+      for (const c of carts) {
+        const ax = c.x - c.bx, az = c.z - c.bz, l = Math.hypot(ax, az) || 1, ux = ax / l, uz = az / l, ox = uz * c.side, oz = -ux * c.side, rx = p.dx - c.bx - ox, rz = p.dz - c.bz - oz, u = rx * ux + rz * uz, v = rx * uz - rz * ux
+        if (u < -1.7 || u > 4.9 || Math.abs(v) > 1.35) continue
+        const s = (v < 0 ? -1 : 1) * (1.35 - Math.abs(v))
+        fx += uz * s * 1.6; fz -= ux * s * 1.6
+      }
+      if (fixed) { fx *= 0.12; fz *= 0.12 }
+      const pull = fx || fz ? 0 : 0.7
+      let nx = p.pushX + fx * Math.min(1, dt * 7) - p.pushX * Math.min(1, dt * pull), nz = p.pushZ + fz * Math.min(1, dt * 7) - p.pushZ * Math.min(1, dt * pull)
+      const sx = nx - p.pushX, sz = nz - p.pushZ, sl = Math.hypot(sx, sz), max = 1.3 * dt
+      if (sl > max) { nx = p.pushX + (sx / sl) * max; nz = p.pushZ + (sz / sl) * max }
+      const far = Math.hypot(nx, nz)
+      if (far > 1.8) { nx *= 1.8 / far; nz *= 1.8 / far }
+      if (gridAt(p.x + p.laneX + nx, p.z + p.laneZ + nz) === 0 || Math.hypot(nx, nz) < Math.hypot(p.pushX, p.pushZ)) { p.pushX = nx; p.pushZ = nz }
+    }
+  }
+
   const tick = (dt: number, t: number, night: number, focus: THREE.Vector3, boost: number): void => {
     focusNow.copy(focus)
     nightNow = night
@@ -798,6 +839,7 @@ export function createLife(o: {
         } else { p.inside = true; p.rest = 0.5 + R() * 4 }
       }
     }
+    spread(dt, focus, boost)
     const out = night > 0.55
     fire.count = handles.count = shades.count = 0
     shadeMat.opacity = .66 - .3 * night
@@ -928,7 +970,7 @@ export function createLife(o: {
         p.laneX += ox * k
         p.laneZ += oz * k
       }
-      const x = p.x + p.laneX, z = p.z + p.laneZ
+      const x = p.x + p.laneX + p.pushX, z = p.z + p.laneZ + p.pushZ
       if (moving) {
         // Ограничение отсекает перенос на другую улицу за границей видимости.
         const metres = Math.min(Math.hypot(x - p.dx, z - p.dz), dt * (p.speed + .7))
@@ -1030,43 +1072,62 @@ export function createLife(o: {
     torchMat.opacity = night * 0.85
     torchGeo.attributes.position.needsUpdate = true
 
-    cartM.count = 0
-    carts.forEach(c => {
-      let left = 1.5 * dt
-      const start = left
-      while (left > 0) {
-        const n = c.seg + c.dir * 2
-        if (n < 0 || n + 1 >= c.path.length) { c.dir *= -1; break }
-        const nx = c.path[n], nz = c.path[n + 1], dx = nx - c.x, dz = nz - c.z, l = Math.hypot(dx, dz)
-        if (l <= left || l < 1e-3) { c.x = nx; c.z = nz; c.seg = n; left -= l } else {
-          c.x += (dx / l) * left; c.z += (dz / l) * left; left = 0
-          let da = Math.atan2(dx, dz) - c.a
-          while (da > Math.PI) da -= 6.283
-          while (da < -Math.PI) da += 6.283
-          c.a += da * Math.min(1, dt * 2.2)
+    for (const m of cartMeshes) m.count = 0
+    carts.forEach((c, me) => {
+      const seen = boost <= 4 && (c.x-focus.x)**2 + (c.z-focus.z)**2 <= (o.mobile ? 115 : 210)**2
+      if (c.rest > 0) {
+        c.rest -= dt
+        c.go = Math.max(0, c.go - dt * 1.6)
+        // разгрузился: новый груз и новая дорога от этого же места
+        if (c.rest <= 0) { const next = trip([c.x, c.z], pick(R() < 0.5 && gates.length ? gates : pois.length ? pois : doors)); if (next && next.length > 11) { c.path = next; c.seg = 0 } else c.rest = 4 }
+      } else {
+        const nx = c.path[c.seg + 2], nz = c.path[c.seg + 3]
+        if (nx === undefined) c.rest = 6 + R() * 10
+        else {
+          const want = Math.atan2(nx - c.x, nz - c.z), off = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)), ax = Math.sin(c.a), az = Math.cos(c.a)
+          // впереди чужая повозка или человек: придерживает лошадь
+          const blocked = carts.some((q, j) => j !== me && [[q.x, q.z], [q.bx, q.bz]].some(([x, z]) => { const d = (x - c.x) * ax + (z - c.z) * az; return d > 0.5 && d < 5.4 && Math.abs((x - c.x) * az - (z - c.z) * ax) < 1.5 }) && (Math.cos(q.a - c.a) > 0.2 || j < me))
+          c.go += ((blocked ? 0 : 1) - c.go) * Math.min(1, dt * 2)
+          const st = 1.45 * c.go * Math.max(0.25, Math.cos(off)) * dt
+          c.a += Math.max(-dt * 0.9, Math.min(dt * 0.9, off * Math.min(1, dt * 3))) * (0.3 + 0.7 * c.go)
+          const l = Math.hypot(nx - c.x, nz - c.z)
+          if (l <= Math.max(st, 0.5)) c.seg += 2
+          else { const k = Math.abs(off) > 1.2 ? 0.35 : 1; c.x += (Math.sin(c.a) * (1 - k * 0.6) + ((nx - c.x) / l) * k * 0.6) * st; c.z += (Math.cos(c.a) * (1 - k * 0.6) + ((nz - c.z) / l) * k * 0.6) * st }
+          c.along += st
+          // тяга: ось телеги держится на длине оглобель
+          const hx = c.x - c.bx, hz = c.z - c.bz, h = Math.hypot(hx, hz) || 1
+          c.bx = c.x - (hx / h) * HITCH; c.bz = c.z - (hz / h) * HITCH
         }
       }
-      c.along += start - left
-      if (boost > 4 || (c.x-focus.x)**2 + (c.z-focus.z)**2 > (o.mobile ? 115 : 210)**2) return
-      const i = cartM.count++
-      Q.setFromAxisAngle(UP, c.a)
-      Pos.set(c.x, groundY(c.x, c.z), c.z)
+      if (!seen) return
+      const yaw = Math.atan2(c.x - c.bx, c.z - c.bz), yH = groundY(c.x, c.z), yC = groundY(c.bx, c.bz), step = c.along * 2.05
+      // держатся правой стороны, если улица позволяет
+      const rx = Math.cos(yaw), rz = -Math.sin(yaw), clear = gridAt(c.x + rx * 2.2, c.z + rz * 2.2) === 0 && gridAt(c.bx + rx * 2.2, c.bz + rz * 2.2) === 0
+      c.side += ((clear ? 0.9 : 0) - c.side) * Math.min(1, dt * 0.8)
+      const sx = rx * c.side, sz = rz * c.side
       Sc.setScalar(body)
-      M.compose(Pos, Q, Sc)
-      cartM.setMatrixAt(i, M)
-      shade(c.x, Pos.y, c.z, 2.3, 1.3); shade(c.x + Math.sin(c.a) * 2, Pos.y, c.z + Math.cos(c.a) * 2, 1.4, 1.4)
+      Q.setFromAxisAngle(UP, yaw).multiply(Q2.setFromAxisAngle(RX, -Math.atan2(yH - yC, HITCH)))
+      M.compose(Pos.set(c.bx + sx, yC, c.bz + sz), Q, Sc)
+      const f = frames[c.load]
+      f.setMatrixAt(f.count++, M)
+      for (const d of [-1, 1]) { L.set(d * 0.78, 0.62, 0).applyMatrix4(M); Q2.setFromAxisAngle(RX, c.along / 0.62).premultiply(Q); wheels.setMatrixAt(wheels.count++, axle.compose(L, Q2, Sc)) }
+      const i = horses.count, bob = Math.sin(step * 2) * 0.018 * c.go
+      Q.setFromAxisAngle(UP, c.a * 0.5 + (c.a + Math.atan2(Math.sin(yaw - c.a), Math.cos(yaw - c.a))) * 0.5)
+      M.compose(Pos.set(c.x + sx, yH + bob, c.z + sz), Q, Sc)
+      horses.setMatrixAt(i, M); horses.setColorAt(i, col.set(c.hide)); horses.count++
+      shade(c.bx + sx, yC, c.bz + sz, 2.2, 1.5); shade(c.x + sx, yH, c.z + sz, 1.3, 1.7)
+      // шаг в четыре такта: задняя левая, передняя левая, задняя правая, передняя правая
       for (let j = 0; j < 4; j++) {
-        const side = j % 2 ? 1 : -1, front = j < 2 ? 1 : -1
-        L.set(side * .708, .414, front * .7 - .5).applyMatrix4(M)
-        Q2.setFromAxisAngle(RX, c.along / .414).premultiply(Q)
-        wheels.setMatrixAt(4 * i + j, axle.compose(L, Q2, Sc))
-        L.set(side * .19, 1.045, 2 + front * .549).applyMatrix4(M)
-        Q2.setFromAxisAngle(RX, side * front * .269 * Math.sin(c.along * 4.7)).premultiply(Q)
-        hoof.setMatrixAt(4 * i + j, axle.compose(L, Q2, Sc))
+        const side = j % 2 ? 1 : -1, hind = j > 1, ph = step + (hind ? 0 : Math.PI / 2) + (side > 0 ? Math.PI : 0), swing = Math.sin(ph) * 0.36 * c.go, lift = Math.max(0, Math.cos(ph)) * c.go, m = hind ? thighH : thighF
+        L.set(side * 0.17, 1.03, hind ? -0.56 : 0.55).applyMatrix4(M)
+        Q2.setFromAxisAngle(RX, -swing - (hind ? 0 : lift * 0.22)).premultiply(Q)
+        m.setMatrixAt(m.count, axle.compose(L, Q2, Sc)); m.setColorAt(m.count++, col)
+        L.set(0, -0.5, hind ? -0.08 : 0).applyMatrix4(axle)
+        Q2.setFromAxisAngle(RX, -swing * 0.55 + lift * (hind ? 0.55 : 0.8)).premultiply(Q)
+        shins.setMatrixAt(shins.count, axle.compose(L, Q2, Sc)); shins.setColorAt(shins.count++, col)
       }
     })
-    wheels.count = hoof.count = cartM.count * 4
-    for (const m of [cartM, wheels, hoof]) m.instanceMatrix.needsUpdate = true
+    for (const m of cartMeshes) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true }
 
     byType.forEach((list, t) => {
       bm[t].count = 0

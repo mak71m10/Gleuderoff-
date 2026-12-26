@@ -214,7 +214,8 @@ export function buildHouseShell(h: HouseShell): HouseResult {
   edges.forEach((e, i) => {
     const a = r[i], b = r[(i + 1) % r.length]
     const au = upper[i], bu = upper[(i + 1) % r.length]
-    const n = baysOf(e.len)
+    // у стены с дверью пролётов нечётное число: дверь ровно посередине, там же ступени, навес, фонарь и тропинка
+    const bays = baysOf(e.len), n = i !== h.door || bays % 2 ? bays : e.len / BAY > bays || bays > 7 ? (bays > 7 ? bays - 1 : bays + 1) : bays - 1
     const win = !e.hidden && e.len > 1.9
     const shift = (seed + i * 37) % 50 // свои плитки у каждой стены: окна ночью горят вразнобой
     const ga = heightAt(a[0], a[1]), gb = heightAt(b[0], b[1])
@@ -259,26 +260,13 @@ export function buildHouseShell(h: HouseShell): HouseResult {
           }
         } else if (h.ground !== h.wall && !h.framed) panel(a, b, [e.n[0] * 0.05, e.n[1] * 0.05], 0, 1, y0 - 0.08, y0 + 0.1, shade(h.groundCol, '#ffffff', 0.2), 0, e.len / 2.7, 0, 0.2, WALL.ashlar, OVER.none)
       }
-      // цоколь: идёт до земли; на склоне — ступенями
+      // цоколь: идёт до самой земли
       const out = (d: number): P2 => [e.n[0] * d, e.n[1] * d]
       const ph = base + 0.45
-      panel(a, b, out(0.09), 0, 1, low, ph, h.stone, 0, e.len / 2.2, 0, (ph - low) / 2.2, WALL.rubble, OVER.none, 0.75, 1, ph, (ph - low) / 2.2)
+      panel(a, b, out(0.09), -0.092 / e.len, 1 + 0.092 / e.len, low, ph, h.stone, 0, e.len / 2.2, 0, (ph - low) / 2.2, WALL.rubble, OVER.none, 0.75, 1, ph, (ph - low) / 2.2)
       if (!e.hidden) {
         const o = out(0.09)
-        flatQuad([a[0] + o[0], ph, a[1] + o[1]], [b[0] + o[0], ph, b[1] + o[1]], [b[0], ph + 0.05, b[1]], [a[0], ph + 0.05, a[1]], shade(h.stone, '#ffffff', 0.18), WALL.ashlar, e.len / 2.2, 0.1)
-        if (base - Math.min(ga, gb) > 0.9) {
-          const steps = Math.max(2, Math.min(6, Math.round(e.len / 1.8)))
-          for (let s = 0; s < steps; s++) {
-            const t0 = s / steps, t1 = (s + 1) / steps
-            const g0 = heightAt(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0), g1b = heightAt(a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)
-            const y = Math.min(base - 0.1, Math.max(g0, g1b) + 0.4)
-            if (y - Math.min(g0, g1b) < 0.45) continue
-            const o2 = out(0.4)
-            panel(a, b, o2, t0, t1, Math.min(g0, g1b) - 0.4, y, h.stone, 0, 0.8, 0, 0.6, WALL.rubble, OVER.none, 0.7, 0.95)
-            const p = (t: number, d: number): V3 => [a[0] + (b[0] - a[0]) * t + e.n[0] * d, y, a[1] + (b[1] - a[1]) * t + e.n[1] * d]
-            flatQuad(p(t0, 0.4), p(t1, 0.4), p(t1, 0.08), p(t0, 0.08), shade(h.stone, '#ffffff', 0.15), WALL.ashlar, 0.8, 0.2)
-          }
-        }
+        const ex = ((b[0] - a[0]) / e.len) * 0.092, ez = ((b[1] - a[1]) / e.len) * 0.092; flatQuad([a[0] + o[0] - ex, ph, a[1] + o[1] - ez], [b[0] + o[0] + ex, ph, b[1] + o[1] + ez], [b[0], ph + 0.05, b[1]], [a[0], ph + 0.05, a[1]], shade(h.stone, '#ffffff', 0.18), WALL.ashlar, e.len / 2.2, 0.1)
       }
     }
     // щипец: стороны делим на коньке, чтобы он вышел ровным

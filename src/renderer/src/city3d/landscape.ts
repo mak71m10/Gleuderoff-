@@ -73,52 +73,6 @@ export function farms(sites: ReturnType<typeof countryside>['sites'], ground: Sa
   })
 }
 
-/** Ищем действительную кромку на сетке высот вместо идеальной линии плана. */
-export function riverQuays(rivers: Route[], center: Point, radius: number, ground: Sample, grid: Sample, solid: Solid, stone: string, paving: string): void {
-  let left = 320
-  for (const { r, w } of rivers) for (let i = 1; i < r.length && left; i++) {
-    const [x, z] = r[i - 1], vx = r[i][0] - x, vz = r[i][1] - z, len = Math.hypot(vx, vz)
-    if (len < .2) continue
-    const dx = vx / len, dz = vz / len, n = Math.ceil(len / 7)
-    for (const side of [-1, 1]) {
-      // сначала собираем непрерывную кромку, сглаживаем её и только потом кладём стенку: без ступенек и щелей
-      let run: Vertex[] = []
-      const lay = (): void => {
-        if (run.length > 4) {
-          for (let pass = 0; pass < 2; pass++) run = run.map((q, i) => i && i < run.length - 1 ? [0, 1, 2].map((c) => (run[i-1][c] + 2*q[c] + run[i+1][c]) / 4) as Vertex : q)
-          const off = (i: number, o: number, y: number): Vertex => {
-            const p = run[Math.max(0, i - 1)], q = run[Math.min(run.length - 1, i + 1)], l = Math.hypot(q[0]-p[0], q[1]-p[1]) || 1
-            return [run[i][0] + (q[1]-p[1]) / l * o * side, y, run[i][1] - (q[0]-p[0]) / l * o * side]
-          }
-          for (let i = 1; i < run.length && left; i++, left--) {
-            const m = solid(run[i][0], run[i][1]), A = run[i-1][2], B = run[i][2]
-            for (const o of [0.45, -0.45]) m.quad(off(i-1, o, -2), off(i, o, -2), off(i, o, B), off(i-1, o, A), stone)
-            for (const o of [0.58, -0.58]) m.quad(off(i-1, o, A - .12), off(i, o, B - .12), off(i, o, B + .08), off(i-1, o, A + .08), paving)
-            m.quad(off(i-1, -0.58, A + .08), off(i, -0.58, B + .08), off(i, 0.58, B + .08), off(i-1, 0.58, A + .08), paving)
-          }
-        }
-        run = []
-      }
-      for (let j = 0; j <= n && left; j++) {
-        const px = x + vx * j / n, pz = z + vz * j / n
-        if (Math.hypot(px - center[0], pz - center[1]) > radius * 1.1 + 16 || ground(px, pz) >= 0) { lay(); continue }
-        let lo = 0, hi = w / 2 + 16
-        for (let t = 0; t < 7; t++) {
-          const m = (lo + hi) / 2
-          if (ground(px - dz * m * side, pz + dx * m * side) < .22) lo = m
-          else hi = m
-        }
-        const u = px - dz * hi * side, v = pz + dx * hi * side
-        if (grid(u, v) !== 0 || ground(u, v) < .1) { lay(); continue }
-        const q = run[run.length - 1]
-        if (q && (Math.hypot(u - q[0], v - q[1]) > 11 || grid((u+q[0])/2, (v+q[1])/2) !== 0)) lay()
-        run.push([u, v, Math.min(1.5, Math.max(.52, ground(u - dz * side, v + dx * side) + .12))])
-      }
-      lay()
-    }
-  }
-}
-
 export function moorBoats(b: Bucket, piers: Route[], ground: Sample, grid: Sample): void {
   const used: Point[] = []
   for (const {r, w} of piers) {
@@ -129,6 +83,13 @@ export function moorBoats(b: Bucket, piers: Route[], ground: Sample, grid: Sampl
     if (used.some(([u,v]) => Math.hypot(x-u,z-v) < 8)) continue
     if ([-3, 0, 3].some(d => ground(x + dx*d,z + dz*d) > -.35 || grid(x + dx*d,z + dz*d) === -3)) continue
     used.push([x,z])
+    boat(b, x, z, rot, used.length % 2 === 1)
+  }
+}
+
+/** Лодка у причала: днище, скулы, банки и, если надо, мачта с парусом */
+export function boat(b: Bucket, x: number, z: number, rot: number, sail: boolean): void {
+    const dx = Math.cos(rot), dz = Math.sin(rot)
     const p = (d: number, t: number, y: number): Vertex => [x + dx*d - dz*t, y, z + dz*d + dx*t]
     // Днище над плоскостью воды, банки между бортами. Скулы сходятся к штевням.
     b.quad(p(-1.85,-.83,.24), p(-1.85,.83,.24), p(1.85,.83,.24), p(1.85,-.83,.24), '#67422a')
@@ -142,9 +103,8 @@ export function moorBoats(b: Bucket, piers: Route[], ground: Sample, grid: Sampl
       }
       b.box(x + side*dx, .51, z + side*dz, .38, .09, 1.87, '#c49b64',rot)
     }
-    if (used.length % 2) {
+    if (sail) {
       b.box(x, .12, z, .14, 4.6, .14, '#69482b')
       b.tri(p(0,0,4.7),p(.1,.42,1.3),p(2.5,0,1.27),'#f1dfbf')
     }
-  }
 }

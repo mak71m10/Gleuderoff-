@@ -2,13 +2,14 @@ import * as THREE from 'three'
 import type { Bucket, PlanScene } from '../city3d'
 import type { P2, V3 } from './customCtx'
 import { monumentKind, type MonKind, type MonStyle } from '../city3dMonuments'
+import type { WonderKind } from './wonders'
 import { WALL, ROOF } from './atlas'
 import analogues from '../../../../docs/города/аналоги-13.json'
 import countries from '../../../../docs/города/стили-стран.json'
 import { resolveArchProfile } from './styles'
 
 export type LandmarkKind = 'cathedral' | 'hall' | 'castle' | 'market' | 'belltower'
-export type CityMonumentKind = MonKind | LandmarkKind
+export type CityMonumentKind = MonKind | LandmarkKind | WonderKind
 
 interface Landmark {
   kind: CityMonumentKind

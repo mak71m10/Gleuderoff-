@@ -1,7 +1,7 @@
 // Выгрузка 3D-движка городов в отдельный генератор (E:/city-forge): без стран, имён и описаний мира.
 // Модули стран заменяются заглушками, расы и облик — нейтральными списками из scripts/forge. node scripts/export-forge.mjs [папка]
 import { build } from 'esbuild'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const out = process.argv[2] ?? 'E:/city-forge'
@@ -39,58 +39,6 @@ const NAMES = {
   oblv: 'pale', lrsv: 'rose', reich: 'iron', mgn: 'violet', bolet: 'slate', pavil: 'tent', tavar: 'yew', kulag: 'brick', chea: 'steppe', ntow: 'frost', bezd: 'abyss', kranz: 'peak',
   riflerder: 'moor', nezeria: 'sand', grotta: 'cave', ugluk: 'hut'
 }
-// генераторы планов: форма контура, явный вид доминант, выбор сетки улиц из настроек
-const NODE = `const form = G.form && G.form !== 'round' && G.form !== 'square' ? shapeOf(G) : null
-  const rough = (i, j) => {`
-const GEN = {
-  'city-radial.mjs': [
-    [/import \{ monumentKind, MON_SIZE \} from [^\n]*/, "import { kindOf, MON_SIZE, shapeOf } from 'forge:shape'"],
-    [/monumentKind\((\w+), N\)/g, 'kindOf($1)'],
-    [/const baseR = \(t\) => /, 'const form = shapeOf(G)\n  const baseR = (t) => form(t) * '],
-    [/const pl = G\.plaza[^\n]*/, 'const pl = G.keep ?? G.plaza ?? 48 * scale * K.plaza[0], pw = G.keep ?? 48 * scale * K.plaza[1]']
-  ],
-  'city-dense.mjs': [
-    [/import \{ readFileSync \} from 'node:fs'\n/, "import { kindOf, MON_SIZE, shapeOf } from 'forge:shape'\n"],
-    [/const profiles = new Map[\s\S]*?\]\)\)\n/, 'const profiles = new Map()\n'],
-    [/const pattern = p\./, 'const pattern = g.pattern ? g.pattern : p.'],
-    [/const lots = waterside/, 'const lots = g.lots ? g.lots : waterside'],
-    [/outside: scale === 'city' \? [^\n]*/, "outside: g.outside ?? (scale === 'city' ? .16 : 0),"],
-    [/stretch: Math\.min\([^\n]*/, 'stretch: g.stretch ?? 1.5,'],
-    [/gleuderoff-organic/g, 'organic'],
-    [/const radial = c\.grow\?\.dense === true/, "const radial = c.grow?.dense === true || G.pattern === 'rings'"],
-    [/const baseR = \(t\) => /, 'const form = shapeOf(G)\n  const baseR = (t) => form(t) * '],
-    [/blocks, a0 - Math\.PI \/ 2 \+ i \* 2\.2, 16, 11, /, 'blocks, a0 - Math.PI / 2 + i * 2.2, ...(MON_SIZE[kindOf(l.name)] ?? [16, 11]).map((x) => Math.max(9, x * Math.min(1, scale * .8))), '],
-    [/const node = \(i,j\) => \{/, NODE],
-    // прямоугольная сетка изгибается под форму города: край — сильнее, середина почти не меняется
-    [/let wall = \[\[-X-pad,-Y-pad\][^\n]*/, `const node = (i, j) => {
-    const p = rough(i, j)
-    if (!form || wet && j > 0) return p
-    const q = Math.max(Math.abs(p[0]) / X, Math.abs(p[1]) / Y), a = Math.atan2(p[1] / Y, p[0] / X)
-    if (q < .01) return p
-    const box = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)))
-    let f = Math.max(.6, Math.min(1.45, form(a) * 1.12 / box))
-    if (wet) f = 1 + (f - 1) * Math.min(1, -j / ny * 1.6)
-    return [p[0] * (1 + (f - 1) * q * q), p[1] * (1 + (f - 1) * q * q)]
-  }
-  const edge = []
-  for (let i = -nx; i <= nx; i++) edge.push([i, -ny])
-  for (let j = 1 - ny; j <= ny; j++) edge.push([nx, j])
-  for (let i = nx - 1; i >= -nx; i--) edge.push([i, ny])
-  for (let j = ny - 1; j > -ny; j--) edge.push([-nx, j])
-  let wall = form ? edge.flatMap(([i, j]) => {
-    const p = node(i, j)
-    if (!i || !j) { const d = i ? [Math.sign(i), 0] : [0, Math.sign(j)], o = add(p, d, pad), t = [-d[1], d[0]]; return [add(o, t, -9), add(o, t, 9)] }
-    return [add(p, unit([0, 0], p), pad * (Math.abs(i) === nx && Math.abs(j) === ny ? 1.4 : 1.12))]
-  }) : [[-X-pad,-Y-pad],[X+pad,-Y-pad],[X+pad,Y+pad],[-X-pad,Y+pad]]`]
-  ],
-  'city-organic.mjs': [
-    [/import \{ monumentKind, MON_SIZE \} from [^\n]*/, "import { kindOf, MON_SIZE } from 'forge:shape'"],
-    [/gleuderoff-organic/g, 'organic'],
-    [/import \{ orcSites \} from [^\n]*/, 'const orcSites = {}'],
-    [/monumentKind\(([\w.]+), [^)]*\)/g, 'kindOf($1)']
-  ],
-  'city-profiles.mjs': [[/^\/\*\* домов по населению[\s\S]*$/m, '']]
-}
 const plugin = {
   name: 'forge',
   setup(b) {
@@ -103,11 +51,6 @@ const plugin = {
       b.onResolve({ filter: re }, () => ({ path: file, namespace: 'forge' }))
     }
     b.onLoad({ filter: /.*/, namespace: 'forge' }, (a) => ({ contents: here('./forge/' + a.path) }))
-    b.onResolve({ filter: /^forge:shape$/ }, () => ({ path: 'shape.js', namespace: 'forge' }))
-    b.onLoad({ filter: /scripts[\\/].*city-(radial|dense|organic|profiles)\.mjs$/ }, (a) => {
-      const key = a.path.split(/[\\/]/).at(-1)
-      return { contents: swap(readFileSync(a.path, 'utf8').replaceAll('\r\n', '\n'), GEN[key], key), loader: 'js' }
-    })
     b.onLoad({ filter: /аналоги-13\.json$/ }, () => ({ contents: 'export default {}', loader: 'js' }))
     b.onLoad({ filter: /стили-стран\.json$/ }, () => ({ contents: 'const looks = {}\nexport default looks', loader: 'js' }))
     b.onLoad({ filter: /src[\\/]renderer[\\/]src[\\/].*\.ts$/ }, (a) => {
@@ -119,22 +62,30 @@ const plugin = {
 }
 const world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8'))
 const words = new Set([...world.states.map((s) => s.base.name), ...world.provinces.map((p) => p.name), ...world.places.map((p) => p.base.name)].filter((n) => n?.length > 4))
+words.delete('Колодец') // обычное слово: у колодца набирают воду жители
 async function pack(file, title, contents) {
   const r = await build({
     stdin: { contents, resolveDir: process.cwd() }, plugins: [plugin], bundle: true, format: 'esm', target: 'es2022', charset: 'utf8',
-    external: ['three', 'three/*'], legalComments: 'none', write: false, treeShaking: true, drop: ['console'], define: { 'import.meta.env': '{}' }
+    external: ['three', 'three/*', '../assets/folk/*'], legalComments: 'none', write: false, treeShaking: true, drop: ['console'], define: { 'import.meta.env': '{}' }
   })
   let js = r.outputFiles[0].text.replace(/^\s*\/\/ .*$/gm, '').replace(/^\s*\/\*\*[\s\S]*?\*\/\s*$/gm, '').replace(/\n{2,}/g, '\n')
   for (const [a, b] of Object.entries(NAMES)) js = js.replace(new RegExp(`"${a}((?:-[a-z]+)?)"`, 'g'), `"${b}$1"`).replace(new RegExp(`^(\\s*)${a}: `, 'gm'), `$1${b}: `)
+  js = js.replace('new URL("./folkWorker.ts"', 'new URL("./folkWorker.js"')
   writeFileSync(join(out, file), `// ${title} Файл собран автоматически, править его руками не нужно.\n` + js)
   // последняя проверка: ни одного имени государства, места или провинции мира
   const hit = [...words].filter((n) => js.includes(n))
   if (hit.length || /lore-|gleuder/i.test(js)) throw Error(`${file}: остались имена мира: ${hit.slice(0, 20).join(', ')} ${js.match(/.{30}(lore-|gleuder).{20}/i)?.[0] ?? ''}`)
   console.log(file, (js.length / 1024).toFixed(0), 'КБ, имён мира нет')
 }
-await pack('src/engine/city3d.js', '3D-движок поселений: собирает город из плана (дома, улицы, стены, вода, жители).', `export { buildCity, STYLES, pixelsPerMeter } from './src/renderer/src/city3d'
+await pack('src/engine/city3d.js', '3D-движок поселений: собирает город из плана (дома, улицы, стены, вода, жители).', `export { buildCity, STYLES, Bucket, pixelsPerMeter } from './src/renderer/src/city3d'
 export { weatherNames } from './src/renderer/src/city3d/weather'
 export { RACES } from './src/renderer/src/city3dRaces'
-export { default as LOOKS } from './docs/города/стили-стран.json'`)
-await pack('src/engine/layouts.js', 'Планировка улиц и участков: города и сёла.', `export { default as layout } from './scripts/city-organic.mjs'
-export { KINDS, MON_SIZE } from 'forge:shape'`)
+export { default as LOOKS } from './docs/города/стили-стран.json'
+export { createCitizens } from './src/renderer/src/city3d/citizens'
+export { Cloth } from './src/renderer/src/city3d/cloth'
+export { wardrobe } from './src/renderer/src/city3d/wardrobe'
+export { placeProps } from './src/renderer/src/city3d/tasks'`)
+// жители: тела, кожа и волосы лежат рядом, портной работает в отдельном потоке
+await pack('src/engine/folkWorker.js', 'Портной: считает фигуру и одежду жителя в отдельном потоке.', `import './src/renderer/src/city3d/folkWorker'`)
+mkdirSync(join(out, 'src/assets/folk'), { recursive: true })
+for (const f of ['folk.bin', 'folk.json', 'skin.webp', 'hair.webp', 'eyes.webp', 'ЛИЦЕНЗИЯ.md']) copyFileSync('src/renderer/src/assets/folk/' + f, join(out, 'src/assets/folk', f))

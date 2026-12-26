@@ -1,6 +1,7 @@
 import * as T from 'three'
 import meta from '../assets/folk/folk.json'
 import { pattern, type Look } from './wardrobe'
+import { HULL_COLS, type Hull, type Sheet } from './cloth'
 
 /**
  * Жители из заготовок MakeHuman (CC0, scripts/folk/bake.mjs). Тело каждого складывается из нескольких телосложений
@@ -13,6 +14,8 @@ const M = meta as unknown as { q: number; verts: number; bones: string[]; figure
 const BONE = Object.fromEntries(M.bones.map((b, i) => [b, i])) as Record<string, number>
 const K = M.verts
 export const FOLK_BONES = M.bones
+/** Ткань считает положение сама, поэтому её вершины висят на неподвижной кости */
+const FREE: [number, number][] = [[M.bones.length, 1]]
 
 // ---------- случай, один и тот же для одного жителя ----------
 const dice = (seed: number) => { let s = (Math.imul(seed ^ 0x5bd1e995, 0x9e3779b1) ^ (seed >>> 13)) >>> 0; return (): number => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -35,6 +38,8 @@ export interface FolkShape {
   height: number
   spear: boolean
   fine: boolean
+  sheets: Sheet[]
+  hull: Hull
 }
 
 /** Вся работа портного: только числа, поэтому идёт в отдельном потоке и не тормозит кадры */
@@ -323,8 +328,6 @@ export function shapeFolk(l: Look, fine: boolean, buf: ArrayBuffer): FolkShape {
       for (const e of [a, b, d]) { const k2 = name[e / 3 - first], o = sum.get(k2); if (o) { o[0] += x; o[1] += y; o[2] += z } else sum.set(k2, [x, y, z]) }
     }
     for (let v = first; v < last; v++) { const n = sum.get(name[v - first]); if (!n) continue; const s = Math.hypot(...n) || 1; for (let c2 = 0; c2 < 3; c2++) cloth.nor[v * 3 + c2] = n[c2] / s
-      // подол освещается как цельный колокол: мелкие заломы заготовки давали тёмные пятна
-      if (c.from === 'skirt') { const x = q[v * 3], z = q[v * 3 + 2], l2 = Math.hypot(x, z) || 1, k2 = Math.max(0, n[0] * x + n[2] * z) / s / l2 * 0.4, m = [x / l2 * (1 - k2) + n[0] / s * k2, 0.12, z / l2 * (1 - k2) + n[2] / s * k2], h = Math.hypot(...m); for (let c2 = 0; c2 < 3; c2++) cloth.nor[v * 3 + c2] = m[c2] / h }
     }
     if (fine) for (const [a, b] of edges.values()) {
       const inner = [a, b].map((v) => { const x = v * 3, s = [0, 1, 2, 3].map((z) => [cloth.si[v * 4 + z], cloth.sw[v * 4 + z]] as [number, number]); return vert(cloth, q[x] - cloth.nor[x] * 0.012, q[x + 1] - cloth.nor[x + 1] * 0.012, q[x + 2] - cloth.nor[x + 2] * 0.012, -cloth.nor[x], -cloth.nor[x + 1], -cloth.nor[x + 2], 0, 0, [cloth.col[x] * 0.55, cloth.col[x + 1] * 0.55, cloth.col[x + 2] * 0.55], s) })
@@ -339,7 +342,8 @@ export function shapeFolk(l: Look, fine: boolean, buf: ArrayBuffer): FolkShape {
   // подол: доля ноги от бедра
   const hemK = long ? (P.priest ? 0.97 : 0.8 + 0.14 * R()) : female ? 0.72 + 0.2 * R() : child ? 0.3 : P.artisan ? 0.2 : 0.24 + 0.24 * R()
   const hemY = hipY - legL * hemK
-  if (hemK < 0.95) sew({ from: 'tights', take: (i) => (isHip(main(i)) || isKnee(main(i)) || main(i) === TRUNK ? hemY + 0.035 - V[i * 3 + 1] : -0.1), over: loose(() => 0.008, 3), out: () => 0, hex: legs, soft: 0.004 })
+  // штаны до самого пояса: когда хозяин сел, под подолом видна одежда, а не пустота
+  sew({ from: 'tights', take: (i) => (isHip(main(i)) || isKnee(main(i)) || main(i) === TRUNK ? hipY + 0.03 - V[i * 3 + 1] : -0.1), over: loose(() => 0.008, 3), out: () => 0, hex: legs, soft: 0.004 })
   // сапоги с отворотом
   const boot = P.guard || P.rich ? 0.22 : 0.48 + 0.2 * R(), bootF = (i: number): number => (isFoot(main(i)) ? 0.5 : isKnee(main(i)) ? t(i) - boot : -0.5)
   const sole = (i: number, p: [number, number, number]): void => { if (isFoot(main(i)) && p[1] < 0.02) p[1] = Math.max(-0.002, p[1] - 0.006) }
@@ -354,7 +358,7 @@ export function shapeFolk(l: Look, fine: boolean, buf: ArrayBuffer): FolkShape {
   const coat = (i: number): number => { const b = main(i); return isArm(b) ? Math.min(0.5, collar(i), (sleeveT - reach(i)) * 0.25) : isFore(b) ? Math.min(collar(i), (sleeveT - reach(i)) * 0.25) : b === TRUNK || b === NECK ? collar(i) : 0.4 }
   // рубаха видна только в вороте и у кистей
   sew({ from: 'tights', take: (i) => coat(i) + 0.013, band: 0.05, over: wide, out: () => -0.006, hex: P.guard ? '#6d6f73' : linen, soft: 0.002 })
-  sew({ from: 'tights', take: (i) => Math.min(coat(i), V[i * 3 + 1] - (hipY - 0.05)), over: wide, out: () => 0, hex: main1, soft: 0.0025 })
+  sew({ from: 'tights', take: (i) => Math.min(coat(i), V[i * 3 + 1] - (hipY - 0.01)), over: wide, out: () => 0, hex: main1, soft: 0.0025 })
   const edged = R() < 0.4
   if (P.priest || ((P.rich || P.guard || edged) && !P.vest)) sew({ from: 'tights', take: (i) => coat(i) + 0.001, band: 0.027, over: wide, out: () => 0.004, hex: l.trim, soft: 0.0025 })
   const profile = (y: number): ((a: number) => number) => {
@@ -365,24 +369,54 @@ export function shapeFolk(l: Look, fine: boolean, buf: ArrayBuffer): FolkShape {
   }
   function main4(v: number): number { let b = 0; for (let q = 1; q < 4; q++) if (cloth.sw[v * 4 + q] > cloth.sw[v * 4 + b]) b = q; return cloth.si[v * 4 + b] }
   const girth = profile(waist)
-  // подол со складками
-  const folds = 7 + (l.seed % 5), ph = l.seed % 6, flare = 0.02 + P.flare * 0.8 + (female ? 0.05 : 0.02)
-  let sk0 = 9
-  for (const s of skirt.src) sk0 = Math.min(sk0, V[s * 3 + 1])
-  // подол идёт за бёдрами плавно, без разрыва посередине
-  const sway = (p: [number, number, number]): [number, number][] => { const k0 = Math.max(0, Math.min(1, (hipY + 0.03 - p[1]) / Math.max(0.12, legL * 0.5))) * 0.92, x = Math.max(0, Math.min(1, p[0] / 0.26 + 0.5)), q = x * x * (3 - 2 * x); return [[TRUNK, 1 - k0], [BONE.hipL, k0 * q], [BONE.hipR, k0 * (1 - q)]] }
-  const drape = (_: number, p: [number, number, number]): void => {
-    // юбка заготовки до пят: поджимаем по высоте до нужного подола
-    const k0 = Math.max(0, Math.min(1, (waist - p[1]) / (waist - sk0)))
-    p[1] = waist - (waist - hemY) * k0
-    const a = Math.atan2(p[0], p[2]), d = Math.pow(k0, 0.8), r = (dwarf || brute ? 1.09 : 1.03) + d * (flare + 0.035 * Math.sin(a * folds + ph) + 0.02 * Math.sin(a * (folds * 2 + 1) + ph * 2)) * (long || female ? 1.5 : 1)
-    p[0] *= r; p[2] *= r
-    // у пояса подол садится на кафтан, ниже расходится
-    const q = Math.hypot(p[0], p[2]), most = girth(a) + 0.004 + (waist - p[1]) * (long || female ? 0.46 : 0.4)
-    if (q > most) { p[0] *= most / q; p[2] *= most / q }
+  // ---------- полотнища, которые живут по законам ткани (cloth.ts) ----------
+  const sheets: Sheet[] = []
+  const levels = 9, hull: Hull = { y0: hipY - 0.02, dy: (J.neck[1] - 0.05 - hipY + 0.02) / (levels - 1), levels, ring: new Float32Array(levels * HULL_COLS), leg: [0.08, 0.06, 0.055, 0.045], arm: 0.05 }
+  for (let q = 0; q < levels; q++) { const y = hull.y0 + q * hull.dy, f = profile(y); for (let e = 0; e < HULL_COLS; e++) hull.ring[q * HULL_COLS + e] = f(((e + 0.5) / HULL_COLS) * 2 * Math.PI - Math.PI) + (P.vest && !P.priest && y > waist ? 0.012 : 0) - (y < hipY + 0.02 ? 0 : 0.002) }
+  {
+    // обхват бедра, колена, икры и щиколотки по самому телу
+    const thick = (up: number, a: number[], b: number[], k0: number, k1: number): number => {
+      const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ll = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, all: number[] = []
+      for (let i = 0; i < K; i++) { if (main(i) !== up || flag[i]) continue; const x = V[i * 3] - a[0], y = V[i * 3 + 1] - a[1], z = V[i * 3 + 2] - a[2], k = (x * d[0] + y * d[1] + z * d[2]) / ll; if (k > k0 && k < k1) all.push(Math.hypot(x - d[0] * k, y - d[1] * k, z - d[2] * k)) }
+      all.sort((x, y) => x - y)
+      return all.length ? all[Math.floor(all.length * 0.84)] : 0.06
+    }
+    hull.leg = [thick(BONE.hipL, J.hipL, J.kneeL, 0.2, 0.4) + 0.006, thick(BONE.hipL, J.hipL, J.kneeL, 0.85, 1.05) + 0.012, thick(BONE.kneeL, J.kneeL, J.ankleL, 0.2, 0.42) + 0.02, thick(BONE.kneeL, J.kneeL, J.ankleL, 0.8, 1) + 0.024]
+    hull.arm = thick(BONE.armL, J.shoulderL, J.elbowL, 0.4, 0.8) + bodice
   }
-  sew({ from: 'skirt', take: () => 1, out: () => bodice, hex: main1, soft: 0.002, shape: drape, weigh: sway })
-  if (P.rich || P.priest || R() < 0.35) sew({ from: 'skirt', take: (i) => sk0 + 0.035 * ((waist - sk0) / (waist - hemY)) - V[i * 3 + 1], out: () => bodice + 0.004, hex: l.trim, soft: 0.002, shape: drape, weigh: sway })
+  interface Layer { hex: string; /** ряды и столбцы частой сетки */ rows: [number, number]; cols?: [number, number]; off: number }
+  /** Полотнище: точки в покое и слои поверх общей сетки. Слои параллельны, поэтому не проходят друг сквозь друга */
+  const drape = (cols: number, rows: number, closed: boolean, at: (r: number, c: number) => [number, number, number], hold: (r: number) => number, layers: Layer[], shade: (c: number, r: number) => number, arms: boolean): void => {
+    const rest = new Float32Array(cols * rows * 3), h = new Float32Array(rows), fc = closed ? cols * 2 : cols * 2 - 1, fr = rows * 2 - 1, node: number[] = [], off: number[] = [], first = cloth.pos.length / 3
+    for (let y = 0; y < rows; y++) { h[y] = hold(y); for (let x = 0; x < cols; x++) rest.set(at(y, x), (y * cols + x) * 3) }
+    const put = (y: number, x: number, o: number, c: [number, number, number], k: number): number => { const q = shade(x / 2, y / 2) * k, n = y * fc + (x % fc), a = ((Math.min(rows - 1, y >> 1)) * cols + ((x >> 1) % cols)) * 3; node.push(n); off.push(o); return vert(cloth, rest[a], rest[a + 1], rest[a + 2], 0, 0, 1, (x / fc) * (closed ? 5 : 3), y * 0.12, [c[0] * q, c[1] * q, c[2] * q], FREE) }
+    for (const l of layers) {
+      const c = rgb(l.hex), y0 = l.rows[0], y1 = Math.min(fr - 1, l.rows[1]), x0 = l.cols?.[0] ?? 0, x1 = l.cols?.[1] ?? (closed ? fc : fc - 1), over = l.off > 0.001, w = x1 - x0 + 1, base = cloth.pos.length / 3
+      // у нашивки и передника край прижат к ткани
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(y, (x + fc * 2) % (fc * 2) === fc && closed ? fc : ((x % fc) + fc) % fc, over && ((y === y0 && y0 > 0) || (l.cols && (y === y1 || x === x0 || x === x1))) ? 0.0015 : l.off, c, 1)
+      for (let y = 0; y < y1 - y0; y++) for (let x = 0; x < w - 1; x++) { const a = base + y * w + x; cloth.idx.push(a, a + w, a + 1, a + 1, a + w, a + w + 1) }
+    }
+    // подшитый край: ткань не бумажная
+    const c = rgb(layers[0].hex), w = closed ? fc + 1 : fc, base = cloth.pos.length / 3, most = Math.max(...layers.filter((l) => !l.cols && l.rows[1] >= fr - 1).map((l) => l.off))
+    for (const [y, o] of [[fr - 1, most], [fr - 1, -0.007], [fr - 2, -0.007]] as const) for (let x = 0; x < w; x++) put(y, x, o, c, 0.6)
+    for (let y = 0; y < 2; y++) for (let x = 0; x < w - 1; x++) { const a = base + y * w + x; cloth.idx.push(a, a + w, a + 1, a + 1, a + w, a + w + 1) }
+    sheets.push({ cols, rows, closed, rest, hold: h, node: Uint16Array.from(node), off: Float32Array.from(off), first, arms })
+  }
+  // подол со складками: колокол от пояса, не уже бёдер
+  const robe = long || female, folds = fine ? 6 + (l.seed % 4) : 4, ph = l.seed % 6, slope = (robe ? 0.17 : 0.2) + P.flare * 1.1 + (female ? 0.04 : 0)
+  const skirtR = (y: number, a: number): number => {
+    const d = waist - y, k = d / (waist - hemY), leg = Math.abs(J.hipL[0] * Math.sin(a)) + hull.leg[0] + 0.02
+    const body = y > hipY - 0.02 ? profileAt(y, a) + 0.014 : leg
+    return Math.max(girth(a) + 0.005 + slope * d, girth(a) + 0.005 + (body - girth(a) - 0.005) * Math.min(1, d / 0.17) ** 0.8) + k * (robe ? 1.4 : 1) * (0.017 * Math.sin(a * folds + ph) + 0.008 * Math.sin(a * (folds + 3) + ph * 2))
+  }
+  function profileAt(y: number, a: number): number { const h = Math.max(0, Math.min(levels - 1.001, (y - hull.y0) / hull.dy)), q = Math.floor(h), x = ((a + Math.PI) / (2 * Math.PI)) * HULL_COLS - 0.5 + HULL_COLS, i = Math.floor(x), kx = x - i, g = (l2: number): number => hull.ring[l2 * HULL_COLS + (i % HULL_COLS)] * (1 - kx) + hull.ring[l2 * HULL_COLS + ((i + 1) % HULL_COLS)] * kx; return g(q) * (1 - h + q) + g(q + 1) * (h - q) }
+  {
+    const nc = fine ? 28 : 16, nr = Math.max(5, Math.min(18, Math.round((waist - hemY) / (fine ? 0.06 : 0.1)) + 1)), fr = nr * 2 - 1, mid = nc, wide2 = Math.round(nc * 0.2), layers: Layer[] = [{ hex: main1, rows: [0, fr - 1], off: 0 }]
+    if (P.apron && !P.priest) layers.push({ hex: P.artisan ? mix(leather, '#8a6a4a', 0.5) : linen, rows: [0, Math.round((fr - 1) * 0.82)], cols: [mid - wide2, mid + wide2], off: 0.008 })
+    if (P.rich || P.priest || R() < 0.35) layers.push({ hex: l.trim, rows: [fr - 2, fr - 1], off: 0.0045 })
+    drape(nc, nr, true, (y, x) => { const a = (x / nc) * 2 * Math.PI - Math.PI, h = waist - ((waist - hemY) * y) / (nr - 1), q = skirtR(h, a); return [Math.sin(a) * q, h, Math.cos(a) * q] },
+      (y) => { const d = ((waist - hemY) * y) / (nr - 1); return y ? Math.max(0, 1 - d / (waist - hipY - 0.01)) * 0.7 : 1 }, layers, (x, y) => 0.95 + 0.06 * Math.sin((x / nc) * 2 * Math.PI * folds - Math.PI * folds + ph) * (y / nr), false)
+  }
   if (P.vest && !P.priest) {
     // пройма: косая плоскость от плеча к боку; вес кости лишь отсекает руку, прижатую к телу
     const shX = J.shoulderL[0] * 0.98
@@ -412,18 +446,20 @@ export function shapeFolk(l: Look, fine: boolean, buf: ArrayBuffer): FolkShape {
     const y = waist + 0.002, r = (a: number): number => girth(a) + (P.vest && !P.priest ? 0.011 : -0.002), h = P.guard ? 0.024 : 0.018, o = 0.012
     surface(4, cols, (q, a) => { const e = [0.004, o, o, 0.004][q], yy = y + [-h, -h * 0.8, h * 0.8, h][q]; return [Math.sin(a) * (r(a) + e), yy, Math.cos(a) * (r(a) + e)] }, P.priest ? l.trim : leather, trunkW)
     if (!P.priest) { const z = r(0) + o + 0.004; surface(4, 4, (q, a) => { const s = [0.001, 0.021, 0.021, 0.013][q] * 1.35, c = Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))); return [(Math.sin(a) / c) * s, y + (Math.cos(a) / c) * s, z + [0.003, 0.003, 0, 0.003][q]] }, '#b8923f', trunkW, [-Math.PI * 0.75, Math.PI * 1.25]) }
-    if (P.bag) { const a = 1.15 + R() * 0.3, x = Math.sin(a) * (r(a) + 0.035), z = Math.cos(a) * (r(a) + 0.035); surface(6, 10, (q, b) => { const s = [0.01, 0.035, 0.047, 0.05, 0.04, 0.004][q]; return [x + Math.sin(b) * s * 0.75, y - [0.0, 0.012, 0.045, 0.08, 0.105, 0.112][q], z + Math.cos(b) * s] }, mix(leather, '#7a5a3a', 0.4), [[TRUNK, 0.6], [BONE.hipL, 0.4]]) }
+    if (P.bag) { const a = 1.5 + R() * 0.3, far = skirtR(y - 0.1, a) + 0.045, x = Math.sin(a) * far, z = Math.cos(a) * far; surface(6, 10, (q, b) => { const s = [0.01, 0.035, 0.047, 0.05, 0.04, 0.004][q]; return [x + Math.sin(b) * s * 0.75, y - [0.0, 0.012, 0.045, 0.08, 0.105, 0.112][q], z + Math.cos(b) * s] }, mix(leather, '#7a5a3a', 0.4), trunkW) }
   }
-  if (P.apron && !P.priest) sew({ from: 'skirt', take: (i) => Math.min(V[i * 3 + 2] - 0.02, 0.15 - Math.abs(V[i * 3]), V[i * 3 + 1] - waist + (waist - sk0) * 0.82), out: () => bodice, hex: P.artisan ? mix(leather, '#8a6a4a', 0.5) : linen, soft: 0.002, weigh: sway, shape: (i, p) => { drape(i, p); const q = Math.hypot(p[0], p[2]), z = (q + 0.02) / q; p[0] *= z; p[2] *= z } })
   if (P.cape && !child && hat !== 'hood') {
-    const y1 = J.neck[1] - 0.02, y0 = hipY - legL * (P.rich || P.guard ? 0.72 : 0.5), sh = J.shoulderL[0] + 0.02, n = fine ? 18 : 9
+    const y1 = J.neck[1] - 0.02, y0 = hipY - legL * (P.rich || P.guard ? 0.72 : 0.5), sh = J.shoulderL[0] + 0.02
     const back = new Map<number, number>(), cellOf = (x: number, y: number): number => Math.round(x / 0.03) + 40 + Math.round(y / 0.03) * 100
     for (let i = 0; i < cloth.pos.length; i += 3) if (Math.abs(cloth.pos[i]) < sh + 0.05) for (let e = -1; e <= 1; e++) for (let g = -1; g <= 1; g++) { const c = cellOf(cloth.pos[i] + e * 0.03, cloth.pos[i + 1] + g * 0.03); back.set(c, Math.min(back.get(c) ?? 9, cloth.pos[i + 2])) }
-    surface(n, cols, (q, a) => {
-      const k0 = q / (n - 1), y = y1 - (y1 - y0) * Math.pow(k0, 1.15), s = Math.min(1, k0 * 5.5), w = 0.075 + (sh - 0.055) * Math.sqrt(s) + 0.05 * k0, f = Math.sin(a * 6 + ph) * 0.02 * k0
+    const nc = fine ? 14 : 9, nr = fine ? 12 : 7, fr = nr * 2 - 1, layers: Layer[] = [{ hex: mix(second, '#2a2622', 0.15), rows: [0, fr - 1], off: 0 }]
+    if (P.rich || P.guard) layers.push({ hex: l.trim, rows: [fr - 2, fr - 1], off: 0.0045 })
+    drape(nc, nr, false, (q, c) => {
+      const a = Math.PI * (0.52 + (0.96 * c) / (nc - 1))
+      const k0 = q / (nr - 1), y = y1 - (y1 - y0) * Math.pow(k0, 1.15), s = Math.min(1, k0 * 5.5), w = 0.075 + (sh - 0.055) * Math.sqrt(s) + 0.05 * k0, f = Math.sin(a * 6 + ph) * 0.02 * k0
       const x = Math.sin(a) * (w + f), yy = y - Math.abs(Math.sin(a)) * 0.05 * s, z = Math.cos(a) * (0.085 + 0.075 * Math.min(1, s) + 0.07 * k0 + f) - 0.004
       return [x, yy, Math.min(z, (back.get(cellOf(x, yy)) ?? 9) - 0.014)]
-    }, (r) => (r > n - 3 && (P.rich || P.guard) ? l.trim : mix(second, '#2a2622', 0.15)), [[TRUNK, 1]], [Math.PI * 0.52, Math.PI * 1.48], false)
+    }, (q) => [1, 0.75, 0.35, 0.1][q * (fine ? 1 : 2)] ?? 0, layers, (x) => 0.94 + 0.06 * Math.sin(x * 1.9), true)
     surface(4, 8, (q, b) => { const s = [0.002, 0.012, 0.016, 0.011][q]; return [Math.sin(b) * s, y1 - 0.055 + Math.cos(b) * s, 0.105 + [0.01, 0.008, 0, -0.01][q]] }, '#b8923f', trunkW)
   }
   if (shag) {
@@ -481,5 +517,6 @@ export function shapeFolk(l: Look, fine: boolean, buf: ArrayBuffer): FolkShape {
     v0 += p.pos.length / 3
     i0 += p.idx.length
   })
-  return { pos, nor, uv, col, si, sw, idx, groups, J, hipY, height: top, spear: P.guard, fine }
+  for (const s of sheets) s.first += (skin.pos.length + hair.pos.length) / 3
+  return { pos, nor, uv, col, si, sw, idx, groups, J, hipY, height: top, spear: P.guard, fine, sheets, hull }
 }
