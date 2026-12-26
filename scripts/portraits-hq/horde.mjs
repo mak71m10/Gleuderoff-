@@ -1,0 +1,40 @@
+// node scripts/portraits-hq/horde.mjs <модель> <минут> <параллельно> [id,id…] [метка] — то же, что рисовать.mjs, но через открытую сеть AI Horde (без ключа).
+// Заявки не теряются: номера лежат в E:/AI-data/portraits-new/jobs.json, повторный запуск их дожидается.
+import fs from 'node:fs'
+import sharp from 'sharp'
+import * as D from './описания.mjs'
+const [model = 'Z-Image-Turbo', min = 55, par = 8, only = '', tag = ''] = process.argv.slice(2)
+const ROOT = 'E:/AI-data/portraits-new/', OUT = ROOT + 'out/', short = model.replace(/[^a-z0-9]/gi, '').slice(0, 5).toLowerCase()
+const JF = `${ROOT}jobs-${short}${process.env.LANE || ""}.json`, jobs = fs.existsSync(JF) ? JSON.parse(fs.readFileSync(JF, 'utf8')) : {}
+const save = () => fs.writeFileSync(JF, JSON.stringify(jobs))
+const pf = new URL('./люди.json', import.meta.url), extra = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {}
+const P = (o, s) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, s + v]))
+const ALL = { ...P(D.rulers, D.STYLE), ...P(D.peoples, D.PSTYLE), ...P(extra, D.STYLE) }
+const f = (id) => `${OUT}${id}${tag}.webp`
+const q = (only ? only.split(',') : Object.keys(ALL)).filter((i) => ALL[i] && !fs.existsSync(f(i)))
+const H = { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'image-script:1:none' }, A = 'https://aihorde.net/api/v2/generate/'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), END = Date.now() + min * 60e3
+let gate = Promise.resolve(); const slot = () => { const p = gate; gate = gate.then(() => sleep(1300)); return p }
+const call = async (u, o = {}) => { await slot(); try { const r = await fetch(A + u, { headers: H, signal: AbortSignal.timeout(60000), ...o }); return { s: r.status, j: await r.json() } } catch (e) { return { s: 0, j: { message: e.message } } } }
+let ok = 0, said = ''
+console.log(short, 'в очереди', q.length)
+async function worker() {
+  while (q.length && Date.now() < END) {
+    const id = q.shift(), key = id + tag, t0 = Date.now()
+    if (fs.existsSync(f(id))) continue
+    while (!jobs[key] && Date.now() < END) {
+      const { s, j } = await call('async', { method: 'POST', body: JSON.stringify({ prompt: ALL[id] + '. No text, no frame.', params: { width: 832, height: 1024, steps: 8, cfg_scale: 1, sampler_name: 'k_euler', n: 1 }, models: [model], nsfw: false, censor_nsfw: true, r2: false, slow_workers: true, shared: false }) })
+      if (j.id) { jobs[key] = j.id; save() } else { const m = `${s} ${JSON.stringify(j).slice(0, 220)}`; if (m !== said) console.log(said = m); if (s && s !== 429 && s < 500) return; await sleep(25000 + Math.random() * 20000) }
+    }
+    while (jobs[key] && Date.now() < END) {
+      await sleep(25000 + Math.random() * 10000)
+      const { s, j } = await call('check/' + jobs[key])
+      if (s === 404 || j.faulted) { delete jobs[key]; save(); q.push(id); break }
+      if (!j.done) continue
+      const g = (await call('status/' + jobs[key])).j.generations?.[0]; delete jobs[key]; save()
+      if (g?.img && !g.censored) { await sharp(Buffer.from(g.img, 'base64')).resize(640, 800, { fit: 'cover', position: 'top' }).webp({ quality: 90 }).toFile(f(id)); ok++; console.log('✓', key, (Date.now() - t0) / 1000 | 0) } else console.log('скрыто фильтром', key)
+    }
+  }
+}
+await Promise.all(Array.from({ length: +par }, worker))
+console.log(short, 'нарисовано', ok, 'осталось', q.length)

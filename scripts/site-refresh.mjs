@@ -20,7 +20,9 @@ for (const e of copy.entries) {
   const f = /^portraits\/([^#]+\.webp)$/.exec(e.base.image ?? '')?.[1]
   if (!f || !fs.existsSync(P + f)) continue
   if (fs.existsSync(O + f) && fs.statSync(O + f).mtimeMs >= fs.statSync(P + f).mtimeMs) continue
-  fs.writeFileSync(O + f, await sharp(fs.readFileSync(P + f)).resize(320, 400, { fit: 'cover', position: 'top' }).webp({ quality: 80 }).toBuffer()); pics++
+  // новые портреты 512×640 идут на сайт в полном размере, старые мелкие — как раньше
+  const src = fs.readFileSync(P + f), big = (await sharp(src).metadata()).width >= 512
+  fs.writeFileSync(O + f, await sharp(src).resize(big ? 512 : 320, big ? 640 : 400, { fit: 'cover', position: 'top' }).webp({ quality: big ? 84 : 80 }).toBuffer()); pics++
 }
 fs.writeFileSync(M, JSON.stringify(copy))
 console.log(`записей новых ${added}, изменённых ${changed}, портретов обновлено ${pics}`)
