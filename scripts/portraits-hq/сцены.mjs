@@ -3,7 +3,7 @@ export const ASTYLE = 'Epic fantasy matte painting, breathtaking wide cinematic 
 export const GSTYLE = 'Epic fantasy art of a deity, full bleed painting without borders, monumental, dramatic coloured rim light, unique silhouette, extremely intricate ornament on fabric and armour, rich varied colours, magical atmosphere. '
 export const HSTYLE = 'Epic fantasy architecture painting, one monumental building fills the picture, no people in the foreground, dramatic magical light, intricate detail, rich colours, deep atmosphere. '
 export const houses = {
-  'house-light': 'Colossal white and gold cathedral of the Sun god at dawn, giant sunburst disc above the altar, rays of white-gold light, tiny pilgrims, no crosses',
+  'house-light': 'Vast round white marble temple of light with a smooth golden dome, open sky above, a colossal golden sun disc pouring warm rays onto wide white stairs, golden smooth columns, bright clouds, banners with a sun emblem',
   'house-dark': 'Immense black marble temple of the Mother of Darkness, violet flames in bronze bowls, veiled giant statue of a goddess, burgundy glow, crescent symbols',
   'house-chaos': 'Shattered obsidian spire floating over a bottomless void, broken rings of cold light, violet lightning, twisting stairways leading nowhere',
   'house-freedom': 'Ruined open-air temple of the destroyed House of Freedom, broken chains hanging between huge broken columns, blue ghostly fire, wild flowers breaking through the marble, starry sky',
