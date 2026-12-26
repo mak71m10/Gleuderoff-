@@ -91,7 +91,7 @@ const S = {
   'dbcdc36d-e': 'Seven giant standing stones on a coastal ridge with a glowing fish-shaped crown above, eastern-style robes, waves, pink dawn',
   'ddf4aa6a-b': 'Smugglers’ tar town at night, wax seals glowing in eight colours, barrels and wagons, smoky kilns in a pine forest',
   'e008ed73-2': 'Sheikh in steel helm and crimson cloak before a vast desert mosque-like palace without symbols, nine tall towers, cavalry, golden dust',
-  'e441bcd4-9': 'Misty seaside village with a dark parish chapel glowing violet, knight of a holy order with a lantern, sinister sea fog, no crosses',
+  'e441bcd4-9': 'Misty seaside village with a dark parish chapel glowing violet, knight of a holy order with a lantern, sinister sea fog, round window with a sun emblem',
   'e5ac7d9c-b': 'Salt weighing hall with giant brass scales and glowing salt crystals, twelve weighers in white, hydra emblem of brass',
   'e6c7f9a6-1': 'Gallery of thirty gigantic stone statues of kings, young king on trial before the ghost of a queen, moonlight shafts',
   'e7f9aef4-4': 'Orc shaman carving glowing runes in a coastal cliff at autumn high tide, giant whale bones, thunderclouds',
