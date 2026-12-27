@@ -27,6 +27,7 @@ if (process.argv[2] !== 'publish') {
   for (const f of readdirSync(KEEP)) { const p = join(KEEP, f); if (Date.now() - statSync(p).mtimeMs > 3 * 864e5) rmSync(p); else if (!existsSync(`${OUT}/assets/${f}`)) cpSync(p, `${OUT}/assets/${f}`) }
   const html = readFileSync(`${OUT}/index.html`, 'utf8').replace(/<title>.*?<\/title>/, '<title>Gleuderoff — карта и страны мира</title>\n    <meta name="description" content="Мир Gleuderoff: карта, государства, города и летопись.">')
   writeFileSync(`${OUT}/index.html`, html); writeFileSync(`${OUT}/404.html`, html); writeFileSync(`${OUT}/.nojekyll`, '')
+  cpSync('site-pages', OUT, { recursive: true }) // отдельные страницы: start/ — горящая карта к старту игры
   // последняя проверка перед выкладкой
   const all = files(OUT), bad = all.filter((f) => /private|directory\.json|codes/i.test(f)), secret = JSON.parse(readFileSync(MASTER, 'utf8'))
   if (bad.length) throw Error('Лишние файлы: ' + bad.slice(0, 5))

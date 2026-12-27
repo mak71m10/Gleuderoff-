@@ -1,0 +1,44 @@
+<!doctype html><meta charset=utf-8><script>
+// собственная мелодия Gleuderoff: барабаны, мужской хор, медь. Ре минор, 84 удара в минуту
+async function render(){
+ const B=60/84,BAR=4*B,LEN=26*BAR+4,R=44100,c=new OfflineAudioContext(2,Math.ceil(LEN*R),R)
+ const f=n=>440*2**((n-69)/12)
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
+ const noise=c.createBuffer(1,R*2,R);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1}
+ const ir=c.createBuffer(2,R*4,R);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(rnd()*2-1)*Math.exp(-i/R*1.7)*(i<R*.02?i/(R*.02):1)}
+ const out=c.createGain();out.gain.value=.62;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.01;comp.release.value=.25;out.connect(comp);comp.connect(c.destination)
+ const wet=c.createGain();wet.gain.value=.55;const cv=c.createConvolver();cv.buffer=ir;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;wet.connect(cv);cv.connect(lp);lp.connect(out)
+ const bus=(g,p=0,w=.6)=>{const a=c.createGain();a.gain.value=g;const pn=c.createStereoPanner();pn.pan.value=p;a.connect(pn);pn.connect(out);const s=c.createGain();s.gain.value=w;pn.connect(s);s.connect(wet);return a}
+ const drums=bus(1,0,.5),choir=bus(.5,0,1),brass=bus(.36,.12,.8),low=bus(.5,0,.3),str=bus(.2,-.2,.7)
+ const hit=(t,v,top=120)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(top,t);o.frequency.exponentialRampToValueAtTime(44,t+.16);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.95);o.connect(g);g.connect(drums);o.start(t);o.stop(t+1);const n=c.createBufferSource(),q=c.createBiquadFilter(),h=c.createGain();n.buffer=noise;q.type='lowpass';q.frequency.value=900+top*6;h.gain.setValueAtTime(v*.55,t);h.gain.exponentialRampToValueAtTime(.001,t+.14);n.connect(q);q.connect(h);h.connect(drums);n.start(t,rnd());n.stop(t+.2)}
+ const env=(g,t,d,v,a,r)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,Math.max(t+a,t+d-r*.4));g.gain.linearRampToValueAtTime(0,t+d+r*.6)}
+ const voice=(n,t,d,v,to=choir)=>{const g=c.createGain();env(g,t,d,v,.35,.9);g.connect(to);const mix=c.createGain();mix.gain.value=.3;for(const[fr,q,a]of[[640,5,1],[1080,8,.55],[2500,9,.2],[300,1,.5]]){const b=c.createBiquadFilter(),bg=c.createGain();b.type='bandpass';b.frequency.value=fr;b.Q.value=q;bg.gain.value=a*2.2;mix.connect(b);b.connect(bg);bg.connect(g)}
+  const vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=4.6+rnd()*.8;vg.gain.value=9;vib.connect(vg);vib.start(t);vib.stop(t+d+1.2);for(const det of[-13,-4,6,14]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f(n);o.detune.value=det;vg.connect(o.detune);o.connect(mix);o.start(t+rnd()*.03);o.stop(t+d+1.2)}}
+ const horn=(n,t,d,v)=>{const g=c.createGain(),q=c.createBiquadFilter();q.type='lowpass';q.Q.value=.8;q.frequency.setValueAtTime(300,t);q.frequency.linearRampToValueAtTime(1900,t+.14);q.frequency.linearRampToValueAtTime(1100,t+d);env(g,t,d,v,.07,.35);q.connect(g);g.connect(brass);for(const[m,det,a]of[[n,-5,.4],[n,6,.4],[n-12,0,.45]]){const o=c.createOscillator(),k=c.createGain();o.type='sawtooth';o.frequency.value=f(m);o.detune.value=det;k.gain.value=a;o.connect(k);k.connect(q);o.start(t);o.stop(t+d+.5)}}
+ const bass=(n,t,d,v)=>{const g=c.createGain(),q=c.createBiquadFilter();q.type='lowpass';q.frequency.value=260;env(g,t,d,v,.2,.6);q.connect(g);g.connect(low);for(const det of[-6,5]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f(n);o.detune.value=det;o.connect(q);o.start(t);o.stop(t+d+.8)}}
+ const pluck=(n,t,v)=>{const o=c.createOscillator(),q=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=f(n);q.type='lowpass';q.frequency.value=1500;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(q);q.connect(g);g.connect(str);o.start(t);o.stop(t+.3)}
+ const C={Dm:[38,50,57,62,65],Bb:[34,46,53,58,65],C:[36,48,55,60,64],F:[41,53,57,60,65],Gm:[43,55,58,62,67],A:[33,45,57,61,64]}
+ const P='Dm Dm Bb C Dm F Gm A Dm Bb F C Dm Bb F C Gm Dm Bb A Dm Dm Bb C Dm Dm'.split(' ')
+ P.forEach((k,b)=>{const t=b*BAR,ch=C[k],full=b>=12&&b<20,mid=b>=4&&b<20,end=b>=20
+  bass(ch[0],t,BAR,end?.45:.7);if(b>=2)for(const n of ch.slice(1,b>=8&&!end?5:4))voice(n,t,BAR,(full?.55:end?.32:.42)*(n>60?.7:1));if(full){voice(ch[3]+12,t,BAR,.22)}
+  if(b<4){hit(t,.8,100);if(b%2)hit(t+3*B,.5,100),hit(t+3.5*B,.6,100)}
+  else if(mid){const p=full?[1,0,.4,.5,.8,0,.45,.45,.95,0,.4,.5,.8,.4,.65,.7]:[1,0,0,.4,.7,0,0,0,.9,0,0,.4,.7,0,.5,0];p.forEach((v,i)=>v&&hit(t+i*B/4,v*(full?.95:.8),i%4?165:110))}
+  if(b>=8&&b<20)for(let i=0;i<8;i++)pluck([ch[2],ch[3],ch[4],ch[3]][i%4]+(full?0:-12),t+i*B/2,.8)
+  if(b===20)hit(t,1.1,90),hit(t+.03,1,130);if(end&&b>20)hit(t,.45,85)})
+ // нарастающий шум, большие удары и дробь перед вершиной
+ const boom=(t,v)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(74,t);o.frequency.exponentialRampToValueAtTime(27,t+1.4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+3.4);o.connect(g);g.connect(drums);o.start(t);o.stop(t+3.5);hit(t,v,150);hit(t+.02,v*.8,95)}
+ const rise=(t,d,v)=>{const n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();n.buffer=noise;n.loop=true;q.type='bandpass';q.Q.value=.6;q.frequency.setValueAtTime(900,t);q.frequency.exponentialRampToValueAtTime(7500,t+d);g.gain.setValueAtTime(.0005,t);g.gain.exponentialRampToValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+2.6);n.connect(q);q.connect(g);g.connect(drums);n.start(t);n.stop(t+d+2.7)}
+ boom(0,.9);for(const[b,v]of[[4,.9],[8,1],[12,1.25],[16,1.2],[20,1.5]]){boom(b*BAR,v);rise((b-1)*BAR,BAR,b>=12?.34:.16)}
+ for(const e of[12,20])for(let i=0;i<16;i++)hit(e*BAR-(16-i)*B/8,.15+i*.045,130+i*3)
+ for(let b=12;b<20;b++)for(const n of C[P[b]].slice(2))voice(n+12,b*BAR,BAR,.16)
+ const M=[[62,2],[65,1],[64,1],[62,3],[57,1],[65,2],[69,1],[67,1],[64,4],[67,1.5],[69,.5],[70,2],[69,2],[65,1],[62,1],[65,1],[67,1],[70,2],[69,4]]
+ let t=12*BAR;for(const[n,d]of M){horn(n,t,d*B*.96,1);horn(n-12,t,d*B*.96,.75);voice(n+12,t,d*B,.3);t+=d*B}
+ let t2=8*BAR;for(const[n,d]of[[50,3],[53,1],[53,3],[50,1],[57,4],[55,3],[52,1]]){horn(n,t2,d*B*.96,.45);t2+=d*B}
+ horn(62,20*BAR,BAR*1.6,.8);horn(57,20*BAR,BAR*1.6,.6)
+ // костёр
+ const fire=c.createBufferSource(),fq=c.createBiquadFilter(),fg=c.createGain();fire.buffer=noise;fire.loop=true;fq.type='lowpass';fq.frequency.value=420;fg.gain.setValueAtTime(0,0);fg.gain.linearRampToValueAtTime(.05,3);fg.gain.setValueAtTime(.05,LEN-4);fg.gain.linearRampToValueAtTime(0,LEN);fire.connect(fq);fq.connect(fg);fg.connect(out);fire.start(0)
+ for(let i=0;i<420;i++){const t=rnd()*LEN,n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();n.buffer=noise;q.type='bandpass';q.frequency.value=1500+rnd()*4500;g.gain.setValueAtTime(.05+rnd()*.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.02+rnd()*.05);n.connect(q);q.connect(g);g.connect(out);n.start(t,rnd()*1.8);n.stop(t+.1)}
+ const buf=await c.startRendering(),L=buf.getChannelData(0),Rr=buf.getChannelData(1);let pk=0;const rms=[];for(let b=0;b<26;b+=2){let s=0,n=0;for(let i=Math.floor(b*BAR*R);i<(b+2)*BAR*R;i++){s+=L[i]**2;n++}rms.push(+Math.sqrt(s/n).toFixed(3))}for(let i=0;i<L.length;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(Rr[i]))
+ const k=.92/pk,a=new Int16Array(L.length*2);for(let i=0;i<L.length;i++){a[2*i]=L[i]*k*32767;a[2*i+1]=Rr[i]*k*32767}
+ window.pcm=new Uint8Array(a.buffer);return{pk,rms,sec:LEN,bytes:window.pcm.length,climax:20*BAR}}
+</script>
