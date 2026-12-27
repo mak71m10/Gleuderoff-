@@ -8,10 +8,10 @@
 3. Осмотритесь: казна, армия, соседи, города.
 
 Для телефона (Android, 560 МБ):
-https://github.com/mak71m10/Gleuderoff-/releases/download/v0.55.0/Gleuderoff-Player-0.55.0.apk
+https://github.com/mak71m10/Gleuderoff-/releases/download/v0.56.0/Gleuderoff-Player-0.56.0.apk
 
 Для компьютера (Windows, 610 МБ):
-https://github.com/mak71m10/Gleuderoff-/releases/download/v0.55.0/Gleuderoff-Player-Setup-0.55.0.exe
+https://github.com/mak71m10/Gleuderoff-/releases/download/v0.56.0/Gleuderoff-Player-Setup-0.56.0.exe
 
 Качайте по Wi-Fi. Большой файл нужен один раз: после сводок мир обновляется маленьким файлом поверх.
 
