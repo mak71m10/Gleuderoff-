@@ -14,6 +14,10 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // программа, скачанная по сети, открывается вместо встроенной
+        Obolochka.pick(this);
+        registerPlugin(Obolochka.class);
+        bridgeBuilder.setRouteProcessor(Obolochka::route);
         super.onCreate(savedInstanceState);
         // содержимое заходит и под вырез камеры — интерфейс сам отступает по safe-area
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {

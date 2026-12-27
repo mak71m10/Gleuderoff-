@@ -65,6 +65,7 @@ if (!window.api) {
     backupWorld: async () => { const old = await kvGet<Blob>('world'); if (old) await kvSet({ 'world-before': old }) },
     putImage: undefined,
     buildUpdate: undefined,
+    sendUpdate: undefined,
     onWorldExternal: () => {}
   }
 }

@@ -10,6 +10,12 @@ const OUT = 'out-site', dry = process.argv.includes('--dry'), big = { maxBuffer:
 for (const f of ['index.html', 'igra/index.html', 'start/index.html', '.nojekyll']) if (!existsSync(join(OUT, f))) throw Error('В сборке нет ' + f)
 const url = execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim(), dir = mkdtempSync(join(tmpdir(), 'gl-fast-'))
 const git = (a, o = {}) => execFileSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', '-c', 'http.postBuffer=1048576000', ...a], { encoding: 'utf8', ...big, ...o, env: { ...process.env, GIT_DIR: join(dir, '.git'), ...o.env } })
+// запасной адрес обновлений по сети: копия ветки obnovleniya (scripts/push-update.mjs) лежит на самом сайте
+rmSync(join(OUT, 'obnovleniya'), { recursive: true, force: true })
+if (execFileSync('git', ['ls-remote', '--heads', url, 'obnovleniya'], { encoding: 'utf8' }).trim()) {
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'clone', '-q', '--depth', '1', '-b', 'obnovleniya', url, join(OUT, 'obnovleniya')])
+  for (const f of ['.git', '.gitattributes']) rmSync(join(OUT, 'obnovleniya', f), { recursive: true, force: true })
+}
 try {
   execFileSync('git', ['clone', '-q', '--filter=blob:none', '--no-checkout', '--depth', '1', '-b', 'gh-pages', url, dir])
   const old = new Map(git(['ls-tree', '-r', '-z', 'HEAD']).split('\0').filter(Boolean).map((l) => { const [m, p] = l.split('\t'); return [p, m.split(' ')[2]] }))

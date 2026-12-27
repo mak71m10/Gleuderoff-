@@ -1,3 +1,4 @@
+import { HouseInside } from './HouseInside'
 import { foundedOf } from '../growth'
 import { useEffect, useRef, useState } from 'react'
 import { PowerButton } from './PowerView'
@@ -103,6 +104,7 @@ function PlaceInspector({ id }: { id: string }) {
       {f.image && <img className="inspector-hero" src={assetUrl(f.image)} alt="" />}
       <EditModeSwitch />
       {innerMap?.plan && <CityMapButton mapId={innerMap.id} />}
+      {place.building != null && !innerMap && <HouseInside mapId={place.mapId} index={place.building} name={f.name} />}
       {world.legislatures?.filter((l) => l.town === f.name && l.stateId === f.stateId).map((l) => <PowerButton key={l.id} legislature={l} title={`${l.name} — городской парламент`} />)}
       <div className="grid-2">
         <SelectField label="Тип" value={f.type} options={PLACE_TYPE_OPTIONS} onChange={(type) => set({ type: type as PlaceType })} />
@@ -579,6 +581,7 @@ function BuildingInspector({ id }: { id: string }) {
           </>
         )}
       </div>
+      <HouseInside mapId={mapId} index={idx} />
       <p className="hint">
         Пока это просто {size} на плане. Сделайте его локацией — у неё появятся название, описание, иллюстрация и своя карта: план этажа,
         подвал, двор.

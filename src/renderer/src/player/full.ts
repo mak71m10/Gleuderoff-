@@ -5,8 +5,9 @@ import { setFixedEcon, type FixedEcon } from '../econCalc'
 import { access } from './local'
 import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
-import { addImage, aliases, installed, useAliases, useOverlay, type Opened } from '../update/overlay'
-import { fromJson, unb64 } from '../update/file'
+import { addImage, aliases, installed, kvSet, useAliases, useOverlay, type Opened } from '../update/overlay'
+import { fromJson, openUpdate, pack, unb64, type Bytes } from '../update/file'
+import { byHash } from '../update/net'
 
 export const PLAYER = import.meta.env?.VITE_PLAYER === '1'
 /** открытый сайт: тот же вид, но без входа по коду */
@@ -73,8 +74,22 @@ function merge(w: WorldData, c: Country): WorldData {
   } as unknown as WorldData
 }
 
-let update: Opened | undefined
-const blockOf = async (base: string, id: string): Promise<Uint8Array> => update ? update.part('c/' + id) : new Uint8Array(await (await fetch(base + 'private/' + id + '.bin')).arrayBuffer())
+let update: Opened | undefined, built = 0
+/** когда собран открытый сейчас мир */
+export const worldBuilt = (): number => built
+/** обновление по сети привозит только свою страну; блок другой докачивается при вводе её кода и остаётся на устройстве */
+async function fromNet(u: Opened, name: string): Promise<Bytes> {
+  const x = u.meta.rest?.find((p) => p.name === name)
+  if (!x) throw Error('В обновлении нет этой страны')
+  const b = await byHash(x.sha, x.size), parts = new Map<string, Bytes>()
+  for (const p of u.meta.parts) parts.set(p.name, await u.part(p.name))
+  parts.set(name, b)
+  const { parts: _, format: __, ...head } = u.meta
+  const file = new Blob([await pack({ ...head, rest: u.meta.rest!.filter((p) => p.name !== name) }, parts)])
+  await kvSet({ file }); update = await openUpdate(file)
+  return b
+}
+const blockOf = async (base: string, id: string): Promise<Uint8Array> => update ? update.has('c/' + id) ? update.part('c/' + id) : fromNet(update, 'c/' + id) : new Uint8Array(await (await fetch(base + 'private/' + id + '.bin')).arrayBuffer())
 let home: string | null = null
 export const playerHome = () => home
 
@@ -95,10 +110,12 @@ async function loadJson<T>(url: string): Promise<T> {
 export async function loadPlayerWorld(base: string): Promise<WorldData> {
   let w = await loadJson<WorldData>(base + 'world.json')
   // установленное обновление новее приложения: мир, указатель кодов и закрытые части берутся из него
-  update = SITE ? undefined : await installed((w as { build?: number }).build)
+  built = (w as { build?: number }).build ?? 0
+  update = SITE ? undefined : await installed(built)
   if (update) try {
     await useOverlay(update)
     w = useAliases(await fromJson<WorldData>(await update.part('open')), await aliases(base))
+    built = update.meta.built
   } catch { update = undefined }
   const market = (w as unknown as { marketReports?: FixedEcon['market'] }).marketReports
   setFixedEcon({ market })

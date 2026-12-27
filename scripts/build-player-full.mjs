@@ -44,7 +44,7 @@ if (fast) {
   run(`npx vite build --config vite.web.config.ts --outDir "${tmp}" --emptyOutDir`, { VITE_PLAYER: '1' })
   rmSync(`${OUT}/assets`, { recursive: true, force: true })
   cpSync(`${tmp}/assets`, `${OUT}/assets`, { recursive: true })
-  copyFileSync(`${tmp}/index.html`, `${OUT}/index.html`)
+  for (const f of ['index.html', 'build.json']) copyFileSync(`${tmp}/${f}`, `${OUT}/${f}`)
   for (const f of readdirSync(`${OUT}/assets`)) if (f.endsWith('.woff') || /-(greek|greek-ext|vietnamese|devanagari|math)-\d+-/.test(f)) rmSync(`${OUT}/assets/${f}`)
   rmSync(tmp, { recursive: true, force: true })
 } else {

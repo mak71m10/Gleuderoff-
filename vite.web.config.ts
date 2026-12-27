@@ -5,6 +5,7 @@ import { tmpdir } from 'os'
 import { resolve } from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { buildMark } from './scripts/lib/build-mark.mjs'
 
 export default defineConfig({
   root: 'src/renderer',
@@ -13,7 +14,7 @@ export default defineConfig({
   // сайт берёт картинки из готовой сборки игрока
   publicDir: process.env.VITE_NO_PUBLIC ? false : resolve('resources'),
   resolve: { alias: { '@': resolve('src/renderer/src') } },
-  plugins: [react()],
+  plugins: [react(), buildMark()],
   base: './',
   build: { outDir: resolve('out-web'), emptyOutDir: true },
   // node_modules рабочего дерева может быть ссылкой на общую папку — шрифты оттуда тоже отдаём

@@ -23,6 +23,7 @@ import './workspace.css'
 import { RealmHeader, useRealmTheme } from './player/RealmHeader'
 import { loadHero, useHero } from './player/hero'
 import { HeroView } from './player/HeroView'
+import { UpdateNote } from './components/UpdateNote'
 
 type Destination = { view: View; label: string; icon: IconName }
 
@@ -204,6 +205,7 @@ export default function App() {
       </main>
       <StateCard />
       <ExternalNote />
+      <UpdateNote />
       {heroNote && <div className="hero-note" role="alert">{heroNote}</div>}
     </div>
   )

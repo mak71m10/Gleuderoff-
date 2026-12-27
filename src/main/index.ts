@@ -5,6 +5,9 @@ import { promises as fs, existsSync, watchFile } from 'fs'
 import { randomBytes } from 'crypto'
 import { buildUpdate } from './updateBuild'
 import { MASTER, badPath } from '../renderer/src/update/file'
+import { makeShell } from './shell'
+import { pushUpdate } from './updatePush'
+import { UPDATE_KEY } from '../renderer/src/update/key'
 import { migrateOzukawa } from './ozukawaMigration'
 import { migrateVeka } from './vekaMigration'
 import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCountry, replaceCountryLore } from './countryLoreMigration'
@@ -1748,6 +1751,10 @@ function insideWorld(dir: string, rel: string): string | null {
   return full.startsWith(normalize(dir) + sep) ? full : null
 }
 
+// программа может обновляться по сети: скачанная открывается вместо встроенной
+let program: string | undefined
+const ownShell = (): ReturnType<typeof makeShell> => makeShell(join(app.getPath('userData'), 'app-update'), join(__dirname, '../renderer'))
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1600,
@@ -1769,7 +1776,7 @@ function createWindow(): void {
     return { action: 'deny' }
   })
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else win.loadFile(join(__dirname, '../renderer/index.html'))
+  else win.loadFile(join(program ??= ownShell().pick(), 'index.html'))
 }
 
 // Ноутбуки с двумя видеокартами: просим систему отдавать окно дискретной (RTX), а не встроенной Intel.
@@ -1838,7 +1845,7 @@ app.whenReady().then(async () => {
     await fs.mkdir(dirname(full), { recursive: true })
     await fs.writeFile(full, data)
   })
-  ipcMain.handle('world:buildUpdate', async (_e, o: { title: string; note: string; articles: Record<string, string> }) => {
+  const prepareUpdate = async (o: { title: string; note: string; articles: Record<string, string> }) => {
     const cfg = join(app.getPath('userData'), 'update.json')
     let codesPath: string | undefined
     try { codesPath = JSON.parse(await fs.readFile(cfg, 'utf8')).codes } catch { /* ещё не выбирали */ }
@@ -1850,8 +1857,6 @@ app.whenReady().then(async () => {
     const codes = JSON.parse(await fs.readFile(codesPath, 'utf8')) as Record<string, string>
     if (!codes[MASTER]) { codes[MASTER] = randomBytes(16).toString('base64url'); await fs.writeFile(codesPath, JSON.stringify(codes, null, 2), 'utf8') }
     await fs.writeFile(cfg, JSON.stringify({ codes: codesPath }), 'utf8')
-    const out = await dialog.showSaveDialog({ title: 'Куда сохранить файл обновления', defaultPath: `Gleuderoff-обновление-${new Date().toISOString().slice(0, 10)}.glu`, filters: [{ name: 'Обновление Gleuderoff', extensions: ['glu'] }] })
-    if (out.canceled || !out.filePath) return null
     const src = defaultWorldSource()
     const { bytes, info } = await buildUpdate({
       ...o, codes, made: 'app', world: JSON.parse(await fs.readFile(join(dir, 'world.json'), 'utf8')),
@@ -1867,11 +1872,34 @@ app.whenReady().then(async () => {
         return new Uint8Array(img && !img.isEmpty() && img.getSize().width > 900 ? img.resize({ width: 900 }).toJPEG(82) : raw)
       }
     })
+    return { bytes, info, codesPath }
+  }
+  ipcMain.handle('world:buildUpdate', async (_e, o) => {
+    const out = await dialog.showSaveDialog({ title: 'Куда сохранить файл обновления', defaultPath: `Gleuderoff-обновление-${new Date().toISOString().slice(0, 10)}.glu`, filters: [{ name: 'Обновление Gleuderoff', extensions: ['glu'] }] })
+    if (out.canceled || !out.filePath) return null
+    const got = await prepareUpdate(o)
+    if (!got) return null
+    const { bytes, info } = got
     await fs.writeFile(out.filePath, bytes)
     return `Готово: ${out.filePath}, ${(info.size / 1048576).toFixed(1)} МБ, стран ${info.countries}, новых картинок ${info.images}.${info.missing.length ? ` Не нашлось файлов картинок: ${info.missing.length}.` : ''} Код мастера лежит в файле кодов, строка «${MASTER}».`
   })
+  ipcMain.handle('world:sendUpdate', async (_e, o) => {
+    const got = await prepareUpdate(o)
+    if (!got) return null
+    const key = join(dirname(got.codesPath), 'gleuderoff-update-key.pem')
+    if (!existsSync(key)) throw Error('Рядом с файлом кодов нет ключа подписи gleuderoff-update-key.pem.')
+    const r = await pushUpdate({ key, expect: UPDATE_KEY, world: got.bytes }).catch((e: Error) => { throw Error(/[А-Яа-я]/.test(e.message.split('\n')[0]) ? e.message : 'Не удалось отправить. Проверьте сеть: нужен git со входом в GitHub, как на этом компьютере.') })
+    return { text: `Отправлено: ${(r.size / 1048576).toFixed(1)} МБ. Приложения увидят обновление в течение нескольких минут, когда у них есть сеть.`, meta: r.meta }
+  })
 
   ipcMain.handle('world:openFolder', () => shell.openPath(dir))
+  const calls = ownShell().calls
+  ipcMain.handle('shell:missing', (_e, a) => calls.missing(a))
+  ipcMain.handle('shell:put', (_e, b, p, d) => calls.put(b, p, d))
+  ipcMain.handle('shell:activate', (_e, a) => calls.activate(a))
+  ipcMain.handle('shell:ok', () => calls.ok())
+  ipcMain.handle('shell:bad', () => calls.bad())
+  ipcMain.handle('shell:restart', () => { app.relaunch(); app.quit() })
 
   createWindow()
   app.on('activate', () => {

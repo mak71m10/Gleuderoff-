@@ -13,6 +13,8 @@ export interface Meta {
   version: number
   date: number
   parts: { name: string; size: number; sha: string }[]
+  /** скачано по сети не всё: части, которые этому устройству не нужны (блоки чужих стран) */
+  rest?: { name: string; size: number; sha: string }[]
 }
 export type Bytes = Uint8Array
 const utf8 = new TextEncoder()

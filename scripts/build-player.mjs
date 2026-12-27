@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { build as vite } from 'vite'
 import react from '@vitejs/plugin-react'
 import builder from 'electron-builder'
+import { build as esbuild } from 'esbuild'
 import { assets } from './player/assets.mjs'
 
 // --full: упаковать полную версию (out-player из build-player-full.mjs) вместо лёгкой
@@ -46,13 +47,15 @@ async function pc() {
   const pkg = { name: 'gleuderoff-player', productName, description, version, author, main: 'main.cjs' }
   write(join(stage, 'package.json'), pkg)
   cpSync('scripts/player/main.cjs', join(stage, pkg.main))
+  cpSync('scripts/player/preload.cjs', join(stage, 'preload.cjs'))
+  await esbuild({ entryPoints: ['src/main/shell.ts'], bundle: true, platform: 'node', format: 'cjs', outfile: join(stage, 'shell.cjs'), logLevel: 'warning' })
   await builder.build({
     projectDir: stage, targets: builder.Platform.WINDOWS.createTarget('nsis'),
     config: {
       appId, productName, electronVersion: read('node_modules/electron/dist/version').trim(),
       electronDist: resolve('node_modules/electron/dist'), electronLanguages: ['ru', 'en-US'],
       directories: { output, buildResources: resolve('build') },
-      files: ['content/public/**/*', 'main.cjs', 'package.json'], npmRebuild: false,
+      files: ['content/public/**/*', 'main.cjs', 'preload.cjs', 'shell.cjs', 'package.json'], npmRebuild: false,
       win: { icon: resolve('build/icon.png') },
       nsis: { oneClick: false, allowToChangeInstallationDirectory: true,
         artifactName: 'Gleuderoff-Player-Setup-' + version + '.exe' }

@@ -14,6 +14,7 @@ import { overlayUrl } from '../update/overlay'
 import { assetUrl, mediaBase, loadPlan } from './ui'
 import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
+import { CityGrowth } from './CityGrowth'
 import { cityOwner } from '../tidings'
 import { GlowRenderer, type GlowOptions } from './glowRenderer'
 import { FlatProvinces, ProvinceRenderer, SettlementRenderer, type SettlementItem } from './provinceRenderer'
@@ -330,7 +331,10 @@ export function MapView() {
   // возраст города на выбранную дату: шаг в сотую долю, чтобы проигрывание истории не перерисовывало план каждый день
   const founded = mapDef?.kind === 'city' ? foundedOf(world, mapDef.id) : null
   const unborn = founded != null && date < founded
-  const age = mapDef?.plan ? Math.round(growthOf(world, mapDef.id, date) * 100) / 100 : 1
+  // шкала роста города: своя, дату мира не трогает
+  const [growing, setGrowing] = useState(false), [growAt, setGrowAt] = useState<number | null>(null)
+  useEffect(() => { setGrowing(false); setGrowAt(null) }, [mapDef?.id])
+  const age = mapDef?.plan ? Math.round((growAt ?? growthOf(world, mapDef.id, date)) * 100) / 100 : 1
   const [grown, setGrown] = useState(age)
   useEffect(() => { const t = window.setTimeout(() => setGrown(age), 160); return () => clearTimeout(t) }, [age, mapDef?.id])
   useEffect(() => {
@@ -1511,6 +1515,7 @@ export function MapView() {
             {mapDef.kind === 'city' && townAbout(world, mapDef.id) && (
               <button className={about ? 'on' : ''} aria-pressed={about} onClick={toggleAbout}>О городе</button>
             )}
+            {mapDef.kind === 'city' && mapDef.plan && !unborn && <button className={growing ? 'on' : ''} aria-pressed={growing} onClick={() => { setGrowing(!growing); setGrowAt(null) }}>Как рос</button>}
             {mapDef.plan && (
               <span className="map-view-switch">
                 <button className={!view3d ? 'on' : ''} onClick={() => setView3d(null)}>Карта</button>
@@ -1521,6 +1526,7 @@ export function MapView() {
           </div>
         )
       })()}
+      {growing && !unborn && view3d !== 'walk' && mapDef.plan && <CityGrowth map={mapDef} heavy={!!view3d} at={growAt} onChange={setGrowAt} onClose={() => setGrowing(false)} />}
       {mapDef.kind === 'city' && !view3d && <TownAbout mapId={mapDef.id} open={about} />}
       {tool.kind === 'draw' && (
         <div className="map-hint">
