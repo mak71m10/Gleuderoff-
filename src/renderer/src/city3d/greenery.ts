@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { willow } from './willow'
 
 /** Живописная зелень: кроны из листовых гроздей, лапник, кусты, трава и цветы. Один общий рисунок и один материал на всё. */
-export interface Tree { x: number; z: number; y: number; h: number; t: number }
-interface Setup { scene: THREE.Scene; /** исполинские ивы */ giants?: { x: number; z: number; y: number; h: number }[]; trees: Tree[]; greens: string[]; mobile: boolean; seed: number; disposable: { dispose: () => void }[]; tufts: { x: number; z: number; y: number }[]; bushes: { x: number; z: number; y: number; s: number }[]; reeds?: { x: number; z: number; y: number }[]; grass: string; }
+export interface Tree { x: number; z: number; y: number; h: number; t: number; /** ширина рощи: один образец — семь крон */ wide?: number }
+interface Setup { scene: THREE.Scene; /** исполинские ивы */ giants?: { x: number; z: number; y: number; h: number }[]; trees: Tree[]; /** дальний лес: простые кроны без теней */ far?: Tree[]; greens: string[]; mobile: boolean; seed: number; disposable: { dispose: () => void }[]; tufts: { x: number; z: number; y: number }[]; bushes: { x: number; z: number; y: number; s: number }[]; reeds?: { x: number; z: number; y: number }[]; grass: string; }
 type V = [number, number, number]
 
 const random = (seed: number) => (): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
@@ -127,7 +127,7 @@ function fir(tiers: number, per: number, wide: number, r: () => number): THREE.B
   return L.geometry()
 }
 
-export function greenery({ scene, giants = [], trees, greens, mobile, seed, disposable, tufts, bushes, reeds = [], grass }: Setup): { tick: (t: number) => void; wind: { value: number } } {
+export function greenery({ scene, giants = [], trees, far = [], greens, mobile, seed, disposable, tufts, bushes, reeds = [], grass }: Setup): { tick: (t: number) => void; wind: { value: number } } {
   const r = random(seed), map = atlas(), wind = { value: 0 }
   const material = (sway: number, cut: number): THREE.MeshLambertMaterial => {
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: cut, side: THREE.DoubleSide })
@@ -180,6 +180,37 @@ export function greenery({ scene, giants = [], trees, greens, mobile, seed, disp
     if (k < 3 && r() < 0.05) col.lerp(tmp.set(autumn[Math.floor(r() * 3)]), 0.8)
     col.multiplyScalar(1.12 + r() * 0.3)
   }, true))
+  if (far.length) {
+    const leafy = new Leaves(), pine = new Leaves()
+    leafy.trunk(0.05, 0.03, 0.5, [0.9, 0.84, 0.74], 3)
+    for (let i = 0; i < 9; i++) { const u = 0.95 - i * 0.19, q = Math.sqrt(Math.max(0, 1 - u * u)), a = i * 2.4, o: V = [Math.cos(a) * q, u, Math.sin(a) * q]; leafy.card([o[0] * 0.24, 0.6 + o[1] * 0.22, o[2] * 0.24], 0.56, [o[0], o[1] * 0.7 + 0.3, o[2]], [0, 0.5, 0], i * 1.3, LEAF, LOW, HIGH, 0.3, 0.95) }
+    for (let t = 0; t < 4; t++) for (let i = 0; i < 4; i++) { const f = t / 3, y = 0.3 + f * 0.62, R = 0.27 * (1 - f) ** 0.85 + 0.05, a = ((i + (t % 2) * 0.5) / 4) * 6.283, c = Math.cos(a), s = Math.sin(a), w = R * 0.95, P = (d: number, side: number, h: number): V => [c * d - s * side, y + h, s * d + c * side], N: V = [c * 0.75, 0.75, s * 0.75], m = 0.72 + f * 0.36; const hi = [1.12, 1.24, 1.02].map((v) => v * m), lo = [0.5, 0.66, 0.66].map((v) => v * m); pine.quad(P(R, w, -0.13 - R * 0.42), P(R, -w, -0.13 - R * 0.42), P(0.01, -w * 0.5, 0.06), P(0.01, w * 0.5, 0.06), [N, N, N, N], FIR, [hi, hi, lo, lo]) }
+    const still = material(0, 0.42)
+    // роща: семь крон на круге единичной ширины, высота отдельно
+    const grove = (firs: boolean): THREE.BufferGeometry => {
+      const L = new Leaves(), hi = [1.12, 1.24, 1.02], lo = [0.5, 0.66, 0.66]
+      for (let i = 0; i < 7; i++) {
+        const a = i * 1.047 + r() * 0.4, d = i === 6 ? 0 : 0.34 + r() * 0.1, x = Math.cos(a) * d, z = Math.sin(a) * d, k = 0.78 + r() * 0.3, w = 0.25 * k
+        if (firs) for (let q = 0; q < 3; q++) for (let j = 0; j < 4; j++) { const b = ((j + q * 0.5) / 4) * 6.283, c = Math.cos(b), s = Math.sin(b), R = w * (0.85 - q * 0.26), y = k * (0.42 + q * 0.27), N: V = [c * 0.75, 0.75, s * 0.75], P = (d: number, side: number, h: number): V => [x + c * d - s * side, y + h, z + s * d + c * side]; L.quad(P(R, R, -0.3 * k), P(R, -R, -0.3 * k), P(0, -R * 0.45, 0.05), P(0, R * 0.45, 0.05), [N, N, N, N], FIR, [hi, hi, lo, lo]) }
+        else for (let j = 0; j < 6; j++) { const b = j * 1.257, o: V = j === 5 ? [0, 1, 0] : [Math.cos(b) * 0.8, 0.45, Math.sin(b) * 0.8]; L.card([x + o[0] * w * 0.6, k * (0.5 + o[1] * 0.32), z + o[2] * w * 0.6], w * 2.1, o, [x, k * 0.4, z], b, LEAF, LOW, HIGH, 0.15, 1) }
+      }
+      return L.geometry()
+    }
+    const groves = far.filter((q) => q.wide)
+    if (groves.length) for (const t of [0, 1]) place(grove(t > 0), material(0, 0.36), groves.filter((q) => q.t === t), (q) => {
+      pos.set(q.x, q.y - 0.9, q.z); Q.setFromAxisAngle(UP, r() * 6.283); size.set(q.wide!, q.h * (t ? 1.35 : 1.1), q.wide!)
+      col.set(greens[Math.floor(r() * greens.length)])
+      if (t) col.lerp(tmp.set('#3d6e6a'), 0.45 + r() * 0.2); else col.lerp(tmp.set(r() < 0.4 ? '#a5a855' : '#5f8a50'), 0.2 + r() * 0.45)
+      col.multiplyScalar(0.98 + r() * 0.26)
+    }, false)
+    for (const t of [0, 1]) place((t ? pine : leafy).geometry(), still, far.filter((q) => q.t === t && !q.wide), (q) => {
+      const w = q.h * (t ? 1.05 : 1.2) * (0.85 + r() * 0.35)
+      pos.set(q.x, q.y - 0.15, q.z); Q.setFromAxisAngle(UP, r() * 6.283); size.set(w, q.h * (t ? 1.18 : 1), w)
+      col.set(greens[Math.floor(r() * greens.length)])
+      if (t) col.lerp(tmp.set('#3d6e6a'), 0.45 + r() * 0.2); else col.lerp(tmp.set(r() < 0.5 ? '#b3b05a' : '#6b9456'), 0.2 + r() * 0.45)
+      col.multiplyScalar(1.05 + r() * 0.3)
+    }, false)
+  }
   place(crown([[0, 0.45, 0, 0.5, 0.42], [0.35, 0.3, 0.1, 0.35, 0.3], [-0.3, 0.32, -0.12, 0.36, 0.3]], Math.round(20 * n), 0.58 / Math.sqrt(n), [0.02, 0.1], r), wood, bushes, (q) => {
     pos.set(q.x, q.y - 0.1, q.z); Q.setFromAxisAngle(UP, r() * 6.283); size.set(q.s * 1.25, q.s, q.s * 1.25)
     col.set(greens[Math.floor(r() * greens.length)]).lerp(tmp.set('#8fae4c'), r() * 0.5).multiplyScalar(1.2)

@@ -3,6 +3,7 @@
 // Возвращает SVG того же размера, что план, или null, если дорисовывать нечего.
 type Line = { r: number[]; w: number }
 interface Scene {
+  world?: 1
   style?: string; rocky?: number; hills?: number; kranz?: unknown; fit?: { river?: 1; coast?: 1; dry?: 1 }
   rivers?: Line[]; water?: number[][]; bridges?: Line[]; planks?: Line[]; roads?: Line[]; walls?: Line[]
   fields?: number[][]; greens?: number[][]; squares?: number[][]; dist?: number[][]
@@ -14,7 +15,7 @@ const f1 = (v: number): string => v.toFixed(1)
 
 export function cityLandscape(plan: LandscapePlan, name = ''): string | null {
   const S = plan.scene, W = plan.w, H = plan.h
-  if (!S || S.kranz || UNDERGROUND.has(S.style ?? '')) return null
+  if (!S || S.world || S.kranz || UNDERGROUND.has(S.style ?? '')) return null
   const fit = S.fit ?? {}
   if (!S.rocky && !S.hills && !fit.river && !fit.coast) return null
   let seed = 7

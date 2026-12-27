@@ -49,7 +49,7 @@ import * as modOrcCamp from './city3d/orcCamp'
 import * as modHumanSouth from './city3d/humanSouth'
 import * as modUgluk from './city3d/ugluk'
 
-const CUSTOM_MODULES: Record<string, Country3dModule> = {
+export const CUSTOM_MODULES: Record<string, Country3dModule> = {
   ugluk: modUgluk,
   'ugluk-kettles': modUgluk,
   'ugluk-stone': modUgluk,
@@ -142,6 +142,13 @@ export interface PlanScene {
   pattern?: string
   /** Размах укреплений 0–4, если его не выводить из числа домов */
   grand?: number
+  /** город перестроен по карте мира */
+  world?: 1
+  /** местность с карты мира: сетка n×n, k метров на клетку, c — середина в пикселях плана, f — лес, m — горы (цифры 0–9) */
+  env?: { n: number; k: number; c: [number, number]; f: string; m: string }
+  /** цвет земли с карты мира и снежный край */
+  tint?: string
+  snow?: number
   /** контур суши (как на 2D-плане): всё вне него — море; нет поля — суша на весь кадр */
   earth?: number[]
   /** срез рельефа из карты мира */
@@ -517,7 +524,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const forestCover = S.style === 'silva' ? Math.max(S.forest, 0.45) : S.forest
   const style0 = STYLES[S.style] ?? STYLES.empire
   // чёрный базальт — примета отдельных стран мира; у обычного пустынного города камень песчаный
-  const st = S.pattern && S.style === 'jaka' ? { ...style0, stone: '#a38a66' } : style0
+  const st = S.pattern && !S.world && S.style === 'jaka' ? { ...style0, stone: '#a38a66' } : style0
   const R = rng(hashOf(seedName) + 1)
   const type = opts.settlement ?? (plan.buildings.length < 60 ? 'village' : 'town')
   const rural = S.scale ? S.scale === 'village' : type === 'village' || type === 'fishing'
@@ -641,6 +648,16 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const margin = Math.max(350, Math.max(W, H) * 0.6, kranz ? DROP * 3.2 : 0)
   const x0 = -margin, z0 = -margin, EW = W + margin * 2, EH = H + margin * 2
   const hillAmp = S.rocky ? 46 : S.hills ? 20 : 7
+  // лес и горы стоят там, где они на карте мира; за краем сетки продолжается её крайняя клетка
+  const env = S.env && !kranz && !deep ? S.env : null
+  const envAt = (line: string, x: number, z: number): number => {
+    const q = env!, u = Math.max(0, Math.min(q.n - 1.001, (x - q.c[0] / k) / q.k + (q.n - 1) / 2)), v = Math.max(0, Math.min(q.n - 1.001, (z - q.c[1] / k) / q.k + (q.n - 1) / 2))
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * q.n + i, d = (n: number): number => (line.charCodeAt(n) - 48) / 9
+    return (d(o) * (1 - a) + d(o + 1) * a) * (1 - b) + (d(o + q.n) * (1 - a) + d(o + q.n + 1) * a) * b
+  }
+  const woodAt = (x: number, z: number): number => env ? envAt(env.f, x, z) : 0
+  const peakAt = (x: number, z: number): number => env ? envAt(env.m, x, z) : 0
+  const peakMax = env ? Math.max(...[...env.m].map(Number)) / 9 : 0
   const n1 = noise2(hashOf(seedName) + 3)
   // реальный рельеф карты мира из plan.scene.terrain (если передан при генерации)
   const T = S.terrain
@@ -705,9 +722,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   }
   // горы вокруг города: начинаются за краем плана и растут к горизонту (не для пещер и Кулагона)
   const mtnOn = !kranz && !deep
-  const mAmp = mtnOn ? margin * (S.rocky ? 0.42 : S.hills ? 0.24 : 0.1) : 0
+  const mAmp = mtnOn ? margin * (env ? (peakMax > 0.45 ? 0.42 : peakMax > 0.2 ? 0.26 : 0.1) : S.rocky ? 0.42 : S.hills ? 0.24 : 0.1) : 0
   const SKIRT = mtnOn ? Math.max(EW, EH) * 0.45 : 0
-  const mtnW = (x: number, z: number): number => smooth(margin * 0.45, margin * 1.6, Math.max(0, -x, x - W, -z, z - H))
+  const mtnW = (x: number, z: number): number => { const d = Math.max(0, -x, x - W, -z, z - H); return env ? smooth(margin * 0.08, margin * 1.3, d) * (peakMax > 0.2 ? 0.1 + 0.9 * smooth(0.08, 0.6, peakAt(x, z)) : 1) : smooth(margin * 0.45, margin * 1.6, d) }
   const mtn = (x: number, z: number): number => {
     const w = mtnW(x, z)
     if (w <= 0) return 0
@@ -772,10 +789,10 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     const out = 1 - smooth(0.02, 0.5, townAt(x, z))
     const edge = Math.min(1.5, Math.max(0, Math.max(-x, x - W, -z, z - H)) / margin)
     const wh = T ? worldH(x, z) * (0.28 + 0.72 * out) : 0
-    const mtnFactor = T ? (T.cls >= 4 ? 0.95 : smooth(-25, 15, worldH(x, z)) * 0.75 + 0.25) : 1
+    const mtnFactor = T ? (env || T.cls >= 4 ? 0.95 : smooth(-25, 15, worldH(x, z)) * 0.75 + 0.25) : 1
     // город стоит на живой земле: улицы поднимаются и спускаются, а не лежат на плите
     const swell = S.pattern && !kranz ? ((n1(x * 0.011 + 3, z * 0.011 + 9) - 0.42) * 5.2 + (n1(x * 0.034 + 60, z * 0.034) - 0.5) * 1.5) * smooth(0.25, 0.9, townAt(x, z)) : 0
-    let baseLand = 1.1 + Math.max(-0.2, swell) + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * out * (0.45 + edge) * (0.35 + 0.65 * valley) + mtn(x, z) * mtnFactor * valley + (opts.battle?.rise?.(x, z) ?? 0)
+    let baseLand = 1.1 + Math.max(-0.2, swell) + wh + (n1(x * 0.02, z * 0.02) - 0.5) * 0.6 + Math.max(0, hill - 0.3) * 1.7 * hillAmp * (env ? 0.3 + 1.25 * peakAt(x, z) : 1) * out * (0.45 + edge) * (0.35 + 0.65 * valley) + mtn(x, z) * mtnFactor * valley + (opts.battle?.rise?.(x, z) ?? 0)
     if (summit) {
       const d = Math.hypot(x - summit[0], z - summit[1]) - hillRadius * .85
       const lift = (2 - smooth(0, slope * .46, d) - smooth(slope * .51, slope, d)) * slope * .065
@@ -1232,13 +1249,14 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   tc.height = Math.round((texMax * EH) / EW)
   const g = tc.getContext('2d')!
   const pxPerM = tc.width / EW
-  const groundFill = S.rocky ? mixHex(st.grass, '#8d8a78', 0.45) : st.grass
+  const soil = S.tint && S.world ? mixHex(st.grass, S.tint, 0.62) : st.grass
+  const groundFill = S.snow ? '#dfe5e8' : env ? (S.rocky ? mixHex(soil, '#8d8a78', 0.25) : soil) : S.rocky ? mixHex(st.grass, '#8d8a78', 0.45) : st.grass
   g.fillStyle = groundFill
   g.fillRect(0, 0, tc.width, tc.height)
   const RT = rng(hashOf(seedName) + 5)
   for (let i = 0; i < 2600; i++) {
     const x = RT() * tc.width, y = RT() * tc.height, r = (6 + RT() * 60) * (tc.width / 2048)
-    g.fillStyle = RT() < 0.5 ? st.grass2 : mixHex(groundFill, '#39482a', 0.35)
+    g.fillStyle = S.snow ? (RT() < 0.7 ? '#eef2f4' : '#bcc5c6') : RT() < 0.5 ? st.grass2 : mixHex(groundFill, '#39482a', 0.35)
     g.globalAlpha = 0.09 + RT() * 0.14
     g.beginPath()
     g.ellipse(x, y, r, r * (0.5 + RT() * 0.5), RT() * 3, 0, 7)
@@ -1409,14 +1427,15 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const landRock = new THREE.Color('#8b8878'), landShore = new THREE.Color(sand), landSnow = new THREE.Color(1.5, 1.52, 1.6), landWood = new THREE.Color(0.5, 0.66, 0.46)
   const snowLine = Math.max(95, mAmp * 0.66)
   const mountain = relief && !!S.rocky
-  const cliff = new THREE.Color(.58, .48, .98), snow = new THREE.Color(3.2, 2.85, 5.3)
+  const cliff = S.snow ? new THREE.Color(.5, .5, .53) : new THREE.Color(.58, .48, .98), snow = S.snow ? new THREE.Color(1.12, 1.14, 1.18) : new THREE.Color(3.2, 2.85, 5.3)
   const paintLand = (tmp: THREE.Color, x: number, z: number, y: number, sl: number): void => {
     tmp.setRGB(1, 1, 1)
     const mw = mtnOn ? mtnW(x, z) : 0
     const lo = 12 + mw * mAmp * 0.4
     if (mw > 0 && forestCover > 0.02) {
-      const wood = smooth(0.42, 0.6, n1(x * 0.011 + 21, z * 0.011 + 8) * 0.7 + n1(x * 0.04, z * 0.04 + 33) * 0.3) * mw * Math.min(1, forestCover * 3) * (1 - smooth(lo * 0.7, lo * 1.1, y))
-      tmp.lerp(landWood, wood * 0.8)
+      const wood = env ? (S.snow ? 0.35 : 1) * smooth(0.2, 0.7, woodAt(x, z)) * (1 - smooth(lo * 1.3, lo * 2, y)) : smooth(0.42, 0.6, n1(x * 0.011 + 21, z * 0.011 + 8) * 0.7 + n1(x * 0.04, z * 0.04 + 33) * 0.3) * mw * Math.min(1, forestCover * 3) * (1 - smooth(lo * 0.7, lo * 1.1, y))
+      if (env) tmp.lerp(landWood, wood * 0.45).multiplyScalar(1 - (S.snow ? 0.12 : 0.42) * wood * smooth(margin * 0.1, margin * 0.7, Math.max(0, -x, x - W, -z, z - H)))
+      else tmp.lerp(landWood, wood * 0.8)
     }
     const rockHeight = harborShore ? y * .44 + (n1(x * .009, z * .009) - .5) * 16 : y
     const rk = Math.max(smooth(lo, lo + 18 + mw * mAmp * 0.3, rockHeight) * 0.85, mw * smooth(0.55, 1.05, sl) * 0.9)
@@ -1425,7 +1444,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     if (mountain && y > 1) {
       // Цвет вершины умножается на зелёную текстуру земли. Компенсируем её тон.
       const grain = n1(x * .046, z * .046)
-      const exposure = Math.max(smooth(.28, .8, sl), smooth(62, 108, y))
+      const exposure = Math.max(smooth(S.snow ? .5 : .28, S.snow ? 1.15 : .8, sl), S.snow ? 0 : smooth(62, 108, y))
       tmp.lerp(cliff, exposure).multiplyScalar(1 + (grain - .5) * .58 * exposure)
       const cap = smooth(99, 132, y + 29 * (grain - .5)) * (1 - .9 * smooth(.67, 1.65, sl))
       tmp.lerp(snow, cap)
@@ -1724,7 +1743,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       tops[m.i] = buildCitadel(chunkAt(m.x, m.z), m.x, m.z, Math.min(m.L, m.W) / 2, Math.PI / 2, heightAt(m.x, m.z), !!opts.mobile, citadelOut)
       continue
     }
-    const customTop = mod?.buildCustomLandmark?.(customCtx, info) ?? null
+    const customTop = isWonder(m.kind) ? null : (mod?.buildCustomLandmark?.(customCtx, info) ?? null)
     const body = chunkAt(m.x, m.z).solid, from = body.p.length, cover = chunkAt(m.x, m.z).roof, fromRoof = cover.p.length
     tops[m.i] = customTop ?? (isOutskirt(m.kind) ? buildOutskirt(m.kind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut, heightAt) : null) ?? (isWonder(m.kind) ? buildWonder(m.kind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut, wonderOut) : null) ?? (isWorkyard(m.kind) ? buildYard(m.kind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut, heightAt) : null) ?? buildLandmark(m, landmarks) ?? buildMonument((m.kind === 'market' ? 'hall' : m.kind) as MonKind, chunkAt(m.x, m.z), m.x, m.z, m.rot, m.L, m.W, heightAt(m.x, m.z), monStyle, monOut)
     if (!customTop && !orcCamp && S.style !== 'viking') { clad(body, from, isWorkyard(m.kind) || m.kind === 'meadhall' || m.kind === 'clockwork'); cladRoof(cover, fromRoof) }
@@ -3379,9 +3398,9 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   const groundEnv = { scene, disposable, heightAt, seed: hashOf(seedName), mobile: !!opts.mobile }
   if (lush && S.style !== 'styria' && S.style !== 'ondr') crops(fields, groundEnv, (x, z) => gridAt(x, z) === 0 && roadAt(x, z) < 0.05 && heightAt(x, z) > 0.6)
   // ---------- деревья, кусты, скалы ----------
-  const treeSpots: { x: number; z: number; y: number; h: number; t: number }[] = []
+  const treeSpots: { x: number; z: number; y: number; h: number; t: number; far?: number; wide?: number }[] = []
   const cap = opts.mobile ? 600 : 2800
-  const forest = Math.min(1, forestCover * 2.6)
+  const forest = env ? 0 : Math.min(1, forestCover * 2.6), orchard = Math.min(1, forestCover * 2.6)
   const paved = sampler(canvasMask((c) => {
     dists.forEach((r) => { trace(c, r); c.fill() })
     packed.forEach((r) => { trace(c, r); c.fill() })
@@ -3395,7 +3414,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
     || country.sites.some(q => Math.hypot(x - q.x, z - q.z) < 7)
   const coniferP = S.rocky ? .72 : st.conifer
   // Ряды плодовых деревьев на каждом четвёртом поле, с просветом вдоль дороги.
-  if (!deep && !kranz && (forest > .04 || ofir || S.style === 'jaka')) for (let i = 0; i < fields.length && treeSpots.length < cap * .18; i += 4) {
+  if (!deep && !kranz && (orchard > .04 || ofir || S.style === 'jaka')) for (let i = 0; i < fields.length && treeSpots.length < cap * .18; i += 4) {
     const field = fields[i]
     if (field.length < 3) continue
     const [x, z] = centerOf(field), a = Math.atan2(field[1][1] - field[0][1], field[1][0] - field[0][0])
@@ -3453,6 +3472,36 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       n++
     }
   }
+  if (env) {
+    // Настоящий лес: деревья стоят почти вплотную и подходят к самым домам, если на карте мира город в лесу.
+    // Ближние — подробные, дальние — простые кроны, иначе видеокарта не потянет.
+    const seed = hashOf(seedName) ^ 0x2f6e2b, reach = SKIRT * 0.8, need: { x: number; z: number; y: number; h: number; t: number; d: number; wide: number }[] = []
+    const rock = (x: number, z: number): number => 1 - 0.75 * smooth(0.35, 0.95, peakAt(x, z))
+    const dens = (x: number, z: number): number => { const f = woodAt(x, z), clump = n1(x * 0.012 + 7, z * 0.012 + 3); return (f > 0.75 ? f : Math.max(0.018, f * smooth(0.62 - f * 0.62, 0.8 - f * 0.55, clump) * 1.15)) * rock(x, z) }
+    // к горизонту лес редеет, а землю под ним уже красит paintLand
+    const fade = (x: number, z: number): number => { const d = Math.max(0, -x, x - W, -z, z - H) / (margin + reach); return Math.max(0.3, 1 - 1.1 * d) }
+    const sow = (ax: number, az: number, bx: number, bz: number, most: number, out: boolean): void => {
+      let sum = 0
+      for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) { const x = ax + ((i + 0.5) / 40) * (bx - ax), z = az + ((j + 0.5) / 40) * (bz - az); if (out ? x < 0 || z < 0 || x > W || z > H : paved(x, z) < 0.25 && townAt(x, z) < 0.5) if (waterAt(x, z) < 0.3) sum += dens(x, z) * (out ? fade(x, z) : 1) }
+      const step = Math.max(5.6, Math.sqrt((sum / 1600) * (bx - ax) * (bz - az) / most)), tall = Math.min(1.25, Math.max(1, step / 9))
+      for (let j = 0, v0 = az; v0 < bz; v0 += step, j++) for (let i = 0, u0 = ax; u0 < bx; u0 += step, i++) {
+        const R = rng(Math.imul((Math.imul(i + 911, 374761393) ^ Math.imul(j + 577, 668265263) ^ seed ^ (out ? 77 : 0)) >>> 0, 2246822519) >>> 0); R(); R()
+        const x = u0 + (R() * 1.5 - 0.25) * step, z = v0 + (R() * 1.5 - 0.25) * step, inPlan = x >= 0 && z >= 0 && x <= W && z <= H
+        if (inPlan === out || R() > dens(x, z) * (out ? fade(x, z) : 1)) continue
+        if (inPlan && (gridAt(x, z) !== 0 || paved(x, z) > 0.2 || roadAt(x, z) > 0.04)) continue
+        if (byRoad(x, z) || (out && passAt(x, z) > 0.9)) continue
+        const y = x > x0 && z > z0 && x < x0 + EW && z < z0 + EH ? heightAt(x, z) : rawHeight(x, z) - 0.5
+        if (y < 0.55 || y > 26 + mAmp * 0.5) continue
+        const deepWood = woodAt(x, z)
+        need.push({ x, z, y, h: (5.5 + R() * 5 + deepWood * 3) * tall, t: R() < Math.max(S.snow ? 0.92 : coniferP, S.rocky ? 0.3 + 0.6 * peakAt(x, z) : 0) ? 1 : 0, d: Math.hypot(x - center[0], z - center[1]), wide: step > 8.5 ? step * 1.2 : 0 })
+      }
+    }
+    sow(0, 0, W, H, opts.mobile ? 900 : 4200, false)
+    sow(x0 - reach, z0 - reach, x0 + EW + reach, z0 + EH + reach, opts.mobile ? 1500 : 8500, true)
+    need.sort((a, b) => a.d - b.d)
+    // где шаг велик, одно место занимает целая роща; у стен большого города — и роща, и отдельные деревья перед ней
+    need.forEach(({ d: _, wide, ...q }, i) => { if (i < cap * 0.75) treeSpots.push(q); if (wide ? woodAt(q.x, q.z) > 0.3 || i >= cap * 0.75 : i >= cap * 0.75) treeSpots.push({ ...q, far: 1, wide: wide && woodAt(q.x, q.z) > 0.3 ? wide : 0 }) })
+  }
   greens.forEach((r) => {
     const [cx, cz] = centerOf(r)
     const n = Math.min(14, Math.floor(Math.abs(areaOf(r)) / 90))
@@ -3478,7 +3527,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   }
   const instanced: THREE.InstancedMesh[] = []
   const addTrees = (t: number): void => {
-    const list = treeSpots.filter((q) => q.t === t)
+    const list = treeSpots.filter((q) => q.t === t && !q.far)
     if (!list.length) return
     const b = new Bucket()
     if (t === 0 && (ofir || S.style === 'jaka')) {
@@ -3534,7 +3583,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       const y = open(x, z)
       if (y > 0.6 && y < 60 && n1(x * 0.03 + 11, z * 0.03) > 0.36) tufts.push({ x, z, y })
     }
-    for (let i = 0; i < 5000 && bushes.length < (opts.mobile ? 120 : 620); i++) {
+    for (let i = 0; i < 5000 && bushes.length < (S.snow ? 0 : opts.mobile ? 120 : 620); i++) {
       const x = RB() * W, z = RB() * H, s = 0.9 + RB() * 1.7, y = open(x, z)
       if (y > 0.6 && y < 70 && n1(x * .009 + 7, z * .009 + 3) > 0.4) bushes.push({ x, z, y, s })
     }
@@ -3579,20 +3628,20 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   treeSpots.push(...wonderOut.trees)
   if (palms && S.pattern) addTrees(0) // вместе с дворовыми: их добавляют последними
   bushes.push(...wonderOut.bushes)
-  const plants = greenery({ scene, giants: wonderOut.giants, trees: palms ? treeSpots.filter((q) => q.t) : treeSpots, greens: leafy, mobile: !!opts.mobile, seed: hashOf(seedName) + 4, disposable, tufts: lush ? [] : tufts, bushes, reeds, grass: st.grass })
+  const plants = greenery({ scene, giants: wonderOut.giants, trees: treeSpots.filter((q) => !q.far && (!palms || q.t)), far: treeSpots.filter((q) => q.far), greens: leafy, mobile: !!opts.mobile, seed: hashOf(seedName) + 4, disposable, tufts: lush ? [] : tufts, bushes, reeds, grass: st.grass })
   const turfAt = (x: number, z: number): number => {
     const inside = x > 1 && z > 1 && x < W - 1 && z < H - 1
     if (inside ? gridAt(x, z) !== 0 || fieldAt(x, z) > 0.3 || (packed.length > 0 && !isYard(x, z) && packed.some((r) => pointIn([x, z], r))) : farRoad(x, z) > 0.3) return -1
     const y = heightAt(x, z)
     return y > 0.62 && y < 70 ? y : -1
   }
-  const lawn = lush ? meadow({ scene, disposable, mobile: !!opts.mobile, wind: plants.wind, soil: groundTex, origin: [-margin, -margin], extent: [EW, EH], grain, at: turfAt, height: heightAt }) : null
+  const lawn = lush && !S.snow ? meadow({ scene, disposable, mobile: !!opts.mobile, wind: plants.wind, soil: groundTex, origin: [-margin, -margin], extent: [EW, EH], grain, at: turfAt, height: heightAt }) : null
   if (S.rocky || S.hills) {
     const b = chunkAt(center[0], center[1]).solid
-    for (let i = 0; i < (S.rocky ? 160 : 50); i++) {
+    for (let i = 0; i < (S.snow ? 14 : S.rocky ? 160 : 50); i++) {
       const x = R() * W, z = R() * H
       if (gridAt(x, z) !== 0 || paved(x, z) > 0.2) continue
-      const s = 0.6 + R() * 2.2
+      const s = (S.snow ? 1.6 : 0.6) + R() * 2.2
       b.cyl(x, heightAt(x, z) - 0.2, z, s, s * 1.1, 5, '#8a8678', s * 0.35, true, R() * 3)
     }
   }
@@ -3600,7 +3649,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
   // Россыпи у подножия обрывов. Камни сидят в скале даже на крутом склоне.
   if (mountain) {
     const random = rng(hashOf(seedName) + 171)
-    for (let i = 0; i < (opts.mobile ? 110 : 300); i++) {
+    for (let i = 0; i < (S.snow ? 24 : opts.mobile ? 110 : 300); i++) {
       const px = random() * W, pz = random() * H
       const drop = Math.hypot(heightAt(px + 4, pz) - heightAt(px - 4, pz), heightAt(px, pz + 4) - heightAt(px, pz - 4))
       if (drop < 3 || drop > 13) continue
@@ -3969,6 +4018,7 @@ export function buildCity(plan: CityPlan, seedName: string, opts: CityBuildOptio
       ? [
           ...list.filter((q) => !q.id.startsWith('city-') || (plan.landmarks ?? []).some((l) => l.b === q.building && l.name === q.name)),
           ...(plan.landmarks ?? [])
+            .filter((l) => !(S.world && monAt.has(l.b) && isOutskirt(monAt.get(l.b)!.kind)))
             .filter((l) => !list.some((q) => q.id.startsWith('city-') && q.building === l.b && q.name === l.name))
             .map((l, idx) => {
               const at = monAt.get(l.b)

@@ -138,6 +138,11 @@ app.whenReady().then(async () => {
     if (info3d.ok) {
       const img3d = await win.webContents.capturePage()
       fs.writeFileSync(path.join(OUT, `${slug}-3d.png`), img3d.toPNG())
+      // --near: облёт пониже, с опушки
+      if (process.argv.includes('--near')) {
+        await win.webContents.executeJavaScript(`new Promise((res) => { const c = window.__city3d, q = c.orbit.target.clone(), r = c.city.radius, x = q.x + r * 0.75, z = q.z + r * 1.05; c.orbit.target.set(q.x, c.city.heightAt(q.x, q.z) + 6, q.z); c.cam.position.set(x, c.city.heightAt(x, z) + 16 + r * 0.14, z); c.orbit.update(); setTimeout(() => res(1), 900) })`)
+        fs.writeFileSync(path.join(OUT, `${slug}-3d-near.png`), (await win.webContents.capturePage()).toPNG())
+      }
       if (TIMES) {
         const expectClock = { День: '13:', Вечер: '19:', Ночь: '23:' }
         const setDayBtn = async (label) => {

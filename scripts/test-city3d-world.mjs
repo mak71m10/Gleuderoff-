@@ -5,12 +5,12 @@ import { createRequire } from 'node:module'
 import * as T from 'three'
 
 const { outputFiles } = buildSync({
-  stdin: { contents: ['weather', 'landscape', 'views'].map(id => `export * from './src/renderer/src/city3d/${id}'`).join('\n'), resolveDir: process.cwd() },
+  stdin: { contents: ['weather', 'landscape', 'views', 'quay'].map(id => `export * from './src/renderer/src/city3d/${id}'`).join('\n'), resolveDir: process.cwd() },
   bundle: true, platform: 'node', external: ['three'], write: false
 })
 const mod = { exports: {} }
 new Function('module', 'require', outputFiles[0].text)(mod, createRequire(import.meta.url))
-const { climate, cloudMap, precipitation, frameCity, frameStreet, countryside, farms, riverQuays, moorBoats } = mod.exports
+const { climate, cloudMap, precipitation, frameCity, frameStreet, countryside, farms, quayRuns, buildQuays, moorBoats } = mod.exports
 assert.deepEqual(climate('grotta'), [])
 assert.deepEqual(climate('deep'), [])
 assert.ok(!climate('jaka').includes('snow'))
@@ -51,12 +51,14 @@ farms(rural.sites, flat, () => b, '#823833', '#777777')
 assert.ok(calls.some(([type]) => type === 'cyl'))
 calls.length = 0
 const river = { r: [[0, 0], [80, 0]], w: 8 }
-riverQuays([river], [40, 0], 50, (_, z) => Math.abs(z) - 4, x => Math.abs(x - 40) < 6 ? -3 : 0, () => b, '#cccccc', '#aaaaaa')
-// набережная — непрерывная лента граней: смотрим на их вершины
-const edge = calls.flatMap(([, ...args]) => args.filter(Array.isArray))
+const runs = quayRuns([river], () => true)
+assert.equal(runs.length, 2)
+buildQuays(runs, { ground: () => 1, grid: () => 0, solid: () => b, bridges: [{ r: [[40, -12], [40, 12]], w: 10 }], slab: 3, stone: '#cccccc', pave: '#aaaaaa', mix: (a) => a })
+// парапет — отдельные тумбы и перила: на мосту их быть не должно
+const edge = calls.filter(([type]) => type === 'box').map(([, x, y, z]) => [x, y, z])
 assert.ok(edge.length > 0)
 for (const side of [-1, 1]) assert.ok(edge.some(([, , z]) => z * side > 4))
-assert.ok(edge.every(([x]) => Math.abs(x - 40) >= 5.4))
+assert.ok(edge.every(([x]) => Math.abs(x - 40) >= 4.5))
 calls.length = 0
 moorBoats(b, [pier], flat, empty)
 assert.equal(calls.length, 0)
