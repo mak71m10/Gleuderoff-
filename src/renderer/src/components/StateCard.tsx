@@ -684,8 +684,10 @@ function RulerList({ state, world, date, onOpen }: { state: WorldState; world: W
   const rows: { date: WorldDate | null; rulerId: string; ruler: string; title: string }[] = []
   let cur = { rulerId: state.base.rulerId, ruler: state.base.ruler, title: state.base.rulerTitle }
   const firstChange = Math.min(...state.history.filter((c) => c.patch.rulerId !== undefined || c.patch.ruler !== undefined).map((c) => c.date))
+  // в base записан нынешний правитель: если его приход уже есть в истории, первой строкой он встал бы раньше своих предшественников
+  const inHistory = state.history.some((c) => (cur.rulerId ? c.patch.rulerId === cur.rulerId : !!cur.ruler && c.patch.ruler === cur.ruler))
   // базовый правитель не показывается, если смена правителя наступает сразу с основания
-  if ((cur.rulerId || cur.ruler) && !(state.from != null && firstChange <= state.from)) rows.push({ date: state.from ?? null, ...cur })
+  if ((cur.rulerId || cur.ruler) && !inHistory && !(state.from != null && firstChange <= state.from)) rows.push({ date: state.from ?? null, ...cur })
   for (const c of [...state.history].sort((a, b) => a.date - b.date)) {
     const p = c.patch
     if (p.rulerId === undefined && p.ruler === undefined && p.rulerTitle === undefined) continue
