@@ -108,8 +108,9 @@ function news(st, name, hero) {
 }
 const words = (t) => String(t ?? '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z0-9]+/g) ?? [], runs = (t, n = 6) => { const w = words(t); return w.slice(0, Math.max(0, w.length - n + 1)).map((_, i) => w.slice(i, i + n).join(' ')) }
 /** чужое скрытое, попавшее в ответ игроку или в сводку слово в слово */
+const FORM = 'правила/принятие-анкеты.md' // слова самой формы одинаковы у всех и тайны не выдают
 function leaks(v, st) {
-  const others = st.all.filter((x) => x.path.startsWith('приказы/') && side(x) !== side(v)), open = new Set([...others.flatMap((x) => runs(x.public)), ...st.all.filter((x) => x.state && side(x) === side(v)).flatMap((x) => [...runs(x.reply), ...runs(x.order)]), ...runs(v.order), ...others.flatMap((x) => (x.echo ?? []).filter((e) => e.open !== false).flatMap((e) => runs(e.text)))])
+  const others = st.all.filter((x) => x.path.startsWith('приказы/') && side(x) !== side(v)), open = new Set([...others.flatMap((x) => runs(x.public)), ...st.all.filter((x) => x.state && side(x) === side(v)).flatMap((x) => [...runs(x.reply), ...runs(x.order)]), ...runs(v.order), ...runs(existsSync(FORM) ? readFileSync(FORM, 'utf8') : ''), ...others.flatMap((x) => (x.echo ?? []).filter((e) => e.open !== false).flatMap((e) => runs(e.text)))])
   const said = new Set([...runs(v.reply), ...runs(v.public), ...(v.echo ?? []).flatMap((e) => runs(e.text))])
   for (const x of others) for (const t of [x.order, x.reply, x.verdict, x.memory, ...(x.echo ?? []).filter((e) => e.open === false && e.to !== v.state && e.to !== 'соседи' && e.to !== 'все').map((e) => e.text)]) for (const g of runs(t)) if (said.has(g) && !open.has(g)) return `утечка из чужого вердикта (${label(x)}): «${g}». Игрок этого не знает: перепиши reply, public и echo без этого`
 }
