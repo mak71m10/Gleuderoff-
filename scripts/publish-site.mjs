@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 const OUT = 'out-site', dry = process.argv.includes('--dry'), big = { maxBuffer: 1 << 28 }
-for (const f of ['index.html', 'igra/index.html', 'start/index.html', '.nojekyll']) if (!existsSync(join(OUT, f))) throw Error('В сборке нет ' + f)
+for (const f of ['index.html', 'igra/index.html', 'start/index.html', 'geroy/index.html', '.nojekyll']) if (!existsSync(join(OUT, f))) throw Error('В сборке нет ' + f)
 const url = execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim(), dir = mkdtempSync(join(tmpdir(), 'gl-fast-'))
 const git = (a, o = {}) => execFileSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', '-c', 'http.postBuffer=1048576000', ...a], { encoding: 'utf8', ...big, ...o, env: { ...process.env, GIT_DIR: join(dir, '.git'), ...o.env } })
 try {
