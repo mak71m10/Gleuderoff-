@@ -20,8 +20,12 @@ function Seal({ status }: { status: Status }) {
   </span>
 }
 
+/** прямой ответ на вопрос «есть это у страны или нет» */
+const verdict = (a?: Attainment): string => !a ? 'Этого нет.' : a.s === 'осваивают' ? 'Пока нет, но уже осваивают.' : a.s === 'тайна' ? 'Есть, но держат в тайне.' : a.s === 'знают' ? 'Есть.' : a.s === 'слышали' ? 'Нет. Только слышали от других.' : a.s === 'утрачено' ? 'Нет. Умели раньше, но забыли.' : 'Этого нет.'
+
 function Local({ info, name }: { info?: Attainment; name: string }) {
   return <div className="kt-local">
+    <p className="kt-verdict">{verdict(info)}</p>
     <strong>{name}</strong> {info ? <Seal status={info.s} /> : '· нет в древе'}
     {info?.how && <p>{info.how}</p>}
     {(info?.who || info?.since != null) && <small>{info.who && 'Кто держит — ' + info.who}
@@ -141,7 +145,9 @@ export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Pr
     const w = useStore.getState().world!, st = w.states.find(s => s.id === stateId)!, stuff = studySupplies(w, st, date, n)
     const cost = Math.round(studyCost(n) * (1 - studyDiscount(w, st, date))) + (stuff?.cost ?? 0), days = studyDays(n), full = busy >= STUDY_SLOTS
     return <div className="kt-study">
-      <p>Всё нужное для этого есть. {fmtMarks(cost)} и {days / 100} мес.{stuff && <> Сюда входит {GOOD[stuff.good].name.toLowerCase()}, {stuff.qty} мер{stuff.stock ? `, со склада ${stuff.stock}` : ''}.</>}{full && <b> Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</b>}</p>
+      <p className="kt-verdict">Этого пока нет, но можно изучить.</p>
+      <p>{fmtMarks(cost)} и {days / 100} мес.{stuff && <> Сюда входит {GOOD[stuff.good].name.toLowerCase()}, {stuff.qty} мер{stuff.stock ? `, со склада ${stuff.stock}` : ''}.</>}{full && <b> Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</b>}</p>
+      {!master && <p>Чтобы начать, напишите приказ в группе.</p>}
       {master && <button disabled={full} onClick={() => setNode(n.id, { s: 'осваивают', since: toParts(calendar, date).year, until: date + days }, cost)}>Начать изучение</button>}
     </div>
   }

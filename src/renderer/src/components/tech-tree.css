@@ -94,3 +94,5 @@
 .kt-invent :is(input, textarea, select):focus-visible { outline: 1px solid var(--gold); }
 .kt-invent > button, .kt-invent > div > button, .kt-invent-open { border: 1px solid var(--gold); border-radius: 4px; padding: 8px 12px; min-height: 38px; background: rgba(201, 162, 75, .12); color: var(--gold-2); }
 .kt-invent > button:last-child { border-color: var(--line); background: none; color: inherit; }
+
+.kt .kt-verdict { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: #fff3cf; }
