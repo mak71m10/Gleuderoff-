@@ -15,6 +15,13 @@ for (const e of own.entries) {
   else if (plain(copy.entries[i]) !== plain(e)) { const img = copy.entries[i].base.image; copy.entries[i] = e; if (img?.includes('#')) e.base.image = img; changed++ }
   else if (e.base.image && !copy.entries[i].base.image) { copy.entries[i].base.image = e.base.image; changed++ }
 }
+// годы основания и древние города, древо знаний стран
+{
+  const maps = new Map(own.maps.map((m) => [m.id, m])), provs = new Map(own.provinces.map((p) => [p.id, p])), states = new Map(own.states.map((q) => [q.id, q.base]))
+  for (const m of copy.maps) { const d = maps.get(m.id); if (d?.founded != null) { m.founded = d.founded; m.ancient = d.ancient } }
+  for (const p of copy.provinces) { const y = provs.get(p.id)?.settlement?.founded; if (p.settlement && y != null) p.settlement.founded = y }
+  for (const q of copy.states) if (states.get(q.id)?.tech) q.base.tech = states.get(q.id).tech
+}
 // портреты: чего нет в сборке или что в проекте новее
 for (const e of copy.entries) {
   const f = /^portraits\/([^#]+\.webp)$/.exec(e.base.image ?? '')?.[1]
