@@ -1,6 +1,6 @@
 // node scripts/test-player-theme.mjs — палитры и шапки без кодов игрока и записи в мир.
 import assert from 'node:assert/strict'
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { build } from 'esbuild'
 
 const dir = 'src/renderer/src/player/'
@@ -62,6 +62,23 @@ for (const state of living) {
 assert(families.size >= 10)
 assert.equal(variants.size, living.length, 'Повтор орнамента внутри семейства')
 assert.equal(palettes.size, living.length, 'Совпадают палитры')
+
+// Знак власти, картина входа и краска у каждой страны свои.
+const signs = new Map(living.map(s => [themeOf(world, s.id, now).vars['--sign-mask'], s.base.name]))
+assert.equal(signs.size, living.length, 'Повтор знака власти')
+for (const s of living) assert(existsSync('src/renderer/src/articles/img/' + s.id + '.webp'), 'Нет картины: ' + s.base.name)
+const lab = (hex) => {
+  const [r, g, b] = hex.slice(1).match(/../g).map(c => { const v = parseInt(c, 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116
+  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+}
+const away = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]))
+const all = living.map(s => themeOf(world, s.id, now))
+for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) if (a.family === b.family) {
+  const d = away(a.vars['--realm-dye'], b.vars['--realm-dye']) + away(a.vars['--gold-dim'], b.vars['--gold-dim'])
+  assert(d >= 10, 'Почти один цвет: ' + a.name + ' / ' + b.name + ' = ' + d.toFixed(1))
+}
 
 // Смена даты, страны и возврат к общему оформлению.
 const state = living[0]

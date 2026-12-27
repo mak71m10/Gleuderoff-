@@ -1,5 +1,5 @@
 {
- "version": 114,
+ "version": 115,
  "name": "Gleuderoff",
  "calendar": {
   "name": "Реквием (Имперский календарь)",
@@ -406107,7 +406107,7 @@
    "to": null
   },
   {
-   "id": "lore-ly-legate",
+   "id": "lore-ly-praetoria",
    "kind": "organization",
    "base": {
     "name": "Имперская претория",

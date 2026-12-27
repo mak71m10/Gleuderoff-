@@ -5,8 +5,13 @@ import { assetUrl } from '../components/ui'
 import { useStore } from '../store'
 import type { WorldData } from '../types'
 import { PLAYER, playerHome } from './full'
+import { signOf } from './signs'
 import { applyTheme, themeOf, type Family, type RealmTheme } from './theme'
 import './theme.css'
+
+/** Большая картинка страны из её статьи: своя у каждой */
+const arts = import.meta.glob<string>('../articles/img/*.webp', { query: '?url', import: 'default', eager: true })
+const artOf = (id: string) => arts[`../articles/img/${id}.webp`]
 
 export function useRealmTheme(world: WorldData | null) {
   const id = PLAYER ? playerHome() : null
@@ -58,8 +63,8 @@ function Crest({ theme, size }: { theme: RealmTheme; size: number }) {
 function Divider({ theme }: { theme: RealmTheme }) {
   return (
     <svg className="realm-rule" viewBox="0 0 240 18" aria-hidden="true" fill="none" stroke="currentColor">
-      <path d="M0 9H54M186 9H240M111 9L120 1L129 9L120 17Z" />
-      <path fill="currentColor" d="M116 9L120 5L124 9L120 13Z" />
+      <path d="M0 9H54M186 9H240" />
+      <path d={signOf(theme.id)} transform="translate(111 0) scale(.75)" strokeWidth="1.7" strokeLinejoin="round" />
       {theme.ornament.map((v, i) => {
         const x = 60 + i * 11
         const h = 2 + (v & 3)
@@ -72,9 +77,11 @@ function Divider({ theme }: { theme: RealmTheme }) {
 
 export function RealmHeader({ theme }: { theme: RealmTheme }) {
   const [intro, setIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const art = artOf(theme.id)
   const [missing, setMissing] = useState<string>()
   return (
     <div className="realm-header" title={theme.name}>
+      {art && <img className="realm-art" src={art} alt="" />}
       <Crest theme={theme} size={68} />
       <div className="realm-name">{theme.name}</div>
       {theme.motto && <div className="realm-motto">{theme.motto}</div>}
@@ -89,10 +96,12 @@ export function RealmHeader({ theme }: { theme: RealmTheme }) {
         </div>
       </div>
       {intro && createPortal(
-        <div className="realm-intro" aria-hidden="true" onAnimationEnd={() => setIntro(false)}>
+        <div className="realm-intro" aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && setIntro(false)}>
+          {art && <img className="realm-intro-art" src={art} alt="" />}
           <Crest theme={theme} size={104} />
           <div className="realm-name">{theme.name}</div>
           <Divider theme={theme} />
+          {theme.motto && <div className="realm-motto">{theme.motto}</div>}
         </div>, document.body
       )}
     </div>

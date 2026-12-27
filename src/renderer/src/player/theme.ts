@@ -1,5 +1,6 @@
 import { resolve } from '../temporal'
 import type { WorldData, WorldDate } from '../types'
+import { clothOf } from './signs'
 
 // В приложении игрока нет дерева чужих областей. Берём родину из реестра,
 // чтобы захват провинции, смена имени или перенос столицы не меняли традицию.
@@ -100,6 +101,17 @@ const realms = {
   '99610404-6': ['night', 'Лора'], // Братство Бездны
 } as const
 
+// Целые союзы стоят на карте одного цвета: республики синие, златайцы жёлтые, церкви белые.
+// Карта остаётся прежней, а в своём приложении у каждой страны своя краска.
+const paints: Record<string, string> = {
+  '55b59de9-b': '#1f8fc4', '655f70b8-8': '#6a3fd0', '3fbe8f15-b': '#1fa8a0', 'acdf292d-2': '#6f86ad',
+  '33e1ccb0-2': '#d63a4f', '52c1c684-a': '#e8792b', '367c0cfb-e': '#7fb0a0', '4df939a3-7': '#5fbf4a',
+  '654dafce-d': '#c79be0', 'eb52591d-5': '#efe0b0',
+  'fb02d39d-8': '#8f8fb8', '777bbad8-0': '#8fd0dc', 'e441bcd4-9': '#5f78d8', '788ab1d7-c': '#d98a4a',
+  'cd845745-1': '#e8503a', 'f9eb44a4-8': '#9ccf6a', '2d41e19a-f': '#ffe08a',
+  'd79a323f-c': '#c9773a', 'abbe0b39-7': '#b23a78', '4c6aa5e9-5': '#a8624f', '3d5277e1-a': '#8d1030'
+}
+
 export type Family = (typeof realms)[keyof typeof realms][0]
 type RGB = [number, number, number]
 
@@ -159,12 +171,14 @@ export function themeOf(world: WorldData, stateId: string | null, date: WorldDat
   const person = ruler ? resolve(ruler, date) : null
   const h = f.heraldry
   const [family, region] = realms[state.id as keyof typeof realms] ?? ['imperial', '']
+  const turn = ornament([state.id, region, f.culture, f.government, f.religion, h?.layout, h?.emblem].join('|'))
+  const vars = palette(paints[state.id] ?? f.color, paints[state.id] ? undefined : h?.colors[0], h?.emblemColor)
   return {
     id: state.id, family, region, name: f.fullName || f.name, motto: f.motto,
     title: f.rulerTitle, ruler: person?.name || f.ruler, portrait: person?.image,
     heraldry: h, color: f.color,
-    ornament: ornament([state.id, region, f.culture, f.government, f.religion, h?.layout, h?.emblem].join('|')),
-    vars: palette(f.color, h?.colors[0], h?.emblemColor)
+    ornament: turn,
+    vars: { ...vars, ...clothOf(state.id, turn, vars['--realm-light']) }
   }
 }
 

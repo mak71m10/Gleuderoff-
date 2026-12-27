@@ -166,11 +166,13 @@
   --workspace-focus: var(--gold-2);
 }
 [data-realm] .workspace .sidebar {
-  background: var(--weave), linear-gradient(var(--bg-2), var(--bg) 60%, var(--bg-2));
+  background: var(--sign-cloth), var(--weave), linear-gradient(var(--bg-2), var(--bg) 60%, var(--bg-2));
   border-right: var(--frame) var(--realm-edge);
 }
 [data-realm] .workspace .brand {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 0;
   flex: none;
   border-bottom: var(--frame) var(--realm-edge);
@@ -189,6 +191,17 @@
   text-align: center;
   overflow-wrap: anywhere;
   padding: 12px 15px;
+}
+/* Картина страны за щитом: растворяется книзу, чтобы имя и девиз читались на ровном поле. */
+.realm-art {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  opacity: .62;
+  mask-image: linear-gradient(#000 25%, transparent);
 }
 .realm-crest { position: relative; display: grid; place-items: center; color: var(--gold); }
 .realm-crest > svg:first-child { position: absolute; width: 100%; max-width: 240px; }
@@ -233,6 +246,17 @@
   letter-spacing: .13em;
   color: var(--realm-light);
 }
+[data-realm] .workspace-nav-label::before,
+[data-realm] .workspace .nav-item.active::after,
+[data-realm] .page-head::after {
+  content: '';
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: var(--sign-mask) center / contain no-repeat;
+}
+[data-realm] .workspace .nav-item.active::after { margin-left: auto; margin-right: 6px; width: 20px; height: 20px; }
 [data-realm] .workspace-nav-label::after { content: ''; flex: 1; border-top: var(--rule) var(--realm-edge); }
 [data-realm] .workspace .nav-item { border-radius: var(--round); padding-inline: 16px; }
 [data-realm] .workspace .nav-item:hover { background: var(--panel-3); }
@@ -278,6 +302,8 @@
 [data-realm] .workspace .map-options :is(.map-modes, .layers-panel) { border-color: var(--realm-edge); }
 [data-realm] .modal { border: var(--frame) var(--realm-edge); }
 [data-realm] .page-head { border-bottom: var(--rule) var(--realm-edge); padding-bottom: 12px; }
+[data-realm] .page-head::after { width: 34px; height: 34px; margin-left: 14px; color: var(--realm-light); }
+[data-realm] .main-view > :is(.page, .codex) { background-image: var(--sign-cloth); }
 [data-realm] :is(.page-head h1, .codex-list h1, .modal h2, .sc-tabs button:not(.sc-collapse)) {
   font-family: var(--heading);
   letter-spacing: var(--tracking);
@@ -308,9 +334,22 @@
   padding: 24px;
   gap: 10px;
   text-align: center;
-  background: radial-gradient(ellipse at center, var(--realm-deep), var(--bg) 72%);
-  animation: realm-welcome 1.25s ease-out both;
+  background: var(--bg);
+  animation: realm-welcome 2.6s ease-out both;
 }
+.realm-intro-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse at center, #0005 10%, #000c 75%);
+  animation: realm-approach 2.6s ease-out both;
+}
+.realm-intro :is(.realm-name, .realm-motto) { text-shadow: 0 1px 3px var(--bg), 0 0 18px var(--bg); }
+.realm-intro .realm-motto { font-size: 20px; }
+@keyframes realm-approach { from { transform: scale(1.07); } }
 .realm-intro .realm-crest { width: min(320px, 85vw); }
 .realm-intro .realm-crest > svg:first-child { max-width: none; }
 .realm-intro .realm-name { max-width: 23em; font-size: clamp(24px, 5vw, 40px); }
@@ -320,7 +359,7 @@
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .realm-intro { display: none; animation: none; }
+  .realm-intro, .realm-intro-art { display: none; animation: none; }
 }
 
 @media (min-width: 1011px) and (min-height: 521px) {
@@ -339,7 +378,8 @@
 }
 @media (761px <= width <= 1010px) and (height > 520px), (max-height: 520px) and (orientation: landscape) {
   .realm-header { padding: 0; }
-  .realm-header > :not(.realm-crest), .realm-header .realm-crest > svg:first-child,
+  .realm-header > :not(.realm-crest),
+  [data-realm] .workspace .nav-item.active::after, .realm-header .realm-crest > svg:first-child,
   [data-realm] .workspace-nav-label, [data-realm] .player-home span { display: none; }
   .realm-header .coa-svg { width: 40px; height: 42px; }
   [data-realm] .workspace .nav-item, [data-realm] .player-home { padding-inline: 0; justify-content: center; }

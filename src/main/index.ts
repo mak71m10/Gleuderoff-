@@ -10,6 +10,7 @@ import { migrateVeka } from './vekaMigration'
 import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCountry, replaceCountryLore } from './countryLoreMigration'
 import { migrateOldPolish } from './oldPolishMigration'
 import { OLD_PORTRAIT, OLD_TEXT, print } from './worldV114'
+import { OLD_HOME, OLD_PORTRAIT as OLD_FACE, OLD_SPOT, OLD_TEXT as OLD_LINES } from './worldV115'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -93,6 +94,15 @@ async function migrateWorld(dir: string): Promise<void> {
     if ((await fs.stat(was).catch(() => null))?.size !== size) continue
     await fs.mkdir(old, { recursive: true })
     await fs.rename(was, join(old, f))
+  }
+  // v115: портреты, нарисованные заново: прежние картинки из выпусков откладываются, картинки мастера не трогаем
+  if ((user.version ?? 1) < 115) {
+    const old = join(dir, 'portraits-before-v115')
+    await fs.mkdir(old, { recursive: true })
+    await Promise.all(Object.entries(OLD_FACE).map(async ([f, sizes]) => {
+      const was = join(dir, 'portraits', f + '.webp'), size = (await fs.stat(was).catch(() => null))?.size
+      if (size != null && sizes.includes(size)) await fs.rename(was, join(old, f + '.webp'))
+    }))
   }
   // портреты персонажей (если есть) — копируются, не затирая картинки автора
   await fs.cp(join(defaultWorldSource(), 'portraits'), join(dir, 'portraits'), { recursive: true, force: false }).catch(() => undefined)
@@ -1567,6 +1577,31 @@ async function migrateWorld(dir: string): Promise<void> {
     for (const e of user.entries) for (const [k, was] of Object.entries(OLD_TEXT[e.id] ?? {})) {
       const d = next.get(e.id)
       if (d && print(e.base[k]) === was) e.base[k] = structuredClone(d[k])
+    }
+  }
+  // v115: города перестроены по карте мира (файлы планов уже скопированы вместе с maps)
+  if ((user.version ?? 1) < 115) {
+    const plans = new Map<string, Json>(def.maps.filter((m: Json) => m.plan).map((m: Json) => [m.id, m])), stretch = new Map<string, number>()
+    for (const m of user.maps) {
+      const d = plans.get(m.id)
+      if (!d || m.plan !== d.plan) continue
+      stretch.set(m.id, d.height / (m.height || d.height))
+      Object.assign(m, { image: d.image, width: d.width, height: d.height })
+    }
+    const spots = new Map<string, Json>(def.places.map((p: Json) => [p.id, p]))
+    for (const p of user.places) {
+      const d = spots.get(p.id), was = OLD_SPOT[p.id]
+      if (p.mapId === 'world') { if (d && was && p.x === was[0] && p.y === was[1]) { p.x = d.x; p.y = d.y } continue }
+      if (!stretch.has(p.mapId)) continue
+      if (d && d.mapId === p.mapId) { p.x = d.x; p.y = d.y; if (d.building == null) delete p.building; else p.building = d.building }
+      else { p.y *= stretch.get(p.mapId)!; delete p.building } // место мастера: дома под ним уже другие
+    }
+    const homes = new Map<number, Json>(def.provinces.map((p: Json) => [p.id, p]))
+    for (const p of user.provinces ?? []) if (OLD_HOME[p.id] && p.cityMapId === OLD_HOME[p.id]) p.cityMapId = homes.get(p.id)!.cityMapId
+    const next = new Map<string, Json>(def.entries.map((e: Json) => [e.id, e.base]))
+    for (const e of user.entries) {
+      if (e.id === 'lore-ly-legate' && e.kind === 'organization') e.id = 'lore-ly-praetoria' // претория и легат жили под одним именем
+      for (const [k, was] of Object.entries(OLD_LINES[e.id] ?? {})) if (print(e.base[k]) === was) e.base[k] = structuredClone(next.get(e.id)?.[k])
     }
   }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
