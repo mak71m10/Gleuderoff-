@@ -14,7 +14,7 @@ const { outputFiles } = buildSync({
     contents: "export { STYLES } from './src/renderer/src/city3d'; export { cityProfile, planLandmarks } from './src/renderer/src/city3d/landmarks'",
     resolveDir: process.cwd(),
   },
-  bundle: true, platform: 'node', write: false, packages: 'external', format: 'cjs',
+  bundle: true, platform: 'node', write: false, packages: 'external', format: 'cjs', loader: { '.webp': 'empty', '.bin': 'empty' },
 })
 const mod = { exports: {} }
 new Function('module', 'require', outputFiles[0].text)(mod, createRequire(import.meta.url))
@@ -80,7 +80,8 @@ for (const c of cities) {
   }
   const img = sharp('resources/default-world/' + map.image)
   const { width, height, format } = await img.metadata()
-  assert.deepEqual([width, height, format], [map.width * c.px, map.height * c.px, 'webp'], c.slug)
+  // у перестроенных городов картинка 1:1 с планом, у особых — вдвое крупнее
+  assert.ok([1, c.px].some((k) => width === map.width * k && height === map.height * k) && format === 'webp', c.slug)
   await img.resize(64).raw().toBuffer()
   const check = checkPlan(c.slug, plan)
   assert.ok(check.ok, check.line)
