@@ -11,6 +11,8 @@ import { overlayUrl } from '../update/overlay'
 const EDIT_ICONS = new Set<IconName>(['trash', 'plus', 'image', 'pen', 'shield', 'brush'])
 
 const ruOrder = new Intl.Collator('ru')
+/** страница игрока на сайте (/igra/) берёт карты и книги у самого сайта, чтобы не хранить их дважды */
+export const mediaBase = (path: string): string => (import.meta.env?.VITE_WEB_GAME === '1' && /^(maps|books)\//.test(path) ? '../' : '') + window.api.assetBase
 export const assetUrl = (rel: string | undefined | null): string => {
   if (!rel) return ''
   const fresh = overlayUrl(rel)
@@ -18,7 +20,7 @@ export const assetUrl = (rel: string | undefined | null): string => {
   // «лист.svg#svgView(viewBox(…))» — кусок листа портретов в веб-сборке: фрагмент после # не кодируем
   const i = rel.indexOf('#')
   const path = i < 0 ? rel : rel.slice(0, i)
-  return `${window.api.assetBase}${path.split('/').map(encodeURIComponent).join('/')}${i < 0 ? '' : rel.slice(i)}`
+  return `${mediaBase(path)}${path.split('/').map(encodeURIComponent).join('/')}${i < 0 ? '' : rel.slice(i)}`
 }
 
 /** План города (контуры зданий). В веб-сборке все планы лежат одним файлом: «plans.json#slug» */

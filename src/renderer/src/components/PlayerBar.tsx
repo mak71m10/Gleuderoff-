@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useStore } from '../store'
-import { enterCode, forgetCode, playerHome } from '../player/full'
+import { dropLink, enterCode, forgetCode, playerHome } from '../player/full'
 import { resolve } from '../temporal'
 import { CoatOfArms, defaultHeraldry } from './Heraldry'
 import { Modal } from './ui'
@@ -24,6 +24,7 @@ export function PlayerBar() {
     try {
       const got = await enterCode(window.api.assetBase, code)
       if (!got) return setMsg('Код не подошёл. Проверьте раскладку и регистр.')
+      dropLink()
       location.reload()
     } catch {
       setMsg('Не удалось открыть страну.')
@@ -45,7 +46,7 @@ export function PlayerBar() {
             <label>Код от мастера<input type="password" name="code" autoComplete="off" autoFocus required maxLength={1024} /></label>
             <p className="hint">Доступ сохранится на этом устройстве. На общем устройстве после игры нажмите «Забыть код».</p>
             <button disabled={busy} className="btn primary">{st ? 'Сменить страну' : 'Открыть'}</button>
-            {st && <button type="button" className="btn" disabled={busy} onClick={async () => { await forgetCode(); location.reload() }}>Забыть код</button>}
+            {st && <button type="button" className="btn" disabled={busy} onClick={async () => { await forgetCode(); dropLink(); location.reload() }}>Забыть код</button>}
             <p role="status">{msg}</p>
           </form>
         </Modal>

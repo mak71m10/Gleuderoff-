@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { FlagLayout, Heraldry, WorldState } from '../types'
 import { Button, Modal } from './ui'
 import { CHARGES, edgeArt, frameArt, frameScale, richField } from './flagArt'
@@ -325,7 +325,8 @@ function Field({ h, w, hgt }: { h: Heraldry; w: number; hgt: number }) {
   }
 }
 
-const uid = (h: Heraldry, k: string): string => k + hash(JSON.stringify(h)).toString(36)
+// имя своё у каждого рисунка: иначе скрытая копия того же герба гасит видимую
+const useUid = (h: Heraldry, k: string): string => k + hash(JSON.stringify(h)).toString(36) + useId().replace(/\W/g, '')
 const lum = (hex: string): number => { const n = parseInt(hex.replace('#', ''), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 }
 /** цвет прорезей знака: тёмный под светлым знаком и светлый под тёмным */
 const cutOf = (h: Heraldry): string => (lum(h.emblemColor) > 115 ? shade(h.colors[0], lum(h.colors[0]) > 120 ? -0.82 : -0.5) : shade(h.colors[0], lum(h.colors[0]) > 120 ? 0.2 : 0.75))
@@ -364,7 +365,7 @@ function ArtDefs({ h, id }: { h: Heraldry; id: string }) {
 
 /** Флаг 3:2: тканое полотнище со складками, каймой и шитым знаком */
 export function Flag({ heraldry, width = 120 }: { heraldry: Heraldry; width?: number }) {
-  const W = 150, Hh = 100, id = uid(heraldry, 'fl')
+  const W = 150, Hh = 100, id = useUid(heraldry, 'fl')
   const gold = heraldry.colors[2] ?? heraldry.emblemColor
   return (
     <svg className="flag-svg" width={width} height={(width * Hh) / W} viewBox={`0 0 ${W} ${Hh}`}>
@@ -380,7 +381,7 @@ export function Flag({ heraldry, width = 120 }: { heraldry: Heraldry; width?: nu
 
 /** Герб на геральдическом щите */
 export function CoatOfArms({ heraldry, size = 90 }: { heraldry: Heraldry; size?: number }) {
-  const id = uid(heraldry, 'ca')
+  const id = useUid(heraldry, 'ca')
   const shield = 'M8 5C22 9 36 8 50 3 64 8 78 9 92 5V46C92 73 73 90 50 99 27 90 8 73 8 46Z'
   return (
     <svg className="coa-svg" width={size} height={size * 1.05} viewBox="0 0 100 105">

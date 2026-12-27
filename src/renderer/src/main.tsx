@@ -21,7 +21,7 @@ import { Guard, reloadOnStale } from './components/Trouble'
 import { startBack } from './back'
 import type { Api } from '../../preload'
 import type { WorldData } from './types'
-import { PLAYER, loadPlayerWorld } from './player/full'
+import { PLAYER, enterByLink, loadPlayerWorld } from './player/full'
 import { kvGet, kvSet } from './update/overlay'
 import { masterOverlay } from './update/master'
 
@@ -71,7 +71,7 @@ if (!window.api) {
 
 // приложение игрока: общий мир + своя страна по коду, ничего не сохраняем
 if (PLAYER) {
-  window.api.loadWorld = async () => ({ dir: 'player', data: await loadPlayerWorld(window.api.assetBase) })
+  window.api.loadWorld = async () => { await enterByLink(window.api.assetBase); return { dir: 'player', data: await loadPlayerWorld(window.api.assetBase) } }
   window.api.saveWorld = async () => true
 }
 

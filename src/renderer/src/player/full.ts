@@ -129,4 +129,13 @@ export async function enterCode(base: string, code: string): Promise<string | nu
   return id
 }
 
+/** Личная ссылка игры в браузере: …/igra/#k=КОД. Часть после # браузер серверу не отправляет.
+ *  Код остаётся в адресе: у значка на экране «Домой» айфона своя память, и без кода в адресе он открылся бы без страны */
+export async function enterByLink(base: string): Promise<void> {
+  const code = import.meta.env?.VITE_WEB_GAME === '1' && /^#k=([\w-]+)$/.exec(location.hash)?.[1]
+  if (code) await enterCode(base, code).catch(() => null)
+}
+/** страну сменили вручную: старая ссылка не должна вернуть прежнюю */
+export const dropLink = (): void => { if (location.hash.startsWith('#k=')) history.replaceState(null, '', location.pathname + location.search) }
+
 export const forgetCode = () => access(null)

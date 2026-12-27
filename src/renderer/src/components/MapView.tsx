@@ -10,7 +10,7 @@ import { existsAt, placeVisible, regionOwner, resolve } from '../temporal'
 import { PLACE_TYPES } from '../constants'
 import { labelPoint, newPlace, ringArea } from '../model'
 import { overlayUrl } from '../update/overlay'
-import { assetUrl, loadPlan } from './ui'
+import { assetUrl, mediaBase, loadPlan } from './ui'
 import { cityLandscape, type LandscapePlan } from '../cityLandscape'
 import { City3D, type View3D } from './City3D'
 import { cityOwner } from '../tidings'
@@ -264,7 +264,7 @@ export function MapView() {
     g.current.base = L.imageOverlay(assetUrl(mapDef.image), b, { className: 'map-base', pane: 'basePreview' }).addTo(map)
     if (mapDef.tiles) {
       const t = mapDef.tiles
-      const layer = L.tileLayer(`${window.api.assetBase}${t.path}/{z}/{x}_{y}.webp`, {
+      const layer = L.tileLayer(`${mediaBase(t.path + '/')}${t.path}/{z}/{x}_{y}.webp`, {
         tileSize: t.size,
         minNativeZoom: t.minZoom,
         maxNativeZoom: t.maxZoom,
