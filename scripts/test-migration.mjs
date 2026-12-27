@@ -1,4 +1,4 @@
-// node scripts/test-migration.mjs — обновление установленного мира (0.53, 0.54 и 0.55) до мира проекта на временной копии.
+// node scripts/test-migration.mjs — обновление установленного мира (0.53–0.56) до мира проекта на временной копии.
 // Мир автора в «Документах» не открывается.
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
@@ -13,7 +13,7 @@ try {
   const src = join(app, D), out = join(box, 'main.mjs')
   mkdirSync(join(src, 'maps/cities'), { recursive: true }); mkdirSync(join(src, 'books'))
   cpSync(D + 'world.json', join(src, 'world.json')); mkdirSync(join(src, 'portraits'))
-  for (const f of ['hm-ditmar', 'el-valandil', 'nx-dora']) cpSync(D + 'portraits/' + f + '.webp', join(src, 'portraits', f + '.webp')) // портретов семь тысяч: проверяем на двух
+  for (const f of ['hm-ditmar', 'el-valandil', 'nx-dora', 'dy-ham-dea']) cpSync(D + 'portraits/' + f + '.webp', join(src, 'portraits', f + '.webp')) // портретов семь тысяч: проверяем на двух
   cpSync(D + 'maps/cities/erin.plan.json', join(src, 'maps/cities/erin.plan.json'))
   const electron = `const any = () => new Proxy(function () {}, { get: (_, k) => k === 'then' ? undefined : k === Symbol.toPrimitive ? () => '' : any(), apply: () => any(), construct: () => any() })
   export const app = new Proxy({ isPackaged: false, getAppPath: () => ${JSON.stringify(app)}, getPath: () => ${JSON.stringify(box)}, whenReady: () => new Promise(() => {}), requestSingleInstanceLock: () => true }, { get: (o, k) => o[k] ?? any() })
@@ -33,8 +33,8 @@ try {
   const def = JSON.parse(readFileSync(D + 'world.json', 'utf8')), J = JSON.stringify
   const git = (r, f, enc) => execSync(`git show ${r}:${f}`, { maxBuffer: 1 << 30, encoding: enc })
 
-  for (const [rev, label] of [['v0.55.0', '0.55'], ['74adbe6b9', '0.54'], ['v0.53.0', '0.53']]) {
-    const face = label === '0.55' ? 'el-valandil' : 'hm-ditmar', dir = join(box, label); mkdirSync(join(dir, 'portraits'), { recursive: true })
+  for (const [rev, label] of [['v0.56.0', '0.56'], ['v0.55.0', '0.55'], ['74adbe6b9', '0.54'], ['v0.53.0', '0.53']]) {
+    const face = { '0.56': 'dy-ham-dea', '0.55': 'el-valandil' }[label] ?? 'hm-ditmar', dir = join(box, label); mkdirSync(join(dir, 'portraits'), { recursive: true })
     const was = JSON.parse(git(rev, D + 'world.json', 'utf8'))
     // то, что мастер сделал сам: правка текста, сдвиг метки, своё место в городе, своя запись, свой портрет
     const mark = was.places.find((p) => p.mapId === 'world'), town = was.maps.find((m) => m.id === 'map-city-erin'), oldH = town.height
@@ -64,6 +64,9 @@ try {
     for (const p of now.provinces) if (p.id === 680 || p.id === 739) assert.equal(p.cityMapId, def.provinces.find((x) => x.id === p.id).cityMapId)
     const shifted = now.places.filter((p) => p.mapId === 'world' && places.has(p.id) && p.id !== mark.id && (p.x !== places.get(p.id).x || p.y !== places.get(p.id).y))
     assert.equal(shifted.length, 0, `${label}: метки карты разошлись: ${shifted.map((p) => p.id)}`)
+    // v117: года основания и древние города, слово «Опушка» ушло из древа Эльфборна
+    for (const m of now.maps) if (m.kind === 'city' && maps.has(m.id)) assert.deepEqual([m.founded, m.ancient], [maps.get(m.id).founded, maps.get(m.id).ancient], m.id)
+    assert(!J(now.states.map((s) => s.base.tech)).includes('запретом Опушки'))
     // работа мастера цела
     assert.equal(at('entries', 'lore-sty-tobias').base.body, 'Правка мастера')
     assert.equal(eco(now, 'Лагоса').treasury, 777); assert.equal(eco(now, 'Тоскана').treasury, 45000)

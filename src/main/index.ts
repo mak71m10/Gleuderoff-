@@ -15,6 +15,7 @@ import { migrateOldPolish } from './oldPolishMigration'
 import { OLD_PORTRAIT, OLD_TEXT, print } from './worldV114'
 import { OLD_HOME, OLD_PORTRAIT as OLD_FACE, OLD_SPOT, OLD_TEXT as OLD_LINES } from './worldV115'
 import { OLD_ECON, OLD_PORTRAIT as OLD_FACE_116 } from './worldV116'
+import { OLD_PORTRAIT as OLD_FACE_117 } from './worldV117'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -100,7 +101,7 @@ async function migrateWorld(dir: string): Promise<void> {
     await fs.rename(was, join(old, f))
   }
   // v115, v116: портреты, нарисованные заново: прежние картинки из выпусков откладываются, картинки мастера не трогаем
-  for (const [v, faces] of [[115, OLD_FACE], [116, OLD_FACE_116]] as const) if ((user.version ?? 1) < v) {
+  for (const [v, faces] of [[115, OLD_FACE], [116, OLD_FACE_116], [117, OLD_FACE_117]] as const) if ((user.version ?? 1) < v) {
     const old = join(dir, `portraits-before-v${v}`)
     await fs.mkdir(old, { recursive: true })
     await Promise.all(Object.entries(faces).map(async ([f, sizes]) => {
