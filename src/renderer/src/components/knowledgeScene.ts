@@ -241,7 +241,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
       if (focus && !near.has(n.id)) continue
       if (SPROUT.has(n.id) && !near.has(n.id) && p.radius < 7) break
       const main = n.id === focus
-      const title = n.name + (main ? ' · ' + (status(n.id) ?? 'почка') : '')
+      const title = n.name + (main ? ' · ' + (status(n.id) ?? (buds.has(n.id) ? 'можно изучить' : 'нет')) : '')
       if (!widths.has(title)) widths.set(title, Math.ceil(ctx.measureText(title).width) + 18)
       const w = Math.min(width - 16, widths.get(title)!)
       const gap = Math.max(12, p.radius * 1.5 + 5)
@@ -302,7 +302,7 @@ export function mountTree(host: HTMLElement, nodes: Knowledge[], tree: CountryTr
     if (!frame) frame = requestAnimationFrame(now => {
       frame = 0
       if (goal) {
-        const step = 1 - Math.exp(-T.MathUtils.clamp(now - lastFrame, 0, 100) / 80)
+        const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1 - Math.exp(-T.MathUtils.clamp(now - lastFrame, 0, 100) / 80)
         camera.position.lerp(goal.eye, step)
         controls.target.lerp(goal.center, step)
         if (camera.position.distanceTo(goal.eye) + controls.target.distanceTo(goal.center) < .01) goal = null

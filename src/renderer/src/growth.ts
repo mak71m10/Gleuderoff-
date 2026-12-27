@@ -8,6 +8,10 @@ import type { WorldData, WorldDate } from './types'
  * Счёт общий для карты мира, плана и 3D, поэтому город везде одного возраста.
  */
 export const FIRST_HOUSES = 3
+/** С этого начался сам древний город: ива и чертог старше первых домов */
+const HEART = /^(Серебряная Ива|Мать Нэнадор|Железный чертог|Собор Скрижали Лето)$/
+/** Какой частью себя древний город был в год смерти последнего дракона */
+const AT_DRAGON = 0.3
 
 const hash = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0 }
 const noise = (h: number, i: number): number => { let x = Math.imul(h ^ (i + 1), 2654435761); x ^= x >>> 15; x = Math.imul(x, 2246822519); return ((x ^ (x >>> 13)) >>> 0) / 4294967296 }
@@ -16,6 +20,8 @@ const noise = (h: number, i: number): number => { let x = Math.imul(h ^ (i + 1),
 export function growthAt(founded: WorldDate | null | undefined, present: WorldDate, date: WorldDate, id: string): number {
   if (founded == null || date >= present) return founded != null && date < founded ? -1 : 1
   if (date < founded) return -1
+  // древний город успел вырасти ещё при драконе и встретил первый год посёлком, а не хутором
+  if (founded < 0) return date < 0 ? AT_DRAGON * Math.pow((date - founded) / -founded, 0.8) : AT_DRAGON + (1 - AT_DRAGON) * growthAt(0, present, date, id)
   const t = (date - founded) / Math.max(1, present - founded), h = hash(id)
   // одни растут ровно, другие долго остаются хутором, а потом рывком становятся городом
   const p = 1.05 + noise(h, 1) * 0.9, mid = 0.35 + noise(h, 2) * 0.35
@@ -91,6 +97,7 @@ function buildOrder(plan: CityPlan, id: string) {
     // большое здание не бывает первым в деревне: сперва дома, потом храм
     return b[1] === 1 ? Math.max(d * 0.55, house * 9) : d * (0.72 + 0.56 * noise(h, i)) + (area(b) > sizes[n >> 1] * 3 ? house * 8 : area(b) > sizes[n >> 1] * 1.25 ? house * 3 : 0)
   })
+  for (const l of plan.landmarks ?? []) if (HEART.test(l.name) && key[l.b] != null) key[l.b] = -1
   const order = key.map((_, i) => i).sort((a, b) => key[a] - key[b])
   const reach = new Float32Array(n)
   let far = 0

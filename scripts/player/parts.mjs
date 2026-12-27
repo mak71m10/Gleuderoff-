@@ -70,6 +70,8 @@ export function playerParts(w, { site = false, calc, faces = [], override } = {}
     states: w.states.map((s) => ({ ...s, base: { ...CLOSED, ...keep(s.base, STATE_OPEN) }, history: openHistory(s.history, STATE_OPEN), factions: (s.factions ?? []).map(({ influence, ...x }) => ({ ...x, influence: 0 })) })),
     entries: w.entries.filter((e) => known.open.has(e.id)).map(openEntry),
     known: undefined,
+    // герои игроков с их тайнами и кодами: каждому только своя запись, отдельным закрытым блоком
+    heroes: undefined,
     // изобретения других стран — их дело: общими остаются только знания из лора
     techTree: w.techTree && { ...w.techTree, nodes: w.techTree.nodes.filter((n) => !n.graft) },
     places: w.places,

@@ -3705,7 +3705,7 @@ button.pw-chip:hover { background: var(--panel-2); }
 .city-growth b { font-family: var(--serif); font-size: 21px; font-weight: normal; color: var(--gold-2); } .city-growth header span { color: var(--muted); }
 .city-growth button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .city-growth .growth-play { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: #1b150a; display: grid; place-items: center; flex: none; } .city-growth .growth-close { padding: 8px; color: var(--muted); }
-.city-growth p { margin: 8px 0 10px; min-height: 2.8em; line-height: 1.4; max-width: 68ch; }
+.city-growth p { margin: 8px 0 10px; min-height: 1.4em; line-height: 1.4; max-width: 68ch; }
 .city-growth ol { list-style: none; margin: 0; padding: 0; display: grid; }
 .city-growth li button { width: 100%; padding: 4px 2px; display: grid; justify-items: center; gap: 5px; font-size: 13px; color: var(--muted); position: relative; }
 .city-growth li i { width: 12px; height: 12px; border-radius: 50%; background: var(--bg-2); border: 2px solid var(--line-2); z-index: 1; } .city-growth li button::before { content: ''; position: absolute; top: 11px; left: -50%; width: 100%; height: 2px; background: var(--line-2); } .city-growth li:first-child button::before { display: none; }
@@ -3714,3 +3714,17 @@ button.pw-chip:hover { background: var(--panel-2); }
 .house-inside { display: grid; gap: 8px; margin: 10px 0; } .house-plan svg { display: block; width: 100%; max-height: 420px; border-radius: 6px; }
 .house-floors { display: flex; gap: 6px; } .house-floors button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); cursor: pointer; } .house-floors .on { background: var(--gold); color: #1b150a; }
 .house-folk { margin: 0; padding: 0; list-style: none; columns: 2; font-size: 14px; } .house-folk li { break-inside: avoid; padding: 2px 0; color: var(--muted); } .house-folk b { color: var(--text); font-weight: 500; }
+.power-open .ancient-mark { color: #e0bd74; }
+.map-wrap:has(.city-growth) .city3d-hint, body:has(.city-growth) .city3d-hint { display: none; }
+
+/* герой игрока без страны: окно мастера */
+.hero-maker { padding: 26px 30px 30px; } .hero-maker h2 { font: 700 28px/1.2 var(--serif); margin: 0 0 6px; } .hero-maker > p { color: var(--muted); margin: 0 0 12px; }
+.hero-maker textarea { width: 100%; box-sizing: border-box; font: inherit; } .hero-maker .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; align-items: center; }
+.hero-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; align-items: start; } .hero-form .wide { grid-column: 1 / -1; }
+.hero-face label { display: grid; place-items: center; width: 190px; height: 230px; border: 1px dashed var(--line-2); border-radius: 8px; overflow: hidden; cursor: pointer; color: var(--muted); } .hero-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.hero-list { list-style: none; padding: 0; margin: 20px 0 0; } .hero-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .hero-list img { width: 48px; height: 48px; object-fit: cover; object-position: top; border-radius: 6px; } .hero-list li > div { flex: 1; display: grid; } .hero-list span { color: var(--muted); }
+.hero-ready { padding: 14px 16px; border: 1px solid var(--gold); border-radius: 8px; margin: 14px 0; } .hero-ready p { margin: 4px 0 10px; }
+@media (max-width: 700px) { .hero-maker { padding: 18px 14px 24px; } .hero-form { grid-template-columns: 1fr; } .hero-list li { flex-wrap: wrap; } }
+.hero-add { margin: 0 14px 10px; }
+.hero-form .field-text p { white-space: pre-line; } .hero-form .field { margin: 0 0 8px; }
+@media (max-width: 700px) { body:has(.city-growth) .leaflet-control-zoom { display: none; } }

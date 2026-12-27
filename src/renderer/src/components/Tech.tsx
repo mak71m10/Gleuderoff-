@@ -28,7 +28,6 @@ export function TechView({ stateId, name, tech, onChange }: { stateId: string; n
   const t = tech ?? EMPTY
   const [open, setOpen] = useState<TechLine | null>(null)
   const [why, setWhy] = useState('')
-  const [brief, setBrief] = useState(false)
   const nodes = world.techTree?.nodes
   const available = !!nodes?.length && !!t.tree && nodes.some(n => t.tree![n.id])
 
@@ -39,78 +38,73 @@ export function TechView({ stateId, name, tech, onChange }: { stateId: string; n
     setWhy('')
   }
 
-  return (
-    <div className="tech">
-      {available && <div className="kt-tabs">
-        <button aria-pressed={!brief} onClick={() => setBrief(false)}>Древо познаний</button>
-        <button aria-pressed={brief} onClick={() => setBrief(true)}>Кратко</button>
-        <span>{name} · {year} г.</span>
-      </div>}
-      {available && !brief ? (
-        <Suspense fallback={<p>Распускается древо…</p>}>
-          <KnowledgeTree nodes={nodes} tree={t.tree!} stateId={stateId} name={name} />
-        </Suspense>
-      ) : <>
-      <div className="tech-head">
-        <div className="tech-epoch">Век Шестерни · {year} г.</div>
-        <div className={`tech-att tech-att-${t.attitude}`} title={POWDER_ATTITUDES[t.attitude] ?? ''}>
-          Порох: <b>{t.attitude}</b>
-        </div>
+  const levels = <>
+    <div className="tech-head">
+      <div className="tech-epoch">Век Шестерни · {year} г.</div>
+      <div className={`tech-att tech-att-${t.attitude}`} title={POWDER_ATTITUDES[t.attitude] ?? ''}>
+        Порох: {master ? <select aria-label="Отношение к пороху" value={t.attitude}
+          onChange={e => onChange({ ...t, attitude: e.target.value })}>
+          {Object.keys(POWDER_ATTITUDES).map(a => <option key={a}>{a}</option>)}
+        </select> : <b>{t.attitude}</b>}
       </div>
-      <p className="tech-att-text">{POWDER_ATTITUDES[t.attitude] ?? ''}</p>
+    </div>
+    <p className="tech-att-text">{POWDER_ATTITUDES[t.attitude] ?? ''}</p>
 
-      <div className="tech-lines">
-        {TECH_LINES.map((l) => {
-          const v = t.levels[l.key] ?? 0
+    <div className="tech-lines">
+      {TECH_LINES.map((l) => {
+        const v = t.levels[l.key] ?? 0
+        return (
+          <div key={l.key} className={`tech-line ${open === l.key ? 'open' : ''}`}>
+            <button className="tech-row" onClick={() => setOpen(open === l.key ? null : l.key)}>
+              <span className="tech-ico"><Glyph name={l.key === 'siege' ? 'siege_' : l.key} /></span>
+              <span className="tech-name">{l.name}</span>
+              {master && <span className="tech-dots" aria-label={`уровень ${v} из 5`}>
+                {[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= v ? 'on' : ''} />)}
+              </span>}
+              <span className="tech-lvl">{l.levels[v]}</span>
+            </button>
+            {open === l.key && (
+              <div className="tech-more">
+                <p className="tech-about">{l.about}</p>
+                {master && <ol start={0}>
+                  {l.levels.map((s, i) => <li key={i} className={i === v ? 'cur' : i < v ? 'done' : ''}>{s}</li>)}
+                </ol>}
+                {master && (
+                  <div className="tech-edit">
+                    <input value={why} placeholder="Что случилось (чертёж, мастер, война…)" onChange={(e) => setWhy(e.target.value)} />
+                    <button disabled={v <= 0} onClick={() => step(l.key, -1)}>− шаг</button>
+                    <button disabled={v >= 5} onClick={() => step(l.key, 1)}>+ шаг</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+
+    {t.note && <div className="tech-note">{t.note.split('\n').map((p, i) => <p key={i}>{bold(p)}</p>)}</div>}
+    {t.next && <div className="tech-next"><b>Следующий шаг.</b> {bold(t.next)}</div>}
+
+    {t.log.length > 0 && (
+      <div className="tech-log">
+        <h4>Журнал перемен</h4>
+        {[...t.log].reverse().map((e, i) => {
+          const l = TECH_LINES.find((x) => x.key === e.line)
           return (
-            <div key={l.key} className={`tech-line ${open === l.key ? 'open' : ''}`}>
-              <button className="tech-row" onClick={() => setOpen(open === l.key ? null : l.key)}>
-                <span className="tech-ico"><Glyph name={l.key === 'siege' ? 'siege_' : l.key} /></span>
-                <span className="tech-name">{l.name}</span>
-                <span className="tech-dots" aria-label={`уровень ${v} из 5`}>
-                  {[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= v ? 'on' : ''} />)}
-                </span>
-                <span className="tech-lvl">{l.levels[v]}</span>
-              </button>
-              {open === l.key && (
-                <div className="tech-more">
-                  <p className="tech-about">{l.about}</p>
-                  <ol start={0}>
-                    {l.levels.map((s, i) => <li key={i} className={i === v ? 'cur' : i < v ? 'done' : ''}>{s}</li>)}
-                  </ol>
-                  {master && (
-                    <div className="tech-edit">
-                      <input value={why} placeholder="Что случилось (чертёж, мастер, война…)" onChange={(e) => setWhy(e.target.value)} />
-                      <button disabled={v <= 0} onClick={() => step(l.key, -1)}>− шаг</button>
-                      <button disabled={v >= 5} onClick={() => step(l.key, 1)}>+ шаг</button>
-                    </div>
-                  )}
-                </div>
-              )}
+            <div key={i} className={`tech-log-row ${e.to > e.from ? 'up' : 'down'}`}>
+              <span className="tech-log-y">{e.year} г.</span>
+              <span><Glyph name={e.line === 'siege' ? 'siege_' : e.line} size={16} /> {l?.name}{master ? `: ${e.from} → ${e.to}` : e.to > e.from ? ' стало лучше' : ' стало хуже'}</span>
+              {e.note && <span className="tech-log-n">— {e.note}</span>}
             </div>
           )
         })}
       </div>
-
-      {t.note && <div className="tech-note">{t.note.split('\n').map((p, i) => <p key={i}>{bold(p)}</p>)}</div>}
-      {t.next && <div className="tech-next"><b>Следующий шаг.</b> {bold(t.next)}</div>}
-
-      {t.log.length > 0 && (
-        <div className="tech-log">
-          <h4>Журнал перемен</h4>
-          {[...t.log].reverse().map((e, i) => {
-            const l = TECH_LINES.find((x) => x.key === e.line)
-            return (
-              <div key={i} className={`tech-log-row ${e.to > e.from ? 'up' : 'down'}`}>
-                <span className="tech-log-y">{e.year} г.</span>
-                <span><Glyph name={e.line === 'siege' ? 'siege_' : e.line} size={16} /> {l?.name}: {e.from} → {e.to}</span>
-                {e.note && <span className="tech-log-n">— {e.note}</span>}
-              </div>
-            )
-          })}
-        </div>
-      )}
-      </>}
-    </div>
-  )
+    )}
+  </>
+  return <div className="tech">
+    {available ? <Suspense fallback={<p>Открываем книгу…</p>}>
+      <KnowledgeTree key={stateId} nodes={nodes} tree={t.tree!} stateId={stateId} name={name} levelsPanel={levels} />
+    </Suspense> : levels}
+  </div>
 }

@@ -618,6 +618,7 @@ function CityMapButton({ mapId }: { mapId: string }) {
       <Icon name="map" size={26} />
       <span>
         <b>{m.name}</b>
+        {m.ancient && <span className="ancient-mark">Древний город. {m.ancient}</span>}
         <span>{founded != null && <>Основан: {formatDate(world.calendar, founded, false)} </>}Улицы, кварталы и здания · мест на плане: {n} · любое здание можно сделать локацией</span>
       </span>
     </button>

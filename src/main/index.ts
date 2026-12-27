@@ -1616,6 +1616,13 @@ async function migrateWorld(dir: string): Promise<void> {
       if (to && from && print(to[key]) === was) to[key] = structuredClone(from[key])
     }
   }
+  // v117: года основания приведены к летописям, древние города закреплены; в приложении эти даты не правят, поэтому берутся целиком
+  if ((user.version ?? 1) < 117) {
+    const maps = new Map<string, Json>((def.maps ?? []).map((m: Json) => [m.id, m])), provs = new Map<number, Json>((def.provinces ?? []).map((p: Json) => [p.id, p]))
+    for (const m of user.maps ?? []) { const d = maps.get(m.id); if (d?.founded != null) { m.founded = d.founded; m.ancient = d.ancient } }
+    for (const p of user.provinces ?? []) { const y = provs.get(p.id)?.settlement?.founded; if (p.settlement && y != null) p.settlement.founded = y }
+    for (const s of user.states) if (s.base.tech) s.base.tech = JSON.parse(JSON.stringify(s.base.tech).replaceAll('запретом Опушки', 'запретом Стража Корня').replaceAll('"who":"Опушка"', '"who":"Страж Корня"'))
+  }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
     const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))
@@ -1858,8 +1865,10 @@ app.whenReady().then(async () => {
     if (!codes[MASTER]) { codes[MASTER] = randomBytes(16).toString('base64url'); await fs.writeFile(codesPath, JSON.stringify(codes, null, 2), 'utf8') }
     await fs.writeFile(cfg, JSON.stringify({ codes: codesPath }), 'utf8')
     const src = defaultWorldSource()
+    // герои из закрытой базы лежат рядом с кодами; героев из самого мира buildUpdate добавит сам
+    const heroes = await fs.readFile(join(dirname(codesPath), 'gleuderoff-heroes.json'), 'utf8').then(JSON.parse).catch(() => [])
     const { bytes, info } = await buildUpdate({
-      ...o, codes, made: 'app', world: JSON.parse(await fs.readFile(join(dir, 'world.json'), 'utf8')),
+      ...o, codes, heroes, made: 'app', world: JSON.parse(await fs.readFile(join(dir, 'world.json'), 'utf8')),
       faces: Object.values(o.articles).flatMap((t) => [...t.matchAll(/portrait:([\w-]+)/g)].map((m) => m[1])),
       known: async (p) => { // у игроков уже есть картинки из приложения; свои отличаются размером
         const [a, b] = await Promise.all([join(src, p), join(dir, p)].map((f) => fs.stat(f).catch(() => null)))

@@ -6,6 +6,8 @@ import { access } from './local'
 import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
 import { addImage, aliases, installed, kvSet, useAliases, useOverlay, type Opened } from '../update/overlay'
+import { useHero, type Hero } from './hero'
+import { HERO } from '../heroes'
 import { fromJson, openUpdate, pack, unb64, type Bytes } from '../update/file'
 import { byHash } from '../update/net'
 
@@ -33,15 +35,15 @@ export interface Intel { level: number; sources?: string[]; treasury?: Range; in
 let intel: Record<string, Intel> = {}
 export const intelOf = (id: string): Intel | undefined => intel[id]
 
-async function decrypt(bytes: Uint8Array, id: string, code: CryptoKey): Promise<Country> {
+async function decrypt<T = Country>(bytes: Uint8Array, id: string, code: CryptoKey): Promise<T> {
   if (bytes.length < 48 || new TextDecoder().decode(bytes.slice(0, 4)) !== 'GCB1') throw Error('Неверный блок страны')
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: bytes.slice(4, 20) }, code, 256)
   const key = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['decrypt'])
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(20, 32), additionalData: utf8.encode('GCB1:' + id) }, key, bytes.slice(32))
   const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const c: Country = JSON.parse(await (await readBytes(stream, 64 * 1024 * 1024)).text())
-  if (c.state.id !== id) throw Error('Блок другой страны')
-  return c
+  const c = JSON.parse(await (await readBytes(stream, 64 * 1024 * 1024)).text())
+  if ((c.hero ? c.id : c.state.id) !== id) throw Error('Блок другой страны')
+  return c as T
 }
 
 const byId = <T extends { id: string | number }>(list: T[] | undefined, add: T[]) => {
@@ -90,8 +92,10 @@ async function fromNet(u: Opened, name: string): Promise<Bytes> {
   return b
 }
 const blockOf = async (base: string, id: string): Promise<Uint8Array> => update ? update.has('c/' + id) ? update.part('c/' + id) : fromNet(update, 'c/' + id) : new Uint8Array(await (await fetch(base + 'private/' + id + '.bin')).arrayBuffer())
-let home: string | null = null
+let home: string | null = null, block: string | null = null
 export const playerHome = () => home
+/** чей закрытый блок нужен этому устройству: своей страны или своего героя */
+export const playerBlock = () => block
 
 /** Файл мира большой, мобильная связь рвётся: три попытки с паузой */
 async function loadJson<T>(url: string): Promise<T> {
@@ -121,7 +125,13 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
   setFixedEcon({ market })
   const saved = SITE ? undefined : await access().catch(() => undefined)
   if (!saved) return w
+  block = saved.id
   try {
+    if (saved.id.startsWith(HERO)) {
+      const { hero } = await decrypt<{ hero: Hero }>(await blockOf(base, saved.id), saved.id, saved.key)
+      useHero.setState({ hero })
+      return w
+    }
     const c = await decrypt(await blockOf(base, saved.id), saved.id, saved.key)
     for (const [p, data] of Object.entries(c.files ?? {})) addImage(p, unb64(data))
     if (update) useAliases(c, await aliases(base))

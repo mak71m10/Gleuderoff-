@@ -1,5 +1,6 @@
 import { markedText } from './Herald'
 import { BattleButton } from './BattleReplay'
+import { HeroMaker } from './HeroMaker'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore, applyTemporal } from '../store'
 import { existsAt, resolve } from '../temporal'
@@ -92,7 +93,7 @@ export function CodexView({ kind }: { kind: EntryKind }) {
   const select = useStore((s) => s.select)
   const masterMode = useStore((s) => s.masterMode)
   const meta = KINDS[kind]
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(''), [heroes, setHeroes] = useState(false)
   // людей в мире тысячи: разбираем и сортируем один раз, а не при каждом выборе
   const everyone = useMemo(() => world.entries
     .filter((e) => e.kind === kind)
@@ -126,6 +127,8 @@ export function CodexView({ kind }: { kind: EntryKind }) {
             <Icon name="plus" />
           </button>
         </header>
+        {kind === 'character' && masterMode && <button type="button" className="btn hero-add" onClick={() => setHeroes(true)}>Добавить героя игрока</button>}
+        {heroes && <HeroMaker onClose={() => setHeroes(false)} />}
         <div className="search">
           <Icon name="search" size={16} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск..." />

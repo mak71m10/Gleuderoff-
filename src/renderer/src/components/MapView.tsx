@@ -333,6 +333,13 @@ export function MapView() {
   const unborn = founded != null && date < founded
   // шкала роста города: своя, дату мира не трогает
   const [growing, setGrowing] = useState(false), [growAt, setGrowAt] = useState<number | null>(null)
+  // под полосой роста город не прячется: вид сдвигается вверх на её высоту
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !growing || view3d) return
+    const t = setTimeout(() => map.fitBounds(L.latLngBounds([toLL([0, 0]), toLL([mapDef.width, mapDef.height])]).pad(-0.12), { paddingBottomRight: [0, 200], animate: false }), 60)
+    return () => clearTimeout(t)
+  }, [growing, view3d, mapDef.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setGrowing(false); setGrowAt(null) }, [mapDef?.id])
   const age = mapDef?.plan ? Math.round((growAt ?? growthOf(world, mapDef.id, date)) * 100) / 100 : 1
   const [grown, setGrown] = useState(age)
@@ -900,10 +907,10 @@ export function MapView() {
   const hero = useHero((s) => s.hero), heroNear = useHero((s) => s.near)
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !hero || mapDef.kind !== 'world') return
+    if (!map || !hero?.карта || mapDef.kind !== 'world') return
     if (!map.getPane('armies')) map.createPane('armies').style.zIndex = '640'
     const at = toLL([hero.карта.x, hero.карта.y])
-    const m = L.marker(at, { pane: 'armies', title: hero.имя, icon: L.divIcon({ className: 'army-wrap', iconSize: [0, 0], html: `<div class="hero-pin"><img src="${hero.портрет}" alt=""><span>${escapeHtml(hero.имя)}</span></div>` }) }).addTo(map)
+    const m = L.marker(at, { pane: 'armies', title: hero.имя, icon: L.divIcon({ className: 'army-wrap', iconSize: [0, 0], html: `<div class="hero-pin">${hero.портрет ? `<img src="${hero.портрет}" alt="">` : ''}<span>${escapeHtml(hero.имя)}</span></div>` }) }).addTo(map)
     m.on('click', () => useStore.getState().setView('hero'))
     if (heroNear) { map.setView(at, 0.6, { animate: false }); useHero.setState({ near: 0 }) }
     return () => { m.remove() }
@@ -1527,7 +1534,7 @@ export function MapView() {
         )
       })()}
       {growing && !unborn && view3d !== 'walk' && mapDef.plan && <CityGrowth map={mapDef} heavy={!!view3d} at={growAt} onChange={setGrowAt} onClose={() => setGrowing(false)} />}
-      {mapDef.kind === 'city' && !view3d && <TownAbout mapId={mapDef.id} open={about} />}
+      {mapDef.kind === 'city' && !view3d && !growing && <TownAbout mapId={mapDef.id} open={about} />}
       {tool.kind === 'draw' && (
         <div className="map-hint">
           Кликайте по карте, чтобы ставить точки границы ({drawCount}). Двойной клик, Enter или клик по первой точке завершают

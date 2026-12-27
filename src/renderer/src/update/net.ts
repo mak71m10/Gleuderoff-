@@ -2,7 +2,7 @@
 // Раздача бесплатная: ветка obnovleniya этого репозитория, запасной адрес — папка на сайте мира.
 // latest.json подписан ключом автора; файлы называются своим SHA-256, поэтому не изменившееся не качается второй раз.
 import { create } from 'zustand'
-import { PLAYER, SITE, playerHome, worldBuilt } from '../player/full'
+import { PLAYER, SITE, playerBlock, worldBuilt } from '../player/full'
 import { hex, openUpdate, pack, type Bytes, type Meta } from './file'
 import { kvGet, kvSet } from './overlay'
 import { SHELL, nativeShell } from './shell'
@@ -76,7 +76,7 @@ async function makePlan(l: Latest): Promise<Plan> {
   if (l.world && l.world.built > Math.max(mine, waiting?.meta.built ?? 0)) {
     p.world = l.world
     const have = new Set(waiting?.meta.parts.map((x) => x.sha))
-    p.need = l.world.parts.filter((x) => wanted(x.name, playerHome(), !PLAYER) && !have.has(x.sha))
+    p.need = l.world.parts.filter((x) => wanted(x.name, playerBlock(), !PLAYER) && !have.has(x.sha))
   }
   const app = PLAYER ? l.player : l.master, shell = nativeShell()
   if (app && shell && app.build > BUILD && !(await shell.bad()).includes(app.build)) {
@@ -119,7 +119,7 @@ export async function download(): Promise<void> {
       const old = PLAYER ? await kvGet<Blob>('file').then((f) => f && openUpdate(f)).catch(() => undefined) : undefined
       const parts = new Map<string, Bytes>(), rest: Meta['parts'] = []
       for (const x of p.world.parts) {
-        if (!wanted(x.name, playerHome(), !PLAYER)) { rest.push(x); continue }
+        if (!wanted(x.name, playerBlock(), !PLAYER)) { rest.push(x); continue }
         const same = old?.meta.parts.find((o) => o.sha === x.sha)
         parts.set(x.name, got.get(x.name) ?? await old!.part(same!.name))
       }

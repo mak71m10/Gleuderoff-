@@ -1,245 +1,288 @@
-import { Emblem } from './Herald'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { resolve } from '../temporal'
-import { describe, kinds, lines, marks, matches, normalize, owns, type Attainment, type CountryTree, type Knowledge, type Status } from '../techTree'
-import { SPROUT, growTree, landsOf, settled, studyCost, studyDays } from '../techGrowth'
-import { GOOD, fmtMarks, journalAdd } from '../economy'
-import { studyDiscount, studySupplies } from '../ventureActions'
+import { crossbowQuery, describe, learned, shortBenefit, lineName, normalize, searchRank, sectionOf, sections, tierName, visibleKnowledge,
+  type CountryTree, type Knowledge, type TechSection } from '../techTree'
+import { SPROUT, growTree, landsOf } from '../techGrowth'
 import { formatDate, toParts } from '../calendar'
 import { Glyph } from './Glyph'
-import { mountTree } from './knowledgeScene'
-import { Invent } from './Invent'
+import { Emblem } from './Herald'
+import { BookDialog, Stamp, TechDetail } from './TechDetail'
 
-/** одновременно в стране осваивают не больше трёх новых дел: мастеров на всех не хватит */
-export const STUDY_SLOTS = 3
+const LiveTree = lazy(() => import('./LiveTree'))
+const filters = ['Есть у нас', 'Можно изучить', 'Осваиваем'] as const
+type Filter = typeof filters[number]
+type Line = Knowledge['line']
+type Props = { nodes: Knowledge[]; stateId: string; name: string; tree: CountryTree; levelsPanel: ReactNode }
+const pageSize = 18
+const icon = (line: Line) => ({ siege: 'siege_', state: 'print', craft: 'metal' } as Partial<Record<Line, string>>)[line] ?? line
 
-function Seal({ status }: { status: Status }) {
-  return <span className="kt-seal" style={{ color: marks[status][0] }}>
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d={marks[status][1]} /></svg>{status}
-  </span>
+// Между соседними столбцами линии проходят в свободном поле. Дальние связи подписаны на самой карточке.
+function Connections({ columns }: { columns: Knowledge[][] }) {
+  const ref = useRef<SVGSVGElement>(null)
+  const [paths, setPaths] = useState<string[]>([])
+  useLayoutEffect(() => {
+    const host = ref.current!.parentElement!
+    const cards = new Map([...host.querySelectorAll<HTMLElement>('[data-tech]')].map(el => [el.dataset.tech, el]))
+    const observer = new ResizeObserver(() => {
+      const base = host.getBoundingClientRect()
+      const edges: string[] = []
+      for (const [i, col] of columns.entries()) for (const n of col) for (const p of n.needs) {
+        if (!columns[i - 1]?.some(x => x.id === p.id)) continue
+        const a = cards.get(p.id)!.getBoundingClientRect(), b = cards.get(n.id)!.getBoundingClientRect()
+        const x = a.right - base.left, end = b.left - base.left
+        const y = a.top + a.height / 2 - base.top, target = b.top + b.height / 2 - base.top
+        const mid = (x + end) / 2
+        edges.push(`M${x} ${y} C${mid + 4} ${y}, ${mid - 4} ${target}, ${end} ${target} m-5 -4 l5 4 -5 4`)
+      }
+      setPaths(edges)
+    })
+    observer.observe(host)
+    cards.forEach(el => observer.observe(el))
+    return () => observer.disconnect()
+  }, [columns])
+  return <svg ref={ref} className="kt-wires" aria-hidden="true">{paths.map((d, i) => <path key={i} d={d} />)}</svg>
 }
 
-/** прямой ответ на вопрос «есть это у страны или нет» */
-const verdict = (a?: Attainment): string => !a ? 'Этого нет.' : a.s === 'осваивают' ? 'Пока нет, но уже осваивают.' : a.s === 'тайна' ? 'Есть, но держат в тайне.' : a.s === 'знают' ? 'Есть.' : a.s === 'слышали' ? 'Нет. Только слышали от других.' : a.s === 'утрачено' ? 'Нет. Умели раньше, но забыли.' : 'Этого нет.'
-
-function Local({ info, name }: { info?: Attainment; name: string }) {
-  return <div className="kt-local">
-    <p className="kt-verdict">{verdict(info)}</p>
-    <strong>{name}</strong> {info ? <Seal status={info.s} /> : '· нет в древе'}
-    {info?.how && <p>{info.how}</p>}
-    {(info?.who || info?.since != null) && <small>{info.who && 'Кто держит — ' + info.who}
-      {info.since != null && (info.who ? ' · с ' : 'С ') + info.since + ' г.'}</small>}
-  </div>
-}
-
-type Props = { nodes: Knowledge[]; stateId: string; name: string; tree: CountryTree }
-
-export default function KnowledgeTree({ nodes, stateId, name, tree: stored }: Props) {
+export default function KnowledgeTree({ nodes, stateId, name, tree: stored, levelsPanel }: Props) {
   const world = useStore(s => s.world!)
-  const master = useStore(s => s.masterMode)
-  const mutate = useStore(s => s.mutate)
-  const states = useStore(s => s.world!.states)
   const date = useStore(s => s.date)
+  const { states, calendar, provinces } = world
+  // игрок не видит чисел: ни сколько знаний есть, ни сколько мы заготовили
+  const master = useStore(s => s.masterMode)
+  const [partner, compare] = useState('')
   const options = useMemo(() => states.filter(s => s.id !== stateId).map(s => {
     const f = resolve(s, date)
-    return { id: s.id, name: f.name, tree: f.tech?.tree }
+    return { id: s.id, name: f.name, tree: f.tech?.tree, levels: s.base.tech?.levels }
   }).filter(s => s.tree).sort((a, b) => a.name.localeCompare(b.name, 'ru')), [states, date, stateId])
-  const [partner, compare] = useState('')
-  const provinces = world.provinces, calendar = world.calendar
-  const levels = states.find(s => s.id === stateId)?.base.tech?.levels
-  const lands = useMemo(() => landsOf(world, stateId, date), [provinces, stateId, date]) // eslint-disable-line react-hooks/exhaustive-deps
-  const grown = useMemo(() => growTree(stateId, (levels ?? {}) as Record<string, number>, stored, lands, date), [stateId, levels, stored, lands, date])
-  const tree = grown.tree
   const mate = options.find(s => s.id === partner)
-  const theirs = useMemo(() => mate && growTree(mate.id, (states.find(s => s.id === mate.id)?.base.tech?.levels ?? {}) as Record<string, number>, mate.tree!, landsOf(world, mate.id, date), date), [mate, states, date]) // eslint-disable-line react-hooks/exhaustive-deps
-  const other = useMemo(() => mate && theirs && { ...mate, tree: theirs.tree }, [mate, theirs])
-  const buds = grown.buds
+  const levels = states.find(s => s.id === stateId)?.base.tech?.levels
+  const grown = useMemo(() => growTree(stateId, levels ?? {}, stored, landsOf(world, stateId, date), date),
+    [stateId, levels, stored, provinces, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  const other = useMemo(() => mate && { name: mate.name, ...growTree(mate.id, mate.levels ?? {}, mate.tree!, landsOf(world, mate.id, date), date) },
+    [mate, provinces, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { tree, buds } = grown
+  const all = useMemo(() => visibleKnowledge(nodes, grown, other), [nodes, grown, other])
+  const byId = useMemo(() => new Map(all.map(n => [n.id, n])), [all])
+  const learning = useMemo(() => all.filter(n => tree[n.id]?.s === 'осваивают'), [all, tree])
+  const busy = learning.filter(n => tree[n.id]?.until != null).length
   const [query, search] = useState('')
-  const [line, filter] = useState('')
-  const [own, limit] = useState(false)
-  const [selected, select] = useState('')
-  const [list, showList] = useState(false)
-  const [failed, fail] = useState(false)
+  const [filter, setFilter] = useState<Filter>()
+  const [scope, setScope] = useState<TechSection>()
+  const [choice, setLine] = useState<Line>()
+  const [branch, setBranch] = useState('')
+  const [live, setLive] = useState(false)
+  const [limit, setLimit] = useState(pageSize)
+  const [history, setHistory] = useState<string[]>([])
+  const [showLevels, setLevels] = useState(false)
+  const open = useCallback((id: string) => { if (id) setHistory(prev => [...prev, id]) }, [])
+  const close = () => { setHistory([]); setLevels(false) }
+  const active = byId.get(history.at(-1) ?? '')
   const host = useRef<HTMLDivElement>(null)
-  const panel = useRef<HTMLElement>(null)
-  const scene = useRef<ReturnType<typeof mountTree>>()
-  // чего страна не знает, того нет и в её древе: ни камня, ни строки в списке
-  const all = useMemo(() => {
-    const seen = (a?: Attainment) => !!a && a.s !== 'не знают'
-    const mine = (n: Knowledge) => seen(tree[n.id]) || buds.has(n.id) || seen(other?.tree?.[n.id])
-    return [...nodes.filter(mine), ...new Set([...grown.nodes, ...(theirs?.nodes ?? [])].filter(mine))]
-  }, [nodes, tree, other, grown, theirs, buds])
-  const [ready, onlyBuds] = useState(false)
+  const scroll = useRef<HTMLDivElement>(null)
+  const [overflow, setOverflow] = useState(false)
+  const turn = (dir: number) => {
+    const strip = scroll.current!
+    const width = strip.querySelector('section')!.getBoundingClientRect().width
+    strip.scrollBy({ left: dir * (width + 22) })
+  }
   const q = normalize(query)
-  const visible = useMemo(() => all.filter(n => (!line || n.line === line) && (!ready || buds.has(n.id)) && (!own || owns(tree[n.id]))
-    && matches(n, q, tree[n.id], other?.tree?.[n.id])).sort((a, b) =>
-    (q ? Number(normalize(b.name).includes(q)) - Number(normalize(a.name).includes(q)) : 0) || a.tier - b.tier),
-    [all, line, own, q, tree, other, ready, buds])
-  const active = all.find(n => n.id === selected)
-  // Поиск может оставить один узел. При выборе вернём соседей, чтобы видеть обе стороны пути.
-  const shown = useMemo(() => {
-    if (!active || !(q || line || ready)) return visible
-    const matches = new Set(visible)
-    const adjacent = new Set(active.needs.map(p => p.id))
-    return all.filter(n => matches.has(n) || ((!own || owns(tree[n.id])) &&
-      (adjacent.has(n.id) || n.needs.some(p => p.id === active.id))))
-  }, [active, q, line, visible, all, own, tree, ready])
-  const filtered = !!(q || line || own || ready)
-  const results = list || filtered || failed
-  const clear = () => { filter(''); search(''); limit(false); onlyBuds(false); showList(false) }
-
-  // При первой загрузке высота вкладки меняется после Suspense.
+  const results = !!(q || filter)
+  const section = scope ?? sections[0]
+  const line = choice ?? section.lines[0]
+  const perLine = useMemo(() => {
+    const table = new Map<Line, Knowledge[]>()
+    for (const s of sections) for (const l of s.lines) table.set(l, all.filter(n => n.line === l))
+    return table
+  }, [all])
+  const current = perLine.get(line)!
+  const branches = useMemo(() => {
+    const names = new Map<string, string>()
+    for (const n of current) {
+      const sprout = SPROUT.get(n.id)
+      if (sprout) names.set(sprout.branch, sprout.subject)
+    }
+    return [...names].sort((a, b) => a[1].localeCompare(b[1], 'ru'))
+  }, [current])
+  const visible = useMemo(() => {
+    if (!results) return current.filter(n => (SPROUT.get(n.id)?.branch ?? '') === branch).sort((a, b) => a.tier - b.tier)
+    const ranked = []
+    for (const n of all) {
+      if (scope && !scope.lines.includes(n.line) || choice && n.line !== choice) continue
+      if (filter === 'Есть у нас' && !learned(tree[n.id]) || filter === 'Можно изучить' && !buds.has(n.id)
+        || filter === 'Осваиваем' && tree[n.id]?.s !== 'осваивают') continue
+      const rank = q ? searchRank(n, q, tree[n.id], other?.tree[n.id]) : 0
+      if (Number.isFinite(rank)) ranked.push({ n, rank })
+    }
+    return ranked.sort((a, b) => a.rank - b.rank || a.n.tier - b.n.tier).map(r => r.n)
+  }, [all, current, results, branch, scope, choice, filter, tree, buds, other, q])
+  const columns = useMemo(() => {
+    const tiers = new Map<number, Knowledge[]>()
+    if (!results) for (const n of visible) {
+      if (!tiers.has(n.tier)) tiers.set(n.tier, [])
+      tiers.get(n.tier)!.push(n)
+    }
+    return [...tiers.values()]
+  }, [visible, results])
   useLayoutEffect(() => {
-    host.current?.closest('.state-card')?.querySelector('.sc-tabs')?.scrollIntoView({ block: 'start' })
+    const strip = scroll.current
+    if (!strip) { setOverflow(false); return }
+    const observer = new ResizeObserver(() => setOverflow(strip.scrollWidth > strip.clientWidth + 1))
+    observer.observe(strip)
+    return () => observer.disconnect()
+  }, [columns])
+  const suggestions = current.filter(n => buds.has(n.id)).sort((a, b) => a.tier - b.tier)
+  const crossbows = crossbowQuery(q) && !filter && !scope ? visible.filter(n => SPROUT.get(n.id)?.subject === 'самострелы') : []
+  const hasCrossbow = crossbows.some(n => SPROUT.get(n.id)!.step > 0 && learned(tree[n.id]))
+  const choose = (s?: TechSection, l?: Line) => {
+    setScope(s); setLine(l); setBranch(''); setLimit(pageSize)
+  }
+  const clear = () => { search(''); setFilter(undefined); choose() }
+  const counts = (items: Knowledge[]) => master && <span className="kt-count">
+    Есть {items.filter(n => learned(tree[n.id])).length} из {items.length} · доступно {items.filter(n => buds.has(n.id)).length}
+  </span>
+  useLayoutEffect(() => {
+    const pane = host.current?.closest<HTMLElement>('.sc-content')
+    const modal = pane?.closest<HTMLElement>('.modal')
+    const tabs = modal?.querySelector<HTMLElement>('.sc-navigation')
+    if (pane && modal && tabs) modal.scrollTop = pane.offsetTop - tabs.offsetHeight
   }, [])
+  useLayoutEffect(() => {
+    if (!active && history.length) setHistory([])
+  }, [active, history.length])
 
-  useEffect(() => {
-    if (!host.current || !all.length) return
-    try {
-      const view = mountTree(host.current, all, tree, other?.tree, buds, select)
-      scene.current = view
-      fail(false)
-      return () => { view.dispose(); scene.current = undefined }
-    } catch (e) {
-      console.warn('Не удалось открыть древо в 3D', e)
-      fail(true)
-    }
-  }, [all, tree, other, buds])
-  useEffect(() => { scene.current?.display(shown, selected) }, [shown, selected])
-  useEffect(() => {
-    if (!panel.current) return
-    panel.current.scrollTop = 0
-    if (selected && window.matchMedia('(max-width: 760px)').matches) {
-      panel.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    }
-  }, [selected, visible])
+  const card = (n: Knowledge, col?: number) => {
+    const parents = results ? [] : n.needs.map(p => byId.get(p.id)).filter((x): x is Knowledge => !!x && visible.includes(x))
+    return <article key={n.id} data-tech={n.id} className="kt-card">
+      <button onClick={() => open(n.id)}>
+        {results && <span className="kt-trail">{sectionOf(n.line).name} · {lineName(n.line)}</span>}
+        <Stamp info={tree[n.id]} ready={buds.has(n.id)} answer={!!q} />
+        <strong>{n.name}</strong>
+        <span className="kt-benefit">{shortBenefit(n)}</span>
+        {other && <span className="kt-other">{other.name} <Stamp info={other.tree[n.id]} /></span>}
+      </button>
+      {!results && parents.map(p => <button key={p.id} onClick={() => open(p.id)}
+        className={'kt-prev' + (columns[col! - 1]?.includes(p) ? ' kt-wired' : '')}>После «{p.name}»</button>)}
+    </article>
+  }
 
-  const entry = (n: Knowledge, why?: string) => {
-    const a = tree[n.id], b = other?.tree?.[n.id]
-    return <button key={n.id} className="kt-entry" onClick={() => {
-      if (!visible.includes(n)) clear()
-      select(n.id)
-    }}>
-      <span>{n.name}</span>
-      <small>{a ? <Seal status={a.s} /> : buds.has(n.id) ? <span className="kt-bud"><Glyph name="bud" size={15} /> почка</span> : 'нет в древе'}
-        {other && <> / {b ? <Seal status={b.s} /> : 'нет в древе'}</>}</small>
-      {why && <span className="kt-why">{why}</span>}
-    </button>
-  }
-  const successors = active && all.filter(n => n.needs.some(p => p.id === active.id))
-  // что начато, но ещё не освоено
-  const learning = Object.entries(tree).filter(([, a]) => a?.s === 'осваивают' && a.until != null && a.until > date).map(([id, a]) => ({ n: all.find(n => n.id === id), a: a! })).filter(x => x.n)
-  const setNode = (id: string, a: Attainment | null, cost = 0) => mutate(w => {
-    const b = w.states.find(s => s.id === stateId)?.base
-    if (!b?.tech) return
-    const next = { ...(b.tech.tree ?? {}) }
-    if (a) next[id] = a; else delete next[id]
-    b.tech = { ...b.tech, tree: next }
-    const node = SPROUT.get(id)
-    if (cost && node) studySupplies(w, w.states.find(s => s.id === stateId)!, date, node, true)
-    if (cost && b.econ) journalAdd(b.econ, date, -cost, `изучают: ${SPROUT.get(id)?.name}`, 'other')
-  })
-  const busy = learning.length
-  const Study = ({ n }: { n: Knowledge }) => {
-    const w = useStore.getState().world!, st = w.states.find(s => s.id === stateId)!, stuff = studySupplies(w, st, date, n)
-    const cost = Math.round(studyCost(n) * (1 - studyDiscount(w, st, date))) + (stuff?.cost ?? 0), days = studyDays(n), full = busy >= STUDY_SLOTS
-    return <div className="kt-study">
-      <p className="kt-verdict">Этого пока нет, но можно изучить.</p>
-      <p>{fmtMarks(cost)} и {days / 100} мес.{stuff && <> Сюда входит {GOOD[stuff.good].name.toLowerCase()}, {stuff.qty} мер{stuff.stock ? `, со склада ${stuff.stock}` : ''}.</>}{full && <b> Мастера заняты: осваивают уже {busy} из {STUDY_SLOTS}.</b>}</p>
-      {!master && <p>Чтобы начать, напишите приказ в группе.</p>}
-      {master && <button disabled={full} onClick={() => setNode(n.id, { s: 'осваивают', since: toParts(calendar, date).year, until: date + days }, cost)}>Начать изучение</button>}
-    </div>
-  }
-  const lineName = (n: Knowledge) => lines.find(l => l.key === n.line)?.name
-  const local = all.filter(n => n.only && tree[n.id])
-  const exceptions = all.filter(n => tree[n.id]?.how && !owns(tree[n.id]))
-  return <div className="kt">
-    <p className="kt-summary">{describe(tree)}</p>
-    <div className="kt-tools">
-      <input type="search" aria-label="Поиск по древу" placeholder="Поиск по древу" value={query}
-        onChange={e => { search(e.target.value); select('') }}
-        onKeyDown={e => { if (e.key === 'Enter' && visible.length) select(visible[0].id) }} />
-      <select aria-label="Линия познаний" value={line} onChange={e => { filter(e.target.value); select('') }}>
-        <option value="">Все линии</option>
-        {lines.map(l => <option value={l.key} key={l.key}>{l.name}</option>)}
-      </select>
-      <label title="Знают, осваивают или держат в тайне"><input type="checkbox" checked={own}
-        onChange={e => { limit(e.target.checked); select('') }} /> Только своё</label>
-      <select aria-label="Сравнить с государством" value={partner} onChange={e => {
-        compare(e.target.value)
-        if (!tree[selected]) select('')
-      }}>
-        <option value="">{partner ? 'Убрать сравнение' : 'Сравнить с…'}</option>
-        {options.map(o => <option value={o.id} key={o.id}>{o.name}</option>)}
-      </select>
-    </div>
-    <div className="kt-sheet">
-      <div className="kt-stage">
-        <div ref={host} className="kt-view" role="img" aria-label="Древо познаний. Вращайте перетаскиванием, приближайте колесом или щипком. Все узлы доступны в списке." />
-        {failed || !visible.length ? <div className="kt-empty">{failed ? '3D недоступно. Выберите знание в списке.' :
-          <button onClick={clear}>Ничего не найдено · Сбросить фильтры</button>}</div> :
-          <>
-            <div className="kt-count">{shown.length} из {all.length}{filtered && <button onClick={() => { clear(); select('') }}>Сбросить</button>}</div>
-            <div className="kt-camera">
-              <button onClick={() => scene.current?.zoom(.78)} aria-label="Приблизить">+</button>
-              <button onClick={() => scene.current?.zoom(1.28)} aria-label="Отдалить">−</button>
-              <button onClick={() => scene.current?.reset()} aria-label="Вернуть камеру" title="Вернуть камеру">↺</button>
-            </div>
-            <div className="kt-hint">{other ? 'Внешняя оболочка · ' + other.name : 'Вращайте древо · Приблизьте ветвь · Выберите плод или почку'}</div>
-          </>}
+  return <div ref={host} className="kt">
+    <header className="kt-head">
+      <div>
+        <h2>{name} <span>· {toParts(calendar, date).year} г.</span></h2>
+        {master && <p>Знаний в стране — {all.filter(n => learned(tree[n.id])).length}. Можно изучить ещё {buds.size}.</p>}
       </div>
-      <aside ref={panel} className="kt-panel" aria-live="polite">
-        {active ? <>
-          <button className="kt-back" onClick={() => select('')}>‹ {results ? 'К списку' : 'К обзору'}</button>
-          <div className="kt-meta">{lineName(active)} · {kinds[active.kind]} · Ступень {active.tier}</div>
-          <h3>{active.name}</h3>
-          <p>{active.what}</p>
-          {buds.has(selected) ? <Study n={active} /> : <Local info={tree[selected]} name={name} />}
-          {tree[selected]?.until != null && tree[selected]!.s === 'осваивают' && <p>Освоят {formatDate(calendar, tree[selected]!.until!).replace(/\.$/, '')}.</p>}
-          {master && SPROUT.has(selected) && <label className="kt-set">Мастер:
-            <select value={stored[selected] ? settled(stored[selected]!, date).s : ''} onChange={e => setNode(selected, e.target.value ? { s: e.target.value as Status, how: 'Решение мастера.' } : null)}>
-              <option value="">по уровню страны</option>{(Object.keys(marks) as Status[]).map(s => <option key={s}>{s}</option>)}
-            </select></label>}
-          {other && <Local info={other.tree?.[selected]} name={other.name} />}
-          {master && ['знают', 'тайна'].includes(tree[selected]?.s ?? '') && <Invent key={selected} root={active} stateId={stateId} busy={busy} />}
-          {active.blocks && <><h4>Что мешает</h4><p>{active.blocks}</p></>}
-          <h4>Что нужно</h4>
-          {active.needs.length ? active.needs.map(p => {
-            const n = all.find(x => x.id === p.id)
-            return n && entry(n, p.why)
-          }) : <p>Основа ветви</p>}
-          <h4>Что откроет</h4>
-          <ul>{active.gives.map(g => <li key={g}>{g}</li>)}</ul>
-          {successors?.map(n => entry(n, n.needs.find(p => p.id === selected)?.why))}
-          {active.graft && <p className="kt-meta">Своё изобретение: ветвь, которой нет ни у кого.</p>}
-          {(active.year != null || active.where) && <p className="kt-meta">Впервые · {[active.where, active.year != null && active.year + ' г.'].filter(Boolean).join(' · ')}</p>}
-        </> : results ? <>
-          {(!failed || filtered) && <button className="kt-back" onClick={clear}>{filtered ? 'Сбросить фильтры' : '‹ К обзору'}</button>}
-          <h3>Познания · {visible.length}</h3>
-          {other && <p>{name} / {other.name}</p>}
-          {visible.slice(0, 160).map(n => entry(n))}
-          {visible.length > 160 && <p>Ещё {visible.length - 160}. Уточните поиск или выберите линию.</p>}
+      <div className="kt-actions">
+        <button onClick={() => setLevels(true)}><Emblem name="book" /> {master ? 'Уровни и порох' : 'Что умеют мастера'}</button>
+        <button aria-pressed={live} onClick={() => setLive(!live)}><Glyph name="bud" size={17} /> {live ? 'К книге' : 'Живое древо'}</button>
+        {!!options.length && <select aria-label="Сравнить с другой страной" value={partner} onChange={e => { compare(e.target.value); setBranch('') }}>
+          <option value="">{partner ? 'Убрать сравнение' : 'Сравнить с…'}</option>
+          {options.map(o => <option value={o.id} key={o.id}>{o.name}</option>)}
+        </select>}
+      </div>
+    </header>
+    <aside className="kt-own">
+      <Glyph name="bud" size={26} />
+      <div><h3>Путь выбираете вы</h3>
+        <p>Книга подсказывает дороги, по которым уже ходили другие. Идти по ним не обязательно: придумайте своё устройство, ремесло или заклинание, которого здесь нет.</p>
+        {!master && <p>Напишите в группу: чего хотите добиться, кто за это возьмётся и из чего будет делать. Удачная находка появится в вашей книге и даст свои ветви.</p>}</div>
+    </aside>
+    {!!learning.length && <div className="kt-learning">Осваивают сейчас
+      {learning.map(n => {
+        const until = tree[n.id]?.until
+        return <button key={n.id} onClick={() => open(n.id)}>{n.name} · {until != null ? 'до ' + formatDate(calendar, until) : 'срок не указан'}</button>
+      })}
+    </div>}
+    <div className="kt-tools">
+      <input type="search" aria-label="Поиск по всем знаниям" placeholder="Найти знание, например самострел" value={query}
+        onChange={e => { search(e.target.value); choose(); setFilter(undefined) }}
+        onKeyDown={e => { if (e.key === 'Enter' && visible.length) open(visible[0].id) }} />
+      {filters.map(f => <button key={f} aria-pressed={filter === f} onClick={() => {
+        setFilter(filter === f ? undefined : f); setLimit(pageSize)
+      }}>{f}</button>)}
+    </div>
+    {other && <p className="kt-compare">Сравнение · {name} и {other.name} <button onClick={() => { compare(''); setBranch('') }}>Убрать сравнение</button></p>}
+    {live && <Suspense fallback={<p>Открываем живое древо…</p>}>
+      <LiveTree all={all} shown={results || scope || branch ? visible : all} tree={tree} other={other?.tree} buds={buds} open={open} />
+    </Suspense>}
+    <div className="kt-book">
+      <nav className="kt-index" aria-label="Разделы знаний">
+        {results && <button aria-pressed={!scope} onClick={() => choose()}>Все разделы</button>}
+        {sections.map(s => {
+          const selected = results ? s === scope : s === section
+          const items = s.lines.flatMap(l => perLine.get(l)!)
+          return <div key={s.name}>
+            <button aria-pressed={selected && !choice} onClick={() => choose(s)} title={s.about}>
+              <Glyph name={s.icon} size={24} /><span>{s.name}{counts(items)}</span>
+            </button>
+            {selected && s.lines.length > 1 && s.lines.map(l => <button className="kt-line" key={l} aria-pressed={results ? choice === l : line === l}
+              onClick={() => choose(s, l)}>{lineName(l)}{counts(perLine.get(l)!)}</button>)}
+          </div>
+        })}
+      </nav>
+      <section className="kt-page">
+        {results ? <>
+          <div className="kt-heading">
+            <h3 aria-live="polite">{choice ? lineName(choice) : scope?.name || 'Все разделы'}{master && ` · ${visible.length}`}</h3>
+            <button onClick={clear}>Сбросить</button>
+          </div>
+          <select className="kt-scope" aria-label="Раздел поиска" value={scope?.name ?? ''}
+            onChange={e => choose(sections.find(s => s.name === e.target.value))}>
+            <option value="">Все разделы</option>
+            {sections.map(s => <option key={s.name}>{s.name}</option>)}
+          </select>
+          {scope && <p>{scope.about}</p>}
+          {!!crossbows.length && <p className="kt-answer"><Glyph name="xbow" />
+            {hasCrossbow ? 'Самострелы есть.' : 'Самострелов нет. Деревянная игрушка не считается оружием.'}</p>}
+          {visible.length ? <>
+            <div className="kt-results">{visible.slice(0, limit).map(n => card(n))}</div>
+            {visible.length > limit && <button className="kt-more" onClick={() => setLimit(limit + pageSize)}>Показать ещё</button>}
+          </> : <div className="kt-empty">
+            <p>{q ? 'В книге такого нет. Это не запрет: напишите в группу, как ваши мастера возьмутся за дело.' : 'По этому условию знаний нет. Выберите другой раздел или снимите отбор.'}</p>
+            <button onClick={() => { clear(); choose(section) }}>Открыть «{section.name}»</button>
+          </div>}
         </> : <>
-          <div className="kt-meta">Особенности страны</div>
-          <h3>{name}</h3>
-          {other && <p>Сравнение с другой страной. Сначала указан местный статус, затем — {other.name}.</p>}
-          <div className="kt-sum"><span><b>{all.filter(n => owns(tree[n.id])).length}</b>знают</span><button onClick={() => { clear(); onlyBuds(true) }}><b>{buds.size}</b>почек</button><span><b>{learning.length}/{STUDY_SLOTS}</b>осваивают</span></div>
-          <p className="kt-more">Почка — то, что можно начать изучать прямо сейчас. Освоите одну, и за ней откроется следующая. Дальше ветвь пока не видна никому.</p>
-          {learning.map(x => entry(x.n!, `освоят ${formatDate(calendar, x.a.until!)}`))}
-          {!!local.length && <h4>Своё</h4>}
-          {local.map(n => entry(n))}
-          {other && <><h4>{other.name}</h4>{all.filter(n => n.only && other.tree?.[n.id]).map(n => entry(n))}</>}
-          {!!exceptions.length && <h4>Границы познаний</h4>}
-          {exceptions.slice(0, 3).map(n => entry(n))}
-          <button className="kt-back" onClick={() => showList(true)}>Все познания по ступеням ›</button>
+          <div className="kt-heading">
+            <div className="kt-medal"><Glyph name={icon(line)} size={34} /></div>
+            <div><h3>{lineName(line)}</h3><p>{section.about}</p></div>
+          </div>
+          <div className="kt-topics">
+            <select aria-label="Линия знаний" value={line} onChange={e => choose(section, e.target.value as Line)}>
+              {section.lines.map(l => <option value={l} key={l}>{lineName(l)}</option>)}
+            </select>
+            {!!branches.length && <label>Тема
+              <select value={branch} onChange={e => setBranch(e.target.value)}>
+                <option value="">Основы</option>
+                {branches.map(([id, label]) => <option value={id} key={id}>{label[0].toUpperCase() + label.slice(1)}</option>)}
+              </select>
+            </label>}
+            {counts(current)}
+            {overflow && <div className="kt-turn">
+              <button aria-label="К предыдущей ступени" onClick={() => turn(-1)}>←</button>
+              <button aria-label="К следующей ступени" onClick={() => turn(1)}>→</button>
+            </div>}
+          </div>
+          {visible.length ? <div ref={scroll} key={line + branch} className="kt-scroll" tabIndex={0} role="region" aria-label="Ступени знаний">
+            <div className="kt-columns" style={{ minWidth: `max(100%, ${columns.length * 184 - 22}px)` }}>
+              <Connections columns={columns} />
+              {columns.map((col, i) => <section key={col[0].tier}>
+                <h4>{tierName(col[0].tier)}</h4>{col.map(n => card(n, i))}
+              </section>)}
+            </div>
+          </div> : <p className="kt-empty">Здесь пока нет записей.</p>}
+          {!branch && !!suggestions.length && <div className="kt-suggestions">
+            <h4>Ближайшие шаги{master && ` · ${suggestions.length}`}</h4>
+            {suggestions.slice(0, 3).map(n => <button key={n.id} onClick={() => open(n.id)}>{n.name}</button>)}
+            {suggestions.length > 3 && <button onClick={() => { choose(section, line); setFilter('Можно изучить') }}>Все варианты ›</button>}
+          </div>}
+          {!branch && line === 'farm' && <p className="kt-notes">{describe(tree)}</p>}
         </>}
-      </aside>
+      </section>
     </div>
-    <div className="kt-legend">
-      {(Object.keys(marks) as Status[]).filter(s => s !== 'не знают').map(s => <Seal key={s} status={s} />)}
-    </div>
-    <div className="kt-key"><span className="kt-bud"><Glyph name="bud" size={15} /> Почка: можно изучать</span> ● Знание　◆ Ресурс　◼ Учреждение　<Emblem name="reagents" /> Магия
-      <span className="kt-in">↘ Что нужно</span><span className="kt-out">↗ Что откроет</span></div>
+    {(active || showLevels) && <BookDialog title={active?.name ?? (master ? 'Уровни и порох' : 'Что умеют мастера')} close={close}
+      back={() => history.length > 1 ? setHistory(history.slice(0, -1)) : close()}>
+      {active ? <TechDetail key={active.id} n={active} stateId={stateId} name={name} tree={tree} stored={stored} buds={buds}
+        all={all} other={other} busy={busy} open={open} /> : levelsPanel}
+    </BookDialog>}
   </div>
 }

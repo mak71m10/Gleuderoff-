@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { encrypt, codesFrom } from './export.mjs'
 import { playerParts } from './parts.mjs'
+import { baseHeroes } from '../lib/heroes.mjs'
 
 // разведка и поля механик власти — из кода редактора (TS), собранного esbuild-ом
 async function calc() {
@@ -48,6 +49,11 @@ export async function playerWorld(path, out, codesPath) {
     if (typeof code !== 'string' || !code.trim()) throw Error('Нет кода страны ' + id)
     ids[pbkdf2Sync(code, salt, 600000, 32, 'sha256').toString('base64')] = id
     await writeFile(join(out, 'private', id + '.bin'), encrypt(id, JSON.stringify(c), code))
+  }
+  // герои без страны: такой же закрытый блок под личный код
+  for (const { id, code, hero } of await baseHeroes(w)) {
+    ids[pbkdf2Sync(code, salt, 600000, 32, 'sha256').toString('base64')] = 'geroy-' + id
+    await writeFile(join(out, 'private', 'geroy-' + id + '.bin'), encrypt('geroy-' + id, JSON.stringify({ id: 'geroy-' + id, hero }), code))
   }
   await writeFile(join(out, 'directory.json'), JSON.stringify({ salt: salt.toString('base64'), ids }))
   open.build = Date.now()

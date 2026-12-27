@@ -5,7 +5,8 @@ import { GOODS, fmtMarks, journalAdd, type Good } from '../economy'
 import { toParts } from '../calendar'
 import { REACH, boonLimit, boonText, graft, outcomeOf, weigh, type Boon, type Idea, type Reach } from '../invent'
 import type { Knowledge } from '../techTree'
-import { STUDY_SLOTS } from './KnowledgeTree'
+
+export const STUDY_SLOTS = 3
 
 export function Invent({ root, stateId, busy }: { root: Knowledge; stateId: string; busy: number }) {
   const world = useStore((s) => s.world!), date = useStore((s) => s.date), mutate = useStore((s) => s.mutate)

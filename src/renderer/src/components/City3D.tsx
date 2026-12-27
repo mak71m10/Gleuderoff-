@@ -155,6 +155,13 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         const aim = new THREE.Vector3(city.center[0], city.heightAt(city.center[0], city.center[1]), city.center[1])
         cam.aspect = el.clientWidth / Math.max(1, el.clientHeight)
         city.opening(cam, aim)
+        // древний город в начале пути мал, а ива или чертог уже огромны: отходим, чтобы не встать внутри кроны
+        if (mapDef.ancient && grown < 0.5) {
+          const away = cam.position.clone().sub(aim), far = Math.max(away.length(), 330 - grown * 260)
+          away.y = Math.max(away.y, away.length() * 0.42)
+          cam.position.copy(aim).addScaledVector(away.normalize(), far)
+          cam.lookAt(aim)
+        }
         const orbit = new OrbitControls(cam, renderer.domElement)
         orbit.target.copy(aim)
         orbit.enableDamping = true

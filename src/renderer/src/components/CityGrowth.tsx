@@ -59,7 +59,7 @@ export function CityGrowth({ map, heavy, at, onChange, onClose }: { map: MapDef;
         <div><b>{s.name}</b>{year != null && <span>{s.g >= 1 ? 'сейчас' : formatDate(world.calendar, year, false)}</span>}</div>
         <button type="button" className="growth-close" aria-label="Закрыть" onClick={() => { onChange(null); onClose() }}><Icon name="x" size={16} /></button>
       </header>
-      <p aria-live="polite">{s.text}</p>
+      <p aria-live="polite">{k === 0 && map.ancient ? <><b>Древний город.</b> {map.ancient}</> : s.text}</p>
       <ol style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
         {steps.map((q, i) => <li key={q.name} className={i === k ? 'on' : i < k ? 'past' : ''}><button type="button" aria-current={i === k ? 'step' : undefined} onClick={() => go(i)}><i /><span>{q.name}</span></button></li>)}
       </ol>

@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { STATUS_RULES } from './lore/tech-tree.mjs'
+import { build } from 'esbuild'
+import assert from 'node:assert/strict'
 
 const file = process.argv[2] ? resolve(process.argv[2]) : new URL('../resources/default-world/world.json', import.meta.url)
 const W = JSON.parse(readFileSync(file, 'utf8'))
@@ -14,6 +16,26 @@ const byId = new Map(nodes.map((n) => [n.id, n]))
 if (byId.size !== nodes.length) fail('повторяющиеся id узлов')
 
 const LINES = ['powder', 'gear', 'steam', 'print', 'money', 'sea', 'med', 'magic', 'metal', 'mining', 'siege', 'farm', 'alch', 'craft', 'state']
+const bundle = await build({ entryPoints: ['src/renderer/src/techTree.ts'], bundle: true, format: 'esm', write: false })
+const T = await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+assert.ok([5, 6].includes(T.sections.length))
+assert.deepEqual(T.sections.flatMap(s => s.lines).sort(), [...LINES].sort(), 'Каждая линия нужна ровно в одном разделе')
+assert.ok(T.sections.every(s => s.name && s.about && s.lines.length))
+const hidden = { s: 'не знают', how: 'скрытая причина' }
+const own = { tree: { a: hidden, b: { s: 'слышали' } }, nodes: [{ id: 'c' }], buds: new Set(['c']) }
+const mate = { tree: { a: { s: 'знают' } }, nodes: [{ id: 'd' }], buds: new Set(['d']) }
+const visible = other => T.visibleKnowledge([{ id: 'a' }, { id: 'b' }], own, other).map(n => n.id)
+assert.deepEqual(visible(), ['b', 'c'])
+assert.deepEqual(visible(mate), ['a', 'b', 'c'])
+assert.equal(T.matches(nodes[0], 'скрытая причина', hidden), false)
+assert.equal(T.learned({ s: 'осваивают' }), false)
+for (const word of ['пушка', 'мельница', 'лекарь', 'корабль', 'колесный плуг'])
+  assert.ok(nodes.some(n => T.searchRank(n, word) < 4), word)
+for (const word of ['самострел', 'арбалет']) {
+  const rank = name => T.searchRank({ name, gives: [] }, word)
+  assert.equal(rank('Деревянная игрушка вместо башенных часов'), Infinity)
+  assert.ok(rank('Простое устройство самострелов') < rank('Деревянная игрушка вместо самострелов'))
+}
 const KINDS = ['tech', 'magic', 'institution', 'resource']
 const STATUSES = ['знают', 'осваивают', 'слышали', 'не знают', 'запрет', 'тайна', 'утрачено', 'отвергли']
 const latin = (where, ...texts) => { for (const t of texts) if (t && /[A-Za-z]/.test(t)) fail(`${where}: латиница в «${t}»`) }

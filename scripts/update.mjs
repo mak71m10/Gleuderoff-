@@ -28,8 +28,9 @@ const read = async (p) => {
 }
 const world = JSON.parse(readFileSync(src, 'utf8')), A = 'src/renderer/src/articles/'
 const tiles = [...fresh].filter((p) => /^maps\/tiles\/\d+\/\d+_\d+\.webp$/.test(p))
+const heroes = await (await import('./lib/heroes.mjs')).baseHeroes(JSON.parse(readFileSync(join(DEF, 'world.json'), 'utf8')))
 const { bytes, info } = await buildUpdate({
-  world, codes, title: flag('--title') ?? 'Обновление мира', note: flag('--note') ?? '', made: own ? 'app' : 'project', faces: articleFaces(), override: existsSync('docs/игрок/разведка.json') ? JSON.parse(readFileSync('docs/игрок/разведка.json', 'utf8')) : undefined,
+  world, codes, heroes, title: flag('--title') ?? 'Обновление мира', note: flag('--note') ?? '', made: own ? 'app' : 'project', faces: articleFaces(), override: existsSync('docs/игрок/разведка.json') ? JSON.parse(readFileSync('docs/игрок/разведка.json', 'utf8')) : undefined,
   articles: Object.fromEntries(readdirSync(A).filter((f) => f.endsWith('.md')).map((f) => [f.slice(0, -3), readFileSync(A + f, 'utf8')])),
   extra: tiles, known: async (p) => existsSync(join(DEF, p)) ? !fresh.has(p) : false, read
 })

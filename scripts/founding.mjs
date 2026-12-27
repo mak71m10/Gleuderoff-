@@ -1,4 +1,4 @@
-// Год основания каждого города и места на суше. Мир v113.
+// Год основания каждого города и места на суше. Мир v117.
 //   node --max-old-space-size=8192 --import ./scripts/lib/safe-write.mjs scripts/founding.mjs [--dry]
 // Правила: прямая дата из лора главнее всего; дальше ни один город не моложе первого упоминания о себе
 // (событие, хроника, место на карте, житель); остальное: волна заселения от старых городов к глуши.
@@ -76,7 +76,37 @@ for (const pl of w.places) {
 }
 
 // ---------- прямые даты лора ----------
-const EXACT = { 'Луксолия': 606, 'Солия': 606 }
+const EXACT = {
+  'Луксолия': 606, 'Солия': 606, 'Хувудстад': 902, 'Химмельскранц': 516, 'Лирия': 40, 'Корина': 70, 'Ландельвальд': 812,
+  'Целенталь': 140, 'Шёненхольм': 140,
+  'Сиенарате': 231, 'Боскерате': 231, 'Пьетарона': 110, 'Лучелелла': 231, 'Гранарона': 231
+}
+
+// ---------- древние города ----------
+// Пока жил последний дракон, открытые места не застраивали: устояло то, что ушло под гору, в живой лес или на неприступную скалу.
+// Список закрытый и собран по разделам «Тёмные века» летописей. Всё остальное заложено после смерти дракона, кроме руин.
+const ANCIENT = {
+  'Норг-Бад': [-460, 'Чертоги рода Норг, старейшего из семи дварфских кланов. Камни здесь вырублены ровнее, чем в других залах лиги.'],
+  'Азг-Кар': [-390, 'Чертог клана Азг. По преданию, в его глубине Магнус зажёг первый горн.'],
+  'Торзум': [-375, 'Твердыня клана Тор: отсюда вышли мастера, вырубившие остальные чертоги лиги.'],
+  'Дургн-Адум': [-350, 'Чертог клана Дургн, одного из семи, что сидели под горой ещё при драконе.'],
+  'Кхаз-Гунд': [-340, 'Чертог клана Кхаз, одного из семи, что сидели под горой ещё при драконе.'],
+  'Тор-Агунд': [-330, 'Чертог клана Гронд, одного из семи, что сидели под горой ещё при драконе.'],
+  'Драм-Кар': [-315, 'Чертог клана Драм, младшего из семи, что сидели под горой ещё при драконе.'],
+  'Грун-Зум': [-290, 'Дварфы рубили здесь первые штольни Гарских копей. Горны этого места, по преданию, зажёг Магнус.'],
+  'Нэнадор': [-420, 'Город вырос на корнях Великой Матери. Живой лес укрыл его от дракона.'],
+  'Анорланте': [-405, 'Город вырос вокруг Серебряной Ивы. Первые дома эльфов стояли под её ветвями ещё при драконе.'],
+  'Хендалоршенкюит': [-640, 'Самый древний город златаев. Он стоит на горе сотворения, где лежит Скрижаль Лето.'],
+  'Дахтен-Бао': [-110, 'Первый полис вырос вокруг очага, который не гасили сто лет. Камни очага лежат под агорой.'],
+  'Глухута': [-240, 'Здесь уцелело святилище с семью нишами для богов Тьмы. Кто его строил, не знают даже ведуньи.'],
+  'Гхашаор': [-200, 'Колодцы Гхашаора старше всех родов пустыни, а старые стены ушли в песок на два человеческих роста.'],
+  'Гхашала': [-185, 'Колодец Гхашалы выложен без раствора и старше всех родов пустыни.'],
+  'Джакараия': [-280, 'Каменные улицы Джакараии выбиты до прихода людей. Чьи они, неизвестно.'],
+  'Ул-гхайм': [-640, 'Крепость на одинокой горе построили до начала эпохи. Письмена на её стенах не читает никто.']
+}
+const RUIN = 'Самые старые камни этих руин положены ещё до смерти последнего дракона.'
+const EMPTY = { 'Ятаган': 140 } // остров был пуст до первых парусов
+const stateName = new Map(w.states.map((s) => [s.id, s.base.name]))
 
 // ---------- волна заселения ----------
 const capitals = new Set(w.places.filter((p) => p.base.type === 'capital').flatMap((p) => [p.innerMapId, w.provinces.find((q) => q.id === provAt(p.x, p.y))?.cityMapId]).filter(Boolean))
@@ -87,7 +117,7 @@ const seat = (p) => capitals.has(p.cityMapId)
 const clampCap = (p, y) => { const c = cap.get(p.id); return c ? Math.min(y, Math.floor(c[0] / YEAR) - 4 - Math.floor(rnd(p.id + 'c') * 60)) : y }
 for (const p of towns) {
   const t = p.settlement.type, r = rnd(p.id + p.name)
-  if (EXACT[p.name]) { year.set(p.id, EXACT[p.name]); continue }
+  if (ANCIENT[p.name] || EXACT[p.name]) { year.set(p.id, ANCIENT[p.name]?.[0] ?? EXACT[p.name]); continue }
   const s = seat(p) ? [-420, -30] : span[t]
   if (!s) continue
   let y = s[0] + (s[1] - s[0]) * Math.pow(r, t === 'city' ? 1.25 : 1)
@@ -107,25 +137,43 @@ for (const p of towns) {
   if (y > 985) y = 640 + r * 345
   year.set(p.id, clampCap(p, Math.round(y)))
 }
+// открытые города не старше смерти дракона: порядок между ними прежний, начало — первые сто лет
+for (const p of towns) {
+  let y = year.get(p.id)
+  if (ANCIENT[p.name] || p.settlement.type === 'ruins' && y < 0) continue
+  if (y < 1) y = Math.max(1, Math.round(2 + (Math.max(y, -420) + 420) / 420 * 93))
+  y = Math.max(y, EMPTY[stateName.get(p.state)] ?? 1)
+  year.set(p.id, EXACT[p.name] ?? Math.max(1, clampCap(p, y)))
+}
 let n = 0
 const maps = new Map(w.maps.map((m) => [m.id, m]))
 for (const p of towns) {
   let y = year.get(p.id)
   if (y === 0) y = 1
   p.settlement.founded = day(y) + (y === EXACT[p.name] ? 0 : Math.floor(rnd(p.id + 'd') * YEAR))
-  if (p.cityMapId && maps.has(p.cityMapId)) { maps.get(p.cityMapId).founded = p.settlement.founded; n++ }
+  const m = p.cityMapId && maps.get(p.cityMapId)
+  if (m) { m.founded = p.settlement.founded; n++; delete m.ancient; if (p.settlement.founded < 0) { m.ancient = ANCIENT[p.name]?.[1] ?? RUIN; } }
 }
 // планы мест, у которых нет своей провинции: место с датой появляется в эту дату, без даты стоит с древности
-for (const pl of w.places) { const m = maps.get(pl.innerMapId); if (m && m.founded == null && pl.mapId === world.id) { m.founded = pl.from != null ? pl.from - Math.floor(rnd(pl.id) * 80) * YEAR : day(-60 - Math.floor(rnd(pl.id) * 200)); n++ } }
+for (const pl of w.places) { const m = maps.get(pl.innerMapId); if (m && m.founded == null && pl.mapId === world.id) { m.founded = pl.from != null ? pl.from - Math.floor(rnd(pl.id) * 80) * YEAR : day(3 + Math.floor(rnd(pl.id) * 90)); n++ } }
 
 // карты без метки на карте мира (Аурхафен, Ул-гхайм…): по одноимённой провинции или с древности
 for (const m of w.maps) if (m.kind === 'city' && m.founded == null) {
   const same = towns.find((p) => p.name === m.name.replace(/ — план города$/, ''))
-  m.founded = same?.settlement.founded ?? day(-60 - Math.floor(rnd(m.id) * 200)); n++
+  m.founded = same?.settlement.founded ?? day(3 + Math.floor(rnd(m.id) * 90)); n++
 }
 
+// карты древних мест без своей провинции (Ул-гхайм)
+for (const m of w.maps) if (m.kind === 'city') { const a = ANCIENT[m.name.replace(/ — план города$/, '')]; if (a && !m.ancient) { m.founded = day(a[0]); m.ancient = a[1] } }
+const lost = w.maps.filter((m) => m.kind === 'city' && m.founded < 0 && !m.ancient)
+for (const m of lost) m.founded = day(3 + Math.floor(rnd(m.id) * 90))
+const missing = Object.keys(ANCIENT).filter((k) => !w.maps.some((m) => m.ancient && m.name.startsWith(k)))
+if (missing.length) { console.error('нет карты древнего города:', missing); process.exit(1) }
+
 // ---------- проверка ----------
-const bad = towns.filter((p) => cap.has(p.id) && p.settlement.founded > cap.get(p.id)[0])
+// Хувудстад вырублен в 902 г. прямо по хронике: жители, рождённые раньше, пришли туда взрослыми; «до 1 г.» говорит о местности, а не о городе
+const bad = towns.filter((p) => p.name !== 'Хувудстад' && cap.has(p.id) && cap.get(p.id)[0] > YEAR && p.settlement.founded > cap.get(p.id)[0])
+for (const p of bad) console.log('раньше основания:', p.name, p.state, Math.floor(p.settlement.founded / YEAR), '<-', Math.floor(cap.get(p.id)[0] / YEAR), cap.get(p.id)[1])
 const hist = {}
 for (const p of towns) { const y = Math.floor(p.settlement.founded / YEAR), k = y < 0 ? 'до смерти дракона' : `${Math.floor(y / 100) * 100}`.padStart(4); hist[k] = (hist[k] ?? 0) + 1 }
 console.log('карт с датой', n, 'без даты', w.maps.filter((m) => m.kind === 'city' && m.founded == null).length, '| с упоминанием в лоре', cap.size, '| моложе своего упоминания', bad.length)
@@ -133,4 +181,4 @@ console.log('мест вынесено на берег', moved, '| поселе�
 console.log(hist)
 for (const name of ['Хаусслер', 'Дальау', 'Луксолия', 'Верендорф', 'Ятаган', 'Снахауг', 'Кирхберг']) { const p = towns.find((q) => q.name === name); if (p) console.log(name, p.settlement.type, Math.floor(p.settlement.founded / YEAR) + 1, cap.get(p.id)?.[1] ?? '') }
 if (bad.length || w.maps.some((m) => m.founded > NOW)) { console.error('ОШИБКА в датах'); process.exit(1) }
-if (!dry) { w.version = Math.max(w.version ?? 0, 113); fs.writeFileSync(FILE, JSON.stringify(w, null, 1)); console.log('записано, версия', w.version) }
+if (!dry) { w.version = Math.max(w.version ?? 0, 117); fs.writeFileSync(FILE, JSON.stringify(w, null, 1)); console.log('записано, версия', w.version) }

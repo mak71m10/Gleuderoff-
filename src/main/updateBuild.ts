@@ -1,6 +1,8 @@
 // Сборка единого файла обновления (.glu). Общая для кнопки в приложении мастера и для scripts/update.mjs.
 import { MASTER, b64, codeKey, derive, badPath, pack, seal, toJson, type Bytes, type Meta } from '../renderer/src/update/file'
 import type { WorldData } from '../renderer/src/types'
+import { HERO, heroPage, newCode } from '../renderer/src/heroes'
+import type { Hero } from '../renderer/src/player/hero'
 import * as calc from '../../scripts/player/intel-calc'
 import { playerParts } from '../../scripts/player/parts.mjs'
 
@@ -18,6 +20,8 @@ export interface BuildInput {
   /** открытые файлы, на которые мир не ссылается по имени: перерисованные плитки большой карты */
   extra?: string[]
   /** картинка есть в приложениях у игроков, класть не надо */
+  /** герои, которые лежат не в мире, а в закрытой базе вердиктов */
+  heroes?: { id: string; code: string; hero: Hero }[]
   known: (path: string) => Promise<boolean>
   read: (path: string) => Promise<Bytes | null>
 }
@@ -60,6 +64,16 @@ export async function buildUpdate(o: BuildInput): Promise<{ bytes: Bytes; info: 
       done.set('c/' + id, await seal(id, await toJson({ ...c, files: hidden(pathsOf(c)) }), key))
     }
   }))
+  // герои без страны: такой же закрытый блок под личный код
+  const heroes = new Map((o.world.heroes ?? []).map((h) => [h.id, { code: h.код ?? newCode(), hero: heroPage(o.world, h) }]))
+  for (const h of o.heroes ?? []) if (!heroes.has(h.id)) heroes.set(h.id, h)
+  for (const [id, h] of heroes) {
+    if (used.has(h.code)) throw Error('Код героя совпал с другим: ' + h.hero.имя)
+    used.add(h.code)
+    const key = await codeKey(h.code), name = HERO + id
+    ids[b64(new Uint8Array(await derive(key, salt)))] = name
+    done.set('c/' + name, await seal(name, await toJson({ id: name, hero: h.hero }), key))
+  }
   parts.set('dir', new TextEncoder().encode(JSON.stringify({ salt: b64(salt), ids })))
   for (const k of [...done.keys()].sort()) parts.set(k, done.get(k)!)
   parts.set('master', await seal(MASTER, await toJson({ files: hidden(files.keys()) }), await codeKey(master.trim())))
