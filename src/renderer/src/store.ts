@@ -3,6 +3,7 @@ import { PLAYER } from './player/full'
 import { produce, type Draft } from 'immer'
 import { nanoid } from 'nanoid'
 import { cityExists } from './growth'
+import { toParts, yearStart } from './calendar'
 import type { EntryKind, PlaceType, Temporal, WorldData, WorldDate } from './types'
 
 export type View = 'map' | 'states' | 'battle' | 'market' | 'world' | EntryKind | 'timeline' | 'settings'
@@ -116,6 +117,12 @@ function loadLayers(): Layers {
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let externalHooked = false
 
+/** Последний день, до которого листается время у игрока: конец текущего года мира */
+export const lastDay = (w: WorldData): WorldDate => {
+  const now = Math.max(w.calendar.present, w.vpi?.date ?? 0)
+  return yearStart(w.calendar, toParts(w.calendar, now).year + 1) - 1
+}
+
 export const useStore = create<Store>((set, get) => {
   const scheduleSave = (): void => {
     clearTimeout(saveTimer)
@@ -200,7 +207,8 @@ export const useStore = create<Store>((set, get) => {
       scheduleSave()
     },
 
-    setDate: (date) => set({ date }),
+    // на сайте и у игрока будущего нет: иначе ползунок уводит в 1100 год, и возраст героев считается на ту дату
+    setDate: (date) => { const w = get().world; set({ date: PLAYER && w ? Math.min(date, lastDay(w)) : date }) },
     setView: (view) => set({ view }),
     openMap: (mapId) => {
       // запоминаем, откуда пришли: «назад» из плана вернёт туда же (карта, выделение, открытая карточка)

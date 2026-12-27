@@ -17,6 +17,7 @@ import './styles.css'
 import './books.css'
 import App from './App'
 import { useStore } from './store'
+import { Guard, reloadOnStale } from './components/Trouble'
 import { startBack } from './back'
 import type { Api } from '../../preload'
 import type { WorldData } from './types'
@@ -77,8 +78,10 @@ if (PLAYER) {
 // отладка в превью: window.__gl.getState().select(...)
 if (import.meta.env.DEV) (window as unknown as { __gl: typeof useStore }).__gl = useStore
 
+if (PLAYER) reloadOnStale()
+
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <Guard><App /></Guard>
   </React.StrictMode>
 )

@@ -1,3 +1,4 @@
+import { Trouble } from './components/Trouble'
 import { Emblem } from './components/Herald'
 import logoUrl from './assets/logo.webp'
 import { PLAYER, SITE, playerHome } from './player/full'
@@ -54,6 +55,7 @@ export default function App() {
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
   const masterMode = useStore((s) => s.masterMode)
+  const [failed, setFailed] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const navToggle = useRef<HTMLButtonElement>(null)
   const navClose = useRef<HTMLButtonElement>(null)
@@ -61,7 +63,7 @@ export default function App() {
   useBack(navOpen, closeNavigation)
 
   useEffect(() => {
-    load()
+    load().catch((e) => { console.error(e); setFailed(true) })
   }, [])
 
   useEffect(() => {
@@ -119,7 +121,8 @@ export default function App() {
     )
   }
 
-  if (!world) return <div className="splash">Gleuderoff</div>
+  if (!world && failed) return <Trouble text="Мир не загрузился. Проверьте связь и откройте ещё раз." />
+  if (!world) return <div className="splash splash-load"><span>Gleuderoff</span><small>Загружаю мир…</small></div>
 
   return (
     <div className={`app workspace ${masterMode ? '' : 'player-mode'} ${navOpen ? 'nav-open' : ''}`}>

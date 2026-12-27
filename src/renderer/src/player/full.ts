@@ -78,8 +78,22 @@ const blockOf = async (base: string, id: string): Promise<Uint8Array> => update 
 let home: string | null = null
 export const playerHome = () => home
 
+/** Файл мира большой, мобильная связь рвётся: три попытки с паузой */
+async function loadJson<T>(url: string): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(url, { cache: 'no-cache' })
+      if (!r.ok) throw Error(String(r.status))
+      return await r.json() as T
+    } catch (e) {
+      if (i >= 3) throw e
+      await new Promise((ok) => setTimeout(ok, i * 1500))
+    }
+  }
+}
+
 export async function loadPlayerWorld(base: string): Promise<WorldData> {
-  let w: WorldData = await (await fetch(base + 'world.json', { cache: 'no-cache' })).json()
+  let w = await loadJson<WorldData>(base + 'world.json')
   // установленное обновление новее приложения: мир, указатель кодов и закрытые части берутся из него
   update = SITE ? undefined : await installed((w as { build?: number }).build)
   if (update) try {

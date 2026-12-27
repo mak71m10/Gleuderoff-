@@ -2,7 +2,7 @@
 //   node scripts/build-world-site.mjs            → out-site/ (нужна прошлая полная сборка out-player)
 //   node scripts/build-world-site.mjs publish    → выложить out-site на GitHub Pages (ветка gh-pages, одним коммитом без истории)
 import { execSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { playerWorld } from './player/full.mjs'
@@ -12,6 +12,9 @@ const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).fi
 
 if (process.argv[2] !== 'publish') {
   if (!existsSync(FROM) || !existsSync(MASTER)) throw Error('Сначала полная сборка игрока: scripts/build-player-full.mjs')
+  // части прошлых сборок живут на сайте ещё трое суток: у кого страница открыта, тот не получит пустой экран
+  const KEEP = join(tmpdir(), 'gleuderoff-site-assets'); mkdirSync(KEEP, { recursive: true })
+  if (existsSync(`${OUT}/assets`)) for (const f of readdirSync(`${OUT}/assets`)) if (/\.(js|css)$/.test(f) && !existsSync(join(KEEP, f))) cpSync(`${OUT}/assets/${f}`, join(KEEP, f))
   execSync(`npx vite build --config vite.web.config.ts --outDir ../../${OUT} --emptyOutDir`, { stdio: 'inherit', env: { ...process.env, VITE_PLAYER: '1', VITE_SITE: '1', VITE_NO_PUBLIC: '1' } })
   cpSync(FROM, `${OUT}/default-world`, { recursive: true, filter: (p) => !/[\\/](private|articles|directory\.json|aliases\.json|world\.json)$/.test(p) })
   const w = await playerWorld(MASTER, `${OUT}/default-world`, null)
@@ -21,6 +24,7 @@ if (process.argv[2] !== 'publish') {
   for (const f of readdirSync(`${OUT}/default-world/portraits`)) if (f.endsWith('.webp') && !text.includes('portraits/' + f)) { rmSync(`${OUT}/default-world/portraits/${f}`); gone++ }
   cpSync("resources/default-world/portraits/ИСТОЧНИКИ.txt", `${OUT}/default-world/portraits/sources.txt`) // авторы и лицензии чужих артов
   for (const f of readdirSync(`${OUT}/assets`)) if (f.endsWith('.woff') || /-(greek|greek-ext|vietnamese|devanagari|math)-\d+-/.test(f)) rmSync(`${OUT}/assets/${f}`)
+  for (const f of readdirSync(KEEP)) { const p = join(KEEP, f); if (Date.now() - statSync(p).mtimeMs > 3 * 864e5) rmSync(p); else if (!existsSync(`${OUT}/assets/${f}`)) cpSync(p, `${OUT}/assets/${f}`) }
   const html = readFileSync(`${OUT}/index.html`, 'utf8').replace(/<title>.*?<\/title>/, '<title>Gleuderoff — карта и страны мира</title>\n    <meta name="description" content="Мир Gleuderoff: карта, государства, города и летопись.">')
   writeFileSync(`${OUT}/index.html`, html); writeFileSync(`${OUT}/404.html`, html); writeFileSync(`${OUT}/.nojekyll`, '')
   // последняя проверка перед выкладкой

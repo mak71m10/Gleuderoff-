@@ -2,7 +2,8 @@ import { Emblem } from './Herald'
 import { battles, BattleReplay } from './BattleReplay'
 import type { Battle } from '../battles/catalog'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useStore } from '../store'
+import { lastDay, useStore } from '../store'
+import { PLAYER } from '../player/full'
 import { addMonths, addYears, eraOf, formatDate, formatYear, toParts, weekday, yearLength, yearStart } from '../calendar'
 import { changeDates } from '../temporal'
 import { Icon } from './Icon'
@@ -17,10 +18,11 @@ export function Timeline() {
   const date = useStore((s) => s.date)
   const setDate = useStore((s) => s.setDate)
   const cal = world.calendar
+  const rangeTo = PLAYER ? toParts(cal, lastDay(world)).year : cal.rangeTo
   const len = yearLength(cal)
   const trackRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(1000)
-  const [view, setView] = useState<[number, number]>(() => [yearStart(cal, cal.rangeFrom), yearStart(cal, cal.rangeTo)])
+  const [view, setView] = useState<[number, number]>(() => [yearStart(cal, cal.rangeFrom), PLAYER ? lastDay(world) + 1 : yearStart(cal, cal.rangeTo)])
   const [playing, setPlaying] = useState(false)
   const [replay, setReplay] = useState<Battle[] | null>(null)
   const [speed, setSpeed] = useState<Speed>('month')
@@ -252,13 +254,13 @@ export function Timeline() {
           type="range"
           className="tl-slider"
           min={cal.rangeFrom}
-          max={cal.rangeTo}
+          max={rangeTo}
           step={1}
-          value={Math.min(cal.rangeTo, Math.max(cal.rangeFrom, p.year))}
+          value={Math.min(rangeTo, Math.max(cal.rangeFrom, p.year))}
           onChange={(e) => setDate(yearStart(cal, +e.target.value) + (date - yearStart(cal, p.year)))}
           aria-label="Год"
         />
-        <span>{formatYear(cal, cal.rangeTo)}</span>
+        <span>{formatYear(cal, rangeTo)}</span>
       </div>
       <div
         ref={trackRef}
