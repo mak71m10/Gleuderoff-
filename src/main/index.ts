@@ -11,6 +11,7 @@ import { migrateCountryLore, migrateZlatai, polishOldCountry, replaceConceptCoun
 import { migrateOldPolish } from './oldPolishMigration'
 import { OLD_PORTRAIT, OLD_TEXT, print } from './worldV114'
 import { OLD_HOME, OLD_PORTRAIT as OLD_FACE, OLD_SPOT, OLD_TEXT as OLD_LINES } from './worldV115'
+import { OLD_ECON, OLD_PORTRAIT as OLD_FACE_116 } from './worldV116'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -95,11 +96,11 @@ async function migrateWorld(dir: string): Promise<void> {
     await fs.mkdir(old, { recursive: true })
     await fs.rename(was, join(old, f))
   }
-  // v115: портреты, нарисованные заново: прежние картинки из выпусков откладываются, картинки мастера не трогаем
-  if ((user.version ?? 1) < 115) {
-    const old = join(dir, 'portraits-before-v115')
+  // v115, v116: портреты, нарисованные заново: прежние картинки из выпусков откладываются, картинки мастера не трогаем
+  for (const [v, faces] of [[115, OLD_FACE], [116, OLD_FACE_116]] as const) if ((user.version ?? 1) < v) {
+    const old = join(dir, `portraits-before-v${v}`)
     await fs.mkdir(old, { recursive: true })
-    await Promise.all(Object.entries(OLD_FACE).map(async ([f, sizes]) => {
+    await Promise.all(Object.entries(faces).map(async ([f, sizes]) => {
       const was = join(dir, 'portraits', f + '.webp'), size = (await fs.stat(was).catch(() => null))?.size
       if (size != null && sizes.includes(size)) await fs.rename(was, join(old, f + '.webp'))
     }))
@@ -1602,6 +1603,14 @@ async function migrateWorld(dir: string): Promise<void> {
     for (const e of user.entries) {
       if (e.id === 'lore-ly-legate' && e.kind === 'organization') e.id = 'lore-ly-praetoria' // претория и легат жили под одним именем
       for (const [k, was] of Object.entries(OLD_LINES[e.id] ?? {})) if (print(e.base[k]) === was) e.base[k] = structuredClone(next.get(e.id)?.[k])
+    }
+  }
+  // v116: экономика стран: заменяются только статьи и казна, которых ни мастер, ни ходы игры не касались
+  if ((user.version ?? 1) < 116) {
+    const next = new Map<string, Json>(def.states.map((s: Json) => [s.id, s.base]))
+    for (const s of user.states) for (const [k, was] of Object.entries(OLD_ECON[s.id] ?? {})) {
+      const [to, from, key] = k === 'text' ? [s.base, next.get(s.id), 'treasury'] : [s.base.econ, next.get(s.id)?.econ, k]
+      if (to && from && print(to[key]) === was) to[key] = structuredClone(from[key])
     }
   }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
