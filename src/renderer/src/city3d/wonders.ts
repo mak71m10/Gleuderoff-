@@ -1,3 +1,4 @@
+import { buildVariant, VARIANTS } from './wonders2'
 import type { Bucket } from '../city3d'
 import { willowGirth, willowLimbs } from './willow'
 import type { MonOut, MonStyle } from '../city3dMonuments'
@@ -5,13 +6,14 @@ import type { MonOut, MonStyle } from '../city3dMonuments'
 /** Чудо города: одна огромная постройка в середине, по которой город узнают издали. Размеры — в долях основания, поэтому в городке она меньше, чем в столице */
 interface Parts { solid: Bucket; roof: Bucket; glow: Bucket }
 type V = [number, number, number]
-export const WONDERS = ['worldtree', 'skytower', 'greatdome', 'ziggurat', 'pagoda', 'kinghall', 'starspire', 'meadhall', 'clockwork'] as const
+export const WONDERS = ['worldtree', 'skytower', 'greatdome', 'ziggurat', 'pagoda', 'kinghall', 'starspire', 'meadhall', 'clockwork', ...VARIANTS] as const
 export type WonderKind = (typeof WONDERS)[number]
 export const isWonder = (k: string): k is WonderKind => (WONDERS as readonly string[]).includes(k)
 export interface WonderOut { /** исполинские деревья */ giants: { x: number; z: number; y: number; h: number }[]; trees: { x: number; z: number; y: number; h: number; t: number }[]; bushes: { x: number; z: number; y: number; s: number }[] }
 
 const GOLD = '#c9a24a', GLASS = '#27343d', IRON = '#2b2a2a', COPPER = '#5f9a86', BRASS = '#b08a45', WATER = '#5f9cb8', PLANK = ['#a97e4f', '#9b7145', '#b58a59', '#8f683f']
-const BASE: Record<WonderKind, number> = { worldtree: 46, skytower: 40, greatdome: 56, ziggurat: 64, pagoda: 40, kinghall: 60, starspire: 36, meadhall: 58, clockwork: 32 }
+const BASE: Record<WonderKind, number> = { worldtree: 46, skytower: 40, greatdome: 56, ziggurat: 64, pagoda: 40, kinghall: 60, starspire: 36, meadhall: 58, clockwork: 32,
+  throneportico: 60, basaltkeep: 54, bellloggia: 40, beaconabbey: 40, compasslight: 40, sevenarches: 64, brazierchurch: 56, shieldhall: 58, timbercrown: 58, astraldome: 36, claylantern: 40, vaultclock: 32 }
 
 export function buildWonder(kind: WonderKind, P: Parts, x: number, z: number, rot: number, L: number, _W: number, base: number, st: MonStyle, out: MonOut, more: WonderOut): number {
   const m = L / BASE[kind], c = Math.cos(rot), s = Math.sin(rot), F = Math.PI / 2, TAU = Math.PI * 2
@@ -270,5 +272,7 @@ export function buildWonder(kind: WonderKind, P: Parts, x: number, z: number, ro
       out.smoke.push(at(10.6, 0, 26), at(-10.6, 0, 26)); wbox(F, 11, 0, 1.9, 6.4, 9, 2, st.stone); lancet(F, 12, 0, 1.9, 4, 7.4, false, false, BRASS); for (const e of [-1, 1]) wbox(F, 12.25, e * 0.95, 1.9, 1.8, 5, 0.2, PLANK[3]); stairs(15, 1.9, 7, 4)
       return base + 90 * m
     }
+    default:
+      return base + m * buildVariant(kind, { at, box, poly, beam, P, m })
   }
 }
