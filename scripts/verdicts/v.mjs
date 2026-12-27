@@ -119,6 +119,14 @@ function turn(st, name, hero) {
   const own = st.posts.filter((x) => x.path.startsWith(postDir(name, hero)) && !x.hero === !hero), list = openPosts(st, name, hero), lines = own.filter((x) => x.линии).at(-1)?.линии
   return `\n# Этот ход: постов ${list.length}\n${list.map((x) => `### ${x.title} (${FROM[x.from]})\n**Пост:** ${x.order}\n\n**Ответ:** ${x.reply}\n${x.мастеру ? `\n**Мастеру:** ${x.мастеру}\n` : ''}${x.помнить ? `\n**Помнить:** ${x.помнить}\n` : ''}`).join('\n') || 'Постов с прошлого вердикта нет.'}${lines ? `\n**Ступени линий сейчас:** ${Object.entries(lines).map(([k, n]) => `${k} ${n} из 5`).join('; ')}` : ''}`
 }
+/** границы хода и дела, которые ещё не кончились */
+const MONTHS = ['Ячори', 'Фраул', 'Алпрас', 'Лаций', 'Драгос']
+function deadlines(st, name, hero) {
+  const now = tool(['дата']).replace(/^Дата игры: /, '').trim(), [, d, m, y] = now.match(/(\d+)\s+(\S+)\s+(\d+)/) ?? [], i = MONTHS.indexOf(m)
+  const next = i < 0 ? '' : i === 4 ? `${MONTHS[0]} ${+y + 1}` : `${MONTHS[i + 1]} ${y}`, open = new Map()
+  for (const x of [...memory(st, name, hero), ...st.posts.filter((p) => p.path.startsWith(postDir(name, hero)) && !p.hero === !hero)].sort((a, b) => String(a.at).localeCompare(String(b.at)))) for (const s of x.сроки ?? []) s.готово ? open.delete(s.дело) : open.set(s.дело, s.когда)
+  return `${i < 0 ? '' : `Ход: с ${d} по 100 ${m} ${y}. Что не успеет, кончится в следующем ходу, это ${next}. Срок долгого дела называй в ответе.`}${open.size ? `\n**Ждут срока:**\n${[...open].map(([k, v]) => `- ${v}: ${k}`).join('\n')}` : ''}`
+}
 const words = (t) => String(t ?? '').toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z0-9]+/g) ?? [], runs = (t, n = 6) => { const w = words(t); return w.slice(0, Math.max(0, w.length - n + 1)).map((_, i) => w.slice(i, i + n).join(' ')) }
 /** чужое скрытое, попавшее в ответ игроку или в сводку слово в слово */
 const FORM = 'правила/принятие-анкеты.md' // слова самой формы одинаковы у всех и тайны не выдают
@@ -145,7 +153,7 @@ if (cmd === 'старт') {
   const mem = memory(st, name), about = st.all.filter((x) => x.path.startsWith('приказы/') && x.state !== name && JSON.stringify([x.public, x.actions]).includes(name))
   console.log(`# ${name}\n${tool(['дата'])}${st.online ? '' : '\n! GitHub недоступен: данные других стран могут быть старыми'}\nЛор, люди и тайны: страны/${name}.md — прочитать перед первым вердиктом\n\n# Память страны: вердиктов ${mem.length}\n${mem.slice(-12).map(show).join('\n') || 'Приказов ещё не было.'}`)
   if (mem.length > 12) console.log(`Старые: папка приказы/${name}`)
-  console.log(turn(st, name)); if (existsSync(`сюжет/${name}.md`)) console.log(`\nЛинии и голоса людей: сюжет/${name}.md, прочитать перед первым ответом`)
+  console.log('\n' + deadlines(st, name)); console.log(turn(st, name)); if (existsSync(`сюжет/${name}.md`)) console.log(`\nЛинии и голоса людей: сюжет/${name}.md, прочитать перед первым ответом`)
   if (about.length) console.log('\n# Что о стране решили в других чатах\n' + about.slice(-15).map((x) => `- ${x.state}: ${x.public}`).join('\n'))
   writeFileSync('.cache/мир-сейчас.md', `# Что происходит в мире\n\n${news(st, name)}\n`); console.log('\n# Что происходит в мире\nПрочитай целиком: .cache/мир-сейчас.md (новости других стран и их подоплёка)')
   writeFileSync('.cache/досье.md', tool(['досье', name])); console.log('\n# Досье на сейчас\nПрочитай целиком: .cache/досье.md')
@@ -155,7 +163,7 @@ if (cmd === 'старт') {
   const mem = memory(st, name, hero), others = [...new Set(st.all.filter((x) => x.hero && x.state === name && x.hero !== hero).map((x) => x.hero))]
   console.log(`# ${hero}, ${name}\n${tool(['дата'])}${st.online ? '' : '\n! GitHub недоступен: данные других чатов могут быть старыми'}\nСтрана, её люди и законы: страны/${name}.md${others.length ? '\nДругие персонажи игроков здесь: ' + others.join(', ') : ''}\n\n# Карточка\n${who(hero)}\n\n# Память персонажа: вердиктов ${mem.length}\n${mem.slice(-15).map(show).join('\n') || 'Постов ещё не было.'}`)
   if (mem.length > 15) console.log(`Старые: папка ${folder(name, hero)}`)
-  console.log(turn(st, name, hero))
+  console.log('\n' + deadlines(st, name, hero)); console.log(turn(st, name, hero))
   writeFileSync('.cache/мир-сейчас.md', `# Что происходит в мире\n\n${news(st, name, hero)}\n`); console.log('\n# Что происходит в мире\nПрочитай целиком: .cache/мир-сейчас.md. Раздел «ТОЛЬКО СУДЬЕ» персонаж не знает, даже о своём правителе.')
 } else if (['прогноз', 'поход', 'оценка', 'бой', 'досье'].includes(cmd)) { if (rest.length < NEED[cmd]) fail('как вызвать: ' + HELP[cmd]); world(sync()); console.log(tool([cmd, ...rest])) }
 else if (cmd === 'мир') { const st = sync(); world(st); console.log(news(st, rest.length ? country(rest.join(' ')) : undefined)) }
