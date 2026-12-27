@@ -38,7 +38,7 @@ if (process.argv[2] !== 'publish') {
 } else {
   const url = execSync('git remote get-url origin', { encoding: 'utf8' }).trim(), git = mkdtempSync(join(tmpdir(), 'gl-pages-'))
   const run = (c) => execSync(c, { stdio: 'inherit', env: { ...process.env, GIT_DIR: git, GIT_WORK_TREE: resolve(OUT) } })
-  run('git init -q'); run('git config core.autocrlf false'); run('git config http.postBuffer 1048576000'); run('git checkout -q --orphan gh-pages'); run('git add -A .')
+  run('git init -q'); run('git config core.autocrlf false'); run('git config core.looseCompression 0'); run('git config pack.compression 1'); run('git config http.postBuffer 1048576000'); run('git checkout -q --orphan gh-pages'); run('git add -A .')
   run('git -c user.name=Gleuderoff -c user.email=gleuderoff@users.noreply.github.com commit -q -m "Сайт мира"'); run(`git push -f "${url}" gh-pages`)
   rmSync(git, { recursive: true, force: true })
 }
