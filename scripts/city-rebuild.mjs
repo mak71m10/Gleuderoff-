@@ -192,7 +192,7 @@ export async function make(W, slug) {
   if (S.citadel >= 0 && !castle) { const c = rel(...mid(S.walls[S.citadel].r)); plots.push({ id: -1, name: '', special: 1, site: pick(rocky ? ['burg', 'burg', 'castle', 'ring'] : ['castle', 'castle', 'rampart', 'ring'], 3), kind: 'castle', rule: 'castle', L: 58 * town, W: 48 * town, at: c, zone: 'in', big: 1e5 }) }
   plots.sort((a, b) => b.big - a.big)
   if (wonder) {
-    const [kind, label, k = 1, footprint = kind] = wonder, [L, Wd] = W.forge.MON_SIZE[footprint], z = k * max(town, 0.8), old = plots.findIndex((q) => q.name === label), q = old >= 0 ? plots.splice(old, 1)[0] : { id: -2, name: label, special: 1 }
+    const [kind, label, k = 1] = wonder, [L, Wd] = W.forge.MON_SIZE[kind], z = k * max(town, 0.8), old = plots.findIndex((q) => q.name === label), q = old >= 0 ? plots.splice(old, 1)[0] : { id: -2, name: label, special: 1 }
     plots.unshift({ ...q, site: kind, kind: 'plot', rule: null, L: L * z, W: Wd * z, at: [0, 0], zone: 'in', near: null })
   }
   // ---- облик улиц ----

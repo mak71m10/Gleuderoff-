@@ -66,7 +66,13 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
     box(0, 0, 1.2, w + 0.5, 0.4, d + 0.5, bone)
     for (let i = 0; i < 8; i++) box(0, d / 2 + 0.45 + i * 0.4, -5, 7, 6.59 - i * 0.2, 0.4, i % 2 ? col : bone)
   }
-  function door(z: number, trim = gold, x = 0, y = 1.6) {
+  // Парадные врата по росту постройки, в них калитка по росту человека.
+  function door(z: number, trim = gold, x = 0, y = 1.6, gate = 8) {
+    if (gate) {
+      windowAt(x, z, 0, y, gate * 0.62, gate, trim, oak)
+      box(x, z + 0.07, y, 0.14, gate * 0.86, 0.06, bronze)
+      for (const f of [0.52, 0.7]) box(x, z + 0.07, y + gate * f, gate * 0.44, 0.22, 0.06, bronze)
+    }
     const h = 2.45 / m, w = 1.05 / m
     box(x, z + 0.12, y, w * 2.5, h + 0.3, 0.24, trim)
     for (const e of sides) {
@@ -113,7 +119,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
           poly(e * x, 16, 1.6, 2, 1.4, 8, slate)
           poly(e * x, 16, 3, 1.5, 15, 10, bone, 1.15)
           poly(e * x, 16, 18, 1.3, 2, 8, gold, 2)
-          windowAt(e * (x - 1), 11, 0, 5, 2.4, 10, bone)
+          if (x > 4) windowAt(e * (x - 1), 11, 0, 5, 2.4, 10, bone)
         }
         // Два высоких штандарта по краям портика.
         box(e * 26, 11, 1.6, 3, 26, 5, slate)
@@ -128,10 +134,15 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
       }
       gable(25, 19, 22, 10, '#456381', bone)
       // Пустое кресло в центре фронтона.
-      box(0, 19.2, 23, 4, 5.4, 0.4, slate)
-      box(0, 19.65, 24, 5, 0.6, 0.5, gold)
-      for (const e of sides) box(e * 2.2, 19.45, 22.4, 0.6, 3.8, 0.9, gold)
-      door(11)
+      disc(0, 19.3, 26, 3.7, gold)
+      disc(0, 19.5, 26, 3.2, slate)
+      box(0, 19.75, 25.2, 1.9, 2.9, 0.3, gold)
+      box(0, 19.9, 24.7, 3.2, 0.6, 0.5, gold)
+      for (const e of sides) {
+        box(e * 1.4, 19.9, 23.5, 0.4, 1.2, 0.5, gold)
+        box(e * 1.4, 19.9, 25.3, 0.4, 0.9, 0.5, gold)
+      }
+      door(11, gold, 0, 1.6, 11)
       return 36.6
     }
     case 'basaltkeep': {
@@ -139,7 +150,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
       base(46, 44, rock)
       box(0, 0, 1.6, 34, 18.4, 32, rock)
       box(0, 0, 20, 35, 1, 33, ink)
-      door(16, ash)
+      door(16, ash, 0, 1.6, 5.2)
       for (let i = -2; i <= 2; i++) windowAt(i * 4, 16, 0, 7, 1.7, 8, ash)
       for (const [x, z, r, y, h] of [[-15, 15, 6, 1.6, 30], [15, 15, 6, 1.6, 24], [16, -14, 6, 1.6, 39], [-15, -14, 6, 1.6, 26], [-4, -3, 10, 21, 33]]) {
         poly(x, z, y, r, h, 8, ink)
@@ -153,7 +164,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
     case 'bellloggia': {
       base(31, 31)
       box(0, 0, 1.6, 17, 48.4, 17, '#bc6041')
-      door(8.5)
+      door(8.5, gold, 0, 1.6, 4.2)
       for (let i = 0; i < 4; i++) {
         const a = i * pi / 2
         for (const e of sides) {
@@ -182,7 +193,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
       box(0, 5, 1.6, 18, 19.4, 18, bone)
       soffit(21, 0, 5, 10, 9.5, ash)
       gable(10, 9.5, 21, 12, jade, ash, 5)
-      door(14, jade)
+      door(14, jade, 0, 1.6, 5)
       for (const e of sides) {
         windowAt(e * 5, 14, 0, 4, 3.4, 14, bronze, '#417489')
         box(e * 12, 4, 1.6, 6, 10.4, 20, ash)
@@ -272,7 +283,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
       for (const e of sides) {
         const x = e * 30.4
         box(x, 0, -5, 2.8, 20, 14, red)
-        door(7, gold, x, 0.8)
+        door(7, gold, x, 0.8, 0)
         for (let j = 0; j < 4; j++) box(x, 7.2 + j * 0.4, -4, 2.8, 4.8 - j * 0.2, 0.4, ash)
         box(x, 0, 15, 3, 1, 15, gold)
       }
@@ -323,13 +334,13 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
         line([i * 5.6, e * 14, 11], [i * 5.6, 0, 28], 0.48, pine)
       }
       box(0, 0, 27.8, 54, 0.7, 1, pine)
-      door(12)
+      door(12, gold, 0, 1.6, 4.8)
       return 34.6
     }
     case 'timbercrown': {
       base(55, 30, oak)
       box(0, 0, 1.6, 43, 13.4, 20, pine)
-      door(10)
+      door(10, gold, 0, 1.6, 6)
       for (const e of sides) for (let i = -4; i <= 4; i++) {
         if (i) windowAt(i * 4.6, e * 10, e > 0 ? 0 : pi, 3, 2.4, 9, oak, '#64a39b')
       }
@@ -368,7 +379,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
         return at(Math.cos(i * pi / 8) * r, 0, 70 + Math.sin(i * pi / 8) * r)
       }
       for (let i = 0; i < 16; i++) for (const e of sides) P.solid.tri(tip(i), tip(i + 1), at(0, e * 2.4, 70), i % 2 ? gold : '#ffe094')
-      windowAt(0, 13 * Math.cos(pi / 10), 0, 5, 4.5, 13, gold, '#426995')
+      windowAt(0, 13 * Math.cos(pi / 10), 0, 11, 4, 7.5, gold, '#426995')
       ring(10, 13.6, (_, __, a) => {
         const x = 13.6 * Math.sin(a + pi / 10), z = 13.6 * Math.cos(a + pi / 10)
         poly(x, z, 1.6, 1.8, 22, 6, ash)
@@ -401,7 +412,7 @@ export function buildVariant(kind: typeof VARIANTS[number], { at, box, poly, bea
     case 'vaultclock': {
       base(29, 24)
       box(0, -1, 1.6, 26, 17.4, 18, '#b29778')
-      door(8, bronze)
+      door(8, bronze, 0, 1.6, 6)
       for (const e of sides) {
         for (let i = -2; i <= 2; i++) windowAt(e * 13, i * 3.4 - 1, e * pi / 2, 4, 2, 11)
         for (const x of [3, 7, 11]) {
