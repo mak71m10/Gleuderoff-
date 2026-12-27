@@ -21,6 +21,8 @@ import { SettingsView } from './components/Settings'
 import { Icon, type IconName } from './components/Icon'
 import './workspace.css'
 import { RealmHeader, useRealmTheme } from './player/RealmHeader'
+import { loadHero, useHero } from './player/hero'
+import { HeroView } from './player/HeroView'
 
 type Destination = { view: View; label: string; icon: IconName }
 
@@ -41,6 +43,7 @@ const KNOWN: Destination[] = [
   { view: 'artifact', label: 'Реликвии', icon: KINDS.artifact.icon },
   ABOUT
 ]
+const HERO: Destination = { view: 'hero', label: 'Мой герой', icon: KINDS.character.icon }
 const SETTINGS: Destination = { view: 'settings', label: 'Настройки', icon: 'gear' }
 
 export default function App() {
@@ -56,6 +59,7 @@ export default function App() {
   const canRedo = useStore((s) => s.future.length > 0)
   const masterMode = useStore((s) => s.masterMode)
   const [failed, setFailed] = useState(false)
+  const hero = useHero((s) => s.hero), heroNote = useHero((s) => s.note)
   const [navOpen, setNavOpen] = useState(false)
   const navToggle = useRef<HTMLButtonElement>(null)
   const navClose = useRef<HTMLButtonElement>(null)
@@ -64,6 +68,12 @@ export default function App() {
 
   useEffect(() => {
     load().catch((e) => { console.error(e); setFailed(true) })
+    if (!SITE) return
+    // личная ссылка героя: тот же сайт мира, но с его карточкой и меткой на карте
+    const enter = (): void => { loadHero().then((ok) => { if (ok) setView('hero') }) }
+    enter()
+    window.addEventListener('hashchange', enter)
+    return () => window.removeEventListener('hashchange', enter)
   }, [])
 
   useEffect(() => {
@@ -144,6 +154,7 @@ export default function App() {
         <div className="nav-items">
           <div className="workspace-nav-group" role="group" aria-label="Мир">
             <span className="workspace-nav-label" aria-hidden="true">Мир</span>
+            {hero && destination(HERO)}
             {(PLAYER && !playerHome() ? OPEN : PLAYER ? WORLD.filter((d) => d.view !== 'battle') : WORLD).map(destination)}
           </div>
           {(!PLAYER || playerHome()) && <div className="workspace-nav-group" role="group" aria-label={PLAYER ? 'Что нам известно' : 'Справочник'}>
@@ -185,6 +196,7 @@ export default function App() {
           {view === 'battle' && <BattleView />}
           {view === 'market' && <MarketView />}
           {view === 'world' && <PublicWorld />}
+          {view === 'hero' && <HeroView />}
           {view === 'settings' && <SettingsView />}
           {view in KINDS && <CodexView key={view} kind={view as keyof typeof KINDS} />}
         </div>
@@ -192,6 +204,7 @@ export default function App() {
       </main>
       <StateCard />
       <ExternalNote />
+      {heroNote && <div className="hero-note" role="alert">{heroNote}</div>}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useHero } from '../player/hero'
 import { isPoi, POI_ZOOM, townAbout, townPois } from '../townPois'
 import { TownAbout, useTownAbout } from './TownAbout'
 import { emblemHtml } from './Herald'
@@ -890,6 +891,19 @@ export function MapView() {
     return () => { layer.remove() }
   }, [routePreview, mapDef.id, mapDef.provinceMap])
   useEffect(() => () => setRoutePreview(null), [setRoutePreview])
+
+  // --- герой игрока без страны (сайт, личная ссылка): портрет там, где он сейчас ---
+  const hero = useHero((s) => s.hero), heroNear = useHero((s) => s.near)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !hero || mapDef.kind !== 'world') return
+    if (!map.getPane('armies')) map.createPane('armies').style.zIndex = '640'
+    const at = toLL([hero.карта.x, hero.карта.y])
+    const m = L.marker(at, { pane: 'armies', title: hero.имя, icon: L.divIcon({ className: 'army-wrap', iconSize: [0, 0], html: `<div class="hero-pin"><img src="${hero.портрет}" alt=""><span>${escapeHtml(hero.имя)}</span></div>` }) }).addTo(map)
+    m.on('click', () => useStore.getState().setView('hero'))
+    if (heroNear) { map.setView(at, 0.6, { animate: false }); useHero.setState({ near: 0 }) }
+    return () => { m.remove() }
+  }, [hero, mapDef.id, mapDef.kind])
 
   // --- места базирования войск выбранной страны (военная система, base.military): знамя на области базы ---
   const baseLayer = useRef<L.LayerGroup | null>(null)
