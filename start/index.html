@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gleuderoff. Мир открыт</title>
+<meta name="description" content="28 декабря, 00:00 по Москве. Игра началась.">
+<meta name="theme-color" content="#070504">
+<meta property="og:title" content="Gleuderoff. Мир открыт">
+<meta property="og:description" content="Этот мир сгорит только по вашей вине.">
+<meta property="og:image" content="https://mak71m10.github.io/Gleuderoff-/start/card.jpg">
+<style>
+@font-face{font-family:Title;src:url(title.woff2);font-weight:900;font-display:block}
+@font-face{font-family:Ph;src:url(ph.woff2);font-weight:700;font-display:block;unicode-range:U+400-4FF}
+@font-face{font-family:Ph;src:url(phl.woff2);font-weight:700;font-display:block;unicode-range:U+0-2FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#070504;color:#f1dfb8;overflow:hidden;font:700 20px/1.3 Ph,Georgia,serif;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 30%,#050302d9 100%)}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+h1{font:900 clamp(40px,12vw,200px)/1.25 Title,Georgia,serif;letter-spacing:0;white-space:nowrap;background:linear-gradient(#fff3cf 12%,#f0c672 50%,#d9842f 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 34px #e0661f80)}
+.date{margin-top:.6em;font-size:clamp(19px,2.3vw,32px);text-shadow:0 2px 10px #000,0 0 3px #000}
+button,a.b{appearance:none;cursor:pointer;text-decoration:none;font:700 clamp(24px,3vw,38px)/1 Ph,Georgia,serif;color:#241004;background:linear-gradient(#f9dc95,#d98f35 62%,#b05a1c);border:0;border-radius:6px;padding:.72em 1.9em .8em;box-shadow:0 0 0 1px #ffe9b3 inset,0 0 0 5px #1a0b05b3,0 0 60px #ff7a2280;transition:transform .2s,filter .2s}
+button:hover,a.b:hover{filter:brightness(1.12);transform:translateY(-2px)}button:active,a.b:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #fff3cf;outline-offset:6px}
+#intro::before{content:"";position:absolute;z-index:-1;inset:18% -10% 18%;background:radial-gradient(closest-side,#050302c7,#05030200)}
+#go{margin-top:clamp(34px,7vh,80px)}
+section{transition:opacity 1.6s,visibility 1.6s}
+section.off{opacity:0;visibility:hidden;pointer-events:none;position:absolute}
+#line{position:fixed;left:20px;right:20px;bottom:15vh;text-align:center;font:700 clamp(27px,4.6vw,64px)/1.15 Ph,Georgia,serif;opacity:0;transition:opacity 1.3s;text-shadow:0 0 6px #000,0 3px 22px #000,0 0 50px #000;pointer-events:none;text-wrap:balance}
+#line.on{opacity:1}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,44px);padding:3vh 0 max(3vh,env(safe-area-inset-bottom))}
+#end p{text-transform:uppercase;line-height:.98;filter:drop-shadow(0 3px 3px #000) drop-shadow(0 0 26px #ff5a10a6)}
+#end p span{display:block;white-space:nowrap;width:max-content;margin:0 auto;background:linear-gradient(#fff6d8 14%,#ffd074 46%,#ff8a2b 72%,#e4551a 96%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:scale(1.12);transition:opacity 1.5s,transform 2.6s cubic-bezier(.1,.7,.2,1)}
+#end:not(.off) span{opacity:1;transform:none}#end:not(.off) span:nth-child(2){transition-delay:.5s}#end:not(.off) span:nth-child(3){transition-delay:1s}#end:not(.off) span:nth-child(4){transition-delay:1.5s}#end:not(.off) span:nth-child(5){transition-delay:2s}
+#end a.b{opacity:0;transition:opacity 1.4s 3s,transform .2s,filter .2s}#end:not(.off) a.b{opacity:1}
+@media (prefers-reduced-motion:reduce){#end p span{transform:none}}
+.ctl{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:4px;transition:opacity 1s}
+.ctl button{font:700 18px/1 Ph,Georgia,serif;color:#f1dfb8;background:#0a0604a6;box-shadow:none;padding:.8em 1em;border-radius:5px}
+.ctl[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas><div class="veil"></div>
+<main>
+<section id="intro"><h1>Gleuderoff</h1><p class="date">28 декабря, 00:00 по Москве. <br>Мир открыт</p><button id="go">Начать</button></section>
+<section id="end" class="off"><p id="big" aria-label="Этот мир сгорит только по вашей вине"></p><a class="b" href="../">Войти в мир</a></section>
+</main>
+<div id="line" aria-live="polite"></div>
+<div class="ctl" hidden><button id="mute">Без звука</button><button id="skip">Пропустить</button></div>
+<audio id="a" src="music.mp3" preload="auto"></audio>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:/[?&]t=/.test(location.search)})
+const END=57.1 // удар в музыке, к которому догорает всё, кроме Империи
+const LINES=[[3,9,'1010 год. Империя ещё стоит'],[13,20,'На севере ждут приказа'],[24,31,'Республики точат ножи'],[35,42,'Церкви считают золото'],[45,53,'И кто-то уже поднёс огонь']]
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
+const FS=`precision highp float;uniform vec2 R,C;uniform float T,B,Z;uniform sampler2D M,O;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.1;a*=.5;}return s;}
+void main(){
+ vec2 q=gl_FragCoord.xy/R-.5;q.y=-q.y;
+ float asp=1.7534;vec2 u=C+vec2(q.x,q.y*R.y/R.x*asp)*Z;
+ vec2 w=vec2(u.x*asp,u.y);
+ float nz=fb(w*9.)*.62+fb(w*38.)*.38;
+ vec2 e=min(u,1.-u);float inside=smoothstep(0.,.05,min(e.x*asp,e.y)-(nz-.5)*.09+.006);
+ float d=texture2D(O,clamp(u,0.,1.)).r;
+ float v=d+(nz-.5)*.34*smoothstep(.0,.25,d)+(1.-inside)*.3;
+ float k=v-B; // >0 сгорело
+ vec2 sh=vec2(n(w*30.+vec2(0,T*2.6)),n(w*30.+vec2(9,T*2.6)))-.5;
+ float near=smoothstep(-.10,0.,k);
+ vec3 m=texture2D(M,clamp(u+sh*.0016*near,0.,1.)).rgb*inside;
+ m=mix(m,m*vec3(.62,.40,.24),smoothstep(-.17,-.03,k)*.8);
+ float gray=dot(m,vec3(.33));
+ m=mix(m,vec3(.17,.075,.025)*(.4+gray*1.6),smoothstep(-.055,-.004,k));
+ float fl=.72+.28*n(w*24.+vec2(T*.8,-T*2.2));
+ m+=vec3(1.,.36,.07)*near*near*.33*fl;
+ // угли на сгоревшем
+ float c=fb(w*52.);float cr=smoothstep(.055,.0,abs(fb(w*21.+4.)-.5));
+ float age=exp(-max(k,0.)*9.);
+ vec3 ash=vec3(.030,.023,.020)*(.35+c*1.5)+vec3(.9,.2,.03)*cr*(age*.85+.05)*(.45+.55*n(w*13.+T*.55))*(.35+c);
+ vec3 col=mix(m,ash,smoothstep(-.002,.006,k));
+ // кромка огня
+ float tongue=fb(vec2(w.x*34.,w.y*34.+T*3.2));
+ float g=exp(-abs(k)*170.);float g2=exp(-max(k,0.)*30.)*step(0.,k)*tongue*tongue*2.6;
+ col+=vec3(1.7,.95,.34)*g*(.55+tongue)+vec3(1.25,.36,.05)*g2*smoothstep(1.4,.0,k);
+ float smoke=fb(w*4.+vec2(T*.05,T*.13));col=mix(col,vec3(.085,.055,.045),smoothstep(.45,.95,smoke)*.5*smoothstep(-.05,.1,k));
+ // искры
+ for(int i=0;i<3;i++){float f=float(i),s=11.+f*9.;vec2 a=vec2(q.x*R.x/R.y,q.y)*s;a.y+=T*(1.1+f*.55);a.x+=sin(a.y*.7+f*2.)*.35+T*.12;vec2 id=floor(a);float r=h(id+f*31.);vec2 o=vec2(h(id+3.),h(id+7.))*.7+.15;float ds=length((fract(a)-o)*vec2(1.,.72));col+=vec3(1.5,.62,.16)*step(.8,r)*smoothstep(.055,.0,ds)*(.35+.65*n(vec2(T*3.,r*90.)))*(.35+.65*smoothstep(1.15,.9,B));}
+ col=col/(1.+max(max(col.r,col.g),col.b)*.16);
+ gl_FragColor=vec4(pow(col,vec3(.94)),1.);}`
+let ok=!!gl,pr,U={}
+if(ok){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
+pr=gl.createProgram();sh(gl.VERTEX_SHADER,VS);sh(gl.FRAGMENT_SHADER,FS);gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(pr,'p'),2,gl.FLOAT,false,0,0)
+for(const k of ['R','C','T','B','Z','M','O'])U[k]=gl.getUniformLocation(pr,k);gl.uniform1i(U.M,0);gl.uniform1i(U.O,1)}
+else document.body.style.background='#070504 url(map.webp) 44% 50%/cover'
+let ready=0;const tex=(src,i)=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,0);let s=im;const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(im.width>mx){s=document.createElement('canvas');s.width=mx;s.height=im.height*mx/im.width|0;s.getContext('2d').drawImage(im,0,0,s.width,s.height)}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,s);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);ready++};im.src=src}
+if(ok){tex('map.webp',0);tex('order.png',1)}
+let q=1;const size=()=>{const r=Math.min(devicePixelRatio||1,1.5)*q,w=innerWidth*r|0,h=innerHeight*r|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+const a=$('a');let on=false,t0=0,done=false,last=-1
+const clock=()=>{const p=(performance.now()-t0)/1000;return !a.paused&&a.currentTime>0&&Math.abs(a.currentTime-p)<1.5?a.currentTime:p}
+const sm=x=>(x=Math.min(1,Math.max(0,x)))*x*(3-2*x)
+const FIX=new URLSearchParams(location.search).get('t')
+let fr=0,ft=0
+function draw(now){requestAnimationFrame(draw);if(!ok||ready<2)return
+ size();const t=FIX!=null?+FIX:on?clock():0,p=Math.min(1,t/END)
+ const port=innerHeight>innerWidth,z0=port?.46:1.02,z1=port?.33:.62,m=sm(p)
+ const Z=z0+(z1-z0)*m,cx=.5+(.437-.5)*(port?1:m),cy=.5+(.5-.5)*m
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform2f(U.C,cx,cy);gl.uniform1f(U.Z,Z);gl.uniform1f(U.T,FIX!=null?+FIX:now/1000%600)
+ gl.uniform1f(U.B,1.42-(1.42-.07)*(t<=0?0:.2+.8*Math.pow(p,.86)));gl.drawArrays(gl.TRIANGLES,0,3)
+ if(on){const l=LINES.find(l=>t>=l[0]&&t<l[1]&&!done);if(l){if($('line').textContent!==l[2])$('line').textContent=l[2]}$('line').classList.toggle('on',!!l);if(t>=END&&!done)finish()}
+ fr++;if(now-ft>2000){if(ft&&fr<56&&q>.5)q*=.8;fr=0;ft=now}}
+requestAnimationFrame(draw)
+// надпись на весь экран: каждая строка растянута на одну ширину
+function big(){const P=$('big'),port=innerHeight>innerWidth;P.innerHTML=(port?['Этот мир','сгорит','только','по вашей','вине']:['Этот мир','сгорит только','по вашей вине']).map(t=>'<span aria-hidden="true">'+t+'</span>').join('');const W=innerWidth*.93,H=innerHeight*(port?.8:.76);const L=[...P.children].map(e=>{e.style.fontSize='100px';return[e,W/e.offsetWidth*100]});const h=L.reduce((s,l)=>s+l[1]*.98,0),k=Math.min(1,H/h);L.forEach(([e,z])=>e.style.fontSize=z*k+'px')}
+document.fonts.ready.then(big);addEventListener('resize',big);document.fonts.load('700 40px Ph','Ж').then(big)
+function finish(){done=true;$('line').classList.remove('on');$('end').classList.remove('off');$('skip').hidden=true}
+function start(){done=false;on=true;t0=performance.now();a.currentTime=0;a.volume=1;a.play().catch(()=>{});$('intro').classList.add('off');$('end').classList.add('off');document.querySelector('.ctl').hidden=false;$('skip').hidden=false}
+$('go').onclick=start;
+$('skip').onclick=()=>{t0=performance.now()-END*1000;a.currentTime=END;}
+$('mute').onclick=()=>{a.muted=!a.muted;$('mute').textContent=a.muted?'Со звуком':'Без звука'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause();else if(on&&!a.ended){a.currentTime=Math.min((performance.now()-t0)/1000,a.duration||1e9);a.play().catch(()=>{})}})
+if(FIX!=null){$('intro').classList.toggle('off',+FIX>0);if(+FIX>=END)$('end').classList.remove('off')}
+</script>
+</body>
+</html>
