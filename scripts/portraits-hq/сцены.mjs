@@ -60,7 +60,7 @@ const S = {
   '788ab1d7-c': 'Monk blacksmith in a leather apron striking a radiant white-hot blade on a giant anvil in a huge vaulted stone forge with tall round windows, storm of golden sparks, rows of round shields on the walls',
   '808ad8a8-a': 'Emperor with a silver crown descending into a shining silver mine, veins of silver glowing like lightning, miners with lamps',
   '86899229-7': 'Emir in blue cloak on a mountain trail among talking stone pyramids with glowing runes, desert peaks, huge rising moon',
-  '87100ca0-7': 'Old exile prince with a key on his neck carrying glowing embers in a bowl through snow, line of people with lights, wooden city',
+  '87100ca0-7': 'Old exile prince in a thick fur collar, a large old iron house key hanging from his belt, carrying glowing embers in a bowl through snow, line of people with lights, wooden city',
   '881ee8eb-3': 'Huge orc warrior lifting a giant boulder in a ring of torches, orc clan roaring, moss-covered ancient trees, green mist',
   '8a37f90f-0': 'Fiery orator in a great round people assembly hall, giant iron scissors emblem, red banners, beams of light through the dome',
   '8adb33a2-4': 'Colossal lighthouse tower of scholars on a sea rock, magical beam drawing glowing sea charts in the storm clouds',
