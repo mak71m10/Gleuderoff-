@@ -19,7 +19,8 @@ for (const e of own.entries) {
 for (const e of copy.entries) {
   const f = /^portraits\/([^#]+\.webp)$/.exec(e.base.image ?? '')?.[1]
   if (!f || !fs.existsSync(P + f)) continue
-  if (fs.existsSync(O + f) && fs.statSync(O + f).mtimeMs >= fs.statSync(P + f).mtimeMs) continue
+  const small = async () => (await sharp(P + f).metadata()).width >= 512 && (await sharp(fs.readFileSync(O + f)).metadata()).width < 512 // сборка приложения ужимает, сайту нужен полный размер
+  if (fs.existsSync(O + f) && fs.statSync(O + f).mtimeMs >= fs.statSync(P + f).mtimeMs && !(await small())) continue
   // новые портреты 512×640 идут на сайт в полном размере, старые мелкие — как раньше
   const src = fs.readFileSync(P + f), big = (await sharp(src).metadata()).width >= 512
   fs.writeFileSync(O + f, await sharp(src).resize(big ? 512 : 320, big ? 640 : 400, { fit: 'cover', position: 'top' }).webp({ quality: big ? 84 : 80 }).toBuffer()); pics++
