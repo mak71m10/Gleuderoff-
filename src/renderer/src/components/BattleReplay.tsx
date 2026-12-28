@@ -14,7 +14,7 @@ import { formatDate } from '../calendar'
 import { useStore } from '../store'
 import { useBack } from '../back'
 import type { WorldData } from '../types'
-import { Flag } from './Heraldry'
+import { bannerOf, Flag } from './Heraldry'
 import { assetUrl, loadPlan } from './ui'
 import './battle-replay.css'
 
@@ -105,7 +105,7 @@ function Player({b,close,back}:{b:Battle;close:()=>void;back?:(()=>void)}) {
     // сначала надпись на экране, потом стройка
     const wait=setTimeout(()=>{
       scene3d(el,b,place,kindsOf(b,place,[sideOf(world,b,0,home),sideOf(world,b,1,home)]),
-        {...home,heraldry:f?.heraldry},mobile,()=>active,aim).then(v=>{
+        {...home,heraldry:bannerOf(f)},mobile,()=>active,aim).then(v=>{
         if(!active){v.dispose();return}
         view=v
         if(el.clientWidth)v.resize(el.clientWidth,el.clientHeight)

@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { FlagLayout, Heraldry, WorldState } from '../types'
-import { Button, Modal } from './ui'
+import { assetUrl, Button, Modal } from './ui'
 import { CHARGES, edgeArt, frameArt, frameScale, richField } from './flagArt'
 
 /** Эмблемы в поле 100×100. fg — цвет эмблемы, bg — цвет поля (для прорезей вроде глаза). */
@@ -365,6 +365,14 @@ function ArtDefs({ h, id }: { h: Heraldry; id: string }) {
 
 /** Флаг 3:2: тканое полотнище со складками, каймой и шитым знаком */
 export function Flag({ heraldry, width = 120 }: { heraldry: Heraldry; width?: number }) {
+  if (heraldry.image) return <img className="flag-svg" src={assetUrl(heraldry.image)} alt="" style={{ width, height: (width * 2) / 3 }} />
+  return <DrawnFlag heraldry={heraldry} width={width} />
+}
+
+/** Полотнище страны: нарисованный флаг, если он есть, иначе собранный из герба */
+export const bannerOf = (f: { heraldry?: Heraldry; flag?: string } | undefined): Heraldry | undefined => f?.heraldry && f.flag ? { ...f.heraldry, image: f.flag } : f?.heraldry
+
+function DrawnFlag({ heraldry, width }: { heraldry: Heraldry; width: number }) {
   const W = 150, Hh = 100, id = useUid(heraldry, 'fl')
   const gold = heraldry.colors[2] ?? heraldry.emblemColor
   return (

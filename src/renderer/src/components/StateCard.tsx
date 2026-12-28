@@ -206,7 +206,7 @@ function StateCardBody({ id }: { id: string }) {
         </button>
         <div className="sc-identity">
           <div className="sc-emblem" aria-hidden="true">
-            {f.flag ? <img src={assetUrl(f.flag)} alt="" /> : <CoatOfArms heraldry={heraldry} size={86} />}
+            <CoatOfArms heraldry={heraldry} size={86} />
           </div>
           <div className="sc-titles">
             <p className="sc-date">{formatDate(cal, date)}</p>
@@ -217,7 +217,7 @@ function StateCardBody({ id }: { id: string }) {
           </div>
         </div>
         <div className="sc-header-actions">
-          {!f.flag && <div className="sc-standard" aria-hidden="true"><Flag heraldry={heraldry} width={186} /></div>}
+          <div className={`sc-standard${f.flag ? ' sc-drawn' : ''}`} aria-hidden="true"><Flag heraldry={f.flag ? { ...heraldry, image: f.flag } : heraldry} width={186} /></div>
           <button type="button" className="sc-map-link" onClick={() => openMap()}><Icon name="map" size={16} /> На карте</button>
         </div>
       </header>

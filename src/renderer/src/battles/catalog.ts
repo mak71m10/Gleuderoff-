@@ -150,7 +150,7 @@ function build(world: WorldData, row: Source, cities:Map<string,Province>, plans
     }) ?? (!i && !name ? world.states.find(s => s.id === place?.base.stateId && existsAt(s,date)) : undefined)
     const f = state && resolve(state,date)
     const troop = f?.military?.templates?.find(t => t.arm === 'line')
-    return { name, heraldry: f?.heraldry, flag: f?.flag, color: f?.heraldry?.colors[0] || f?.color || (i ? '#b34331' : '#226489'),
+    return { name, heraldry: f?.heraldry && f.flag ? { ...f.heraldry, image: f.flag } : f?.heraldry, flag: f?.flag, color: f?.heraldry?.colors[0] || f?.color || (i ? '#b34331' : '#226489'),
       shield: troop?.parts.shield, weapon: troop?.parts.weapon }
   }
   const outcome = clean(props?.outcome || desc.match(/\*\*Итог:\*\*\s*([^*\n]+)/)?.[1])

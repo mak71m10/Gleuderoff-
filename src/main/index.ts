@@ -112,6 +112,7 @@ async function migrateWorld(dir: string): Promise<void> {
   }
   // портреты персонажей (если есть) — копируются, не затирая картинки автора
   await fs.cp(join(defaultWorldSource(), 'portraits'), join(dir, 'portraits'), { recursive: true, force: false }).catch(() => undefined)
+  await fs.cp(join(defaultWorldSource(), 'assets'), join(dir, 'assets'), { recursive: true, force: false }).catch(() => undefined)
   // иллюстрации книг
   await fs.cp(join(defaultWorldSource(), 'books'), join(dir, 'books'), { recursive: true, force: true }).catch(() => undefined)
 
@@ -1643,6 +1644,7 @@ async function migrateWorld(dir: string): Promise<void> {
   if ((user.version ?? 1) < 119) {
     const have = new Set<string>((user.domains ?? []).map((d: Json) => d.id)), form = (s: Json | undefined, id?: string): string | undefined => s?.base.military?.formations.find((f: Json) => f.id === id)?.name
     const states = (w: Json): Map<string, Json> => new Map(w.states.map((s: Json) => [s.id, s])), mine = states(user), fresh = states(def)
+    for (const s of user.states) if (!s.base.flag && fresh.get(s.id)?.base.flag) s.base.flag = fresh.get(s.id)!.base.flag // нарисованные флаги стран
     user.domains = [...(user.domains ?? []), ...structuredClone((def.domains ?? []).filter((d: Json) => mine.has(d.stateId) && !have.has(d.id)))]
     for (const d of user.domains) if (d.formation && !have.has(d.id)) {
       const name = form(fresh.get(d.stateId), d.formation), s = mine.get(d.stateId)

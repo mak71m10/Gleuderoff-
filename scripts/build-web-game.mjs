@@ -14,6 +14,7 @@ execSync(`npx vite build --config vite.web.config.ts --outDir ../../${OUT} --emp
 mkdirSync(`${OUT}/default-world`, { recursive: true })
 mkdirSync(`${OUT}/default-world/portraits`)
 for (const f of readdirSync(`${FROM}/portraits`)) if (/\.(webp|png|jpe?g|svg)$/.test(f)) linkSync(`${FROM}/portraits/${f}`, `${OUT}/default-world/portraits/${f}`) // ссылка вместо копии: быстро и без лишнего места
+if (existsSync(`${FROM}/assets`)) cpSync(`${FROM}/assets`, `${OUT}/default-world/assets`, { recursive: true }) // флаги стран
 cpSync(`${FROM}/aliases.json`, `${OUT}/default-world/aliases.json`)
 await playerWorld(MASTER, `${OUT}/default-world`, codes)
 for (const f of readdirSync(`${OUT}/assets`)) if (f.endsWith('.woff') || /-(greek|greek-ext|vietnamese|devanagari|math)-\d+-/.test(f)) rmSync(`${OUT}/assets/${f}`)

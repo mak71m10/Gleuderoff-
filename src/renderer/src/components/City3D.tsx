@@ -12,6 +12,7 @@ import { useStore } from '../store'
 import { planAt, typeAt } from '../growth'
 import { placeVisible } from '../temporal'
 import { assetUrl, loadPlan } from './ui'
+import { bannerOf } from './Heraldry'
 import { BattleButton } from './BattleReplay'
 import type { MapDef } from '../types'
 
@@ -137,7 +138,7 @@ export function City3D({ mapDef, mode, setMode, grown = 1 }: { /** доля ро
         const buildOpts = {
           mobile, settlement: prov?.settlement ? (typeAt(prov.settlement.type, grown) as typeof prov.settlement.type) : undefined, maxTexture: renderer.capabilities.maxTextureSize, places: placesOf(),
           state: country?.name ?? plan.scene?.country ?? '', culture: prov?.culture ?? 'imperial', gov: country?.government,
-          population: country?.population, economy: country?.economy, good: prov?.res?.good, heraldry: country?.heraldry, news: newsNow(), loadMs
+          population: country?.population, economy: country?.economy, good: prov?.res?.good, heraldry: bannerOf(country), news: newsNow(), loadMs
         }
         let city: ProceduralCityHandle | CityWorld
         try {

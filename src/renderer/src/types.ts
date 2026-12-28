@@ -191,6 +191,8 @@ export interface Heraldry {
   /** узорная кайма полотнища и обрамление знака (components/flagArt.tsx) */
   border?: string
   frame?: string
+  /** нарисованное полотнище (FactionState.flag); подставляет bannerOf, в мире не хранится */
+  image?: string
 }
 
 export interface Faction {
