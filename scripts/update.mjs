@@ -8,7 +8,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
-import { articleFaces } from './player/full.mjs'
+import { articleFaces, calc } from './player/full.mjs'
+import { noSecrets } from './player/parts.mjs'
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined }
 const codesPath = args[0]?.startsWith('--') ? undefined : args[0]
 if (!codesPath) throw Error('Нужен файл кодов стран: node scripts/update.mjs <коды.json>')
@@ -28,7 +29,9 @@ const read = async (p) => {
 }
 const world = JSON.parse(readFileSync(src, 'utf8')), A = 'src/renderer/src/articles/'
 const tiles = [...fresh].filter((p) => /^maps\/tiles\/\d+\/\d+_\d+\.webp$/.test(p))
-const heroes = await (await import('./lib/heroes.mjs')).baseHeroes(JSON.parse(readFileSync(join(DEF, 'world.json'), 'utf8')))
+const base = JSON.parse(readFileSync(join(DEF, 'world.json'), 'utf8')), c = await calc()
+let books
+const heroes = await (await import('./lib/heroes.mjs')).baseHeroes(base, undefined, undefined, (id) => noSecrets(c.domainPack(base, id, (books ??= c.econPack(base).reports))))
 const { bytes, info } = await buildUpdate({
   world, codes, heroes, title: flag('--title') ?? 'Обновление мира', note: flag('--note') ?? '', made: own ? 'app' : 'project', faces: articleFaces(), override: existsSync('docs/игрок/разведка.json') ? JSON.parse(readFileSync('docs/игрок/разведка.json', 'utf8')) : undefined,
   articles: Object.fromEntries(readdirSync(A).filter((f) => f.endsWith('.md')).map((f) => [f.slice(0, -3), readFileSync(A + f, 'utf8')])),
