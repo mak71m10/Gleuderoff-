@@ -14,3 +14,6 @@
 .sa .prose h2, .sa .prose h3, .ep-text h2, .ep-text h3 { color: var(--gold-2); }
 .sa-lead { font-family: inherit; }
 .sa .prose .wiki-link, .ep-text .wiki-link { color: var(--gold-2); }
+/* тонкий книжный шрифт на телефоне читать трудно: длинный текст идёт обычным, книжный остаётся заголовкам */
+.sa .prose, .ep-text.prose { font-family: inherit; }
+.sa .prose h2, .sa .prose h3, .ep-text.prose h2, .ep-text.prose h3 { font-family: var(--serif); }

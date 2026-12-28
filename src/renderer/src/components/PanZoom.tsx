@@ -47,7 +47,7 @@ export function PanZoom({ children, inline = false, resetKey }: { children: Reac
   return (
     <div
       ref={box}
-      className="panzoom"
+      className={inline ? 'panzoom inline' : 'panzoom'}
       onPointerDown={(e) => {
         pinch.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
         drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, id: e.pointerId }
@@ -63,6 +63,10 @@ export function PanZoom({ children, inline = false, resetKey }: { children: Reac
           const after = Math.hypot(a2.x - c2.x, a2.y - c2.y)
           const r = box.current!.getBoundingClientRect()
           if (before > 0) zoomAt((a2.x + c2.x) / 2 - r.left, (a2.y + c2.y) / 2 - r.top, after / before)
+          // и сдвиг: внутри страницы один палец вверх-вниз листает саму страницу
+          const mx = (a2.x + c2.x - a.x - c.x) / 2, my = (a2.y + c2.y - a.y - c.y) / 2
+          setView((v) => ({ ...v, x: v.x + mx, y: v.y + my }))
+          if (drag.current) drag.current.moved = true
           return
         }
         const d = drag.current

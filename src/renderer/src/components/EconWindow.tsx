@@ -49,8 +49,9 @@ export function EconWindow({ st, onClose }: { st: WorldState; onClose: () => voi
         <EconDashboard st={st} full />
         <section className="ew-sec ew-areas">
           <h3>Области ({areaRows.length})</h3>
+          <p className="ew-muted">«Еды в амбарах»: на сколько ходов хватит сегодняшнего запаса, если ничего не собирать и не покупать. Главный урожай приходит в Лаций, тогда амбары снова наполнятся.</p>
           <table className="ew-table">
-            <thead><tr><th>Область</th><th>Жителей</th><th>Главные промыслы</th><th>Запас еды</th><th>Постройки</th></tr></thead>
+            <thead><tr><th>Область</th><th>Жителей</th><th>Главные промыслы</th><th title="На сколько ходов хватит того, что лежит в амбарах сейчас. Новый урожай, улов и привоз сюда не входят">Еды в амбарах</th><th>Постройки</th></tr></thead>
             <tbody>
               {areaRows.map(({ a, n, top, months }) => (
                 <tr key={a.id}>

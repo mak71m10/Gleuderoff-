@@ -21,6 +21,10 @@ for (const e of own.entries) {
   for (const m of copy.maps) { const d = maps.get(m.id); if (d?.founded != null) { m.founded = d.founded; m.ancient = d.ancient } }
   for (const p of copy.provinces) { const y = provs.get(p.id)?.settlement?.founded; if (p.settlement && y != null) p.settlement.founded = y }
   for (const q of copy.states) if (states.get(q.id)?.tech) q.base.tech = states.get(q.id).tech
+  // v118: переписанные тексты стран, постройки и народы областей; только те поля, что менялись в проекте
+  const v118 = JSON.parse(fs.readFileSync('src/main/worldV118.ts', 'utf8').match(/>> = (\{.*\})/s)[1]), areas = new Map(own.adminRegions.map((a) => [a.id, a.econ]))
+  for (const q of copy.states) for (const k of Object.keys(v118.states[q.id] ?? {})) q.base[k] = states.get(q.id)[k]
+  for (const a of copy.adminRegions) for (const k of Object.keys(v118.areas[a.id] ?? {})) if (a.econ) a.econ[k] = areas.get(a.id)[k]
 }
 // портреты: чего нет в сборке или что в проекте новее
 for (const e of copy.entries) {

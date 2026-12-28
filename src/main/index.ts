@@ -16,6 +16,7 @@ import { OLD_PORTRAIT, OLD_TEXT, print } from './worldV114'
 import { OLD_HOME, OLD_PORTRAIT as OLD_FACE, OLD_SPOT, OLD_TEXT as OLD_LINES } from './worldV115'
 import { OLD_ECON, OLD_PORTRAIT as OLD_FACE_116 } from './worldV116'
 import { OLD_PORTRAIT as OLD_FACE_117 } from './worldV117'
+import { OLD_118 } from './worldV118'
 import type { WorldData } from '../renderer/src/types'
 
 // Файлы мира отдаются рендереру через схему world://asset/<относительный путь>
@@ -1623,6 +1624,20 @@ async function migrateWorld(dir: string): Promise<void> {
     for (const m of user.maps ?? []) { const d = maps.get(m.id); if (d?.founded != null) { m.founded = d.founded; m.ancient = d.ancient } }
     for (const p of user.provinces ?? []) { const y = provs.get(p.id)?.settlement?.founded; if (p.settlement && y != null) p.settlement.founded = y }
     for (const s of user.states) if (s.base.tech) s.base.tech = JSON.parse(JSON.stringify(s.base.tech).replaceAll('запретом Опушки', 'запретом Стража Корня').replaceAll('"who":"Опушка"', '"who":"Страж Корня"'))
+  }
+  // v118: тексты переписаны понятнее, убраны ложные литейные дворы, полуэльфов в Эльфборне больше половины; своё у мастера остаётся
+  if ((user.version ?? 1) < 118) {
+    const print = (v: unknown): string => { let h = 2166136261; for (const c of typeof v === 'string' ? v : (JSON.stringify(v) ?? '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36) }
+    const take = (group: 'entries' | 'states' | 'areas', mine: Json[], fresh: Json[], part: (x: Json) => Json): void => {
+      const next = new Map<string, Json>(fresh.map((x) => [x.id, x]))
+      for (const x of mine) for (const [k, was] of Object.entries(OLD_118[group][x.id] ?? {})) {
+        const to = part(x), from = part(next.get(x.id) ?? {})
+        if (to && from && print(to[k] ?? '') === was) to[k] = structuredClone(from[k])
+      }
+    }
+    take('entries', user.entries, def.entries, (x) => x.base)
+    take('states', user.states, def.states, (x) => x.base)
+    take('areas', user.adminRegions ?? [], def.adminRegions ?? [], (x) => x.econ)
   }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {

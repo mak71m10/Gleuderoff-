@@ -56,7 +56,7 @@ const NEEDS: Record<Role, Partial<Record<Good, number>>> = {
 const CRAFT: Partial<Record<Good, number>> = { cloth: 9, tools: 2.6, arms: 0.8 }
 /** мануфактуры областей: что дают за ход */
 const BUILD_OUT: Record<string, Partial<Record<Good, number>>> = {
-  'ткацкая мануфактура': { cloth: 160 }, 'литейный двор': { arms: 40, tools: 30 }, 'мельница': { grain: 120 }, 'пивоварня': { wine: 40 },
+  'ткацкая мануфактура': { cloth: 160 }, 'литейный двор': { arms: 40, tools: 30 }, 'мастерская луков': { arms: 40, tools: 30 }, 'мельница': { grain: 120 }, 'пивоварня': { wine: 40 },
   'типография': { luxury: 4 }
 }
 /** подать с 1000 человек роли за ход при «обычных» податях, марки */

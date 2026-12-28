@@ -2,6 +2,7 @@ import { Trouble } from './components/Trouble'
 import { Emblem } from './components/Herald'
 import logoUrl from './assets/logo.webp'
 import { PLAYER, SITE, playerHome } from './player/full'
+import { TextSizeButton } from './components/TextSize'
 import { PublicWorld } from './player/PublicWorld'
 import { PlayerBar } from './components/PlayerBar'
 import { useEffect, useRef, useState } from 'react'
@@ -177,6 +178,7 @@ export default function App() {
               {{ saved: 'Сохранено', dirty: 'Есть правки', saving: 'Сохраняю…', error: 'Ошибка сохранения' }[saveState]}
             </span>
           </div>}
+          <TextSizeButton />
           {destination(SETTINGS)}
         </div>
       </nav>

@@ -45,6 +45,9 @@ export function EntryPage({ id }: { id: string }) {
   const facts = meta.props.filter((p) => !p.multiline && f.props[p.key])
   const texts = meta.props.filter((p) => p.multiline && f.props[p.key])
   const near = world.entries.filter((x) => x.id !== id && Object.values(x.base.links ?? {}).includes(id)).slice(0, 40)
+  // краткое описание уже стоит в шапке: во многих записях текст начинается с него слово в слово
+  const lead = f.summary?.trim() ?? '', body = f.body?.trim() ?? '', headless = e.kind === 'character' && !!f.poster
+  const text = lead && body.startsWith(lead) ? (headless ? body : body.slice(lead.length).trim()) : headless && lead ? `${lead}\n\n${body}` : body
   return (
     <article className={`ep ep-${e.kind}`}>
       {e.kind === 'character' && f.poster ? <HeroHead f={f} kind={lands.length ? lands.map((s) => resolve(s, date).name).join(', ') : e.to != null && e.to < date ? 'В могиле' : meta.label} /> : <header className="ep-head">
@@ -68,7 +71,7 @@ export function EntryPage({ id }: { id: string }) {
       </dl>
       {law && <button className="ep-hall" onClick={() => setHall(true)}><Icon name="balance" size={20} /> Войти в зал собрания</button>}
       {hall && law && <PowerView legislature={law} onClose={() => setHall(false)} />}
-      {f.body && <div className="ep-text prose">{renderBody(f.body, world, go)}</div>}
+      {text && <div className="ep-text prose">{renderBody(text, world, go)}</div>}
       {texts.map((p) => <section key={p.key} className="ep-text prose"><h2>{p.label}</h2>{renderBody(f.props[p.key]!, world, go)}</section>)}
       <PowerScreens f={f} organ={{ name: f.name }} onOpen={go} />
       {!!f.advisors?.length && <AdvisorsGrid advisors={f.advisors} onOpen={go} />}

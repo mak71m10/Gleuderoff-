@@ -685,6 +685,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; letter-spac
 .tree-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .panzoom { position: relative; height: 480px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: radial-gradient(ellipse at top, var(--panel-2), var(--bg-2)); cursor: grab; touch-action: none; user-select: none; }
 .panzoom:active { cursor: grabbing; }
+/* внутри страницы палец вверх-вниз листает страницу, вбок двигает полотно; двумя пальцами двигают и приближают */
+.panzoom.inline { touch-action: pan-y; }
 .panzoom-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: max-content; padding: 12px; will-change: transform; }
 .panzoom-inner .tree { justify-content: flex-start; }
 .panzoom-tools { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -912,6 +914,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0; letter-spac
 .pw-members { display: flex; flex-wrap: wrap; gap: 4px; max-height: 210px; overflow: auto; }
 .pw-members button { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: 12.5px; }
 .pw-members button:hover { border-color: var(--gold-dim); }
+.pw-chair { cursor: pointer; } .pw-chair:hover rect { stroke: var(--gold); }
 .power-open { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin: 0 0 14px; border-radius: 10px; border: 1px solid var(--gold-dim); background: linear-gradient(90deg, rgba(201, 164, 92, 0.14), transparent); color: var(--text); text-align: left; cursor: pointer; }
 .power-open:hover { border-color: var(--gold); }
 .power-open b { display: block; font-family: var(--serif); font-size: 18px; color: var(--gold-2); }
@@ -1827,6 +1830,7 @@ button.pw-chip:hover { background: var(--panel-2); }
   .pw-tabs { order: 0; width: auto; margin-right: 0; }
   .pw-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); overflow: hidden; }
   .pw-main, .pw-side { overflow: auto; }
+  .pw-body-one { display: block; overflow: auto; }
   .pw-side { border-top: none; border-left: 1px solid var(--line); }
   .book-stage { padding: 6px 4px 0; }
   .book-bar { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
@@ -3728,3 +3732,10 @@ button.pw-chip:hover { background: var(--panel-2); }
 .hero-add { margin: 0 14px 10px; }
 .hero-form .field-text p { white-space: pre-line; } .hero-form .field { margin: 0 0 8px; }
 @media (max-width: 700px) { body:has(.city-growth) .leaflet-control-zoom { display: none; } }
+
+/* размер текста: увеличивается содержимое карточек, а не карта и не меню */
+.sc-content > *, .inspector-body > *, .page > *, .codex-detail > *, .pw-main > *, .pw-side > *, .pw-body-one > *, .econ-win > :not(.ew-head), .modal:not(.state-card) > :not(.modal-close):not(.state-card) { zoom: var(--text-zoom, 1); }
+.text-size { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 6px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text-2, #bbb); font-size: 13px; cursor: pointer; }
+.text-size b { flex: none; font-family: var(--serif); font-size: 17px; line-height: 1; color: var(--gold-2); }
+.text-size:hover { color: var(--text); border-color: var(--gold-dim); }
+@media (max-height: 520px) and (orientation: landscape) { .text-size { justify-content: center; padding-inline: 0; } .text-size span { display: none; } }

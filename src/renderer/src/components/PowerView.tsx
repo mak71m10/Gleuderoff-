@@ -46,6 +46,7 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
   const date = useStore((s) => s.date)
   const select = useStore((s) => s.select)
   const setView = useStore((s) => s.setView)
+  const openStateCard = useStore((s) => s.openStateCard)
   const cal = world.calendar
   const yearOf = (d: number): number => toParts(cal, d).year
   // «12 Фраул» — день и месяц без года
@@ -78,6 +79,8 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
   const yearBills = L.bills.filter((b) => yearOf(b.date) === year)
   const voteOf = (b: Bill, m: LegislatureMember): V | ' ' => (b.votes ? (b.votes[mIndex.get(m.id)!] as V) : ' ')
   const sel = L.members.find((m) => m.id === member) ?? null
+  // кто сидит на председательском месте: его титул начинается с названия должности
+  const chair = L.chairTitle ? sitting.find((m) => m.title.toLowerCase().startsWith(L.chairTitle.toLowerCase())) : undefined
 
   useBack(true, onClose)
   useEffect(() => {
@@ -100,6 +103,8 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
     select({ type: 'entry', id })
     setView(e.kind)
     onClose()
+    // зал часто открыт поверх карточки страны: без этого человек открывался под ней и его не было видно
+    openStateCard(null)
   }
   const portrait = (m: LegislatureMember, size = 56): ReactNode => {
     const e = m.entryId ? entry(m.entryId) : null
@@ -337,8 +342,11 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
           </radialGradient>
         </defs>
         <path d="M60 480 A440 440 0 0 1 940 480 Z" fill="url(#pw-floor)" />
-        <rect x="455" y="455" width="90" height="26" rx="4" fill="#2a2f3a" stroke="var(--gold-dim)" />
-        <text x="500" y="473" textAnchor="middle" className="pw-tribune">{L.chairTitle}</text>
+        <g className={chair ? 'pw-chair' : undefined} onClick={chair ? () => (setMember(chair.id), setBillId(null)) : undefined}>
+          {chair && <title>{chair.name}</title>}
+          <rect x="455" y="455" width="90" height="26" rx="4" fill="#2a2f3a" stroke="var(--gold-dim)" />
+          <text x="500" y="473" textAnchor="middle" className="pw-tribune">{L.chairTitle}</text>
+        </g>
         {sitting.map((m, i) => {
           const p = seats[i]
           if (!p) return null
