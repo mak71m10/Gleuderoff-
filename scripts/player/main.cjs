@@ -16,11 +16,13 @@ app.whenReady().then(() => {
   ipcMain.handle('shell:restart', () => { app.relaunch(); app.quit() })
   protocol.handle('player', request => {
     const url = new URL(request.url)
-    if (url.host !== 'local' || !/^\/[\w./-]+$/.test(url.pathname) || url.pathname.includes('..')) {
+    let path = ''
+    try { path = decodeURIComponent(url.pathname) } catch { /* битый адрес */ }
+    if (url.host !== 'local' || !/^\/[\p{L}\p{N}_ ./-]+$/u.test(path) || path.includes('..')) {
       return new Response(null, { status: 404 })
     }
-    const fresh = join(program, url.pathname)
-    return net.fetch(pathToFileURL(existsSync(fresh) ? fresh : join(base, url.pathname)).href)
+    const fresh = join(program, path)
+    return net.fetch(pathToFileURL(existsSync(fresh) ? fresh : join(base, path)).href)
   })
   Menu.setApplicationMenu(null)
   const win = new BrowserWindow({ width: 1366, height: 900, backgroundColor: '#0e191e',

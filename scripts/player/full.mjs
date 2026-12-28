@@ -53,7 +53,8 @@ export async function playerWorld(path, out, codesPath, base) {
   // герои без страны: такой же закрытый блок под личный код
   for (const { id, code, hero } of await baseHeroes(w, base, undefined, domain)) {
     ids[pbkdf2Sync(code, salt, 600000, 32, 'sha256').toString('base64')] = 'geroy-' + id
-    await writeFile(join(out, 'private', 'geroy-' + id + '.bin'), encrypt('geroy-' + id, JSON.stringify({ id: 'geroy-' + id, hero }), code))
+    // имя файла латиницей: см. fileOf в src/renderer/src/player/full.ts
+    await writeFile(join(out, 'private', 'geroy-' + Buffer.from(id).toString('hex') + '.bin'), encrypt('geroy-' + id, JSON.stringify({ id: 'geroy-' + id, hero }), code))
   }
   await writeFile(join(out, 'directory.json'), JSON.stringify({ salt: salt.toString('base64'), ids }))
   open.build = Date.now()

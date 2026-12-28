@@ -95,7 +95,9 @@ async function fromNet(u: Opened, name: string): Promise<Bytes> {
   await kvSet({ file }); update = await openUpdate(file)
   return b
 }
-const blockOf = async (base: string, id: string): Promise<Uint8Array> => update ? update.has('c/' + id) ? update.part('c/' + id) : fromNet(update, 'c/' + id) : new Uint8Array(await (await fetch(base + 'private/' + id + '.bin')).arrayBuffer())
+/** имя файла закрытого блока: у героев id русский, а русские имена файлов открываются не везде */
+const fileOf = (id: string): string => id.startsWith(HERO) ? HERO + [...utf8.encode(id.slice(HERO.length))].map((b) => b.toString(16).padStart(2, '0')).join('') : id
+const blockOf = async (base: string, id: string): Promise<Uint8Array> => update ? update.has('c/' + id) ? update.part('c/' + id) : fromNet(update, 'c/' + id) : new Uint8Array(await (await fetch(base + 'private/' + fileOf(id) + '.bin')).arrayBuffer())
 let home: string | null = null, block: string | null = null
 export const playerHome = () => home
 /** чей закрытый блок нужен этому устройству: своей страны или своего героя */
