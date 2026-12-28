@@ -6,7 +6,7 @@ import { cityExists } from './growth'
 import { toParts, yearStart } from './calendar'
 import type { EntryKind, PlaceType, Temporal, WorldData, WorldDate } from './types'
 
-export type View = 'map' | 'states' | 'battle' | 'market' | 'world' | 'hero' | EntryKind | 'timeline' | 'settings'
+export type View = 'map' | 'states' | 'battle' | 'market' | 'world' | 'hero' | 'domain' | EntryKind | 'timeline' | 'settings'
 
 export type Selection =
   | { type: 'state'; id: string }

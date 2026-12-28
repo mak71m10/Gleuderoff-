@@ -1,5 +1,14 @@
 // Знак власти каждой страны: то, чем в ней правят (фонарь, урна, миска, ива). Линии в поле 24×24; «@x,y,r» — круг.
 const signs: Record<string, string> = {
+  'dom-hravn': 'M2 10C6 4 12 4 14 8L22 9L15 12C14 18 9 20 3 20C8 17 6 14 2 10M9 20V23M12 19V22', // Хравнинги: ворон
+  'dom-sel': 'M2 17C4 9 10 5 16 6C20 6 21 10 18 12C16 17 10 20 2 17M10 17L13 22M2 17L0 21', // Селинги: тюлень
+  'dom-gaup': 'M4 2L8 7H16L20 2L21 13C19 19 15 22 12 22C9 22 5 19 3 13ZM8 12L10 13M16 12L14 13M10 17L12 18L14 17', // Гаупинги: рысь
+  'dom-hrut': 'M12 9C9 3 2 4 2 10C2 15 7 15 7 11M12 9C15 3 22 4 22 10C22 15 17 15 17 11M8 11L10 21H14L16 11', // Хрутинги: баран
+  'dom-bjarm': '@6,6,2.6@18,6,2.6M4.5 12C4.5 6 8 4.5 12 4.5C16 4.5 19.5 6 19.5 12C19.5 18 16 22 12 22C8 22 4.5 18 4.5 12M9 16C9 14 10 13 12 13C14 13 15 14 15 16C15 19 9 19 9 16M8.5 10V11M15.5 10V11', // Бьярмунги: медведь
+  'dom-hval': 'M1 14C5 7 14 7 18 13C20 13 22 11 22 7M18 13C21 13 22 15 23 17M1 14C4 20 14 20 18 13M8 8V4M8 4C6 2 5 3 4 4M8 4C10 2 11 3 12 4', // Хвалинги: кит
+  'dom-jotun': '@12,5,3.2M4 22V13L8 10H16L20 13V22M8 22V16M16 22V16M12 10V17', // Ётунги: великан
+  'dom-smid': 'M2 9H17C17 12 14 13 13 14V18H17V21H6V18H10V14C7 13 3 12 2 9M12 5L19 2', // Смидинги: наковальня
+  'dom-sigr': 'M3 3L18 18M21 3L6 18M15 20L20 15M9 20L4 15M18 18L21 21M6 18L3 21', // Сигрунги: скрещённые мечи
   'be9b309a-e': 'M7 21V5L12 2L17 5V21M4 21V13H20V21M9 9H15', // Империя: трон
   'db02c283-8': '@8,7,4.5M11 10L20 19M17 16L14.5 18.5M20 19L17.5 21.5', // Мангениум: ключ
   'd79a323f-c': 'M2 21L9 10L13 15L16 11L22 21ZM6 7L7 2L9.5 5L12 1L14.5 5L17 2L18 7Z', // Аргус: корона над горами
@@ -104,7 +113,7 @@ const url = (svg: string): string => `url("data:image/svg+xml,${encodeURICompone
 
 /** Ткань из знака: размер, наклон и ряды свои у каждой страны; mask — тот же знак для подписей и кнопок */
 export function clothOf(id: string, turn: number[], color: string): Record<string, string> {
-  const d = signOf(id), size = 54 + turn[0] * 5, angle = [0, 45, -20, 20, 0, -45, 12, -12][turn[1]], k = (15 + turn[2]) / 24
+  const d = signOf(id), size = 54 + turn[0] * 5, angle = id.startsWith('dom-') ? 0 : [0, 45, -20, 20, 0, -45, 12, -12][turn[1]], k = (15 + turn[2]) / 24
   const mark = (x: number, y: number, a: number) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k}) translate(-12 -12)"><path d="${d}"/></g>`
   const second = turn[3] % 2 ? mark(size * 0.75, size * 0.75, -angle) : `<path d="M${size * 0.75} ${size * 0.68}l${size * 0.07} ${size * 0.07}l${-size * 0.07} ${size * 0.07}l${-size * 0.07} ${-size * 0.07}z"/>`
   const line = `fill="none" stroke-linejoin="round" stroke-linecap="round"`

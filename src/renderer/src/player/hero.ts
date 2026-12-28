@@ -10,6 +10,8 @@ export interface Hero {
   люди: [string, string, string, string][]; летопись: [string, string][]
   хозяйство?: { слова: string; строки: [string, string][] }
   путь: { цель: string; шаги: [string, boolean][]; награда: string }
+  /** он возглавляет фракцию внутри страны */
+  фракция?: import('../domain').DomainPack
   карта?: { x: number; y: number; имя: string; город?: string; страна?: string }
 }
 export const useHero = create<{ hero: Hero | null; note: string; near: number }>(() => ({ hero: null, note: '', near: 0 }))

@@ -5,7 +5,7 @@ import { Glyph } from './Glyph'
 import { useMemo } from 'react'
 import { useStore } from '../store'
 import { GOOD, GOODS, ROLES, fmtMarks, fmtPeople, type Role } from '../economy'
-import { SEASONS, TAX_MULT, foodByMonth, stateReport } from '../econCalc'
+import { SEASONS, TAX_MULT, foodByMonth, provincesOf, stateReport } from '../econCalc'
 import { TECH_LINES } from '../tech'
 import { decreeAt, taxesAt } from '../decisions'
 import { formatDate } from '../calendar'
@@ -25,7 +25,7 @@ const LEVELS = Object.keys(TAX_MULT)
 export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) {
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const mutate = useStore((s) => s.mutate)
   const r = useMemo(() => stateReport(world, st, date), [world, st, date])
   const e = st.base.econ
@@ -46,7 +46,8 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
   const maxTrade = Math.max(1, ...r.trade.map((p) => p.value))
   const roleTax = (role: Role): number => r.income.find((l) => l.name === `Подати: ${e.estates[role]}`)?.amount ?? 0
   const balance = GOODS.map((g) => ({ g, made: r.production[g.key] ?? 0, used: r.consumption[g.key] ?? 0 })).filter((x) => x.made > 0.5 || x.used > 0.5).sort((a, b) => (b.made - b.used) * b.g.price - (a.made - a.used) * a.g.price)
-  const banks = (world.adminRegions ?? []).filter((a) => a.econ?.buildings.includes('банк') && (world.provinces ?? []).some((p) => p.areaId === a.id && p.owners?.at(-1)?.[1] === st.id)).map((a) => a.name)
+  const land = new Set(st.part ? provincesOf(world, st.id, date, st).map((p) => p.areaId) : [])
+  const banks = (world.adminRegions ?? []).filter((a) => a.econ?.buildings.includes('банк') && (st.part ? r.areas > 0 && land.has(a.id) : (world.provinces ?? []).some((p) => p.areaId === a.id && p.owners?.at(-1)?.[1] === st.id))).map((a) => a.name)
   const money = st.base.tech?.levels.money ?? 0
   const races = Object.entries(r.byRace).sort((a, b) => b[1] - a[1])
 
@@ -65,8 +66,8 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
         <div className="ew-tile"><span>Монета</span><b>{e.coin.name}</b><i>1 = {String(e.coin.perMark).replace('.', ',')} марки</i></div>
       </div>
 
-      <TradeDesk key={st.id} st={st} />
-      <Ventures key={'v' + st.id} st={st} r={r} />
+      {!st.part && <TradeDesk key={st.id} st={st} />}
+      {!st.part && <Ventures key={'v' + st.id} st={st} r={r} />}
       {r.events.length > 0 && (
         <div className="ed-events">
           {r.events.slice(0, 5).map((ev) => (
@@ -139,7 +140,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
                 {p.imports.length > 0 && <span className="in">← {p.imports.map((x) => `${GOOD[x.good].name.toLowerCase()} ${round(x.amount)}`).join(', ')}</span>}
               </div>
             </div>
-          )) : <p className="ew-muted">Торгует только на местных ярмарках.</p>}
+          )) : <p className="ew-muted">{st.part ? 'Своей торговли с чужими странами в книгах нет: товары уходят через общий торг страны.' : 'Торгует только на местных ярмарках.'}</p>}
           <p className="ew-muted small">→ вывоз, ← ввоз, в мерах за ход. Пошлины с оборота — в бюджете.</p>
         </section>
 

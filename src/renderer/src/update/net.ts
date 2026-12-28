@@ -12,7 +12,7 @@ declare const __BUILD__: number
 export const BUILD = typeof __BUILD__ === 'number' ? __BUILD__ : 0
 export interface AppRelease { build: number; shell: number; version: string; note: string; files: { p: string; size: number; sha: string }[] }
 export interface Latest { format: 1; world?: Meta; player?: AppRelease; master?: AppRelease }
-export const SOURCES: string[] = import.meta.env.VITE_UPDATE_URL ? [import.meta.env.VITE_UPDATE_URL] : ['https://raw.githubusercontent.com/mak71m10/Gleuderoff-/obnovleniya/', 'https://mak71m10.github.io/Gleuderoff-/obnovleniya/']
+export const SOURCES: string[] = import.meta.env?.VITE_UPDATE_URL ? [import.meta.env.VITE_UPDATE_URL] : ['https://raw.githubusercontent.com/mak71m10/Gleuderoff-/obnovleniya/', 'https://mak71m10.github.io/Gleuderoff-/obnovleniya/']
 export const RELEASES = 'https://github.com/mak71m10/Gleuderoff-/releases/latest'
 const HOUR = 3600e3
 

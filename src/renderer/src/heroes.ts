@@ -3,10 +3,12 @@
 import type { WorldData } from './types'
 import type { Hero } from './player/hero'
 
-export interface HeroRecord extends Partial<Omit<Hero, 'место' | 'карта' | 'люди'>> {
+export interface HeroRecord extends Partial<Omit<Hero, 'место' | 'карта' | 'люди' | 'фракция'>> {
   id: string; имя: string; код?: string
   место: { провинция?: number; слова: string }
   люди?: string[][]
+  /** id фракции, которую он возглавляет (world.domains) */
+  фракция?: string
   /** заметки мастера: игроку не показываются */
   мастеру?: Record<string, string>
 }
@@ -15,7 +17,7 @@ const EMPTY: Omit<Hero, 'имя' | 'место' | 'карта'> = { кто: '', 
 
 /** страница игрока: без кода и заметок мастера, с точкой на карте */
 export function heroPage(w: WorldData, r: HeroRecord): Hero {
-  const { код: _, мастеру: __, id: ___, ...h } = r
+  const { код: _, мастеру: __, id: ___, фракция: ____, ...h } = r
   const p = w.provinces?.find((x) => x.id === r.место.провинция) as unknown as { x: number; y: number; name: string; state?: string; cityMapId?: string; settlement?: { x: number; y: number } } | undefined
   return {
     ...EMPTY, ...h, люди: (r.люди ?? []) as Hero['люди'],

@@ -24,6 +24,8 @@ import './workspace.css'
 import { RealmHeader, useRealmTheme } from './player/RealmHeader'
 import { loadHero, useHero } from './player/hero'
 import { HeroView } from './player/HeroView'
+import { DomainCard, DomainPage } from './components/DomainView'
+import { enterDomain, useDomain } from './domain'
 import { UpdateNote } from './components/UpdateNote'
 
 type Destination = { view: View; label: string; icon: IconName }
@@ -62,11 +64,17 @@ export default function App() {
   const masterMode = useStore((s) => s.masterMode)
   const [failed, setFailed] = useState(false)
   const hero = useHero((s) => s.hero), heroNote = useHero((s) => s.note)
+  const own = useDomain((s) => s.own)
   const [navOpen, setNavOpen] = useState(false)
   const navToggle = useRef<HTMLButtonElement>(null)
   const navClose = useRef<HTMLButtonElement>(null)
   const main = useRef<HTMLElement>(null)
   useBack(navOpen, closeNavigation)
+
+  // на сайте герой и мир грузятся порознь: дела его фракции ложатся поверх мира, когда готовы оба
+  useEffect(() => {
+    if (SITE && world && hero?.фракция && own?.id !== hero.фракция.domain.id) useStore.setState({ world: enterDomain(world, hero.фракция) })
+  }, [world, hero, own])
 
   useEffect(() => {
     load().catch((e) => { console.error(e); setFailed(true) })
@@ -157,6 +165,7 @@ export default function App() {
           <div className="workspace-nav-group" role="group" aria-label="Мир">
             <span className="workspace-nav-label" aria-hidden="true">Мир</span>
             {hero && destination(HERO)}
+            {own && destination({ view: 'domain', label: own.name, icon: 'shield' })}
             {(PLAYER && !playerHome() ? OPEN : PLAYER ? WORLD.filter((d) => d.view !== 'battle') : WORLD).map(destination)}
           </div>
           {(!PLAYER || playerHome()) && <div className="workspace-nav-group" role="group" aria-label={PLAYER ? 'Что нам известно' : 'Справочник'}>
@@ -200,12 +209,14 @@ export default function App() {
           {view === 'market' && <MarketView />}
           {view === 'world' && <PublicWorld />}
           {view === 'hero' && <HeroView />}
+          {view === 'domain' && <DomainPage />}
           {view === 'settings' && <SettingsView />}
           {view in KINDS && <CodexView key={view} kind={view as keyof typeof KINDS} />}
         </div>
         <Timeline />
       </main>
       <StateCard />
+      <DomainCard />
       <ExternalNote />
       <UpdateNote />
       {heroNote && <div className="hero-note" role="alert">{heroNote}</div>}

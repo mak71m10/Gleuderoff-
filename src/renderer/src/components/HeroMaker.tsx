@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { fromForm, heroId, lines, newCode, pair, type HeroRecord } from '../heroes'
 import { useStore } from '../store'
-import { Button, Modal, TextField } from './ui'
+import { Button, Modal, RefField, TextField } from './ui'
 
 const GAME = 'https://mak71m10.github.io/Gleuderoff-/igra/#k='
 const blank = (): HeroRecord => ({ id: '', имя: '', место: { слова: '' }, здоровье: 'Здоров' })
@@ -60,6 +60,7 @@ export function HeroMaker({ onClose }: { onClose: () => void }) {
             <TextField label="Имя и прозвище" value={h.имя} onChange={(v) => set({ имя: v })} />
             <TextField label="Кто он сейчас" value={h.кто ?? ''} placeholder="Наёмный работник на хуторах" onChange={(v) => set({ кто: v })} />
             <label className="field"><span className="field-label">Город или деревня</span><input list="hero-places" value={town} placeholder="Начните писать название" onChange={(e) => { setTown(e.target.value); set({ место: { ...h.место, провинция: places.find((p) => label(p.id) === e.target.value)?.id } }) }} /></label>
+            {(world.domains?.length ?? 0) > 0 && <RefField label="Глава фракции" value={h.фракция ?? ''} items={world.domains!.map((d) => ({ id: d.id, name: `${d.name}, ${world.states.find((s) => s.id === d.stateId)?.base.name ?? ''}` }))} onChange={(v) => set({ фракция: v || undefined })} />}
             <datalist id="hero-places">{places.map((p) => <option key={p.id} value={label(p.id)} />)}</datalist>
           </div>
           <TextField label="Что вокруг него" multiline rows={2} value={h.место.слова} onChange={(v) => set({ место: { ...h.место, слова: v } })} />

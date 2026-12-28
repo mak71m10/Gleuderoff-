@@ -36,7 +36,7 @@ export function ArmyView({ st }: { st: WorldState }) {
   return (
     <div className="mil">
       <div className="mil-tabs">
-        {([['sum', 'Сводка'], ['tree', 'Войска'], ['navy', 'Флот'], ['march', 'Поход'], ['money', 'Казна войска'], ['decide', 'Решения власти'], ['orders', 'Приказы'], ['designer', 'Конструктор уставов']] as const).filter(([k]) => !PLAYER || (k !== 'decide' && k !== 'orders')).map(([k, n]) => (
+        {([['sum', 'Сводка'], ['tree', 'Войска'], ['navy', 'Флот'], ['march', 'Поход'], ['money', 'Казна войска'], ['decide', 'Решения власти'], ['orders', 'Приказы'], ['designer', 'Конструктор уставов']] as const).filter(([k]) => st.part ? k === 'sum' || k === 'tree' : !PLAYER || (k !== 'decide' && k !== 'orders')).map(([k, n]) => (
           <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{n}</button>
         ))}
       </div>
@@ -63,7 +63,7 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
   const world = useStore((s) => s.world!)
   const mutate = useStore((s) => s.mutate)
   const date = useStore((s) => s.date)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const edit = useEditMilitary(st)
   const tpl = useMemo(() => new Map(m.templates.map((t) => [t.id, t])), [m.templates])
   const calc = useMemo(() => {
@@ -227,7 +227,7 @@ const LEVEL_WORD: Record<string, string> = { battalion: 'battalion', regiment: '
 
 function FormationCard({ st, m, f, men, onPick }: { st: WorldState; m: StateMilitary; f: Formation; men: number; onPick: (id: string) => void }) {
   const world = useStore((s) => s.world!)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const edit = useEditMilitary(st)
   const tpl = useMemo(() => new Map(m.templates.map((t) => [t.id, t])), [m.templates])
   const cById = useMemo(() => new Map(m.companies.map((c) => [c.id, c])), [m.companies])
@@ -283,7 +283,7 @@ function FormationCard({ st, m, f, men, onPick }: { st: WorldState; m: StateMili
 function Training({ st, m, f }: { st: WorldState; m: StateMilitary; f: Formation }) {
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const edit = useEditMilitary(st)
   const ids = useMemo(() => companiesUnder(m, f), [m, f])
   const now = (m.orders ?? []).find((o) => o.kind === 'train' && o.target === f.id && orderActive(o, date))
@@ -324,7 +324,7 @@ function StatBars({ stats, base }: { stats: Required<Mods>; base?: Required<Mods
 function CompanyCard({ st, m, c }: { st: WorldState; m: StateMilitary; c: Company }) {
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const edit = useEditMilitary(st)
   // рота на дату: устав с перевооружениями, опыт после учений
   const r = companyAt(m, c, date)
@@ -383,7 +383,7 @@ function CompanyCard({ st, m, c }: { st: WorldState; m: StateMilitary; c: Compan
 // ---------------- казна войска: ведомость, утечки, меры ----------------
 /** пересчитать ведомость с другим войском (для предпросмотра мер) — те же условия, что в отчёте экономики */
 function ledgerWith(world: Parameters<typeof provincesOf>[0], st: WorldState, mil: StateMilitary, date: number, rep: EconReport): Ledger {
-  const provs = provincesOf(world, st.id, date)
+  const provs = provincesOf(world, st.id, date, st)
   const cc: Record<string, number> = {}
   for (const p of provs) cc[p.culture] = (cc[p.culture] ?? 0) + 1
   const cult = Object.entries(cc).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'imperial'
@@ -394,7 +394,7 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
   const propose = useProposeDecision(st)
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const edit = useEditMilitary(st)
   const rep = useMemo(() => stateReport(world, st, date), [world, st, date])
   const L = rep?.ledger
@@ -527,7 +527,7 @@ function Treasury({ st, m, onDecide }: { st: WorldState; m: StateMilitary; onDec
 function Orders({ st, m }: { st: WorldState; m: StateMilitary }) {
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
-  const master = useStore((s) => s.masterMode)
+  const master = useStore((s) => s.masterMode) && !st.part
   const edit = useEditMilitary(st)
   const list = [...(m.orders ?? [])].sort((a, b) => b.from - a.from)
   // отмена: учения просто убираются; перевооружение — устав возвращается к прежней версии

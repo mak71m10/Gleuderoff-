@@ -26,6 +26,8 @@ for (const e of own.entries) {
   for (const q of copy.states) for (const k of Object.keys(v118.states[q.id] ?? {})) q.base[k] = states.get(q.id)[k]
   for (const a of copy.adminRegions) for (const k of Object.keys(v118.areas[a.id] ?? {})) if (a.econ) a.econ[k] = areas.get(a.id)[k]
 }
+// v119: фракции внутри стран
+copy.domains = own.domains
 // портреты: чего нет в сборке или что в проекте новее
 for (const e of copy.entries) {
   const f = /^portraits\/([^#]+\.webp)$/.exec(e.base.image ?? '')?.[1]

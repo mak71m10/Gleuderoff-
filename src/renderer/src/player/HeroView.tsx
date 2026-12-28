@@ -26,6 +26,7 @@ export function HeroView() {
           <div><h2>{h.карта.имя}</h2><p>{h.место.слова}</p></div>
           <div className="hb-go">
             <button type="button" className="main" onClick={toMap}>Показать на карте</button>
+            {h.фракция && <button type="button" className="main" onClick={() => setView('domain')}>{h.фракция.domain.name}: армия и казна</button>}
             {h.карта.город && <button type="button" onClick={() => openMap(h.карта!.город!)}>Войти в {h.карта.имя}</button>}
             {h.карта.страна && <button type="button" onClick={() => openStateCard(h.карта!.страна!)}>{h.страна}</button>}
           </div>

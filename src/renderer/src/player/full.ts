@@ -7,6 +7,7 @@ import { importCode, locate, type Directory } from './unlock'
 import { readBytes } from './updates'
 import { addImage, aliases, installed, kvSet, useAliases, useOverlay, type Opened } from '../update/overlay'
 import { useHero, type Hero } from './hero'
+import { enterDomain, type Domain } from '../domain'
 import { HERO } from '../heroes'
 import { fromJson, openUpdate, pack, unb64, type Bytes } from '../update/file'
 import { byHash } from '../update/net'
@@ -24,6 +25,8 @@ interface Country {
   direct?: unknown[]; bans?: unknown[]
   intel?: Record<string, Intel>
   reports?: FixedEcon['reports']
+  /** фракции внутри своей страны */
+  domains?: Domain[]
   inventions?: NonNullable<WorldData['techTree']>['nodes']
   /** картинки из обновления, которые видит только эта страна */
   files?: Record<string, string>
@@ -65,6 +68,7 @@ function merge(w: WorldData, c: Country): WorldData {
     // доли сил чужих стран — по своей разведке
     states: w.states.map((s) => (s.id === c.state.id ? c.state : { ...s, factions: s.factions.map((x) => ({ ...x, influence: c.intel?.[s.id]?.factions[x.id] ?? 0 })) })),
     entries: byId(w.entries, c.entries),
+    ...(c.domains?.length ? { domains: byId(w.domains, c.domains) } : {}),
     places: byId(w.places, c.places),
     provinces: byId(w.provinces, c.provinces),
     legislatures: byId(w.legislatures, c.legislatures),
@@ -130,7 +134,7 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
     if (saved.id.startsWith(HERO)) {
       const { hero } = await decrypt<{ hero: Hero }>(await blockOf(base, saved.id), saved.id, saved.key)
       useHero.setState({ hero })
-      return w
+      return hero.фракция ? enterDomain(w, hero.фракция) : w
     }
     const c = await decrypt(await blockOf(base, saved.id), saved.id, saved.key)
     for (const [p, data] of Object.entries(c.files ?? {})) addImage(p, unb64(data))

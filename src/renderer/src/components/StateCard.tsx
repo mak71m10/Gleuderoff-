@@ -31,6 +31,8 @@ import { fmtMarks } from '../economy'
 import type { Faction, Legislature, StateFields, WorldData, WorldDate, WorldState } from '../types'
 import './state-card.css'
 import { StateArticle } from './StateArticle'
+import { DomainList } from './DomainView'
+import { useDomain } from '../domain'
 import { PLAYER, SITE, playerHome, intelOf } from '../player/full'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
@@ -64,7 +66,9 @@ function StateCardBody({ id }: { id: string }) {
   const setView = useStore((s) => s.setView)
   const [tab, setTab] = useState<Tab>('overview')
   // в приложении игрока у чужой страны — только открытое: обзор, власть в общих чертах, дипломатия
-  const shown = PLAYER && id !== playerHome() ? TABS.filter((t) => t.id === 'overview' || t.id === 'power' || t.id === 'diplomacy') : TABS
+  // глава фракции знает ещё и хозяйство своей страны
+  const inside = useDomain((s) => s.own?.stateId === id)
+  const shown = PLAYER && id !== playerHome() ? TABS.filter((t) => t.id === 'overview' || t.id === 'power' || t.id === 'diplomacy' || (inside && (t.id === 'economy' || t.id === 'tech'))) : TABS
   const [heraldryOpen, setHeraldryOpen] = useState(false)
   const [hall, setHall] = useState<Legislature | null>(null)
   const foreign = PLAYER && id !== playerHome()
@@ -221,6 +225,7 @@ function StateCardBody({ id }: { id: string }) {
       <dl className="sc-facts">
         <Stat icon="pin" label="Столица" value={capital ? resolve(capital, date).name : ''} onClick={capitalPlan ? () => openMap(capitalPlan) : undefined} />
         <Stat icon="crown" label={f.rulerTitle || 'Правитель'} value={rulerChar ? resolve(rulerChar, date).name : f.ruler} onClick={rulerChar ? () => openEntry(rulerChar.id) : undefined} image={rulerChar?.base.image} />
+        {inside && f.econ && <Stat icon="coins" label="Казна страны" value={fmtMarks(treasuryAt(world, st, date))} />}
         {foreign && !intel && <>
           <Stat icon="people" label="Народ" value={f.culture} />
           <Stat icon="flame" label="Вера" value={f.religion} />
@@ -294,6 +299,7 @@ function StateCardBody({ id }: { id: string }) {
                 </Disclosure>
               )}
               <VpiLogView st={st} />
+              <DomainList stateId={id} />
             </section>
             <StateArticle id={id} onOpen={openEntry} />
             <section className="sc-profile">
@@ -476,7 +482,7 @@ function StateCardBody({ id }: { id: string }) {
         {tab === 'military' && <ArmyView st={st} />}
 
         {tab === 'power' && (masterMode || st.factions.length > 0) && (
-          <Disclosure title="Фракции">
+          <Disclosure title="Политические силы">
             <div>
               <div className="faction-grid">
                 {st.factions.map((fa, i) => (

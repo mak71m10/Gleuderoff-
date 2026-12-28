@@ -39,7 +39,7 @@ export async function buildUpdate(o: BuildInput): Promise<{ bytes: Bytes; info: 
   const master = o.codes[MASTER]
   if (!master?.trim()) throw Error('В файле кодов нет кода мастера.')
   const full = await toJson(o.world)
-  const { open, blocks } = playerParts(structuredClone(o.world), { calc, faces: o.faces, override: o.override })
+  const { open, blocks, domain } = playerParts(structuredClone(o.world), { calc, faces: o.faces, override: o.override })
   // новые картинки: открытые лежат в файле как есть, остальные только в закрытой части тех, кому они видны
   const files = new Map<string, Bytes>(), missing: string[] = []
   for (const p of pathsOf(o.world)) {
@@ -68,6 +68,9 @@ export async function buildUpdate(o: BuildInput): Promise<{ bytes: Bytes; info: 
   const heroes = new Map((o.world.heroes ?? []).map((h) => [h.id, { code: h.код ?? newCode(), hero: heroPage(o.world, h) }]))
   for (const h of o.heroes ?? []) if (!heroes.has(h.id)) heroes.set(h.id, h)
   for (const [id, h] of heroes) {
+    // дела фракции считаются по миру, который уходит в этом обновлении
+    const side = o.world.heroes?.find((x) => x.id === id)?.фракция ?? h.hero.фракция?.domain.id
+    if (side) h.hero = { ...h.hero, фракция: (domain(side) as Hero['фракция']) ?? h.hero.фракция }
     if (used.has(h.code)) throw Error('Код героя совпал с другим: ' + h.hero.имя)
     used.add(h.code)
     const key = await codeKey(h.code), name = HERO + id

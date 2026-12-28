@@ -1,0 +1,48 @@
+.dom { color: var(--text); background: var(--sign-cloth), linear-gradient(var(--panel-2), var(--bg) 420px); overflow: hidden; }
+.dom-page { max-width: 1240px; margin: 0 auto; border: 1px solid var(--line-2); }
+.dom-head { position: relative; display: flex; align-items: center; gap: 24px; padding: 34px 34px 26px; isolation: isolate; border-bottom: 3px solid var(--realm-edge); }
+.dom-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; opacity: .42; mask: linear-gradient(90deg, #0004, #000); }
+.dom-head::after { content: ''; position: absolute; z-index: -1; right: 24px; top: 50%; width: 190px; height: 190px; transform: translateY(-50%); background: var(--realm-light); opacity: .13; mask: var(--sign-mask) center / contain no-repeat; }
+.dom-name { flex: 1 1 300px; min-width: 0; }
+.dom-name p { margin: 0; color: var(--text-2); }
+.dom-name p::first-letter { text-transform: uppercase; }
+.dom-name p button { font: inherit; color: var(--gold-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dom-name h1 { margin: 2px 0; font: 400 clamp(34px, 5vw, 60px)/1.05 'Kurale', serif; color: var(--gold-2); overflow-wrap: anywhere; }
+.dom-name .dom-motto { font-size: 19px; }
+.dom-leader { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 8px 18px 8px 8px; font: inherit; text-align: left; color: var(--text); background: color-mix(in srgb, var(--panel) 84%, transparent); border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; }
+.dom-leader:disabled { cursor: default; }
+.dom-leader img { width: 74px; height: 74px; object-fit: cover; object-position: 50% 18%; border-radius: 5px; }
+.dom-leader small, .dom-leader b { display: block; }
+.dom-leader small { font-size: 14px; color: var(--muted); }
+.dom-facts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0; padding: 18px 34px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.dom-facts dt { font-size: 14px; color: var(--muted); }
+.dom-facts dd { margin: 0; font-size: 19px; font-weight: 700; }
+.dom-tabs { position: sticky; top: 0; z-index: 3; display: flex; gap: 4px; padding: 0 26px; overflow-x: auto; scrollbar-width: none; background: var(--panel-2); border-bottom: 1px solid var(--line-2); }
+.dom-tabs button { flex: none; min-height: 48px; padding: 0 16px; font: inherit; color: var(--text-2); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.dom-tabs button[aria-selected='true'] { color: var(--gold-2); border-color: var(--realm-active); }
+.dom-body { padding: 26px 34px 40px; background: color-mix(in srgb, var(--panel) 72%, transparent); }
+.dom-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 30px 48px; margin-bottom: 24px; }
+.dom-cols h2 { margin: 0 0 10px; font: 400 25px/1.15 'Kurale', serif; color: var(--gold); }
+.dom-cols p { margin: 0 0 12px; line-height: 1.55; }
+.dom-cols ul { margin: 0; padding: 0; list-style: none; }
+.dom-cols li { padding: 9px 0; border-top: 1px solid var(--line); }
+.dom-note { margin: 0 0 18px; color: var(--text-2); }
+.dom-list { margin-block: 22px; }
+.dom-list > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-bottom: 12px; }
+.dom-list > div > button { display: flex; align-items: center; gap: 12px; padding: 9px 12px; font: inherit; text-align: left; color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; }
+.dom-list > div > button:hover { border-color: var(--gold-dim); }
+.dom-list b, .dom-list small { display: block; }
+.dom-list small { color: var(--muted); font-size: 13.5px; }
+.dom-maker { padding: 24px; display: grid; gap: 14px; }
+.dom-maker fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 16px; border: 1px solid var(--line-2); padding: 12px 16px; }
+@media (max-width: 760px) {
+  .dom-head { flex-wrap: wrap; gap: 14px; padding: 58px 16px 18px; }
+  .dom-page .dom-head { padding-top: 22px; }
+  .dom-head > svg:first-of-type { width: 64px; height: auto; }
+  .dom-name { flex-basis: 200px; }
+  .dom-leader { width: 100%; }
+  .dom-facts { gap: 12px 26px; padding: 14px 16px; }
+  .dom-tabs { padding: 0; gap: 0; }
+  .dom-tabs button { flex: 1 1 auto; padding: 0 5px; font-size: 15px; }
+  .dom-body { padding: 20px 14px 32px; }
+}

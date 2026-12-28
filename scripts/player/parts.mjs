@@ -13,7 +13,7 @@ const ENTRY_BASE = ['name', 'title', 'summary', 'body', 'image', 'tags', 'links'
 const keep = (o, keys) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => keys.includes(k)))
 const openHistory = (h, keys) => (h ?? []).map((c) => ({ ...c, patch: keep(c.patch, keys) })).filter((c) => Object.keys(c.patch).length)
 // тайны убираем везде, где бы они ни лежали
-function noSecrets(o) {
+export function noSecrets(o) {
   if (Array.isArray(o)) return o.map(noSecrets)
   if (!o || typeof o !== 'object') return o
   // Совет Покровов: игрокам известно только число, которое приносит Печатник
@@ -40,6 +40,7 @@ export function knownEntries(w, faces = []) {
   for (const e of w.entries) if (e.kind === 'organization' && (/орган/i.test(e.base.props?.type ?? '') || e.powerScreen)) put(open, e.id)
   for (const e of w.entries) if (e.kind === 'dynasty' && open.has(e.id)) put(open, e.base.links?.founder)
   for (const id of faces) put(open, id) // герои статей
+  for (const d of w.domains ?? []) { put(open, d.leaderId); put(open, d.entryId) } // главы кланов и домов известны соседям
   // двор: живые родичи правителя и люди при должности
   const alive = (e) => (e.from == null || e.from <= P) && (e.to == null || e.to > P)
   for (const s of w.states) {
@@ -72,6 +73,8 @@ export function playerParts(w, { site = false, calc, faces = [], override } = {}
     known: undefined,
     // герои игроков с их тайнами и кодами: каждому только своя запись, отдельным закрытым блоком
     heroes: undefined,
+    // фракции внутри стран: всем видно, кто это и где; казна и войско только её главе
+    domains: (w.domains ?? []).map(({ econ, formation, ...d }) => d),
     // изобретения других стран — их дело: общими остаются только знания из лора
     techTree: w.techTree && { ...w.techTree, nodes: w.techTree.nodes.filter((n) => !n.graft) },
     places: w.places,
@@ -94,5 +97,7 @@ export function playerParts(w, { site = false, calc, faces = [], override } = {}
   const nameOf = new Map(w.states.map((s) => [s.id, s.base.name]))
   for (const l of open.legislatures ?? []) { const n = [nameOf.get(l.stateId)]; wash(l, n); l.factions.forEach((f) => wash(f, n)) }
   const blocks = site ? new Map() : new Map([...countries].map(([id, c]) => [id, { ...c, entries: [...c.entries.map(({ powerScreen, ...e }) => e), ...noSecrets(known.own(id).filter((x) => !c.entries.some((e) => e.id === x)).map((x) => openEntry(byId.get(x))))], intel: intelFor(w, t, id, override), reports: econ.reports[id] ?? {}, inventions: (w.techTree?.nodes ?? []).filter((n) => n.graft && c.state.base.tech?.tree?.[n.id]) }]))
-  return { open, blocks, cut: count() }
+  // правитель знает свои кланы и дома: какое войско чьё, но не чужие кошельки
+  for (const [id, c] of blocks) c.domains = noSecrets((w.domains ?? []).filter((d) => d.stateId === id).map(({ econ, ...d }) => d))
+  return { open, blocks, cut: count(), domain: (id) => noSecrets(calc.domainPack(w, id, econ.reports)) }
 }

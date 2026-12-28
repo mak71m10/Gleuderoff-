@@ -4,8 +4,7 @@ import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import { useBack } from '../back'
 import { GOOD, fmtPeople, type Good } from '../economy'
-import { EAT } from '../econCalc'
-import { ownerAt } from '../provinces'
+import { EAT, provincesOf } from '../econCalc'
 import { EconDashboard } from './EconDashboard'
 import type { WorldState } from '../types'
 
@@ -24,7 +23,7 @@ export function EconWindow({ st, onClose }: { st: WorldState; onClose: () => voi
   }, [onClose])
 
   const areaRows = useMemo(() => {
-    const provs = (world.provinces ?? []).filter((p) => ownerAt(p, date) === st.id)
+    const provs = provincesOf(world, st.id, date, st)
     const ids = [...new Set(provs.map((p) => p.areaId))]
     return ids.map((id) => world.adminRegions?.find((a) => a.id === id)).filter((a) => a?.econ).map((a) => {
       const ap = provs.filter((p) => p.areaId === a!.id)
@@ -34,7 +33,7 @@ export function EconWindow({ st, onClose }: { st: WorldState; onClose: () => voi
       const top = Object.entries(cnt).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g]) => g as Good)
       return { a: a!, n, top, months: a!.econ!.granary / Math.max(1, n * EAT) }
     }).sort((x, y) => y.n - x.n)
-  }, [world, st.id, date])
+  }, [world, st, date])
 
   return createPortal(
     <div className="econ-win-back" onMouseDown={(ev) => ev.target === ev.currentTarget && onClose()}>

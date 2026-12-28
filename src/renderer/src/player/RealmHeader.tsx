@@ -6,17 +6,18 @@ import { useStore } from '../store'
 import type { WorldData } from '../types'
 import { PLAYER, playerHome } from './full'
 import { signOf } from './signs'
-import { applyTheme, themeOf, type Family, type RealmTheme } from './theme'
+import { useDomain } from '../domain'
+import { applyTheme, themeFor, themeOf, type Family, type RealmTheme } from './theme'
 import './theme.css'
 
 /** Большая картинка страны из её статьи: своя у каждой */
 const arts = import.meta.glob<string>('../articles/img/*.webp', { query: '?url', import: 'default', eager: true })
-const artOf = (id: string) => arts[`../articles/img/${id}.webp`]
+export const artOf = (id: string) => arts[`../articles/img/${id}.webp`]
 
 export function useRealmTheme(world: WorldData | null) {
-  const id = PLAYER ? playerHome() : null
-  const date = useStore(s => id ? s.date : 0)
-  const theme = useMemo(() => world && id ? themeOf(world, id, date) : null, [world, id, date])
+  const id = PLAYER ? playerHome() : null, own = useDomain(s => s.own), part = useDomain(s => s.state)
+  const date = useStore(s => id || own ? s.date : 0)
+  const theme = useMemo(() => !world ? null : own && part ? themeFor(world, part, date, own.stateId) : id ? themeOf(world, id, date) : null, [world, id, own, part, date])
   useLayoutEffect(() => {
     if (!theme) return
     applyTheme(theme)
@@ -77,7 +78,7 @@ function Divider({ theme }: { theme: RealmTheme }) {
 
 export function RealmHeader({ theme }: { theme: RealmTheme }) {
   const [intro, setIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const art = artOf(theme.id)
+  const art = artOf(theme.art)
   const [missing, setMissing] = useState<string>()
   return (
     <div className="realm-header" title={theme.name}>

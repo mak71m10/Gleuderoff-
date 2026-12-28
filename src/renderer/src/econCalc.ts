@@ -174,7 +174,8 @@ const shipCount = (text: string | undefined): number => {
 }
 
 /** провинции страны на дату */
-export function provincesOf(world: WorldData, stateId: string, date?: WorldDate): Province[] {
+export function provincesOf(world: WorldData, stateId: string, date?: WorldDate, st?: WorldState): Province[] {
+  if (st?.part) { const ids = new Set(st.part); return (world.provinces ?? []).filter((p) => ids.has(p.id)) }
   return (world.provinces ?? []).filter((p) => (date == null ? p.owners?.at(-1)?.[1] : ownerAt(p, date)) === stateId)
 }
 
@@ -197,15 +198,29 @@ export function marketAt(world: WorldData, date: WorldDate): MarketReport {
 }
 
 /** Приложение игрока не знает чужих хозяйств, поэтому сам мир посчитать не может: отчёты своей страны и цены рынка приходят готовыми от мастера */
-export interface FixedEcon { home?: string; reports?: Record<number, EconReport>; market?: Record<number, MarketReport> }
+export interface FixedEcon { parts?: Record<string, Record<number, EconReport>>; home?: string; reports?: Record<number, EconReport>; market?: Record<number, MarketReport> }
 let fixed: FixedEcon | null = null
 export const setFixedEcon = (f: FixedEcon | null): void => { fixed = f }
+/** глава фракции знает хозяйство своей фракции и своей страны */
+export const addFixedParts = (parts: FixedEcon['parts']): void => { fixed = { ...fixed, parts } }
 export const econKey = (world: WorldData, date: WorldDate): number => { const p = toParts(world.calendar, date); return p.year * 10 + p.month }
 
 /** отчёт по стране на дату (по умолчанию — 1010 г., Ячори) */
 export function stateReport(world: WorldData, st: WorldState, date?: WorldDate): EconReport | null {
-  if (fixed) return st.id === fixed.home ? fixed.reports?.[econKey(world, date ?? 1009 * 500)] ?? null : null
+  if (fixed) { const k = econKey(world, date ?? 1009 * 500); return fixed.parts?.[st.id]?.[k] ?? (st.id === fixed.home ? fixed.reports?.[k] ?? null : null) }
+  if (st.part) return partReport(world, st, date ?? 1009 * 500)
   return worldReports(world, date ?? 1009 * 500).get(st.id) ?? null
+}
+
+const landPop = (world: WorldData): Map<string, number> => { const m = new Map<string, number>(); for (const p of world.provinces ?? []) m.set(p.areaId, (m.get(p.areaId) ?? 0) + (p.pop ?? 0)); return m }
+/** отчёт фракции: та же экономика, но только её провинции и её роты; торговля идёт через страну */
+function partReport(world: WorldData, st: WorldState, date: WorldDate): EconReport | null {
+  const provs = provincesOf(world, st.id, date, st)
+  if (!st.base.econ || !provs.length) return null
+  const parts = toParts(world.calendar, date), month = Math.min(4, parts.month)
+  const r = one(world, st, provs, new Map(), new Map((world.adminRegions ?? []).map((a) => [a.id, a])), landPop(world), parts.year, month, SEASONS[month], date)
+  limitConsumption(new Map([[st.id, r]]), marketAt(world, date).price)
+  return r
 }
 
 export function worldReports(world: WorldData, date: WorldDate): Map<string, EconReport> {
@@ -599,7 +614,7 @@ export function foodByMonth(world: WorldData, st: WorldState, date: WorldDate): 
   const owned = new Map<string, Province[]>(), areaPop = new Map<string, number>()
   const d0 = (y - 1) * len + 10
   for (const p of world.provinces ?? []) { areaPop.set(p.areaId, (areaPop.get(p.areaId) ?? 0) + (p.pop ?? 0)); const o = ownerAt(p, d0); if (o) (owned.get(o) ?? owned.set(o, []).get(o)!).push(p) }
-  const provs = owned.get(st.id)
+  const provs = st.part ? provincesOf(world, st.id, date, st) : owned.get(st.id)
   if (!provs || !st.base.econ) return SEASONS.map(() => 0)
   return SEASONS.map((S, m) => { const r = one(world, st, provs, owned, areaById, areaPop, y, m, S, date); return Math.round((100 * r.food.produced) / Math.max(1, r.food.need)) })
 }

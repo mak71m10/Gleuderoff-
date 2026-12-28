@@ -216,6 +216,8 @@ export interface WorldState extends Temporal<StateFields> {
   id: string
   factions: Faction[]
   label?: StateLabel
+  /** не страна, а фракция внутри страны: её провинции (domain.ts) */
+  part?: number[]
 }
 
 /** Участок территории. Принадлежность меняется по датам. */
@@ -832,6 +834,8 @@ export interface WorldData {
   /** ВПИ: приказы игроков и вердикты (scripts/vpi.mjs внести) */
   /** герои игроков без своей страны; только у мастера, игроку уходит одна своя запись под личным кодом */
   heroes?: import('./heroes').HeroRecord[]
+  /** фракции внутри стран: кланы, дома, ордена со своей землёй, казной и войском */
+  domains?: import('./domain').Domain[]
   vpiLog?: { id: string; date: WorldDate; at?: string; state: string; title?: string; order?: string; verdict?: string; reply?: string; public?: string; changes?: string[] }[]
   /** ВПИ: текущая дата игры */
   vpi?: { date?: WorldDate; lastTurn?: WorldDate }

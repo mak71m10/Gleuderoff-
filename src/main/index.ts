@@ -1639,6 +1639,16 @@ async function migrateWorld(dir: string): Promise<void> {
     take('states', user.states, def.states, (x) => x.base)
     take('areas', user.adminRegions ?? [], def.adminRegions ?? [], (x) => x.econ)
   }
+  // v119: фракции внутри стран; берутся те, чья страна цела и чья дружина стоит в войске под тем же именем
+  if ((user.version ?? 1) < 119) {
+    const have = new Set<string>((user.domains ?? []).map((d: Json) => d.id)), form = (s: Json | undefined, id?: string): string | undefined => s?.base.military?.formations.find((f: Json) => f.id === id)?.name
+    const states = (w: Json): Map<string, Json> => new Map(w.states.map((s: Json) => [s.id, s])), mine = states(user), fresh = states(def)
+    user.domains = [...(user.domains ?? []), ...structuredClone((def.domains ?? []).filter((d: Json) => mine.has(d.stateId) && !have.has(d.id)))]
+    for (const d of user.domains) if (d.formation && !have.has(d.id)) {
+      const name = form(fresh.get(d.stateId), d.formation), s = mine.get(d.stateId)
+      if (form(s, d.formation) !== name) d.formation = s?.base.military?.formations.find((f: Json) => f.name === name)?.id
+    }
+  }
   // v107: биографии персонажей дописаны; текст мастера меняется, только если новый начинается с него слово в слово
   if ((user.version ?? 1) < 107) {
     const bio = new Map<string, string>(def.entries.filter((e: Json) => e.kind === 'character' && e.base?.body).map((e: Json) => [e.id, e.base.body]))

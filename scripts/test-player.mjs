@@ -82,7 +82,7 @@ try {
   // Полная сборка. Проверяем записанный общий мир и оба расшифрованных блока.
   await json('full.json', { ...world, armies: [], provinces: [], market: undefined,
     states: world.states.map(({ id, base }) => ({ id, base: { name: base.name }, history: [], factions: [] })) })
-  await playerWorld(path('full.json'), path('full'), path('keys.json'))
+  await playerWorld(path('full.json'), path('full'), path('keys.json'), path('нет-базы')) // в пробном мире героев нет
   const shared = await readFile(path('full/world.json'), 'utf8')
   assert.deepEqual(JSON.parse(shared).vpiLog, [
     { id: '1', date: 1, state: 'А', public: 'Цена сделки 15678' },

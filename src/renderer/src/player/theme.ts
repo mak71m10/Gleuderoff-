@@ -1,5 +1,5 @@
 import { resolve } from '../temporal'
-import type { WorldData, WorldDate } from '../types'
+import type { WorldData, WorldDate, WorldState } from '../types'
 import { clothOf } from './signs'
 
 // В приложении игрока нет дерева чужих областей. Берём родину из реестра,
@@ -165,16 +165,20 @@ function ornament(identity: string) {
 
 export function themeOf(world: WorldData, stateId: string | null, date: WorldDate) {
   const state = stateId && world.states.find(s => s.id === stateId)
-  if (!state) return null
+  return state ? themeFor(world, state, date) : null
+}
+
+/** облик страны или фракции внутри неё (home: страна, чью картину и узор фракция берёт за основу) */
+export function themeFor(world: WorldData, state: WorldState, date: WorldDate, home = state.id) {
   const f = resolve(state, date)
   const ruler = f.rulerId && world.entries.find(e => e.id === f.rulerId)
   const person = ruler ? resolve(ruler, date) : null
   const h = f.heraldry
-  const [family, region] = realms[state.id as keyof typeof realms] ?? ['imperial', '']
+  const [family, region] = realms[home as keyof typeof realms] ?? ['imperial', '']
   const turn = ornament([state.id, region, f.culture, f.government, f.religion, h?.layout, h?.emblem].join('|'))
   const vars = palette(paints[state.id] ?? f.color, paints[state.id] ? undefined : h?.colors[0], h?.emblemColor)
   return {
-    id: state.id, family, region, name: f.fullName || f.name, motto: f.motto,
+    id: state.id, art: home, family, region, name: f.fullName || f.name, motto: f.motto,
     title: f.rulerTitle, ruler: person?.name || f.ruler, portrait: person?.image,
     heraldry: h, color: f.color,
     ornament: turn,
@@ -182,7 +186,7 @@ export function themeOf(world: WorldData, stateId: string | null, date: WorldDat
   }
 }
 
-export type RealmTheme = NonNullable<ReturnType<typeof themeOf>>
+export type RealmTheme = ReturnType<typeof themeFor>
 
 // Удаляем только собственные значения, восстанавливая прежние inline-настройки.
 let reset: (() => void) | undefined

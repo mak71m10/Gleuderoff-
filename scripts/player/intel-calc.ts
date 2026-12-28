@@ -6,6 +6,8 @@ import { GOODS } from '../../src/renderer/src/economy'
 import type { MarketGood, MarketReport } from '../../src/renderer/src/market'
 import { econKey, marketAt, stateReport, treasuryAt, worldReports, type EconReport } from '../../src/renderer/src/econCalc'
 import { intelLevel, opText, rnd } from '../../src/renderer/src/intel'
+import { domainState, type DomainPack } from '../../src/renderer/src/domain'
+import { ownerAt } from '../../src/renderer/src/provinces'
 import { resolve } from '../../src/renderer/src/temporal'
 import type { WorldData } from '../../src/renderer/src/types'
 export { POWER_KEYS } from '../../src/renderer/src/powerKeys'
@@ -77,6 +79,21 @@ export function intelFor(world: WorldData, t: Record<string, Truth>, v: string, 
 /** Готовые отчёты за восемь месяцев: приложение игрока не знает чужих хозяйств и само их не посчитает. Нераскрытое воровство в отчёт не попадает */
 /** что о рынке знают все: цены точно, объёмы округлённо, чужие излишки и сделки без чисел и имён */
 const rough = (v: number): number => { const n = Math.abs(v); if (n < 1) return 0; const p = 10 ** Math.floor(Math.log10(n)); return Math.sign(v) * Math.round(n / p) * p }
+/** дела главы фракции: её книги и войско, хозяйство и знания страны, но не чужие войска и тайны */
+export function domainPack(world: WorldData, id: string, reports: Record<string, Record<number, EconReport>>): DomainPack | null {
+  const d = world.domains?.find((x) => x.id === id), st = d && world.states.find((s) => s.id === d.stateId), date = gameDate(world)
+  if (!d || !st) return null
+  const state = domainState(world, d, date)!, mine: Record<number, EconReport> = {}
+  const shut = (r: EconReport): EconReport => (r.ledger && !r.ledger.leak.revealed ? { ...r, ledger: { ...r.ledger, leak: { ...r.ledger.leak, amount: 0, rate: 0, byLine: {}, through: '', who: '', note: '' } } } : r)
+  for (let i = 0; i < 8; i++) { const r = stateReport(world, state, date - i * 100); if (r) mine[econKey(world, date - i * 100)] = shut(r) }
+  const land = new Set((world.provinces ?? []).filter((p) => ownerAt(p, date) === st.id).map((p) => p.areaId))
+  const { secret: _, ...open } = d, { econ, tech, treasury, stability } = st.base
+  return {
+    domain: open, state, areas: (world.adminRegions ?? []).filter((a) => land.has(a.id)), parent: { id: st.id, base: { econ, tech, treasury, stability } },
+    reports: { [d.id]: mine, [st.id]: Object.fromEntries(Object.entries(reports[st.id] ?? {}).map(([k, r]) => [k, { ...r, ledger: undefined }])) },
+    inventions: (world.techTree?.nodes ?? []).filter((n) => n.graft && tech?.tree?.[n.id])
+  }
+}
 export const publicMarket = (m: MarketReport): MarketReport => ({
   ...m,
   goods: m.goods.map((g) => {

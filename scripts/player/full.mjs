@@ -15,7 +15,7 @@ import { playerParts } from './parts.mjs'
 import { baseHeroes } from '../lib/heroes.mjs'
 
 // разведка и поля механик власти — из кода редактора (TS), собранного esbuild-ом
-async function calc() {
+export async function calc() {
   const file = join(tmpdir(), 'gleuderoff-intel-calc.mjs')
   await build({ entryPoints: [fileURLToPath(new URL('./intel-calc.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', outfile: file, logLevel: 'warning' })
   return import(pathToFileURL(file).href + '?' + Date.now())
@@ -24,13 +24,13 @@ const ARTICLES = new URL('../../src/renderer/src/articles/', import.meta.url)
 /** герои статей: их портреты видны всем */
 export const articleFaces = () => !existsSync(ARTICLES) ? [] : readdirSync(ARTICLES).filter((f) => f.endsWith('.md')).flatMap((f) => [...readFileSync(new URL(f, ARTICLES), 'utf8').matchAll(/portrait:([\w-]+)/g)].map((m) => m[1]))
 
-export async function playerWorld(path, out, codesPath) {
+export async function playerWorld(path, out, codesPath, base) {
   const w = JSON.parse(await readFile(path, 'utf8'))
   const site = codesPath === null // открытый сайт: кодов и закрытых блоков нет
   const codes = site ? {} : await codesFrom(codesPath)
   const overPath = new URL('../../docs/игрок/разведка.json', import.meta.url)
   const override = existsSync(overPath) ? JSON.parse(await readFile(overPath, 'utf8')) : undefined
-  const { open, blocks, cut } = playerParts(w, { site, calc: await calc(), faces: articleFaces(), override })
+  const { open, blocks, cut, domain } = playerParts(w, { site, calc: await calc(), faces: articleFaces(), override })
   console.log('убрано предложений о тайнах:', cut)
   await rm(join(out, 'private'), { recursive: true, force: true })
   if (site) {
@@ -51,7 +51,7 @@ export async function playerWorld(path, out, codesPath) {
     await writeFile(join(out, 'private', id + '.bin'), encrypt(id, JSON.stringify(c), code))
   }
   // герои без страны: такой же закрытый блок под личный код
-  for (const { id, code, hero } of await baseHeroes(w)) {
+  for (const { id, code, hero } of await baseHeroes(w, base, undefined, domain)) {
     ids[pbkdf2Sync(code, salt, 600000, 32, 'sha256').toString('base64')] = 'geroy-' + id
     await writeFile(join(out, 'private', 'geroy-' + id + '.bin'), encrypt('geroy-' + id, JSON.stringify({ id: 'geroy-' + id, hero }), code))
   }
