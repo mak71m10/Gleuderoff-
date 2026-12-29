@@ -1,5 +1,5 @@
-.hero-page { padding: 24px 20px 48px; background: radial-gradient(110% 50% at 50% 0, #4a3020, transparent 70%), #17100b; }
-.hero-book { --ink: #2b170b; --soft: #64431f; --blood: #8a2116; --rule: #2b170b38; max-width: 1080px; margin: 0 auto; color: var(--ink); font-size: 18px; line-height: 1.45; background: #dcc597 url(../assets/hero-paper.webp); background-size: 900px; border-radius: 5px; box-shadow: 0 0 0 1px #0008, 0 0 0 8px #33200f, 0 0 0 9px #6f4b28, 0 24px 60px #000; overflow: hidden; }
+.hero-page { --ink: #2b170b; --soft: #64431f; --blood: #8a2116; --rule: #2b170b38; padding: 24px 20px 48px; background: radial-gradient(110% 50% at 50% 0, #4a3020, transparent 70%), #17100b; }
+.hero-book { max-width: 1080px; margin: 0 auto; color: var(--ink); font-size: 18px; line-height: 1.45; background: #dcc597 url(../assets/hero-paper.webp); background-size: 900px; border-radius: 5px; box-shadow: 0 0 0 1px #0008, 0 0 0 8px #33200f, 0 0 0 9px #6f4b28, 0 24px 60px #000; overflow: hidden; }
 .hero-book h1, .hero-book h2, .hero-book h3 { font-family: var(--sc); font-weight: 600; line-height: 1.08; margin: 0; color: var(--ink); text-wrap: balance; letter-spacing: 0; }
 .hero-book h1 { font-size: clamp(42px, 6vw, 80px); }
 .hero-book h2 { font-size: 32px; margin-bottom: 12px; }

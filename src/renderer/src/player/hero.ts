@@ -2,7 +2,10 @@
 // Данные собирает scripts/build-heroes.mjs, на сайте они лежат зашифрованными.
 import { create } from 'zustand'
 
+/** свой вид страницы у каждого героя; без него показывается старая книга */
+export interface HeroLook { вид: 'книга' | 'кости' | 'чешуя' | 'зал' | 'хутор'; сцена?: string; печать?: string; цвета?: Record<string, string> }
 export interface Hero {
+  облик?: HeroLook
   имя: string; кто: string; страна: string; портрет: string; сейчас: string; место: { слова: string }
   анкета: [string, string][]; здоровье: string; кошель: string
   черты: [string, string, number, string][]; шкалы: [string, number, number, string][]
