@@ -104,7 +104,7 @@ function news(st, name, hero) {
   const a = list.filter(mine), b = list.filter((x) => !mine(x))
   if (a.length) out.push(`## Открыто: ${name ? 'соседи, союзники и враги' : 'все страны'}\n${a.slice(-60).map(pub).join('\n')}`)
   if (b.length) out.push(`## Открыто: остальной мир\n${b.slice(-60).map(pub).join('\n')}`)
-  const hid = (name ? a : list).slice(-25)
+  const hid = (name ? a.filter((x) => !x.совсекретно) : list).slice(-25) // совсекретно: не видит даже судья другой страны
   const live = st.posts.filter((x) => side(x) !== (hero ? `${name}/${hero}` : name) && x.at > (memory(st, x.state, x.hero).at(-1)?.at ?? '')), wall = live.filter((x) => x.from === 'стена').slice(-30), quiet = live.filter((x) => x.from !== 'стена' && (!name || x.state === name || near.has(x.state) || JSON.stringify([x.order, x.reply]).includes(name))).slice(-20)
   if (wall.length) out.push(`## Объявлено на стене в этом ходу, исход ещё неизвестен\n${wall.map((x) => `- ${label(x)}: ${short(x.order, 400)}`).join('\n')}`)
   if (quiet.length) out.push(`## ТОЛЬКО СУДЬЕ: что делается тайно в этом ходу\nВ ответах игроку ни слова, ни намёка.\n${quiet.map((x) => `- ${label(x)}: ${x.title}. ${short(x.помнить || x.reply, 300)}`).join('\n')}`)
