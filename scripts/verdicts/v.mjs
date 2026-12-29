@@ -4,6 +4,7 @@
 //   node v.mjs прогноз|поход|оценка|бой …   — расчёты (как в vpi.mjs, мир уже с учётом всех прошлых вердиктов)
 //   node v.mjs мир ["<страна>"]             — что случилось во всех странах по вердиктам (с названием — глазами этой страны)
 //   node v.mjs кто "<имя>"                 — всё о человеке, городе, ордене, доме, законе или событии из любой страны
+//   node v.mjs разбор <файл.json>          — пост по предложениям и что о названном знает мир (правила/строгость.md)
 //   node v.mjs пост <файл.json>            — сохранить ответ на пост игрока внутри хода (правила/отыгрыш.md)
 //   node v.mjs проба <файл.json>            — примерить вердикт, ничего не записывая
 //   node v.mjs готово <файл.json>           — проверить, записать в память страны, отправить в GitHub
@@ -24,6 +25,15 @@ const fail = (m) => { console.error('✗ ' + m); process.exit(1) }
 const LIST = JSON.parse(readFileSync('страны.json', 'utf8'))
 const country = (q = '') => { const n = q.trim().toLowerCase().replace(/ё/g, 'е'), f = (s) => s.toLowerCase().replace(/ё/g, 'е'); const hit = LIST.filter((s) => f(s) === n); const part = hit.length ? hit : LIST.filter((s) => f(s).includes(n)); if (!n || !part.length) fail(`нет страны «${q}». Список: node v.mjs страны`); if (part.length > 1) fail(`«${q}» — это ${part.join(' или ')}? Назовите точнее`); return part[0] }
 
+/** свежие правила и мир из main: старый чат судит по сегодняшним правилам, а не по тем, с которыми открылся */
+function fresh() {
+  if (process.env.V_FRESH || tryGit('fetch', 'origin', 'main', '--quiet') == null) return
+  const was = tryGit('rev-parse', 'HEAD'), note = () => tryGit('hash-object', 'правила/строгость.md', 'правила/отыгрыш.md', 'CLAUDE.md', 'v.mjs'), rules = note()
+  if (tryGit('merge', '--no-edit', '--quiet', 'origin/main') == null) { tryGit('merge', '--abort'); console.log('! Свежие правила не подтянулись. Выполни git merge origin/main и повтори.'); return }
+  if (tryGit('rev-parse', 'HEAD') === was) return
+  if (note() !== rules) console.log('! ПРАВИЛА ОБНОВИЛИСЬ. До ответа перечитай CLAUDE.md, правила/строгость.md и правила/отыгрыш.md.\n')
+  const r = spawnSync(process.execPath, ['v.mjs', ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, V_FRESH: '1' } }); process.exit(r.status ?? 1)
+}
 /** приказы и ходы из всех веток: каждый чат пишет в свою ветку, а видят друг друга все */
 function sync() {
   const online = tryGit('fetch', 'origin', '+refs/heads/*:refs/remotes/origin/*', '--prune', '--quiet') != null, files = new Map()
@@ -77,6 +87,7 @@ function read(file) {
   if (/тайна мастера|🔒/i.test(v.reply + v.public)) fail('в ответе игроку или в сводке пометка тайны: уберите тайное в verdict')
   if (v.reply.length < 1000 && (v.actions ?? []).length) console.log(`! ответ игроку короткий: ${v.reply.length} знаков, нужно 1200–2500 (слог.md)`)
   if (v.echo != null && !Array.isArray(v.echo)) fail('echo — список: [{ "to": "<страна>|соседи|все", "text": "…", "open": true }]')
+  if (!/анкет/i.test(v.title)) { strict(v); if (!Array.isArray(v.события) || v.события.filter((x) => String(x?.что ?? '').trim() && String(x?.откуда ?? '').trim()).length < 2) fail('поле события: не меньше двух, у каждого что и откуда (правила/строгость.md)') }
   for (const e of v.echo ?? []) { if (!String(e.text ?? '').trim()) fail('в echo пустой text'); if (!['соседи', 'все'].includes(e.to)) e.to = country(e.to); if (e.open !== false && /тайна мастера|🔒/i.test(e.text)) fail('в открытом echo пометка тайны') }
   // кости бросаются один раз и остаются в файле: повтор мира даёт тот же исход
   for (const a of v.actions ??= []) { if (a.type === 'invent' && a.roll == null && !a.outcome) a.roll = 1 + Math.floor(Math.random() * 100); if (a.type === 'battle') a.seed ??= 1 + Math.floor(Math.random() * 1e6) }
@@ -136,18 +147,50 @@ function leaks(v, st) {
   const said = new Set([...runs(v.reply), ...runs(v.public), ...(v.echo ?? []).flatMap((e) => runs(e.text))])
   for (const x of others) for (const t of [x.order, x.reply, x.verdict, x.memory, ...(x.echo ?? []).filter((e) => e.open === false && e.to !== v.state && e.to !== 'соседи' && e.to !== 'все').map((e) => e.text)]) for (const g of runs(t)) if (said.has(g) && !open.has(g)) return `утечка из чужого вердикта (${label(x)}): «${g}». Игрок этого не знает: перепиши reply, public и echo без этого`
 }
+/** проверка каждого утверждения обязательна: сколько их, столько же, сколько предложений у игрока */
+const MARKS = ['верно', 'неверно', 'не описано', 'нет в мире']
+const phrases = (t) => String(t).split(/(?<=[.!?…])\s+|\n+/).map((x) => x.trim()).filter((x) => /[а-яёa-z]/i.test(x)), needed = (t) => Math.min(20, Math.max(2, phrases(t).length))
+function strict(v) {
+  const need = needed(v.order), list = v.проверка
+  if (!Array.isArray(list) || list.length < need) fail(`поле проверка: нужно не меньше ${need} записей, есть ${list?.length ?? 0}. Проверь каждое предложение игрока и факты своего ответа (правила/строгость.md)`)
+  for (const x of list) { for (const k of ['что', 'где', 'нашёл']) if (!String(x?.[k] ?? '').trim()) fail(`проверка: в записи «${x?.что ?? ''}» пусто ${k}`); if (!MARKS.includes(x.итог)) fail(`проверка: итог «${x.итог}», а нужно: ${MARKS.join(', ')}`) }
+  if (!Array.isArray(v.пробелы)) fail('поле пробелы: чего игрок не описал и чем это обернулось. Пробелов нет: []')
+  for (const x of v.пробелы) if (!String(x?.нет ?? '').trim() || !String(x?.вышло ?? '').trim()) fail('пробелы: в каждой записи нужны нет и вышло')
+  if (list.some((x) => x.итог === 'не описано') && !v.пробелы.length) fail('в проверке есть «не описано», а пробелы пусты: недосказанное должно чем-то обернуться')
+}
+/** пост по предложениям и всё, что о названных людях и местах знает мир */
+const ROAD = { p: 'мощёная дорога', d: 'грунтовая дорога', t: 'тропа', r1: 'малая река без моста', r2: 'река без моста', r3: 'большая река без моста' }
+function province(p, w) {
+  const by = new Map(w.provinces.map((x) => [x.id, x])), P = w.vpi?.date ?? w.calendar.present; let own = null
+  for (const [d, id] of p.owners ?? []) if (d == null || d <= P) own = id
+  const roads = Object.entries(p.links ?? {}).map(([k, t]) => by.get(+k) && `${by.get(+k).name}: ${ROAD[t] ?? t}`).filter(Boolean)
+  return `# Место: ${p.name} (${w.states.find((s) => s.id === own)?.base.name ?? 'ничья земля'})\nСоседи напрямик: ${roads.join('; ') || 'дорог на карте нет'}${p.pop ? `\nЖителей: ${p.pop}` : ''}\n${p.description ?? ''}`
+}
+function parse(v) {
+  const w = JSON.parse(readFileSync(WORLD, 'utf8')), f = (s) => String(s ?? '').toLowerCase().replace(/ё/g, 'е'), stem = (s) => { const t = f(s); return t.slice(0, Math.max(4, t.length - 2)) }
+  const lines = phrases(v.order), names = new Map()
+  for (const l of lines) for (const m of l.matchAll(/[А-ЯЁ][а-яё’'-]{3,}/g)) { const at = m.index === 0 || /[«"—–-]\s*$/.test(l.slice(0, m.index)); if (!names.has(stem(m[0]))) names.set(stem(m[0]), { word: m[0], first: at }); else if (!at) names.get(stem(m[0])).first = false }
+  const pool = [...w.states.filter((s) => s.to == null).map((s) => [s.base.name, () => `страна ${s.base.name}`]), ...w.provinces.filter((p) => p.name).map((p) => [p.name, () => province(p, w).replace(/^# /, '').replace(/\n/g, ' ')]), ...w.entries.filter((e) => e.kind !== 'event' && e.kind !== 'note').map((e) => [e.base.name, () => `${e.base.name}${e.base.title ? ', ' + e.base.title : ''} (${(e.base.tags ?? []).slice(0, 2).join(', ')})${e.to != null && e.to <= (w.vpi?.date ?? w.calendar.present) ? ' [УМЕР или в прошлом]' : ''}`, e])]
+  const own = (x) => x[1]().includes(v.state) ? 0 : 1, found = [], none = []
+  for (const [s, { word, first }] of names) {
+    const hit = pool.filter(([n]) => f(n).split(/[^а-яa-z0-9’'-]+/).some((k) => k.startsWith(s) && k.length <= word.length + 3)).sort((a, b) => own(a) - own(b))
+    if (hit.length) found.push(`- ${word}: ${hit.slice(0, 3).map((x) => short(x[1](), 420)).join(' | ')}${hit.length > 3 ? ` | ещё ${hit.length - 3}` : ''}`); else if (!first) none.push(word)
+  }
+  return `# Проверь каждое предложение (${lines.length})\n${lines.map((l, i) => `${i + 1}. ${l}${/\d/.test(l) ? '  [есть число: сверь]' : ''}`).join('\n')}\n\n# Что знает мир о названном\n${found.join('\n') || 'Имён из мира не видно.'}${none.length ? `\n\nВ мире не найдено: ${none.join(', ')}. Выдумка игрока, прозвище или ошибка: разберись.` : ''}\n\nПодробно: node v.mjs кто "<имя>". Записей в поле проверка нужно не меньше ${needed(v.order)}.`
+}
 /** карточка любой записи мира */
 function who(q) {
   const w = JSON.parse(readFileSync(WORLD, 'utf8')), f = (s) => String(s ?? '').toLowerCase().replace(/ё/g, 'е'), n = f(q).trim(), by = new Map(w.entries.map((e) => [e.id, e])), P = w.vpi?.date ?? w.calendar.present, yr = (d) => d == null ? '?' : d >= 0 ? Math.floor(d / 500) + 1 : Math.floor(d / 500)
   if (!n) fail('кого искать: node v.mjs кто "<имя>"')
   const exact = w.entries.filter((e) => f(e.base.name) === n), hit = exact.length ? exact : w.entries.filter((e) => n.split(/\s+/).every((k) => f(e.base.name).includes(k)))
   if (hit.length > 8) return `Нашлось ${hit.length}, уточните:\n` + hit.slice(0, 40).map((e) => `- ${e.base.name}${e.base.title ? `, ${e.base.title}` : ''} (${(e.base.tags ?? []).join(', ')})`).join('\n')
-  const places = w.places.filter((p) => f(p.name ?? p.base?.name) === n).slice(0, 5), one = (e) => { const b = e.base, s = b.sheet, h = s?.hero, sec = e.secret ?? b.secret ?? b.props?.secret, kin = Object.entries(b.links ?? {}).flatMap(([k, v]) => [v].flat().map((id) => by.get(id) && `${({ dynasty: 'дом', father: 'отец', mother: 'мать', spouse: 'супруг(а)', founder: 'основатель' })[k] ?? k}: ${by.get(id).base.name}`)).filter(Boolean), kids = w.entries.filter((x) => x.base.links?.father === e.id || x.base.links?.mother === e.id).map((x) => x.base.name)
+  const land = w.provinces.filter((p) => f(p.name) === n).slice(0, 5), places = land.length ? [] : w.places.filter((p) => f(p.name ?? p.base?.name) === n).slice(0, 5), one = (e) => { const b = e.base, s = b.sheet, h = s?.hero, sec = e.secret ?? b.secret ?? b.props?.secret, kin = Object.entries(b.links ?? {}).flatMap(([k, v]) => [v].flat().map((id) => by.get(id) && `${({ dynasty: 'дом', father: 'отец', mother: 'мать', spouse: 'супруг(а)', founder: 'основатель' })[k] ?? k}: ${by.get(id).base.name}`)).filter(Boolean), kids = w.entries.filter((x) => x.base.links?.father === e.id || x.base.links?.mother === e.id).map((x) => x.base.name)
     return [`# ${b.name}${b.title ? `, ${b.title}` : ''}`, `${(b.tags ?? []).join(', ')}. Годы: ${yr(e.from)}–${e.to != null ? yr(e.to) : ''}${e.to != null && e.to <= P ? ' (в прошлом)' : ''}`, kin.length || kids.length ? `Родство: ${[...kin, kids.length ? 'дети: ' + kids.join(', ') : ''].filter(Boolean).join('; ')}` : '', b.summary, b.body, s?.stats ? `Черты: ${s.stats.map(([a, , v]) => `${a} ${v}`).join('; ')}. Сила: ${s.edge?.join(' — ') ?? '—'} Слабость: ${s.flaw?.join(' — ') ?? '—'}${h?.ace ? ` Козырь: ${h.ace.join(' — ')}` : ''}` : '', sec || h?.mystery ? `ТОЛЬКО СУДЬЕ, тайна: ${[sec, h?.mystery].filter(Boolean).join(' ')}` : ''].filter(Boolean).join('\n\n') }
-  return [...hit.map(one), ...places.map((p) => `# Место: ${p.name ?? p.base?.name}\n${p.description ?? p.base?.description ?? ''}`)].join('\n\n---\n\n') || `«${q}» в мире нет. Не придумывай: ищи иначе или обойдись безымянным.`
+  return [...hit.map(one), ...land.map((p) => province(p, w)), ...places.map((p) => `# Место: ${p.name ?? p.base?.name}\n${p.description ?? p.base?.description ?? ''}`)].join('\n\n---\n\n') || `«${q}» в мире нет. Не придумывай: ищи иначе или обойдись безымянным.`
 }
 const attempt = (v) => { mkdirSync('.cache', { recursive: true }); writeFileSync('.cache/try.json', JSON.stringify(v)); return tool(['внести', '.cache/try.json', '--проба']).split('\n').slice(1).filter(Boolean) }
 
+if (cmd === 'старт' || cmd === 'герой') fresh()
 if (cmd === 'старт') {
   const name = country(rest.join(' ')), st = sync(); world(st)
   const mem = memory(st, name), about = st.all.filter((x) => x.path.startsWith('приказы/') && x.state !== name && JSON.stringify([x.public, x.actions]).includes(name))
@@ -168,6 +211,7 @@ if (cmd === 'старт') {
 } else if (['прогноз', 'поход', 'оценка', 'бой', 'досье'].includes(cmd)) { if (rest.length < NEED[cmd]) fail('как вызвать: ' + HELP[cmd]); world(sync()); console.log(tool([cmd, ...rest])) }
 else if (cmd === 'мир') { const st = sync(); world(st); console.log(news(st, rest.length ? country(rest.join(' ')) : undefined)) }
 else if (cmd === 'кто') { world(sync()); console.log(who(rest.join(' '))) }
+else if (cmd === 'разбор') { const v = JSON.parse(readFileSync(rest[0] ?? fail('укажите файл поста'), 'utf8')); v.state = country(v.state); if (!String(v.order ?? '').trim()) fail('в файле пусто поле order'); world(sync()); console.log(parse(v)) }
 else if (cmd === 'пост') {
   const file = rest[0] ?? fail('укажите файл поста'), v = JSON.parse(readFileSync(file, 'utf8')); v.state = country(v.state); if (v.hero != null) { v.hero = plain(v.hero); if (!v.hero) fail('поле hero пустое: имя персонажа') }
   v.from = String(v.from ?? '').toLowerCase(); if (!FROM[v.from]) fail('поле from: стена, лс или рп')
@@ -175,7 +219,10 @@ else if (cmd === 'пост') {
   if (/тайна мастера|🔒/i.test(v.reply)) fail('в ответе игроку пометка тайны: уберите тайное в поле «мастеру»')
   if (v.reply.length > 1300) fail(`ответ длинный: ${v.reply.length} знаков, нужно до 1000. Сократи до одной сцены`)
   for (const [k, n] of Object.entries(v.линии ?? {})) if (!Number.isInteger(n) || n < 0 || n > 5) fail(`линия «${k}»: ступень от 0 до 5`)
-  const st = sync(), bad = leaks(v, st); if (bad) fail(bad); world(st); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
+  strict(v); if (typeof v.случай !== 'string') fail('поле случай: что вошло в сцену, или ""')
+  const st = sync(), bad = leaks(v, st); if (bad) fail(bad)
+  const before = st.posts.filter((x) => x.path.startsWith(postDir(v.state, v.hero)) && !x.hero === !v.hero).at(-1); if (before && !before.случай?.trim() && !v.случай.trim()) fail('прошлый пост был без случая, в этом он обязателен (правила/строгость.md, раздел 5)')
+  world(st); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
   const dir = postDir(v.state, v.hero), n = st.posts.filter((x) => x.path.startsWith(dir) && !x.hero === !v.hero).reduce((m, x) => Math.max(m, parseInt(x.path.split('/').pop(), 10) || 0), 0) + 1, path = `${dir}${String(n).padStart(3, '0')}.json`
   mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(v, null, 1) + '\n'); if (file.replace(/\\/g, '/') !== path) rmSync(file, { force: true })
   console.log(`Записано: ${path} (${v.reply.length} знаков)`); push([path], `${label(v)}, пост: ${v.title}`)
@@ -198,4 +245,4 @@ else if (cmd === 'готово') {
   console.log(tool(['ход', ...(until ? [until] : []), '--без-копии'])); rmSync('.cache/key', { force: true })
   mkdirSync('ходы', { recursive: true }); writeFileSync(file, JSON.stringify({ at, until }) + '\n'); push([file], 'Конец месяца')
 } else if (cmd === 'страны') { const st = sync(); for (const s of LIST) { const n = memory(st, s).length; console.log((n ? `* ${s} — ${n}` : `  ${s}`)) } }
-else console.log(readFileSync('v.mjs', 'utf8').split('\n').slice(1, 13).join('\n').replace(/^\/\/ ?/gm, ''))
+else console.log(readFileSync('v.mjs', 'utf8').split('\n').slice(1, 14).join('\n').replace(/^\/\/ ?/gm, ''))
