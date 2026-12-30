@@ -3,6 +3,7 @@
 // econCalc считает торговлю по этим ценам; вкладка «Рынок» показывает цены, движение и кто продаёт и покупает.
 import { GOOD, GOODS, type Good } from './economy'
 import type { EconReport } from './econCalc'
+import { FOOD } from './econCalc'
 import type { WorldData, WorldDate } from './types'
 
 export interface MarketShock { id: string; good: Good; mult: number; from: WorldDate; to: WorldDate; note: string }
@@ -50,8 +51,8 @@ export function computeMarket(world: WorldData, date: WorldDate, reports: Map<st
     let ratio: number
     if (FOODS.includes(g)) { ratio = need / Math.max(1, produced); if (ratio > 1.1) why.push('хлеба мало до жатвы'); else if (ratio < 0.8) why.push('амбары полны') }
     else { const s = supply[g] ?? 0, d = demand[g] ?? 0; ratio = s <= 0 ? (d > 0 ? 3 : 1) : d / s; if (ratio > 1.3) why.push('спрос выше добычи'); else if (ratio < 0.7) why.push('товара больше, чем берут') }
-    // еду едят, а не «расходуют»: спрос на неё — доля общей нужды, покупает тот, кому не хватает до урожая
-    if (FOODS.includes(g)) demand[g] = (supply[g] ?? 0) * ratio
+    // рыбу и скот съедают сразу, остальную нужду закрывает хлеб: зимой из амбаров, поэтому спрос на него выше добычи
+    if (FOODS.includes(g)) demand[g] = g === 'grain' ? Math.max(0, need - FOODS.reduce((s, k) => s + (k === 'grain' ? 0 : (supply[k] ?? 0) * (FOOD[k] ?? 1)), 0)) : supply[g] ?? 0
     let p = def.price * Math.max(0.6, Math.min(1.8, Math.pow(ratio, 0.35)))
     const wd = WAR_DEMAND[g]
     if (wd && warShare > 0) { p *= 1 + wd * Math.min(0.5, warShare * 2); why.push(`войны (${atWar.size} стран воюют)`) }
