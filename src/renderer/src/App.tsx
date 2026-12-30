@@ -41,7 +41,7 @@ const REFERENCE: Destination[] = KIND_ORDER.map((kind) => ({ view: kind, label: 
 // Приложение игрока: вместо справочника мастера — то, что известно самому правителю; без кода — только общеизвестное
 const ABOUT: Destination = { view: 'world', label: 'О мире', icon: 'eye' }
 const BOOKS: Destination = { view: 'note', label: 'Книги и договоры', icon: 'scroll' }
-const OPEN: Destination[] = [WORLD[0], WORLD[1], BOOKS, ABOUT]
+const OPEN: Destination[] = [WORLD[0], WORLD[1], BOOKS, ABOUT] // глава клана или дома со своей казной видит ещё и рынок
 const KNOWN: Destination[] = [
   { view: 'character', label: 'Известные лица', icon: KINDS.character.icon },
   { view: 'dynasty', label: 'Известные дома', icon: KINDS.dynasty.icon },
@@ -169,7 +169,7 @@ export default function App() {
             <span className="workspace-nav-label" aria-hidden="true">Мир</span>
             {hero && destination(HERO)}
             {own && destination({ view: 'domain', label: own.name, icon: 'shield' })}
-            {(PLAYER && !playerHome() ? OPEN : PLAYER ? WORLD.filter((d) => d.view !== 'battle') : WORLD).map(destination)}
+            {(PLAYER && !playerHome() ? (own ? [WORLD[0], WORLD[1], WORLD[3], BOOKS, ABOUT] : OPEN) : PLAYER ? WORLD.filter((d) => d.view !== 'battle') : WORLD).map(destination)}
           </div>
           {(!PLAYER || playerHome()) && <div className="workspace-nav-group" role="group" aria-label={PLAYER ? 'Что нам известно' : 'Справочник'}>
             <span className="workspace-nav-label" aria-hidden="true">{PLAYER ? 'Что нам известно' : 'Справочник'}</span>
