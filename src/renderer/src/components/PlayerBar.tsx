@@ -21,14 +21,14 @@ export function PlayerBar() {
     e.preventDefault()
     const code = String(new FormData(e.currentTarget).get('code') ?? '')
     setBusy(true)
-    setMsg('Проверяю код…')
+    setMsg('Проверяю код. Новый может открываться пару минут…')
     try {
       const got = await enterCode(window.api.assetBase, code)
-      if (!got) return setMsg('Код не подошёл. Проверьте раскладку и регистр.')
+      if (!got) return setMsg('Код не подошёл. Проверь раскладку и большие буквы. Если код новый, нужна сеть: приложение само докачает свежий мир.')
       dropLink()
       location.reload()
     } catch {
-      setMsg('Не удалось открыть. Если код новый, подключитесь к сети: приложение его докачает.')
+      setMsg('Связь прервалась. Проверь сеть и попробуй ещё раз.')
     } finally {
       setBusy(false)
     }
@@ -45,7 +45,7 @@ export function PlayerBar() {
           <form className="player-form" onSubmit={submit}>
             <h2>{hero ? 'Мой герой' : 'Моё государство'}</h2>
             <label>Код от мастера<input type="password" name="code" autoComplete="off" autoFocus required maxLength={1024} /></label>
-            <p className="hint">Доступ сохранится на этом устройстве. На общем устройстве после игры нажмите «Забыть код».</p>
+            <p className="hint">Доступ сохранится на этом устройстве. На общем устройстве после игры нажми «Забыть код».</p>
             <button disabled={busy} className="btn primary">{st || hero ? 'Сменить код' : 'Открыть'}</button>
             {(st || hero) && <button type="button" className="btn" disabled={busy} onClick={async () => { await forgetCode(); dropLink(); location.reload() }}>Забыть код</button>}
             <p role="status">{msg}</p>

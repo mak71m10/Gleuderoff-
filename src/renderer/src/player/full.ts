@@ -10,7 +10,7 @@ import { useHero, type Hero } from './hero'
 import { enterDomain, type Domain } from '../domain'
 import { HERO } from '../heroes'
 import { fromJson, openUpdate, pack, unb64, type Bytes } from '../update/file'
-import { byHash } from '../update/net'
+import { byHash, freshWorld } from '../update/net'
 
 export const PLAYER = import.meta.env?.VITE_PLAYER === '1'
 /** открытый сайт: тот же вид, но без входа по коду */
@@ -153,9 +153,16 @@ export async function loadPlayerWorld(base: string): Promise<WorldData> {
 
 /** Проверяет код и запоминает страну. Возвращает id страны или null */
 export async function enterCode(base: string, code: string): Promise<string | null> {
-  const dir: Directory = update ? JSON.parse(new TextDecoder().decode(await update.part('dir'))) : await (await fetch(base + 'directory.json')).json()
+  const dirOf = async (u: Opened): Promise<Directory> => JSON.parse(new TextDecoder().decode(await u.part('dir')))
   const key = await importCode(code.trim())
-  const id = await locate(dir, key)
+  let id: string | undefined = await locate(update ? await dirOf(update) : await (await fetch(base + 'directory.json')).json(), key)
+  if (!id && !SITE) {
+    // код новее этого мира: берём свежий мир из сети и ищем ещё раз
+    await freshWorld()
+    const next = await installed(built)
+    id = next && await locate(await dirOf(next), key)
+    if (id) update = next
+  }
   if (!id) return null
   await decrypt(await blockOf(base, id), id, key)
   await access({ id, key })

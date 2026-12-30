@@ -38,7 +38,7 @@ export function HeroMaker({ onClose }: { onClose: () => void }) {
     setSaved(r); setH(null); setMsg('')
   }
   const copy = (t: string): void => { void navigator.clipboard.writeText(t).then(() => setMsg('Скопировано.')).catch(() => setMsg(t)) }
-  const invite = (r: HeroRecord): string => `Ваш герой: ${r.имя}\nЛичный код: ${r.код}\nИгра в браузере, код уже внутри: ${GAME}${r.код}\nВ приложении нажмите «Ввести код».`
+  const invite = (r: HeroRecord): string => `Твой герой: ${r.имя}\nЛичный код: ${r.код}\nВ приложении нажми «Ввести код». Сеть должна быть включена.\nЕсли приложения нет, игра в браузере: ${GAME}${r.код}`
   return (
     <Modal onClose={onClose} wide>
       <div className="hero-maker">

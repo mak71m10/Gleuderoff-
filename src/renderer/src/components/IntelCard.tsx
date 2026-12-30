@@ -10,7 +10,7 @@ export function IntelCard({ intel, name }: { intel?: Intel; name: string }) {
   if (!intel) return (
     <section className="intel">
       <h3>Разведка</h3>
-      <p className="hint">Чтобы видеть, что ваши люди знают о стране «{name}», введите код своей страны.</p>
+      <p className="hint">Чтобы видеть, что твои люди знают о стране «{name}», введи код своей страны.</p>
     </section>
   )
   const rows: [string, string][] = [
@@ -33,7 +33,7 @@ export function IntelCard({ intel, name }: { intel?: Intel; name: string }) {
       <div className="intel-sources">
         {intel.sources?.length ? intel.sources.map((x) => <span key={x} className={x.startsWith('у них') ? 'intel-against' : ''}>{x}</span>) : <span>своих людей там нет — только то, что все знают по отношениям</span>}
       </div>
-      <p className="hint">Числа — то, что доносят ваши люди. Чем слабее разведка, тем шире вилка; при слабой разведке донесение может оказаться ложным.</p>
+      <p className="hint">Числа — то, что доносят твои люди. Чем слабее разведка, тем шире вилка; при слабой разведке донесение может оказаться ложным.</p>
     </section>
   )
 }

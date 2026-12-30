@@ -27,13 +27,13 @@ export async function loadHero(): Promise<boolean> {
     const te = new TextEncoder(), raw = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits'])
     const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: te.encode('gleuderoff-geroy') }, raw, 384))
     const r = await fetch(`geroy/d/${[...b.slice(32)].map((x) => x.toString(16).padStart(2, '0')).join('')}.bin`, { cache: 'no-cache' })
-    if (!r.ok) { useHero.setState({ note: 'Личная ссылка не подошла. Попросите у мастера новую.' }); return false }
+    if (!r.ok) { useHero.setState({ note: 'Личная ссылка не подошла. Попроси у мастера новую.' }); return false }
     const d = new Uint8Array(await r.arrayBuffer()), key = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['decrypt'])
     const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, key, d.slice(12))
     useHero.setState({ note: '', hero: JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()) })
     return true
   } catch {
-    useHero.setState({ note: 'Герой не загрузился. Проверьте связь и обновите страницу.' })
+    useHero.setState({ note: 'Герой не загрузился. Проверь связь и обнови страницу.' })
     return false
   }
 }

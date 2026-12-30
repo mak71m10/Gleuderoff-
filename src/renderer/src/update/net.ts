@@ -140,6 +140,18 @@ export async function download(): Promise<void> {
   } finally { busy = false }
 }
 
+/** ввели код, которого этот мир не знает: качаем свежий мир сразу, даже по мобильной связи */
+export async function freshWorld(): Promise<void> {
+  for (let i = 0; busy && i < 600; i++) await new Promise((ok) => setTimeout(ok, 500))
+  if (busy || !navigator.onLine) return
+  const l = await latest(), p = l && await makePlan(l)
+  if (!p?.world) return
+  plan = { ...p, app: undefined, missing: [] }
+  await download()
+  const { step, error } = useNet.getState()
+  if (step !== 'ready') throw Error(error)
+}
+
 /** при запуске, при появлении сети и раз в полчаса */
 export function watchUpdates(): () => void {
   if (SITE || import.meta.env.DEV) return () => {}

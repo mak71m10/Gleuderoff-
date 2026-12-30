@@ -33,7 +33,7 @@ export function UpdateFile() {
     if (PLAYER) {
       const u = await openUpdate(f)
       for (const p of ['open', 'dir']) await u.part(p)
-      if (now && u.meta.built < now.built) return 'У вас уже стоит обновление новее этого.'
+      if (now && u.meta.built < now.built) return 'Здесь уже стоит обновление новее этого.'
       await kvSet({ file: new Blob([f]) })
       location.reload(); return
     }
@@ -47,7 +47,7 @@ export function UpdateFile() {
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '6px 0 10px' }}><input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); setAutoOn(e.target.checked); if (e.target.checked) void check() }} /> Скачивать обновления самому по Wi-Fi</label>
       {now && <p>Стоит: <b>{now.title}</b>, {when(now.built)}, в мире {formatDate(world.calendar, now.date)} {now.note}</p>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <Button variant="primary" disabled={busy || net.step === 'loading'} onClick={() => run('Проверяю…', async () => { await check(true); const n = useNet.getState(); return n.error || (n.step === 'idle' ? 'У вас последняя версия.' : '') })}>Проверить обновления</Button>
+        <Button variant="primary" disabled={busy || net.step === 'loading'} onClick={() => run('Проверяю…', async () => { await check(true); const n = useNet.getState(); return n.error || (n.step === 'idle' ? 'Стоит последняя версия.' : '') })}>Проверить обновления</Button>
         <Button icon="folder" disabled={busy || saveState === 'saving' || saveState === 'dirty'} onClick={() => pick.current?.click()}>Открыть файл .glu</Button>
         <input hidden ref={pick} type="file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(f) }} />
       </div>
