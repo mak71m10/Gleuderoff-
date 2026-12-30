@@ -118,7 +118,7 @@ function news(st, name, hero) {
   const hid = (name ? a.filter((x) => !x.совсекретно) : list).slice(-25) // совсекретно: не видит даже судья другой страны
   const live = st.posts.filter((x) => side(x) !== (hero ? `${name}/${hero}` : name) && x.at > (memory(st, x.state, x.hero).at(-1)?.at ?? '')), wall = live.filter((x) => x.from === 'стена').slice(-30), quiet = live.filter((x) => x.from !== 'стена' && (!name || x.state === name || near.has(x.state) || JSON.stringify([x.order, x.reply]).includes(name))).slice(-20)
   if (wall.length) out.push(`## Объявлено на стене в этом ходу, исход ещё неизвестен\n${wall.map((x) => `- ${label(x)}: ${short(x.order, 400)}`).join('\n')}`)
-  if (quiet.length) out.push(`## ТОЛЬКО СУДЬЕ: что делается тайно в этом ходу\nВ ответах игроку ни слова, ни намёка.\n${quiet.map((x) => `- ${label(x)}: ${x.title}. ${short(x.помнить || x.reply, 300)}`).join('\n')}`)
+  if (quiet.length) out.push(`## ТОЛЬКО СУДЬЕ: что делается тайно в этом ходу\nВ ответах игроку ни слова, ни намёка.\n${quiet.map((x) => `- ${label(x)}: ${x.title}. ${short(x.помнить || x.reply || x.order, 300)}`).join('\n')}`)
   if (hid.length) out.push(`## ТОЛЬКО СУДЬЕ: подоплёка\nПо этому считай последствия. В reply и public ни слова, ни намёка; игрок узнаёт такое лишь разведкой (intel).\n${hid.map((x) => `- ${label(x)}: ${short(x.verdict, 700)}${x.memory ? ` Дальше: ${short(x.memory, 300)}` : ''}`).join('\n')}`)
   return out.join('\n\n')
 }
@@ -128,7 +128,7 @@ const FROM = { стена: 'пост на стене, знают все', лс: 
 const openPosts = (st, name, hero) => { const last = memory(st, name, hero).at(-1)?.at ?? ''; return st.posts.filter((x) => x.path.startsWith(postDir(name, hero)) && !x.hero === !hero && x.at > last) }
 function turn(st, name, hero) {
   const own = st.posts.filter((x) => x.path.startsWith(postDir(name, hero)) && !x.hero === !hero), list = openPosts(st, name, hero), lines = own.filter((x) => x.линии).at(-1)?.линии
-  return `\n# Этот ход: постов ${list.length}, из них малое РП: ${list.filter((x) => x.from === 'рп').length}\n${list.map((x) => `### ${x.title} (${FROM[x.from]})\n**Пост:** ${x.order}\n\n**Ответ:** ${x.reply}\n${x.мастеру ? `\n**Мастеру:** ${x.мастеру}\n` : ''}${x.помнить ? `\n**Помнить:** ${x.помнить}\n` : ''}`).join('\n') || 'Постов с прошлого вердикта нет.'}${lines ? `\n**Ступени линий сейчас:** ${Object.entries(lines).map(([k, n]) => `${k} ${n} из 5`).join('; ')}` : ''}`
+  return `\n# Этот ход: постов ${list.length}, из них малое РП: ${list.filter((x) => x.from === 'рп').length}\n${list.map((x) => `### ${x.title} (${FROM[x.from]})\n**Пост:** ${x.order}\n\n**Ответ:** ${x.reply || 'ещё не дан, исход в вердикте хода'}\n${x.мастеру ? `\n**Мастеру:** ${x.мастеру}\n` : ''}${x.помнить ? `\n**Помнить:** ${x.помнить}\n` : ''}`).join('\n') || 'Постов с прошлого вердикта нет.'}${lines ? `\n**Ступени линий сейчас:** ${Object.entries(lines).map(([k, n]) => `${k} ${n} из 5`).join('; ')}` : ''}`
 }
 /** беда дома есть у каждого, а за малое РП вердикт называет пользу (правила/строгость.md, раздел 6) */
 function fair(v, st) {
@@ -222,13 +222,16 @@ else if (cmd === 'разбор') { const v = JSON.parse(readFileSync(rest[0] ?? 
 else if (cmd === 'пост') {
   const file = rest[0] ?? fail('укажите файл поста'), v = JSON.parse(readFileSync(file, 'utf8')); v.state = country(v.state); if (v.hero != null) { v.hero = plain(v.hero); if (!v.hero) fail('поле hero пустое: имя персонажа') }
   v.from = String(v.from ?? '').toLowerCase(); if (!FROM[v.from]) fail('поле from: стена, лс, рп или беда')
-  for (const k of ['title', 'order', 'reply']) if (!String(v[k] ?? '').trim()) fail(`в посте пусто поле ${k}`)
+  const wait = v.from === 'стена' || v.from === 'лс' // глобальный пост и тайный приказ ждут вердикта в последний день хода
+  v.reply = String(v.reply ?? '').trim()
+  if (wait && v.reply) fail('глобальный пост и тайный приказ до конца хода без ответа: оставь reply пустым, исход пойдёт в вердикт (правила/отыгрыш.md)')
+  for (const k of wait ? ['title', 'order'] : ['title', 'order', 'reply']) if (!String(v[k] ?? '').trim()) fail(`в посте пусто поле ${k}`)
   if (/тайна мастера|🔒/i.test(v.reply)) fail('в ответе игроку пометка тайны: уберите тайное в поле «мастеру»')
   if (v.reply.length > 1300) fail(`ответ длинный: ${v.reply.length} знаков, нужно до 1000. Сократи до одной сцены`)
   for (const [k, n] of Object.entries(v.линии ?? {})) if (!Number.isInteger(n) || n < 0 || n > 5) fail(`линия «${k}»: ступень от 0 до 5`)
-  strict(v); if (typeof v.случай !== 'string') fail('поле случай: что вошло в сцену, или ""')
+  if (!wait) strict(v); if (!wait && typeof v.случай !== 'string') fail('поле случай: что вошло в сцену, или ""')
   const st = sync(), bad = leaks(v, st); if (bad) fail(bad)
-  const before = st.posts.filter((x) => x.path.startsWith(postDir(v.state, v.hero)) && !x.hero === !v.hero).at(-1); if (before && !before.случай?.trim() && !v.случай.trim()) fail('прошлый пост был без случая, в этом он обязателен (правила/строгость.md, раздел 5)')
+  const before = st.posts.filter((x) => x.path.startsWith(postDir(v.state, v.hero)) && !x.hero === !v.hero && x.reply).at(-1); if (!wait && before && !before.случай?.trim() && !v.случай.trim()) fail('прошлый пост был без случая, в этом он обязателен (правила/строгость.md, раздел 5)')
   world(st); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
   const dir = postDir(v.state, v.hero), n = st.posts.filter((x) => x.path.startsWith(dir) && !x.hero === !v.hero).reduce((m, x) => Math.max(m, parseInt(x.path.split('/').pop(), 10) || 0), 0) + 1, path = `${dir}${String(n).padStart(3, '0')}.json`
   mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(v, null, 1) + '\n'); if (file.replace(/\\/g, '/') !== path) rmSync(file, { force: true })
