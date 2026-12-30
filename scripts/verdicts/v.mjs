@@ -4,6 +4,7 @@
 //   node v.mjs прогноз|поход|оценка|бой …   — расчёты (как в vpi.mjs, мир уже с учётом всех прошлых вердиктов)
 //   node v.mjs мир ["<страна>"]             — что случилось во всех странах по вердиктам (с названием — глазами этой страны)
 //   node v.mjs кто "<имя>"                 — всё о человеке, городе, ордене, доме, законе или событии из любой страны
+//   node v.mjs цены "<страна>"             — экономика мира и страны: цены, кто что продаёт, что уже назначали другие судьи (правила/цены.md)
 //   node v.mjs разбор <файл.json>          — пост по предложениям и что о названном знает мир (правила/строгость.md)
 //   node v.mjs пост <файл.json>            — сохранить ответ на пост игрока внутри хода (правила/отыгрыш.md)
 //   node v.mjs проба <файл.json>            — примерить вердикт, ничего не записывая
@@ -28,10 +29,10 @@ const country = (q = '') => { const n = q.trim().toLowerCase().replace(/ё/g, '�
 /** свежие правила и мир из main: старый чат судит по сегодняшним правилам, а не по тем, с которыми открылся */
 function fresh() {
   if (process.env.V_FRESH || tryGit('fetch', 'origin', 'main', '--quiet') == null) return
-  const was = tryGit('rev-parse', 'HEAD'), note = () => tryGit('hash-object', 'правила/строгость.md', 'правила/отыгрыш.md', 'CLAUDE.md', 'v.mjs'), rules = note()
+  const was = tryGit('rev-parse', 'HEAD'), note = () => tryGit('hash-object', 'правила/строгость.md', 'правила/отыгрыш.md', 'правила/цены.md', 'CLAUDE.md', 'v.mjs'), rules = note()
   if (tryGit('merge', '--no-edit', '--quiet', 'origin/main') == null) { tryGit('merge', '--abort'); console.log('! Свежие правила не подтянулись. Выполни git merge origin/main и повтори.'); return }
   if (tryGit('rev-parse', 'HEAD') === was) return
-  if (note() !== rules) console.log('! ПРАВИЛА ОБНОВИЛИСЬ. До ответа перечитай CLAUDE.md, правила/строгость.md и правила/отыгрыш.md.\n')
+  if (note() !== rules) console.log('! ПРАВИЛА ОБНОВИЛИСЬ. До ответа перечитай CLAUDE.md, правила/строгость.md, правила/отыгрыш.md и правила/цены.md.\n')
   const r = spawnSync(process.execPath, ['v.mjs', ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, V_FRESH: '1' } }); process.exit(r.status ?? 1)
 }
 /** приказы и ходы из всех веток: каждый чат пишет в свою ветку, а видят друг друга все */
@@ -137,6 +138,18 @@ function fair(v, st) {
   const n = openPosts(st, v.state, v.hero).filter((x) => x.from === 'рп').length
   if (n && !String(v.малое_рп ?? '').trim()) fail(`за ход малых постов: ${n}. Поле малое_рп: что они дали игроку (правила/строгость.md, раздел 6)`)
 }
+/** общий журнал цен: что судьи всех стран уже назначили за товар, работу и службу */
+function priceLog(st) {
+  const rows = [...st.all, ...st.posts].filter((x) => Array.isArray(x.цены)).sort((a, b) => a.at < b.at ? -1 : 1).flatMap((x) => x.цены.map((c) => `| ${c.что} | ${String(c.сколько).replace('.', ',')} мар. ${c.за} | ${x.state}, ${x.когда ?? ''} | ${short(c.почему, 160)} |`))
+  return `# Журнал цен: что уже назначили судьи\nТОЛЬКО СУДЬЕ. За похожее бери похожую цену или объясни разницу.\n\n${rows.length ? '| Что | Сколько | Где и когда | Почему |\n|---|---|---|---|\n' + rows.slice(-150).join('\n') : 'Пока пусто: журнал начат 31.12.2026.'}`
+}
+const economy = (st, name) => `# Экономика мира на сегодня\nКак всё устроено и как назначать цену: правила/цены.md\n\n${tool(['цены', name])}\n\n${priceLog(st)}\n`
+/** назвал деньги, занеси цену в общий журнал: иначе в соседних чатах одно и то же стоит по-разному */
+function priced(v) {
+  if (v.цены == null) { if (/\d\s*(мар\.|марк|марок|серебряник|талер|эйрир)|(марк[аиу]|марок|серебряник)/i.test([v.reply, v.verdict, v.мастеру].join(' ')) || (v.actions ?? []).some((a) => ['cost', 'monthly', 'income', 'gain'].some((k) => a[k]))) fail('в тексте или действиях есть деньги, а поля цены нет. Сверься с .cache/экономика.md и впиши каждую НОВУЮ цену: "цены": [{ "что": "жалованье писаря", "сколько": 2, "за": "в месяц", "почему": "кормит семью из пяти вчетверо" }]. Новых цен нет: "цены": [] (правила/цены.md)'); return }
+  if (!Array.isArray(v.цены)) fail('цены: нужен список')
+  for (const c of v.цены) { for (const k of ['что', 'за', 'почему']) if (!String(c?.[k] ?? '').trim()) fail(`цены: в записи «${c?.что ?? ''}» пусто ${k}`); if (!(Number(c.сколько) >= 0)) fail(`цены: «${c.что}»: сколько пиши числом, в марках`) }
+}
 /** границы хода и дела, которые ещё не кончились */
 const MONTHS = ['Ячори', 'Фраул', 'Алпрас', 'Лаций', 'Драгос']
 function deadlines(st, name, hero) {
@@ -207,6 +220,7 @@ if (cmd === 'старт') {
   if (about.length) console.log('\n# Что о стране решили в других чатах\n' + about.slice(-15).map((x) => `- ${x.state}: ${x.public}`).join('\n'))
   writeFileSync('.cache/мир-сейчас.md', `# Что происходит в мире\n\n${news(st, name)}\n`); console.log('\n# Что происходит в мире\nПрочитай целиком: .cache/мир-сейчас.md (новости других стран и их подоплёка)')
   writeFileSync('.cache/досье.md', tool(['досье', name])); console.log('\n# Досье на сейчас\nПрочитай целиком: .cache/досье.md')
+  writeFileSync('.cache/экономика.md', economy(st, name)); console.log('\n# Экономика мира и страны\nПрочитай целиком: .cache/экономика.md. Там рынок, хозяйство всех стран, что и кому может продать эта страна и какие цены уже назначили другие судьи. Как назначать цену: правила/цены.md')
 } else if (cmd === 'герой') {
   if (rest.length < 2) fail('как вызвать: node v.mjs герой "<страна>" "<имя>"')
   const name = country(rest[0]), hero = plain(rest.slice(1).join(' ')), st = sync(); world(st)
@@ -215,8 +229,10 @@ if (cmd === 'старт') {
   if (mem.length > 15) console.log(`Старые: папка ${folder(name, hero)}`)
   console.log('\n' + deadlines(st, name, hero)); console.log(turn(st, name, hero))
   writeFileSync('.cache/мир-сейчас.md', `# Что происходит в мире\n\n${news(st, name, hero)}\n`); console.log('\n# Что происходит в мире\nПрочитай целиком: .cache/мир-сейчас.md. Раздел «ТОЛЬКО СУДЬЕ» персонаж не знает, даже о своём правителе.')
+  writeFileSync('.cache/экономика.md', economy(st, name)); console.log('\n# Экономика мира и страны\nНужны деньги, товар или плата: сначала .cache/экономика.md и правила/цены.md')
 } else if (['прогноз', 'поход', 'оценка', 'бой', 'досье'].includes(cmd)) { if (rest.length < NEED[cmd]) fail('как вызвать: ' + HELP[cmd]); world(sync()); console.log(tool([cmd, ...rest])) }
 else if (cmd === 'мир') { const st = sync(); world(st); console.log(news(st, rest.length ? country(rest.join(' ')) : undefined)) }
+else if (cmd === 'цены') { const st = sync(), name = country(rest.join(' ')); world(st); console.log(economy(st, name)) }
 else if (cmd === 'кто') { world(sync()); console.log(who(rest.join(' '))) }
 else if (cmd === 'разбор') { const v = JSON.parse(readFileSync(rest[0] ?? fail('укажите файл поста'), 'utf8')); v.state = country(v.state); if (!String(v.order ?? '').trim()) fail('в файле пусто поле order'); world(sync()); console.log(parse(v)) }
 else if (cmd === 'пост') {
@@ -229,7 +245,7 @@ else if (cmd === 'пост') {
   if (/тайна мастера|🔒/i.test(v.reply)) fail('в ответе игроку пометка тайны: уберите тайное в поле «мастеру»')
   if (v.reply.length > 1300) fail(`ответ длинный: ${v.reply.length} знаков, нужно до 1000. Сократи до одной сцены`)
   for (const [k, n] of Object.entries(v.линии ?? {})) if (!Number.isInteger(n) || n < 0 || n > 5) fail(`линия «${k}»: ступень от 0 до 5`)
-  if (!wait) strict(v); if (!wait && typeof v.случай !== 'string') fail('поле случай: что вошло в сцену, или ""')
+  if (!wait) { strict(v); priced(v) } if (!wait && typeof v.случай !== 'string') fail('поле случай: что вошло в сцену, или ""')
   const st = sync(), bad = leaks(v, st); if (bad) fail(bad)
   const before = st.posts.filter((x) => x.path.startsWith(postDir(v.state, v.hero)) && !x.hero === !v.hero && x.reply).at(-1); if (!wait && before && !before.случай?.trim() && !v.случай.trim()) fail('прошлый пост был без случая, в этом он обязателен (правила/строгость.md, раздел 5)')
   world(st); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
@@ -237,9 +253,9 @@ else if (cmd === 'пост') {
   mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(v, null, 1) + '\n'); if (file.replace(/\\/g, '/') !== path) rmSync(file, { force: true })
   console.log(`Записано: ${path} (${v.reply.length} знаков)`); push([path], `${label(v)}, пост: ${v.title}`)
 }
-else if (cmd === 'проба') { const st = sync(); world(st); const v = read(rest[0]), bad = leaks(v, st); if (bad) fail(bad); fair(v, st); console.log(attempt(v).join('\n') || 'Действий нет, вердикт только словами.') }
+else if (cmd === 'проба') { const st = sync(); world(st); const v = read(rest[0]), bad = leaks(v, st); if (bad) fail(bad); fair(v, st); priced(v); console.log(attempt(v).join('\n') || 'Действий нет, вердикт только словами.') }
 else if (cmd === 'готово') {
-  const st = sync(); world(st); const v = read(rest[0]), bad = leaks(v, st); if (bad) fail(bad); fair(v, st); v.changes = attempt(v); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
+  const st = sync(); world(st); const v = read(rest[0]), bad = leaks(v, st); if (bad) fail(bad); fair(v, st); priced(v); v.changes = attempt(v); v.at = new Date().toISOString(); v.когда = tool(['дата']).replace(/^Дата игры: /, '')
   const n = memory(st, v.state, v.hero).reduce((m, x) => Math.max(m, parseInt(x.path.split('/').pop(), 10) || 0), 0) + 1, path = `${folder(v.state, v.hero)}${String(n).padStart(3, '0')}.json`
   mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(v, null, 1) + '\n')
   if (rest[0].replace(/\\/g, '/') !== path) rmSync(rest[0], { force: true })

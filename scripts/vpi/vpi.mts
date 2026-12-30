@@ -7,8 +7,8 @@ import { join, dirname } from 'path'
 import { homedir } from 'os'
 import { execSync } from 'child_process'
 import { commerceAction } from '../../src/renderer/src/commerce'
-import { invalidateEconomy, worldReports, provincesOf, treasuryAt, monthStart } from '../../src/renderer/src/econCalc'
-import { GOOD, journalAdd } from '../../src/renderer/src/economy'
+import { invalidateEconomy, marketAt, worldReports, provincesOf, treasuryAt, monthStart } from '../../src/renderer/src/econCalc'
+import { GOOD, GOODS, journalAdd, type Good } from '../../src/renderer/src/economy'
 import { PROJECTS, live, of, owes, projectOf, readyAt } from '../../src/renderer/src/ventures'
 import { studyDiscount, studySupplies, ventureSites } from '../../src/renderer/src/ventureActions'
 import { applyTurn, nextTurn, turnPreview } from '../../src/renderer/src/turn'
@@ -450,6 +450,33 @@ if (cmd === 'досье' || cmd === 'dossier') {
     done.push(`${pv.label}: итоги ${pv.rows.length} стран, всего ${Math.round(pv.rows.reduce((s, r) => s + r.net, 0))} мар., в минусе ${pv.rows.filter((r) => r.net < 0).length}`)
   }
   if (!done.length) console.log('Нечего проводить.'); else { (W.vpi ??= {}).date = nextTurn(W); save(); console.log('Проведено:\n' + done.join('\n')) }
+} else if (cmd === 'цены') {
+  // цены мира на сегодня и, если названа страна, что она может продать, кому и сколько с этого казне
+  const R = worldReports(W, DATE), m = marketAt(W, DATE), n1 = (x: number): string => (Math.round(x * 100) / 100).toString().replace('.', ','), r0 = (x: number): string => Math.round(x).toLocaleString('ru-RU')
+  console.log(`# Рынок мира на ${fd(DATE)}: марок за меру (обычная цена)\n${m.goods.map((g) => `${GOOD[g.good].name} ${n1(g.price)} (${n1(g.base)})${g.why.length ? ': ' + g.why.join(', ') : ''}`).join('\n')}`)
+  console.log(`\nМарка = 20 серебряников = 240 медяков. Мера хлеба кормит 20 человек месяц: накормить одного стоит ${n1(m.price.grain * 0.05)} мар. в месяц, семью из пяти ${n1(m.price.grain * 0.25)}.`)
+  if (positional[1]) {
+    const st = findState(positional[1]), r = R.get(st.id)!, sum = (l: { amount: number }[]): number => l.reduce((s, x) => s + x.amount, 0), title = (id: string): string => W.states.find((s: WorldState) => s.id === id)?.base.name ?? id
+    const men = r.ledger?.men ?? 0, rate = 0.1 * (0.7 + (st.base.tech?.levels.money ?? 1) * 0.15) // та же доля, что в econCalc
+    console.log(`\n# ${st.base.name}: с чем сравнивать\nДоход казны ${r0(sum(r.income))} мар. в месяц, расход ${r0(sum(r.expense))}.${men ? ` Сто человек войска обходятся казне в ${n1((r.ledger!.total / men) * 100)} мар. в месяц со всем содержанием.` : ''} Казна берёт с торговли около ${Math.round(rate * 100)} % оборота, остальное достаётся купцам и хозяевам товара.`)
+    // сколько каждой стране ещё не хватает сверх того, что ей уже везут
+    const got = new Map<string, number>(); for (const x of R.values()) for (const t of x.trade) for (const e of t.exports) got.set(t.id + e.good, (got.get(t.id + e.good) ?? 0) + e.amount)
+    const net = (x: typeof r, g: Good): number => { const y = x.food.yearPct; return g === 'grain' || g === 'fish' || g === 'cattle' ? (y > 105 ? ((x.production[g] ?? 0) * (y - 100)) / y : g === 'grain' && y < 95 ? -(x.food.need * (100 - y)) / 100 : 0) : (x.production[g] ?? 0) - (x.consumption[g] ?? 0) }
+    const lines: string[] = [], lack: string[] = []
+    for (const { key: g, name } of GOODS) {
+      const v = net(r, g); if (Math.abs(v) < 1) continue
+      if (v < 0) { lack.push(`${name} ${r0(-v)}`); continue }
+      const to = r.trade.flatMap((t) => t.exports.filter((e) => e.good === g).map((e) => ({ name: t.name, amount: e.amount }))), sold = sum(to)
+      const want = [...R].map(([id, x]) => ({ id, left: -net(x, g) - (got.get(id + g) ?? 0) })).filter((x) => x.id !== st.id && x.left > 5).sort((a, b) => b.left - a.left).slice(0, 5)
+      lines.push(`- ${name}: лишних ${r0(v)} мер. Уже продаёт ${r0(sold)}${to.length ? ` (${to.sort((a, b) => b.amount - a.amount).slice(0, 4).map((x) => `${x.name} ${r0(x.amount)}`).join(', ')})` : ''}, это ${r0(sold * m.price[g])} мар. оборота. Ещё не хватает: ${want.length ? want.map((x) => `${title(x.id)} ${r0(x.left)} (${REL[relationAt(W, st.id, x.id, DATE)?.kind ?? 'neutral']?.name ?? 'нейтралитет'})`).join(', ') : 'никому, рынок сыт'}. Каждая тысяча мер сверх этого: ${r0(1000 * m.price[g])} мар. оборота, казне с неё около ${r0(1000 * m.price[g] * rate)}.`)
+    }
+    const rows = [...R].map(([id, x]) => {
+      const inc = sum(x.income), top = GOODS.map((k) => ({ n: k.name, v: net(x, k.key) * m.price[k.key] })).sort((a, b) => b.v - a.v)
+      return { inc, text: `| ${title(id)} | ${r0(x.pop / 1000)} | ${r0(inc)} | ${r0(sum(x.expense))} | ${r0(x.treasury)} | ${x.food.yearPct} % | ${r0(x.soldiers)} | ${top.filter((t) => t.v > 5).slice(0, 2).map((t) => t.n.toLowerCase()).join(', ') || '—'} | ${top.filter((t) => t.v < -5).slice(-2).reverse().map((t) => t.n.toLowerCase()).join(', ') || '—'} |` }
+    }).sort((a, b) => b.inc - a.inc)
+    console.log(`\n# Хозяйство всех стран (марки в месяц)\n| Страна | Жителей, тыс. | Доход | Расход | Казна | Свой хлеб за год | Войско | Больше всего лишнего | Больше всего не хватает |\n|---|---|---|---|---|---|---|---|---|\n${rows.map((x) => x.text).join('\n')}`)
+    console.log(`\n## Что может продать\n${lines.join('\n') || 'Излишков нет.'}\n\n## Чего не хватает самой, мер в месяц\n${lack.join(', ') || 'всего хватает'}`)
+  }
 } else if (cmd === 'дата' || cmd === 'date') {
   if (positional[1]) { (W.vpi ??= {}).date = parseDate(positional[1]); save(); console.log(`Дата игры: ${fd(W.vpi.date)}`) } else console.log(`Дата игры: ${fd(DATE)}`)
 } else {

@@ -23,6 +23,13 @@ export interface MarketReport { goods: MarketGood[]; price: Record<Good, number>
 const FOODS: Good[] = ['grain', 'fish', 'cattle']
 const WAR_DEMAND: Partial<Record<Good, number>> = { arms: 0.9, horses: 0.6, powder: 0.8, iron: 0.4, grain: 0.15, cloth: 0.25, saltpetre: 0.5 }
 
+/** излишек еды у сытой страны, нехватка хлеба у голодной — по урожаю за год, а не за один месяц */
+function foodNet(r: EconReport, g: Good): number {
+  const y = r.food.yearPct
+  if (y > 105) return ((r.production[g] ?? 0) * (y - 100)) / y
+  return g === 'grain' && y < 95 ? -(r.food.need * (100 - y)) / 100 : 0
+}
+
 export function computeMarket(world: WorldData, date: WorldDate, reports: Map<string, EconReport>): MarketReport {
   const supply: Partial<Record<Good, number>> = {}, demand: Partial<Record<Good, number>> = {}
   let need = 0, produced = 0
@@ -43,6 +50,8 @@ export function computeMarket(world: WorldData, date: WorldDate, reports: Map<st
     let ratio: number
     if (FOODS.includes(g)) { ratio = need / Math.max(1, produced); if (ratio > 1.1) why.push('хлеба мало до жатвы'); else if (ratio < 0.8) why.push('амбары полны') }
     else { const s = supply[g] ?? 0, d = demand[g] ?? 0; ratio = s <= 0 ? (d > 0 ? 3 : 1) : d / s; if (ratio > 1.3) why.push('спрос выше добычи'); else if (ratio < 0.7) why.push('товара больше, чем берут') }
+    // еду едят, а не «расходуют»: спрос на неё — доля общей нужды, покупает тот, кому не хватает до урожая
+    if (FOODS.includes(g)) demand[g] = (supply[g] ?? 0) * ratio
     let p = def.price * Math.max(0.6, Math.min(1.8, Math.pow(ratio, 0.35)))
     const wd = WAR_DEMAND[g]
     if (wd && warShare > 0) { p *= 1 + wd * Math.min(0.5, warShare * 2); why.push(`войны (${atWar.size} стран воюют)`) }
@@ -56,7 +65,7 @@ export function computeMarket(world: WorldData, date: WorldDate, reports: Map<st
     price[g] = Math.round(p * 100) / 100
     // кто продаёт и покупает: излишек и нехватка по странам
     const net: { id: string; name: string; amount: number }[] = []
-    for (const [id, r] of reports) { const v = (r.production[g] ?? 0) - (r.consumption[g] ?? 0); if (Math.abs(v) > 0.5) net.push({ id, name: world.states.find((s) => s.id === id)?.base.name ?? id, amount: Math.round(v) }) }
+    for (const [id, r] of reports) { const v = FOODS.includes(g) ? foodNet(r, g) : (r.production[g] ?? 0) - (r.consumption[g] ?? 0); if (Math.abs(v) > 0.5) net.push({ id, name: world.states.find((s) => s.id === id)?.base.name ?? id, amount: Math.round(v) }) }
     goods.push({ good: g, base: def.price, price: price[g], supply: Math.round(supply[g] ?? 0), demand: Math.round(demand[g] ?? 0), volume: Math.round(volume), deals, why, sellers: net.filter((x) => x.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, 4), buyers: net.filter((x) => x.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, 4) })
   }
   // индекс Каяи: цена всей корзины товаров мира к обычной (100 — как всегда)
