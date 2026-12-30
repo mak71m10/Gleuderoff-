@@ -2,6 +2,7 @@
 // (full.mjs), файла обновления (src/main/updateBuild.ts) и сайта. calc — расчёты редактора (intel-calc.ts), faces — id героев статей.
 import { countryData } from './countries.mjs'
 import { secretFilter } from './secrets.mjs'
+import { playerBooks } from './books.mjs'
 
 const STATE_OPEN = ['name', 'fullName', 'color', 'flag', 'motto', 'ruler', 'rulerTitle', 'rulerId', 'government', 'ideology',
   'religion', 'religionId', 'capitalId', 'population', 'culture', 'languages', 'description', 'dynastyId', 'overlordId', 'diplomacy', 'heraldry']
@@ -94,9 +95,12 @@ export function playerParts(w, { site = false, calc, faces = [], override } = {}
   const wash = (o, names) => { for (const k of TEXT) if (o?.[k]) o[k] = clean(o[k], names); for (const k of Object.keys(o?.props ?? {})) o.props[k] = clean(o.props[k], names) }
   for (const s of open.states) { const n = [s.base.name]; wash(s.base, n); s.history.forEach((h) => wash(h.patch, n)); s.factions.forEach((f) => wash(f, n)) }
   for (const e of open.entries) { const n = [...(e.base.tags ?? []), e.base.name]; wash(e.base, n); e.history.forEach((h) => wash(h.patch, n)) }
+  // книги чистятся своим правилом: в учебнике выбрасывается вся строка о тайне, а не обрывок
+  const books = playerBooks(w, open.entries)
+  open.entries.push(...books.open)
   const nameOf = new Map(w.states.map((s) => [s.id, s.base.name]))
   for (const l of open.legislatures ?? []) { const n = [nameOf.get(l.stateId)]; wash(l, n); l.factions.forEach((f) => wash(f, n)) }
-  const blocks = site ? new Map() : new Map([...countries].map(([id, c]) => [id, { ...c, entries: [...c.entries.map(({ powerScreen, ...e }) => e), ...noSecrets(known.own(id).filter((x) => !c.entries.some((e) => e.id === x)).map((x) => openEntry(byId.get(x))))], intel: intelFor(w, t, id, override), reports: econ.reports[id] ?? {}, inventions: (w.techTree?.nodes ?? []).filter((n) => n.graft && c.state.base.tech?.tree?.[n.id]) }]))
+  const blocks = site ? new Map() : new Map([...countries].map(([id, c]) => [id, { ...c, entries: [...c.entries.filter((e) => e.kind !== 'note').map(({ powerScreen, ...e }) => e), ...books.own(id, c.entries), ...noSecrets(known.own(id).filter((x) => !c.entries.some((e) => e.id === x)).map((x) => openEntry(byId.get(x))))], intel: intelFor(w, t, id, override), reports: econ.reports[id] ?? {}, inventions: (w.techTree?.nodes ?? []).filter((n) => n.graft && c.state.base.tech?.tree?.[n.id]) }]))
   // правитель знает свои кланы и дома: какое войско чьё, но не чужие кошельки
   for (const [id, c] of blocks) c.domains = noSecrets((w.domains ?? []).filter((d) => d.stateId === id).map(({ econ, ...d }) => d))
   return { open, blocks, cut: count(), domain: (id) => noSecrets(calc.domainPack(w, id, econ.reports)) }

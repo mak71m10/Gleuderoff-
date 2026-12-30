@@ -17,7 +17,7 @@ interface Laid {
   chapters: { title: string; page: number }[]
 }
 
-const emblemSvg = (theme: BookTheme, size: number): string =>
+export const emblemSvg = (theme: BookTheme, size: number): string =>
   renderToStaticMarkup(
     <svg viewBox="0 0 100 100" width={size} height={size} className="bk-emblem">
       {EMBLEMS[theme.emblem]?.draw(theme.coverInk, theme.cover[1])}

@@ -4,6 +4,7 @@ import logoUrl from './assets/logo.webp'
 import { PLAYER, SITE, playerHome } from './player/full'
 import { TextSizeButton } from './components/TextSize'
 import { PublicWorld } from './player/PublicWorld'
+import { Library } from './player/Library'
 import { PlayerBar } from './components/PlayerBar'
 import { useEffect, useRef, useState } from 'react'
 import { useStore, type View } from './store'
@@ -39,12 +40,14 @@ const WORLD: Destination[] = [
 const REFERENCE: Destination[] = KIND_ORDER.map((kind) => ({ view: kind, label: KINDS[kind].plural, icon: KINDS[kind].icon }))
 // Приложение игрока: вместо справочника мастера — то, что известно самому правителю; без кода — только общеизвестное
 const ABOUT: Destination = { view: 'world', label: 'О мире', icon: 'eye' }
-const OPEN: Destination[] = [WORLD[0], WORLD[1], ABOUT]
+const BOOKS: Destination = { view: 'note', label: 'Книги и договоры', icon: 'scroll' }
+const OPEN: Destination[] = [WORLD[0], WORLD[1], BOOKS, ABOUT]
 const KNOWN: Destination[] = [
   { view: 'character', label: 'Известные лица', icon: KINDS.character.icon },
   { view: 'dynasty', label: 'Известные дома', icon: KINDS.dynasty.icon },
   { view: 'organization', label: 'Ордена и ведомства', icon: KINDS.organization.icon },
   { view: 'artifact', label: 'Реликвии', icon: KINDS.artifact.icon },
+  BOOKS,
   ABOUT
 ]
 const HERO: Destination = { view: 'hero', label: 'Мой герой', icon: KINDS.character.icon }
@@ -211,7 +214,8 @@ export default function App() {
           {view === 'hero' && <HeroView />}
           {view === 'domain' && <DomainPage />}
           {view === 'settings' && <SettingsView />}
-          {view in KINDS && <CodexView key={view} kind={view as keyof typeof KINDS} />}
+          {PLAYER && view === 'note' && <Library />}
+          {view in KINDS && !(PLAYER && view === 'note') && <CodexView key={view} kind={view as keyof typeof KINDS} />}
         </div>
         <Timeline />
       </main>

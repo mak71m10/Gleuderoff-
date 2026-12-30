@@ -34,6 +34,7 @@ import { StateArticle } from './StateArticle'
 import { DomainList } from './DomainView'
 import { useDomain } from '../domain'
 import { PLAYER, SITE, playerHome, intelOf } from '../player/full'
+import { StateBooks } from '../player/Library'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -286,6 +287,7 @@ function StateCardBody({ id }: { id: string }) {
       </div>
 
       <div className="sc-content" ref={content} role="tabpanel" id="state-card-panel" aria-labelledby={`state-card-tab-${tab}`} tabIndex={0}>
+        {PLAYER && tab === 'overview' && <StateBooks name={f.name} />}
         {tab === 'overview' && foreign && !SITE && <IntelCard intel={intel} name={f.name} />}
         {tab === 'overview' && (
           <div className="sc-overview">
