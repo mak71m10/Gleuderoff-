@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Gleuderoff</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' world: data: blob:; connect-src 'self' world: blob: https://mak71m10.github.io/Gleuderoff-/ https://raw.githubusercontent.com/mak71m10/Gleuderoff-/; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'"
+    />
+    <script type="module" crossorigin src="./assets/index-BYPM3_S0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-4dCrHis8.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
