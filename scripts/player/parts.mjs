@@ -56,8 +56,20 @@ export function knownEntries(w, faces = []) {
 }
 
 
+/** Вожак с пометкой «(тайно)» игрокам не назван: ни в партии, ни на скамье совета. Нужен до любой другой чистки */
+const COVERT = /\s*\(тайно\)/i
+export function hideCovert(w) {
+  for (const s of w.states) for (const f of s.factions ?? []) if (COVERT.test(f.leader)) f.leader = 'не назван'
+  for (const l of w.legislatures ?? []) for (const f of l.factions ?? []) for (const x of f.party?.leaders ?? []) if (COVERT.test(x[2])) {
+    for (const m of l.members ?? []) if (m.faction === f.id && x[3] && m.entryId === x[3]) Object.assign(m, { name: 'Неизвестный депутат', entryId: '', title: '', origin: '' })
+    x[2] = 'имя неизвестно'; x[3] = ''
+  }
+  return w
+}
+
 /** { open — общий мир, blocks — id страны → объект закрытого блока, cut — сколько выдающих предложений убрано } */
 export function playerParts(w, { site = false, calc, faces = [], override } = {}) {
+  hideCovert(w)
   const countries = countryData(w)
   const { truth, intelFor, POWER_KEYS, econPack } = calc
   const ENTRY_OPEN = [...ENTRY_BASE, ...POWER_KEYS]
@@ -103,5 +115,7 @@ export function playerParts(w, { site = false, calc, faces = [], override } = {}
   const blocks = site ? new Map() : new Map([...countries].map(([id, c]) => [id, { ...c, entries: [...c.entries.filter((e) => e.kind !== 'note').map(({ powerScreen, ...e }) => e), ...books.own(id, c.entries), ...noSecrets(known.own(id).filter((x) => !c.entries.some((e) => e.id === x)).map((x) => openEntry(byId.get(x))))], intel: intelFor(w, t, id, override), reports: econ.reports[id] ?? {}, inventions: (w.techTree?.nodes ?? []).filter((n) => n.graft && c.state.base.tech?.tree?.[n.id]) }]))
   // правитель знает свои кланы и дома: какое войско чьё, но не чужие кошельки
   for (const [id, c] of blocks) c.domains = noSecrets((w.domains ?? []).filter((d) => d.stateId === id).map(({ econ, ...d }) => d))
+  // заметки мастера не видит даже своя страна
+  for (const [id, c] of blocks) blocks.set(id, JSON.parse(JSON.stringify(c, (k, v) => (k === 'masterNote' ? undefined : v))))
   return { open, blocks, cut: count(), domain: (id) => noSecrets(calc.domainPack(w, id, econ.reports)) }
 }
