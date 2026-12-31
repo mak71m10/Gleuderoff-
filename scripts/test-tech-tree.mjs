@@ -17,6 +17,8 @@ if (byId.size !== nodes.length) fail('повторяющиеся id узлов')
 
 const LINES = ['powder', 'gear', 'steam', 'print', 'money', 'sea', 'med', 'magic', 'metal', 'mining', 'siege', 'farm', 'alch', 'craft', 'state']
 const bundle = await build({ entryPoints: ['src/renderer/src/techTree.ts'], bundle: true, format: 'esm', write: false })
+const grow = await build({ entryPoints: ['src/renderer/src/techGrowth.ts'], bundle: true, format: 'esm', write: false })
+const { SPROUT } = await import('data:text/javascript;base64,' + Buffer.from(grow.outputFiles[0].contents).toString('base64'))
 const T = await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 assert.ok([5, 6].includes(T.sections.length))
 assert.deepEqual(T.sections.flatMap(s => s.lines).sort(), [...LINES].sort(), 'Каждая линия нужна ровно в одном разделе')
@@ -86,6 +88,7 @@ for (const s of states) {
   for (const n of common) if (!tree[n.id]) fail(`${name}: нет статуса ${n.id}`)
   let ex = 0, nat = 0
   for (const [id, st] of Object.entries(tree)) {
+    if (SPROUT.has(id)) continue // начатое в игре дело из живого древа, его сверяет test-tech-growth
     const n = byId.get(id)
     if (!n) { fail(`${name}: статус неизвестного узла ${id}`); continue }
     if (!STATUSES.includes(st.s)) fail(`${name}/${id}: статус ${st.s}`)

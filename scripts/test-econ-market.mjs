@@ -24,7 +24,7 @@ const world = JSON.parse(readFileSync('resources/default-world/world.json','utf8
   assert.equal(api.turnBulletin(w), 'А\nПервая\nВторая\n\nБ\nВести')
   assert.equal(api.turnBulletin({ ...w, vpiLog: [] }), '')
 }
-const d = world.calendar.present
+const d = world.vpi?.date ?? world.calendar.present
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const baseline = Array.from({length:5},(_,i)=>Object.fromEntries([...api.worldReports(world,d+100*i)].map(([id,r])=>[id,digest(r)])))
 console.log('Стран по месяцам',baseline.map(m=>Object.keys(m).length))
@@ -34,6 +34,7 @@ else assert.deepEqual(baseline,JSON.parse(readFileSync(ref,'utf8')))
 
 
 // Новые правила: каждое на своей копии мира, чтобы одно не мешало другому
+if (world.market?.direct) world.market.direct = [] // живые договоры игры проверкам правил не нужны
 const month = 100
 const fresh = () => { api.invalidateEconomy(); return structuredClone(world) }
 const by = (w,name) => w.states.find(s => s.base.name === name)

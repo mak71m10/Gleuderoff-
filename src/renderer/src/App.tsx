@@ -9,6 +9,7 @@ import { PlayerBar } from './components/PlayerBar'
 import { useEffect, useRef, useState } from 'react'
 import { useStore, type View } from './store'
 import { useBack } from './back'
+import { WindowBar } from './components/WindowBar'
 import { KINDS, KIND_ORDER } from './constants'
 import { MapView } from './components/MapView'
 import { MapToolbar, LayersPanel, MapModeBar } from './components/MapControls'
@@ -154,6 +155,7 @@ export default function App() {
         <span />
         <span />
       </button>
+      <WindowBar />
       <div className="nav-backdrop" aria-hidden="true" onClick={closeNavigation} />
       <nav id="workspace-navigation" className="sidebar" aria-label="Разделы Gleuderoff">
         <div className="brand">

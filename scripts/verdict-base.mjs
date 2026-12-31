@@ -6,6 +6,7 @@ import { buildSync } from 'esbuild'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
+import { fullLog } from './player/log.mjs'
 const OUT = process.env.VERDICTS ?? 'E:/gleuderoff-verdicts', REPO = 'mak71m10/gleuderoff-verdicts', SRC = 'scripts/verdicts/'
 const put = (f, t) => { mkdirSync(`${OUT}/${f}`.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(`${OUT}/${f}`, t) }
 
@@ -26,6 +27,7 @@ if (process.argv[2] === 'принять') {
 }
 
 const WORLD = process.env.WORLD ?? 'resources/default-world/world.json', w = JSON.parse(readFileSync(WORLD, 'utf8')), P = w.vpi?.date ?? w.calendar.present, year = (d) => d == null ? '' : d >= 0 ? Math.floor(d / 500) + 1 : Math.floor(d / 500)
+w.vpiLog = fullLog(w) // база закрытая: судьям нужны полные вердикты прошлых ходов
 const live = w.states.filter((s) => s.to == null && (s.from == null || s.from <= P)).sort((a, b) => a.base.name.localeCompare(b.base.name, 'ru')), names = live.map((s) => s.base.name), by = new Map(w.entries.map((e) => [e.id, e]))
 buildSync({ entryPoints: ['scripts/vpi/vpi.mts'], bundle: true, platform: 'node', format: 'esm', minify: true, outfile: OUT + '/vpi.mjs', logLevel: 'error' })
 put('мир.json.gz', gzipSync(JSON.stringify(w), { level: 9 })); put('страны.json', JSON.stringify(names, null, 1) + '\n')

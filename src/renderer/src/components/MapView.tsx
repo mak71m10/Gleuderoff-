@@ -5,6 +5,7 @@ import { emblemHtml } from './Herald'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { milAt } from '../orders'
 import L from 'leaflet'
+import { drawTrade, TradeLegend } from './TradeMap'
 import { useStore, applyTemporal, uid } from '../store'
 import { useBack } from '../back'
 import { existsAt, placeVisible, regionOwner, resolve } from '../temporal'
@@ -903,6 +904,19 @@ export function MapView() {
   }, [routePreview, mapDef.id, mapDef.provinceMap])
   useEffect(() => () => setRoutePreview(null), [setRoutePreview])
 
+  // --- пути торговли страны и земли из «Показать на карте» ---
+  const tradeMap = useStore((s) => s.tradeMap), mapFocus = useStore((s) => s.mapFocus)
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && tradeMap && mapDef.provinceMap) return drawTrade(map, useStore.getState().world!, tradeMap, date)
+  }, [tradeMap, date, mapDef.id, mapDef.provinceMap])
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapFocus?.length || !mapDef.provinceMap) return
+    map.fitBounds(L.latLngBounds(mapFocus.map(([x, y]) => [-y, x] as L.LatLngExpression)), { padding: [90, 90], maxZoom: 1 })
+    useStore.setState({ mapFocus: null })
+  }, [mapFocus, mapDef.id, mapDef.provinceMap])
+
   // --- герой игрока без страны (сайт, личная ссылка): портрет там, где он сейчас ---
   const hero = useHero((s) => s.hero), heroNear = useHero((s) => s.near)
   useEffect(() => {
@@ -1494,6 +1508,7 @@ export function MapView() {
     <div className="map-shell">
       <div ref={divRef} className="map-canvas" />
       <div ref={tipRef} className="prov-tip" />
+      {tradeMap && mapDef.provinceMap && <TradeLegend id={tradeMap} />}
       {view3d && mapDef.plan && !unborn && grown >= 0 && <City3D key={`${mapDef.id}:${grown}:${cityOwner(world, mapDef.id, date) ?? ''}`} mapDef={mapDef} grown={grown} mode={view3d} setMode={setView3d} />}
       {unborn && (
         <div className="city-unborn">

@@ -18,7 +18,7 @@ import './books.css'
 import App from './App'
 import { useStore } from './store'
 import { Guard, reloadOnStale } from './components/Trouble'
-import { startBack } from './back'
+import { startBack, startTrail } from './back'
 import type { Api } from '../../preload'
 import type { WorldData } from './types'
 import { PLAYER, enterByLink, loadPlayerWorld } from './player/full'
@@ -31,6 +31,7 @@ declare global {
   }
 }
 
+startTrail()
 // Без Electron (просмотр интерфейса в обычном браузере): мир из resources, сохранение в localStorage
 if (!window.api) {
   startBack()

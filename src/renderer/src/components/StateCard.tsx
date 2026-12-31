@@ -65,11 +65,13 @@ function StateCardBody({ id }: { id: string }) {
   const close = useStore((s) => s.openStateCard)
   const select = useStore((s) => s.select)
   const setView = useStore((s) => s.setView)
-  const [tab, setTab] = useState<Tab>('overview')
+  const kept = useStore((s) => s.cardTab) as Tab
+  const setTab = (cardTab: Tab): void => useStore.setState({ cardTab })
   // в приложении игрока у чужой страны — только открытое: обзор, власть в общих чертах, дипломатия
   // глава фракции знает ещё и хозяйство своей страны
   const inside = useDomain((s) => s.own?.stateId === id)
   const shown = PLAYER && id !== playerHome() ? TABS.filter((t) => t.id === 'overview' || t.id === 'power' || t.id === 'diplomacy' || (inside && (t.id === 'economy' || t.id === 'tech'))) : TABS
+  const tab = shown.some((t) => t.id === kept) ? kept : 'overview'
   const [heraldryOpen, setHeraldryOpen] = useState(false)
   const [hall, setHall] = useState<Legislature | null>(null)
   const foreign = PLAYER && id !== playerHome()
@@ -291,19 +293,6 @@ function StateCardBody({ id }: { id: string }) {
         {tab === 'overview' && foreign && !SITE && <IntelCard intel={intel} name={f.name} />}
         {tab === 'overview' && (
           <div className="sc-overview">
-            <section className="sc-article">
-              <h3>О стране</h3>
-              {f.description ? <div className="field-text prose">{renderBody(f.description, world, openEntry)}</div> : <p className="sc-empty">Описание ещё не добавлено.</p>}
-              {masterMode && <Disclosure title="Изменить описание"><TextField label="Описание страны" multiline rows={8} value={f.description} onChange={(description) => set({ description })} className={mark('description')} /></Disclosure>}
-              {masterMode && (
-                <Disclosure title="Заметки мастера">
-                  <TextField label="Тайное — знание мастера" multiline rows={4} value={f.secret ?? ''} onChange={(secret) => set({ secret })} />
-                </Disclosure>
-              )}
-              <VpiLogView st={st} />
-              <DomainList stateId={id} />
-            </section>
-            <StateArticle id={id} onOpen={openEntry} />
             <section className="sc-profile">
               <h3>Сведения</h3>
               <dl className="sc-definitions">
@@ -388,6 +377,19 @@ function StateCardBody({ id }: { id: string }) {
                 </div>
               </Disclosure>}
             </section>
+            <section className="sc-article">
+              <h3>О стране</h3>
+              {f.description ? <div className="field-text prose">{renderBody(f.description, world, openEntry)}</div> : <p className="sc-empty">Описание ещё не добавлено.</p>}
+              {masterMode && <Disclosure title="Изменить описание"><TextField label="Описание страны" multiline rows={8} value={f.description} onChange={(description) => set({ description })} className={mark('description')} /></Disclosure>}
+              {masterMode && (
+                <Disclosure title="Заметки мастера">
+                  <TextField label="Тайное — знание мастера" multiline rows={4} value={f.secret ?? ''} onChange={(secret) => set({ secret })} />
+                </Disclosure>
+              )}
+              <VpiLogView st={st} />
+              <DomainList stateId={id} />
+            </section>
+            <StateArticle id={id} onOpen={openEntry} />
           </div>
         )}
 

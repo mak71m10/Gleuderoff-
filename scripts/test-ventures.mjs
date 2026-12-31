@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const out = buildSync({ stdin: { contents: ['econCalc', 'economy', 'turn', 'commerce', 'tradeRules', 'ventures', 'ventureActions'].map((x) => `export * from "./src/renderer/src/${x}"`).join('\n'), resolveDir: process.cwd() }, bundle: true, platform: 'node', format: 'cjs', write: false })
 const mod = {}; new Function('module', 'require', out.outputFiles[0].text)(mod, null)
-const api = mod.exports, world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8')), d = world.calendar.present
+const api = mod.exports, world = JSON.parse(readFileSync('resources/default-world/world.json', 'utf8')), d = world.vpi?.date ?? world.calendar.present // сегодняшний день игры: дела ложатся с него
 const live = [...api.worldReports(world, d).keys()].map((id) => world.states.find((s) => s.id === id))
 // правим только хозяйства, поэтому копируем их, а карту и записи берём общие: тест идёт секунды, а не минуты
 const fresh = () => { api.invalidateEconomy(); return { ...world, states: structuredClone(world.states), market: structuredClone(world.market), vpi: structuredClone(world.vpi), relations: structuredClone(world.relations) } }

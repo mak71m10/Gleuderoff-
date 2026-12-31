@@ -52,6 +52,8 @@ interface Store {
   mapId: string
   selection: Selection
   stateCardOpen: string | null
+  /** открытая вкладка карточки страны: «назад» и другое окно возвращают на неё же */
+  cardTab: string
   tool: Tool
   layers: Layers
   editMode: EditMode
@@ -65,6 +67,10 @@ interface Store {
   /** Режим мастера: показывать тайное знание */
   masterMode: boolean
   mapMode: MapMode
+  /** чьи пути торговли показаны на карте */
+  tradeMap: string | null
+  /** куда подвинуть карту: точки земель из «Показать на карте» */
+  mapFocus: [number, number][] | null
   saveState: 'saved' | 'dirty' | 'saving' | 'error'
   past: WorldData[]
   future: WorldData[]
@@ -149,12 +155,15 @@ export const useStore = create<Store>((set, get) => {
     mapId: '',
     selection: null,
     stateCardOpen: null,
+    cardTab: 'overview',
     tool: { kind: 'select' },
     layers: loadLayers(),
     editMode: 'base',
     vertexEdit: false,
     externalAt: 0,
     routePreview: null,
+    tradeMap: null,
+    mapFocus: null,
     setRoutePreview: (routePreview) => set({ routePreview }),
     mapMode: 'political',
     // приложение — для мастера (с 23.11.2026): режим игрока убран, версия игрока будет отдельной
@@ -168,7 +177,7 @@ export const useStore = create<Store>((set, get) => {
       const { dir, data } = await window.api.loadWorld()
       const world = data as WorldData
       const worldMap = world.maps.find((m) => m.kind === 'world') ?? world.maps[0]
-      set({ world, worldDir: dir, date: (PLAYER && world.vpi?.date) || world.calendar.present, mapId: worldMap?.id ?? '' })
+      set({ world, worldDir: dir, date: world.vpi?.date || world.calendar.present, mapId: worldMap?.id ?? '' })
       // вердикты ВПИ правят файл мира снаружи: перечитываем, сохраняя дату и вид; несохранённое своё не теряем — правки снаружи главнее
       if (!externalHooked) {
         externalHooked = true
@@ -227,7 +236,7 @@ export const useStore = create<Store>((set, get) => {
       set({ mapId: top.mapId, view: top.view, selection: top.selection, stateCardOpen: top.stateCardOpen, mapBack: back.slice(0, -1) })
     },
     select: (selection) => set({ selection, vertexEdit: false }),
-    openStateCard: (stateCardOpen) => set({ stateCardOpen }),
+    openStateCard: (stateCardOpen) => set(stateCardOpen && stateCardOpen !== get().stateCardOpen ? { stateCardOpen, cardTab: 'overview' } : { stateCardOpen }),
     setTool: (tool) => set({ tool }),
     setLayer: (k, v) => {
       const layers = { ...get().layers, [k]: v }

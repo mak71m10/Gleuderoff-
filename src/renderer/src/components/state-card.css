@@ -254,3 +254,9 @@
 @media (max-width: 345px) {
   .state-card .sc-tabs button svg { display: none; }
 }
+
+/* краткие сведения сбоку от начала статьи, на телефоне первыми */
+@media (min-width: 761px) {
+  .sc-overview > .sc-profile { grid-column: 2; grid-row: 1 / span 2; }
+  .sc-overview > :is(.sc-article, .sa) { grid-column: 1; }
+}

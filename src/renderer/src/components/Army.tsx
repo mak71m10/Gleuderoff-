@@ -95,10 +95,9 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
       <div className="ew-tiles">
         <div className="ew-tile"><span>Под знамёнами</span><b>{fmtPeople(calc.men)}</b><i>{m.companies.length} рот · {share.toFixed(1).replace('.', ',')} % жителей</i></div>
         <div className="ew-tile"><span>Сила войска</span><b>{powerWord(calc.power)}</b><i>{calc.power.toLocaleString('ru-RU')} очков</i></div>
-        <div className="ew-tile"><span>Можно призвать</span><b>{fmtPeople(canCall)}</b><i>при уровне «{level}» · ещё набрать: {room > 0 ? fmtPeople(room) : 'некого'}</i></div>
         <div className="ew-tile"><span>Содержание</span><b>{fmtMarks(paid ?? calc.cost)}</b><i>за ход{paid != null ? ` (всё войско на жалованье — ${fmtMarks(calc.cost)})` : ''}{rep ? ` · казна ${rep.net >= 0 ? '+' : ''}${fmtMarks(rep.net)}` : ''}</i></div>
         <div className="ew-tile"><span>Уставов</span><b>{m.templates.length}</b><i>{m.templates.filter((t) => t.unique).length} своих родов войск</i></div>
-        <div className="ew-tile"><span>Лестница</span><b className="small">{[m.ladder.company, m.ladder.battalion, m.ladder.regiment].join(' → ')}</b><i>{[m.ladder.corps, m.ladder.army].join(' → ')}</i></div>
+        <div className="ew-tile"><span>Как зовут части</span><b className="small">{[m.ladder.company, m.ladder.battalion, m.ladder.regiment].join(' → ')}</b><i>{[m.ladder.corps, m.ladder.army].join(' → ')}. От роты до всей армии: малые части входят в большие</i></div>
       </div>
 
       <div className="ed-grid">
@@ -127,6 +126,10 @@ function Summary({ st, m, onOpen }: { st: WorldState; m: StateMilitary; onOpen: 
           {Object.entries(calc.byArm).sort((a, b) => b[1] - a[1]).map(([a, n]) => (
             <div key={a} className="ew-row"><span><Glyph name={a} size={17} /> {ARM[a]?.name ?? a}</span><div className="ew-bar"><i style={{ width: `${(100 * n) / Math.max(1, calc.men)}%` }} /></div><span className="ew-num">{fmtPeople(n)}</span></div>
           ))}
+          <h4 className="ed-h4">Кого ещё можно поднять</h4>
+          <div className="ew-bl"><span><Glyph name="line" size={17} /> Ополчение при уровне «{level}»</span><b>{fmtPeople(canCall)}</b></div>
+          <div className="ew-bl"><span><Glyph name="line" size={17} /> Самое большее, если объявить великий сбор</span><b>{room > 0 ? fmtPeople(room) : 'никого'}</b></div>
+          <p className="ew-muted small">Эти люди сейчас не в войске, а дома: пашут и работают. Чем больше уйдёт под знамёна, тем меньше останется рабочих рук. Новые отряды, корабли и наёмников заводят постом.</p>
           <h4 className="ed-h4">Народы в войске</h4>
           {Object.entries(calc.byRace).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([r, n]) => (
             <div key={r} className="ew-row"><span>{r}</span><div className="ew-bar gold"><i style={{ width: `${(100 * n) / Math.max(1, calc.men)}%` }} /></div><span className="ew-num">{Math.round((100 * n) / Math.max(1, calc.men))} %</span></div>
@@ -240,7 +243,7 @@ function FormationCard({ st, m, f, men, onPick }: { st: WorldState; m: StateMili
   // для батальона — роты по местам; для крупных — дочерние части по местам (по умолчанию — по очереди)
   const units = f.companies?.length
     ? f.companies.map((id) => { const c = cById.get(id)!; const t = tpl.get(c.t); return { id, name: t?.name ?? c.name, sub: c.name, icon: t?.arm ?? 'line', men: c.men, company: true } })
-    : f.children.map((id) => { const ch = m.formations.find((x) => x.id === id)!; return { id, name: ch.name, sub: m.ladder[ch.level as keyof typeof m.ladder], icon: 'banner', men: 0, company: false } })
+    : f.children.map((id) => { const ch = m.formations.find((x) => x.id === id)!; return { id, name: ch.name, sub: m.ladder[ch.level as keyof typeof m.ladder], icon: 'banner', men: companiesUnder(m, ch).reduce((n, c) => n + (cById.get(c)?.men ?? 0), 0), company: false } })
   // по умолчанию боевые части — в линию и резерв, обоз пуст (туда ставит мастер)
   const DEFAULT: Place[] = ['center', 'left', 'right', 'van', 'reserve', 'center', 'left', 'right']
   const placeOf = (id: string, i: number): Place => (f.slots?.[id] as Place) ?? DEFAULT[i % DEFAULT.length]
@@ -266,7 +269,7 @@ function FormationCard({ st, m, f, men, onPick }: { st: WorldState; m: StateMili
                 <div key={u.id} className={`mil-unit ${held === u.id ? 'held' : ''}`} draggable={master} onDragStart={(e) => e.dataTransfer.setData('text/plain', u.id)}
                   onClick={(e) => { e.stopPropagation(); if (master && !held) setHeld(u.id); else if (held === u.id) setHeld(null); else if (u.company) onPick(u.id) }}
                   onDoubleClick={() => u.company && onPick(u.id)} title={u.company ? 'Двойное нажатие — открыть роту' : u.name}>
-                  <span><Glyph name={u.icon} size={20} /></span><b>{u.name}</b><i>{u.company ? `${u.men} чел.` : u.sub}</i>
+                  <span><Glyph name={u.icon} size={20} /></span><b>{u.name}</b><i>{fmtPeople(u.men)} чел.{u.company ? '' : ` · ${u.sub}`}</i>
                 </div>
               ))}
             </div>

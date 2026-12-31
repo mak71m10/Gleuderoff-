@@ -2,7 +2,9 @@ import { TradeDesk } from './TradeDesk'
 import { Ventures } from './Ventures'
 import { owes } from '../ventures'
 import { Glyph } from './Glyph'
-import { useMemo } from 'react'
+import { Works } from './Works'
+import { showTrade } from './onMap'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { GOOD, GOODS, ROLES, fmtMarks, fmtPeople, type Role } from '../economy'
 import { SEASONS, TAX_MULT, foodByMonth, provincesOf, stateReport } from '../econCalc'
@@ -32,9 +34,11 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
   const taxNow = useMemo(() => taxesAt(st, date), [st, date])
   // продовольствие по месяцам этого года
   const months = useMemo(() => foodByMonth(world, st, date), [world, st, date])
+  const [picked, setPicked] = useState<number | null>(null)
   if (e && !r && PLAYER) return <p className="ew-muted">На эту дату отчёта нет: казначеи прислали книги только за последние восемь месяцев. Вернитесь к дате игры.</p>
   if (!e || !r) return <p className="ew-muted">На эту дату у страны нет земли — экономики нет.</p>
 
+  const seen = picked ?? r.month, grown = (months[seen] * r.food.need) / 100
   const setTax = (role: Role, level: string): void =>
     mutate((w) => { const s = w.states.find((x) => x.id === st.id); if (s?.base.econ) decreeAt(s, { kind: 'tax', role, level }, date) })
   const incomeSum = r.income.reduce((x, l) => x + l.amount, 0), expenseSum = r.expense.reduce((x, l) => x + l.amount, 0)
@@ -66,6 +70,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
         <div className="ew-tile"><span>Монета</span><b>{e.coin.name}</b><i>1 = {String(e.coin.perMark).replace('.', ',')} марки</i></div>
       </div>
 
+      <Works key={'w' + st.id} st={st} />
       {!st.part && <TradeDesk key={st.id} st={st} />}
       {!st.part && <Ventures key={'v' + st.id} st={st} r={r} />}
       {r.events.length > 0 && (
@@ -141,6 +146,7 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
               </div>
             </div>
           )) : <p className="ew-muted">{st.part ? 'Своей торговли с чужими странами в книгах нет: товары уходят через общий торг страны.' : 'Торгует только на местных ярмарках.'}</p>}
+          {!st.part && r.trade.length > 0 && <button type="button" className="btn" onClick={() => showTrade(st.id)}>Показать пути на карте</button>}
           <p className="ew-muted small">→ вывоз, ← ввоз, в мерах за ход. Пошлины с оборота — в бюджете.</p>
         </section>
 
@@ -155,6 +161,8 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
           </div>
           <div className="eco-level"><span className="eco-level-name">Деньги и торговля</span><span className="tech-dots">{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= money ? 'on' : ''} />)}</span><span className="eco-level-text">{TECH_LINES.find((l) => l.key === 'money')!.levels[money]}</span></div>
           {banks.length > 0 && <p className="small">Банки и меняльные дома: {banks.join(', ')}.</p>}
+          <h4 className="ed-h4">Как взять в долг</h4>
+          <p className="small">Занять можно у банка, у другой страны, у богатого дома или у своих купцов. Напиши в посте, у кого просишь, сколько, на какой срок и что оставишь в залог: рудник, пошлину, земли. Процент назовёт тот, кто даёт. Не вернёшь вовремя, залог заберут, и в следующий раз взаймы дадут дороже.</p>
           <h4 className="ed-h4">Долговые печати страны</h4>
           {debts.length ? debts.map((d, i) => (
             <div key={i} className="ed-seal"><span><Glyph name="money" size={14}/> {d.to}</span><b>{fmtMarks(d.sum)}</b><span className="ew-muted small">{(d.rate * 100).toFixed(1).replace('.', ',')} % за ход · срок {d.due} г.</span></div>
@@ -171,13 +179,18 @@ export function EconDashboard({ st, full }: { st: WorldState; full?: boolean }) 
           <h3>Продовольствие по месяцам</h3>
           <div className="ed-months">
             {SEASONS.map((s, m) => (
-              <div key={s.name} className={`ed-month ${m === r.month ? 'cur' : ''}`}>
+              <button type="button" key={s.name} aria-pressed={m === seen} className={`ed-month ${m === r.month ? 'cur' : ''} ${m === seen ? 'picked' : ''}`} onClick={() => setPicked(m)}>
                 <div className="ed-month-bar"><i style={{ height: `${Math.min(100, months[m] / 3)}%` }} className={months[m] < 100 ? 'low' : ''} /></div>
                 <b>{s.name}</b><span>{months[m]} %</span>
-              </div>
+              </button>
             ))}
           </div>
-          <p className="ew-muted small">Свой выпуск еды за месяц к нужде. Зимой и весной едят из амбаров, в Лаций — урожай года.</p>
+          <div className="ed-month-sum" aria-live="polite">
+            <div><span>{SEASONS[seen].name}: собрали</span><b>{round(grown)}</b></div>
+            <div><span>съели</span><b>{round(r.food.need)}</b></div>
+            <div><span>{grown >= r.food.need ? 'легло в амбары' : 'взяли из амбаров'}</span><b className={grown >= r.food.need ? 'pos' : 'neg'}>{round(Math.abs(grown - r.food.need))}</b></div>
+          </div>
+          <p className="ew-muted small">Нажми на месяц, чтобы увидеть его счёт в мерах; едоков считаем по сегодняшнему дню. Сейчас в амбарах {round(r.food.stock)}. Свой выпуск еды за месяц к нужде. Зимой и весной едят из амбаров, в Лаций — урожай года.</p>
           {r.food.kinds.map((k) => <div key={k.good} className="ew-row"><span><Glyph name={k.good} size={16} /> {GOOD[k.good].name}</span><div className="ew-bar gold"><i style={{ width: `${Math.min(100, (100 * k.amount) / Math.max(1, r.food.need))}%` }} /></div><span className="ew-num">{round(k.amount)}</span></div>)}
         </section>
 

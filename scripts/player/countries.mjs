@@ -1,4 +1,5 @@
 // Что из мира принадлежит каждой стране: закрытый блок игрока. Без картинок и файлов, поэтому работает и внутри приложения мастера.
+import { fullLog } from './log.mjs'
 import { validId } from '../../src/renderer/src/player/updates.ts'
 
 function atDate(item, date) {
@@ -56,7 +57,9 @@ export function countryData(w) {
   for (const a of w.armies ?? []) countries.get(a.stateId)?.armies.push(a)
   for (const l of w.legislatures ?? []) countries.get(l.stateId)?.legislatures.push(l)
   for (const t of w.market?.trades ?? []) countries.get(t.stateId)?.trades.push(t)
-  for (const o of w.vpiLog ?? []) {
+  // полный журнал с приказами и личными ответами лежит в закрытой базе; ответ герою — не ответ всей стране
+  for (const o of fullLog(w)) {
+    if (o.hero) continue
     const ids = byName.get(o.state)
     // Заголовок может быть началом приказа. В закрытый блок — только ответ и привязка.
     if (ids?.length === 1 && typeof o.reply === 'string' && o.reply.trim()) {

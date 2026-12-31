@@ -14,6 +14,6 @@ assert.equal(blocks.get(N).domains.length, 9); assert.ok(!/ТАЙНА|treasury/.
 const all = w.domains.filter((x) => x.stateId === N).map((x) => domain(x.id)), last = (r) => r[Object.keys(r).at(-1)]
 const p = all.find((x) => x.domain.id === d.id), t = JSON.stringify(p), st = last(p.reports[N]), own = last(p.reports[d.id])
 assert.ok(!/ТАЙНА|"secret"|"graft"/.test(t)); assert.ok(!('military' in p.parent.base)); assert.equal(st.ledger, undefined)
-assert.equal(all.reduce((s, x) => s + last(x.reports[x.domain.id]).pop, 0), st.pop); assert.equal(all.reduce((s, x) => s + x.state.base.econ.treasury, 0), st.treasury)
+assert.equal(all.reduce((s, x) => s + last(x.reports[x.domain.id]).pop, 0), st.pop); assert.equal(all.reduce((s, x) => s + last(x.reports[x.domain.id]).treasury, 0), st.treasury)
 assert.deepEqual(p.state.base.military.formations.map((f) => f.id).sort(), ['f13', 'f14', 'f15', 'f34', 'f35']); assert.equal(own.soldiers, 1829)
 console.log('фракции: доли сходятся со страной, лишнего игрок не видит')
