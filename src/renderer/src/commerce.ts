@@ -50,7 +50,7 @@ export function commerceAction(w: WorldData, st: WorldState, date: number, a: Ac
   if (a.type === 'embargo' || a.type === 'supply') {
     if (!other?.base.econ || other.id === id || !stateReport(w,other,date)) throw Error('Выберите другую действующую страну')
     if (a.type === 'embargo') {
-      const current = w.market?.bans?.find(x => x.a === id && x.b === other.id && x.from <= date && x.to == null)
+      const current = w.market?.bans?.find(x => !x.goods && x.a === id && x.b === other.id && x.from <= date && x.to == null)
       check(typeof a.closed === 'boolean' && !!current !== a.closed,'Проверьте состояние границы')
       if (current) current.to = date
       else ((w.market ??= {shocks:[]}).bans ??= []).push({a:id,b:other.id,from:date})

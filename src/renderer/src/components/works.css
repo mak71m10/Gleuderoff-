@@ -27,3 +27,16 @@
 .trade-leg { display: grid; grid-template-columns: 14px 1fr auto; gap: 2px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .trade-leg i { width: 12px; height: 12px; margin-top: 3px; border-radius: 3px; }
 .trade-leg small { grid-column: 2 / -1; color: var(--text-2); }
+.trade-legend h4 { margin: 12px 0 4px; font-size: 15px; }
+.trade-legend .trade-rank { margin-top: 0; }
+.trade-legend .btn { margin-top: 10px; min-height: 36px; }
+.trade-share { display: grid; grid-template-columns: 1fr 96px 40px; gap: 10px; align-items: center; padding: 4px 0; }
+.trade-share i { height: 9px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.trade-share i b { display: block; height: 100%; }
+.trade-share em { font-style: normal; text-align: right; color: var(--text-2); }
+.trade-hub { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; padding: 4px; border: 0; background: none; cursor: pointer; }
+.trade-hub i { display: grid; place-items: center; border-radius: 50%; border: 2px solid #3a2509; background: radial-gradient(circle at 35% 30%, #ffe9a8, #d79f36 60%, #96631a); box-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.trade-hub svg { width: 66%; fill: none; stroke: #3a2509; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.trade-hub span { font-size: 14px; font-weight: 700; color: #ffe9b8; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 4px #000; }
+.trade-hub:hover i, .trade-hub:focus-visible i { box-shadow: 0 0 0 3px #ffe9a8, 0 2px 8px #000; }
+.trade-arrow { position: absolute; width: 16px; height: 16px; margin: -8px; fill: #ffe9a8; stroke: #120d08; stroke-width: 1.2; }

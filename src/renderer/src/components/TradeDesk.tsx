@@ -37,7 +37,7 @@ export function TradeDesk({st,selected,select}: {st:WorldState;selected?:Good;se
   const choose = (v:Good) => { (select ?? setLocal)(v); setLimit(undefined); setMsg('') }
   const who = (id:string) => w.states.find(x => x.id === id)?.base.name
   const when = (d:number) => formatDate(w.calendar,d)
-  const ownBan = w.market?.bans?.some(x => x.a === st.id && x.b === other?.id && x.from <= date && (x.to == null || date < x.to))
+  const ownBan = w.market?.bans?.some(x => !x.goods && x.a === st.id && x.b === other?.id && x.from <= date && (x.to == null || date < x.to))
   const free = sellable(w,st.id,g,date), stock = stockOf(e,g,date), signed = buy ? qty : -qty
   const direct = mode === 'supply', fixed = mode === 'limit' || direct
   const timed = fixed || mode === 'contract', bilateral = direct || mode === 'embargo'
@@ -118,7 +118,7 @@ export function TradeDesk({st,selected,select}: {st:WorldState;selected?:Good;se
     })}
     {(e.commerce?.orders ?? []).filter(o => o.date <= date && expires(o,date)>date && remaining(e,o,date)).map(o => <div key={o.id}>{GOOD[o.good].name} · осталось {o.qty>0?'купить':'продать'} {Math.abs(remaining(e,o,date))} по {o.price} до {when(expires(o,date))}</div>)}
     {policy.map(t => <div key={t.side+t.good}>{GOOD[t.good].name} · {t.side==='in'?'ввоз':'вывоз'} {t.rate} %</div>)}
-    {(w.market?.bans ?? []).filter(x => (x.a===st.id || x.b===st.id) && x.from<=date && (x.to==null || x.to>date)).map(x => <div key={x.a+x.b}>Эмбарго · {who(x.a)} → {who(x.b)}</div>)}
+    {(w.market?.bans ?? []).filter(x => (x.a===st.id || x.b===st.id) && x.from<=date && (x.to==null || x.to>date)).map(x => <div key={x.a+x.b}>{x.goods ? `Не отпускают: ${x.goods.map(g => GOOD[g].name.toLowerCase()).join(", ")}` : "Эмбарго"} · {who(x.a)} → {who(x.b)}</div>)}
     {(w.adminRegions ?? []).flatMap(a => Object.entries(a.econ?.construction ?? {}).map(([i,c]) => {
       const site = w.provinces?.find(x => x.id === c.province)
       return site && c.start <= date && site.owners.at(-1)?.[1] === st.id && <div key={a.id+i}>{a.econ!.buildings[+i]} · {site.name} · {date >= c.ready?'работает':'готово '+when(c.ready)}</div>

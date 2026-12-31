@@ -1,7 +1,8 @@
 // Ход ВПИ (docs/впи-ход.md): месяц за месяцем итог бюджета каждой страны записывается в журнал её казны.
 // Следующий ход — месяц после последнего проведённого (с начала игры — с месяца «настоящего» лора).
 import { clearMarket } from './commerce'
-import { invalidateEconomy, worldReports, monthStart } from './econCalc'
+import { invalidateEconomy, marketAt, worldReports, monthStart } from './econCalc'
+import { snapshot } from './worldEconomy'
 import { journalAdd } from './economy'
 import { toParts, fromParts } from './calendar'
 import type { WorldData, WorldDate } from './types'
@@ -54,6 +55,9 @@ export function applyTurn(world: WorldData, preview: ReturnType<typeof turnPrevi
     if (st?.base.econ && moves[r.id]) ((st.base.econ.commerce ??= {}).moves ??= []).push(...moves[r.id])
     if (st?.base.econ) journalAdd(st.base.econ, preview.end, r.net, `итог хода: ${name}`, 'turn')
   }
+  const reps = worldReports(world, preview.start), shot = snapshot(preview.start, marketAt(world, preview.start), reps)
+  const market = (world.market ??= { shocks: [] })
+  market.past = [...(market.past ?? []).filter((x) => x.date < preview.start), shot].slice(-15)
   ;(world.vpi ??= {}).lastTurn = preview.start
   invalidateEconomy()
 }
@@ -67,6 +71,7 @@ export function undoTurn(world: WorldData): boolean {
     const book = st.base.econ?.commerce
     if (book?.moves) book.moves = book.moves.filter(m => m.turn !== last)
   }
+  if (world.market?.past) world.market.past = world.market.past.filter(x => x.date < last)
   if (world.market?.trades) world.market.trades = world.market.trades.filter(t => t.turn !== last)
   invalidateEconomy()
   for (const st of world.states) if (st.base.econ?.journal) st.base.econ.journal = st.base.econ.journal.filter((x) => !(x.kind === 'turn' && x.date === end))

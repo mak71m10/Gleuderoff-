@@ -585,6 +585,8 @@ export interface ActData {
 export interface Entry extends Temporal<EntryFields> {
   id: string
   kind: EntryKind
+  /** известна всем игрокам, даже если это не орган власти */
+  open?: boolean
 }
 
 export interface WorldEvent {
@@ -862,7 +864,7 @@ export interface WorldData {
   /** дипломатия: отношения пар стран на даты (diplomacy.ts) */
   relations?: import('./diplomacy').Relation[]
   /** живой рынок: потрясения мастера (неурожай, блокада, рудник) — market.ts */
-  market?: { shocks: import('./market').MarketShock[]; trades?: import('./market').MarketTrade[]; direct?: import('./tradeRules').Direct[]; bans?: import('./tradeRules').Ban[] }
+  market?: { shocks: import('./market').MarketShock[]; trades?: import('./market').MarketTrade[]; direct?: import('./tradeRules').Direct[]; bans?: import('./tradeRules').Ban[]; norm?: import('./worldEconomy').MarketNorm; past?: import('./worldEconomy').MarketPast[] }
   name: string
   calendar: Calendar
   maps: MapDef[]

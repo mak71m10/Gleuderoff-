@@ -96,9 +96,10 @@ export function domainPack(world: WorldData, id: string, reports: Record<string,
 }
 export const publicMarket = (m: MarketReport): MarketReport => ({
   ...m,
+  centers: m.centers?.map(({ value, ...c }) => ({ ...c, shares: c.shares.map((s) => ({ ...s, pct: Math.max(10, Math.round(s.pct / 10) * 10) })) })),
   goods: m.goods.map((g) => {
     const share = (list: MarketGood['sellers']): MarketGood['sellers'] => { const top = Math.max(1, ...list.map((x) => Math.abs(x.amount))); return list.map((x) => ({ ...x, amount: Math.abs(x.amount) > top * 0.6 ? 3 : Math.abs(x.amount) > top * 0.25 ? 2 : 1 })).sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'ru')) }
-    return { ...g, supply: rough(g.supply), demand: rough(g.demand), volume: rough(g.volume), deals: [], sellers: share(g.sellers), buyers: share(g.buyers) }
+    return { ...g, supply: rough(g.supply), demand: rough(g.demand), volume: rough(g.volume), ratio: Math.round(g.ratio * 2) / 2, deals: [], sellers: share(g.sellers), buyers: share(g.buyers) }
   })
 })
 export function econPack(world: WorldData): { market: Record<number, unknown>; reports: Record<string, Record<number, EconReport>> } {

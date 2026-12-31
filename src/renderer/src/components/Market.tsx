@@ -6,6 +6,8 @@ import { GOOD, GOODS, type Good } from '../economy'
 import { marketAt } from '../econCalc'
 import { TradeDesk } from './TradeDesk'
 import { PLAYER, playerHome } from '../player/full'
+import { showCenters } from './onMap'
+import { marketNews } from '../worldEconomy'
 import { KAYA_FEE, MONTH, type MarketShock } from '../market'
 
 const TICKER: Record<Good, string> = { grain: 'ХЛБ', fish: 'РЫБ', cattle: 'СКТ', wood: 'ЛЕС', stone: 'КМН', iron: 'ЖЛЗ', copper: 'МДЬ', silver: 'СРБ', salt: 'СОЛ', coal: 'УГЛ', saltpetre: 'СЛТ', furs: 'МЕХ', horses: 'КОН', cloth: 'ТКН', tools: 'ИНС', arms: 'ОРЖ', powder: 'ПРХ', wine: 'ВИН', luxury: 'РСК', reagents: 'РЕА' }
@@ -86,8 +88,11 @@ export function MarketView() {
           <b className={now.index >= prev.index ? 'up' : 'down'}>{now.index}</b>
           <em className={now.index >= prev.index ? 'up' : 'down'}>{now.index >= prev.index ? '▲' : '▼'} {sgn(pct(now.index, prev.index))}</em>
         </div>
+        <button type="button" className="btn" onClick={showCenters}>Торговые центры</button>
         <div className="bx-index-chart"><Chart vals={idxSeries} base={100} w={220} h={44} /></div>
       </div>
+
+      <section className="bx-world"><h4>Что происходит на рынках</h4>{marketNews(now, prev.price).map((x) => <p key={x}>{x}</p>)}</section>
 
       {master && !home && <label className="td-country">Действовать за страну <select value={st?.id} onChange={ev => setWho(ev.target.value)}>{states.map(s => <option key={s.id} value={s.id}>{s.base.name}</option>)}</select></label>}
       <div className="bx-main">

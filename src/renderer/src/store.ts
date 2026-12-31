@@ -36,6 +36,7 @@ export interface Layers {
   cities: boolean
   settlements: boolean
   poi: boolean
+  trade: boolean
   politicalOpacity: number
 }
 
@@ -69,6 +70,7 @@ interface Store {
   mapMode: MapMode
   /** чьи пути торговли показаны на карте */
   tradeMap: string | null
+  tradeCenter: string | null
   /** куда подвинуть карту: точки земель из «Показать на карте» */
   mapFocus: [number, number][] | null
   saveState: 'saved' | 'dirty' | 'saving' | 'error'
@@ -109,6 +111,7 @@ const defaultLayers: Layers = {
   cities: true,
   settlements: true,
   poi: true,
+  trade: false,
   politicalOpacity: 0.32
 }
 
@@ -163,6 +166,7 @@ export const useStore = create<Store>((set, get) => {
     externalAt: 0,
     routePreview: null,
     tradeMap: null,
+    tradeCenter: null,
     mapFocus: null,
     setRoutePreview: (routePreview) => set({ routePreview }),
     mapMode: 'political',

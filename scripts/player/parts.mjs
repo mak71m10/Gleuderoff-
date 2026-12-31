@@ -40,6 +40,7 @@ export function knownEntries(w, faces = []) {
   // органы власти со своим экраном видны всем: на них держится вкладка «Власть»
   for (const e of w.entries) if (e.kind === 'organization' && (/орган/i.test(e.base.props?.type ?? '') || e.powerScreen)) put(open, e.id)
   for (const e of w.entries) if (e.kind === 'dynasty' && open.has(e.id)) put(open, e.base.links?.founder)
+  for (const e of w.entries) if (e.open) put(open, e.id) // о чём говорят на площадях
   for (const id of faces) put(open, id) // герои статей
   for (const d of w.domains ?? []) { put(open, d.leaderId); put(open, d.entryId) } // главы кланов и домов известны соседям
   // двор: живые родичи правителя и люди при должности

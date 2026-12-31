@@ -3,7 +3,7 @@ import type { Region, Temporal, WorldDate } from './types'
 /** Значение полей на дату: базовые поля + все изменения до этой даты включительно. */
 export function resolve<T>(t: Temporal<T>, date: WorldDate): T {
   const applicable = t.history.filter((c) => c.date <= date).sort((a, b) => a.date - b.date)
-  return applicable.reduce<T>((acc, c) => ({ ...acc, ...c.patch }), { ...t.base })
+  return applicable.reduce<T>((acc, c) => Object.assign(acc as object, c.patch) as T, { ...t.base })
 }
 
 export function existsAt(t: { from?: WorldDate | null; to?: WorldDate | null }, date: WorldDate): boolean {

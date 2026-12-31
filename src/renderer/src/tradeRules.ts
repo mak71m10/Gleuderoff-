@@ -9,7 +9,8 @@ export interface Limit {
   id: string; date: number; good: Good; qty: number; price: number; months: number
 }
 export interface Direct extends Limit { a: string; b: string; accepted?: number }
-export interface Ban { a: string; b: string; from: number; to?: number }
+/** goods: закрыт только вывоз этих товаров из a в b, остальной торг идёт */
+export interface Ban { a: string; b: string; from: number; to?: number; goods?: Good[] }
 export interface Tariff { good: Good; side: 'in' | 'out'; rate: number; date: number }
 export interface Movement {
   date: number; good: Good; qty: number; note: string
@@ -35,13 +36,16 @@ export function tariffs(e: StateEcon, date: number): Tariff[] {
 const pair = (a: string, b: string, r: { a: string; b: string }) =>
   (r.a === a && r.b === b) || (r.a === b && r.b === a)
 export function banned(w: WorldData, a: string, b: string, date: number) {
-  return w.market?.bans?.some(r => pair(a,b,r) && r.from <= date && (r.to == null || date < r.to)) ?? false
+  return w.market?.bans?.some(r => !r.goods && pair(a,b,r) && r.from <= date && (r.to == null || date < r.to)) ?? false
 }
+/** продавец не отпускает этот товар покупателю */
+export const withheld = (w: WorldData, seller: string, buyer: string, g: Good, date: number): boolean =>
+  w.market?.bans?.some(r => r.goods?.includes(g) && r.a === seller && r.b === buyer && r.from <= date && (r.to == null || date < r.to)) ?? false
 // Даже короткая война или снятое впоследствии эмбарго расторгают договор навсегда.
 export function broken(w: WorldData, c: Direct, date: number) {
   const during = (r: {a:string; b:string; from:number; to?:number}) =>
     pair(c.a,c.b,r) && r.from <= date && (r.to == null || r.to > c.date)
-  return w.market?.bans?.some(during) ? 'эмбарго' :
+  return w.market?.bans?.some(r => (!r.goods || (r.goods.includes(c.good) && r.a === c.a)) && during(r)) ? 'эмбарго' :
     w.relations?.some(r => r.kind === 'war' && during(r)) ? 'война' : ''
 }
 export const expires = (c: Direct | Limit, date: number) =>

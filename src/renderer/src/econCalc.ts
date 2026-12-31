@@ -8,7 +8,8 @@
  *  - месяц (сезон): хлеб приходит с жатвой в Лаций, скот — в Драгос, рыба круглый год, амбары пустеют к Алпрасу.
  * Всё в имперских марках и «мерах» товара.
  */
-import { banned, broken, outputOf, reserved, tariffs, works } from './tradeRules'
+import { tradeCenters } from './tradeCenters'
+import { banned, withheld, broken, outputOf, reserved, tariffs, works } from './tradeRules'
 import { relationAt } from './diplomacy'
 import { milAt } from './orders'
 import { GOOD, GOODS, type Good, type Role } from './economy'
@@ -16,6 +17,7 @@ import { ownerAt } from './provinces'
 import { armyLedger, type Ledger } from './armyLedger'
 import { taxesAt } from './decisions'
 import { squadronStats } from './fleet'
+import { adapt, ARMY_NEEDS, buildNeeds, LAND_NEEDS } from './worldEconomy'
 import { computeMarket, contractsOf, contractOn, type MarketReport } from './market'
 import { fromParts, toParts } from './calendar'
 import { boonsOf } from './invent'
@@ -219,6 +221,7 @@ function partReport(world: WorldData, st: WorldState, date: WorldDate): EconRepo
   if (!st.base.econ || !provs.length) return null
   const parts = toParts(world.calendar, date), month = Math.min(4, parts.month)
   const r = one(world, st, provs, new Map(), new Map((world.adminRegions ?? []).map((a) => [a.id, a])), landPop(world), parts.year, month, SEASONS[month], date)
+  adapt(world, date, [r])
   limitConsumption(new Map([[st.id, r]]), marketAt(world, date).price)
   return r
 }
@@ -244,10 +247,12 @@ export function worldReports(world: WorldData, date: WorldDate): Map<string, Eco
     reports.set(st.id, one(world, st, provs, owned, areaById, areaPop, year, month, S, date))
   }
   // живой рынок на дату: цены из спроса и предложения мира, войн и потрясений; торговля считается по ним
+  adapt(world, date, reports.values())
   const market = computeMarket(world, date, reports)
   marketOf.set(reports, market)
   limitConsumption(reports, market.price)
   trade(world, reports, owned, market.price, date)
+  market.centers = tradeCenters(world, date, reports, market.price)
   tribute(world, reports, date)
   cache.set(date, reports)
   if (cache.size > 12) cache.delete(cache.keys().next().value!)
@@ -324,6 +329,9 @@ function one(world: WorldData, st: WorldState, provs: Province[], owned: Map<str
   const cult = Object.entries(cc).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'imperial'
   const mil = milAt(st.base.military, date)
   const ledger: Ledger | undefined = mil ? armyLedger(world, st, mil, { date, pop, cult, war: cond.army > 1.2, provs, byRole }) : undefined
+  const want = (list: Partial<Record<Good, number>>, k: number): void => { for (const [g, v] of Object.entries(list) as [Good, number][]) consumption[g] = (consumption[g] ?? 0) + v * k }
+  want(LAND_NEEDS, pop / 1000); want(ARMY_NEEDS, (ledger?.men ?? 0) / 1000)
+  if (!st.part) want(buildNeeds(world, st, date), 1)
   const workers = (byRole.feeders ?? 0) + (byRole.makers ?? 0) + (byRole.unfree ?? 0) * 0.6
   const away = ledger ? ledger.away : 0
   // доля рабочих рук, что осталась дома (не меньше 40 %: старики, женщины и дети тянут хозяйство)
@@ -497,7 +505,7 @@ function trade(world: WorldData, reports: Map<string, EconReport>, owned: Map<st
     for (const [y, dy] of deficit) {
       const need = dy[g]
       if (!need) continue
-      const sup = [...(pairW.get(y) ?? [])].map(([x, p]) => ({ x, w: p.w, s: surplus.get(x)?.[g] ?? 0 })).filter((q) => q.s > 0)
+      const sup = [...(pairW.get(y) ?? [])].map(([x, p]) => ({ x, w: p.w, s: withheld(world, x, y, g, date) ? 0 : surplus.get(x)?.[g] ?? 0 })).filter((q) => q.s > 0)
       const pool = sup.reduce((s, q) => s + q.s * q.w, 0)
       if (pool <= 0) continue
       // сколько нехватки можно закрыть: чем больше дорог к продавцам, тем больше (не больше 90 %)

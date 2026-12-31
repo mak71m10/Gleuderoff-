@@ -138,7 +138,8 @@ const LAYER_ROWS: { key: keyof Layers; label: string }[] = [
   { key: 'geoLabels', label: 'География: моря, горы, реки' },
   { key: 'cities', label: 'Города и крепости' },
   { key: 'settlements', label: 'Посёлки, деревни, порты' },
-  { key: 'poi', label: 'Точки интереса' }
+  { key: 'poi', label: 'Точки интереса' },
+  { key: 'trade', label: 'Торговые центры' }
 ]
 
 const PANEL_POS_KEY = 'gleuderoff.layersPanel'

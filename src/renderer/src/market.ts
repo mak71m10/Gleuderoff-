@@ -5,6 +5,7 @@ import { GOOD, GOODS, type Good } from './economy'
 import type { EconReport } from './econCalc'
 import { FOOD } from './econCalc'
 import type { WorldData, WorldDate } from './types'
+import type { TradeCenter } from './tradeCenters'
 
 export interface MarketShock { id: string; good: Good; mult: number; from: WorldDate; to: WorldDate; note: string }
 /** сделка страны на рынке Каяи: qty > 0 — купила, < 0 — продала; deal — разовая, contract — поставка qty в месяц на months месяцев по зафиксированной цене */
@@ -18,8 +19,8 @@ export const contractOn = (t: MarketTrade, date: WorldDate): boolean => t.kind =
 export function contractsOf(world: WorldData, stateId: string, date: WorldDate): { name: string; amount: number; income: boolean; note: string }[] {
   return (world.market?.trades ?? []).filter((t) => t.stateId === stateId && contractOn(t, date)).map((t) => ({ name: `Договор Каяи: ${GOOD[t.good].name}`, amount: dealSum(t.qty, t.price), income: t.qty < 0, note: `${t.qty > 0 ? 'покупка' : 'продажа'} ${Math.abs(t.qty)} в месяц по ${t.price} до ${Math.round((t.date + (t.months ?? 1) * MONTH) / 500)} г.` }))
 }
-export interface MarketGood { good: Good; base: number; price: number; supply: number; demand: number; volume: number; why: string[]; deals: MarketTrade[]; sellers: { id: string; name: string; amount: number }[]; buyers: { id: string; name: string; amount: number }[] }
-export interface MarketReport { goods: MarketGood[]; price: Record<Good, number>; wars: number; shocks: MarketShock[]; index: number }
+export interface MarketGood { good: Good; base: number; price: number; supply: number; demand: number; volume: number; /** нужда к добыче */ ratio: number; why: string[]; deals: MarketTrade[]; sellers: { id: string; name: string; amount: number }[]; buyers: { id: string; name: string; amount: number }[] }
+export interface MarketReport { goods: MarketGood[]; price: Record<Good, number>; wars: number; shocks: MarketShock[]; index: number; centers?: TradeCenter[] }
 
 const FOODS: Good[] = ['grain', 'fish', 'cattle']
 const WAR_DEMAND: Partial<Record<Good, number>> = { arms: 0.9, horses: 0.6, powder: 0.8, iron: 0.4, grain: 0.15, cloth: 0.25, saltpetre: 0.5 }
@@ -45,6 +46,8 @@ export function computeMarket(world: WorldData, date: WorldDate, reports: Map<st
   const warShare = atWar.size / Math.max(1, reports.size)
   const shocks = (world.market?.shocks ?? []).filter((s) => s.from <= date && date < s.to)
   const price = {} as Record<Good, number>
+  // закрытый месяц помнит цены, которые в нём были
+  const was = world.market?.past?.find((x) => x.date <= date && date < x.date + MONTH)
   const goods: MarketGood[] = []
   for (const def of GOODS) {
     const g = def.key, why: string[] = []
@@ -54,6 +57,13 @@ export function computeMarket(world: WorldData, date: WorldDate, reports: Map<st
     // рыбу и скот съедают сразу, остальную нужду закрывает хлеб: зимой из амбаров, поэтому спрос на него выше добычи
     if (FOODS.includes(g)) demand[g] = g === 'grain' ? Math.max(0, need - FOODS.reduce((s, k) => s + (k === 'grain' ? 0 : (supply[k] ?? 0) * (FOOD[k] ?? 1)), 0)) : supply[g] ?? 0
     let p = def.price * Math.max(0.6, Math.min(1.8, Math.pow(ratio, 0.35)))
+    // от привычного мира: сегодняшняя цена стоит на своём месте и уходит с него, когда меняются нужда или добыча
+    const r0 = world.market?.norm?.ratio[g], l0 = world.market?.norm?.level[g]
+    if (r0 && l0) {
+      const rel = ratio / r0
+      p = def.price * Math.max(0.35, Math.min(3, l0 * Math.pow(rel, 0.35)))
+      if (rel > 1.04) why.push('нужда растёт'); else if (rel < 0.96) why.push('товара прибавилось')
+    }
     const wd = WAR_DEMAND[g]
     if (wd && warShare > 0) { p *= 1 + wd * Math.min(0.5, warShare * 2); why.push(`войны (${atWar.size} стран воюют)`) }
     for (const s of shocks.filter((x) => x.good === g)) { p *= s.mult; why.push(s.note || (s.mult > 1 ? 'потрясение' : 'избыток')) }
@@ -63,11 +73,11 @@ export function computeMarket(world: WorldData, date: WorldDate, reports: Map<st
     const deals = (world.market?.trades ?? []).filter((x) => x.good === g && x.date <= date && (x.kind === 'deal' ? date - x.date < MONTH : contractOn(x, date)))
     for (const x of deals) { const fade = x.kind === 'deal' ? 1 - (date - x.date) / MONTH : 0.5; push += (x.qty / sup) * fade; volume += Math.abs(x.qty) }
     if (Math.abs(push) > 0.005) { const k = Math.max(0.6, Math.min(1.6, 1 + push * 1.5)); p *= k; why.push(push > 0 ? `скупка: цена ×${k.toFixed(2)}` : `сброс: цена ×${k.toFixed(2)}`) }
-    price[g] = Math.round(p * 100) / 100
+    price[g] = was?.price[g] ?? Math.round(p * 100) / 100
     // кто продаёт и покупает: излишек и нехватка по странам
     const net: { id: string; name: string; amount: number }[] = []
     for (const [id, r] of reports) { const v = FOODS.includes(g) ? foodNet(r, g) : (r.production[g] ?? 0) - (r.consumption[g] ?? 0); if (Math.abs(v) > 0.5) net.push({ id, name: world.states.find((s) => s.id === id)?.base.name ?? id, amount: Math.round(v) }) }
-    goods.push({ good: g, base: def.price, price: price[g], supply: Math.round(supply[g] ?? 0), demand: Math.round(demand[g] ?? 0), volume: Math.round(volume), deals, why, sellers: net.filter((x) => x.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, 4), buyers: net.filter((x) => x.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, 4) })
+    goods.push({ good: g, base: def.price, price: price[g], supply: Math.round(supply[g] ?? 0), demand: Math.round(demand[g] ?? 0), volume: Math.round(volume), ratio, deals, why, sellers: net.filter((x) => x.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, 4), buyers: net.filter((x) => x.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, 4) })
   }
   // индекс Каяи: цена всей корзины товаров мира к обычной (100 — как всегда)
   const index = Math.round((100 * goods.reduce((s, x) => s + x.price * Math.max(1, x.supply), 0)) / Math.max(1, goods.reduce((s, x) => s + x.base * Math.max(1, x.supply), 0)))

@@ -5,7 +5,7 @@ import { emblemHtml } from './Herald'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { milAt } from '../orders'
 import L from 'leaflet'
-import { drawTrade, TradeLegend } from './TradeMap'
+import { CenterCard, drawCenters, drawTrade, TradeLegend } from './TradeMap'
 import { useStore, applyTemporal, uid } from '../store'
 import { useBack } from '../back'
 import { existsAt, placeVisible, regionOwner, resolve } from '../temporal'
@@ -910,6 +910,11 @@ export function MapView() {
     const map = mapRef.current
     if (map && tradeMap && mapDef.provinceMap) return drawTrade(map, useStore.getState().world!, tradeMap, date)
   }, [tradeMap, date, mapDef.id, mapDef.provinceMap])
+  const centersOn = layers.trade && !tradeMap && !!mapDef.provinceMap
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && centersOn) return drawCenters(map, useStore.getState().world!, date)
+  }, [centersOn, date, mapDef.id])
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapFocus?.length || !mapDef.provinceMap) return
@@ -1509,6 +1514,7 @@ export function MapView() {
       <div ref={divRef} className="map-canvas" />
       <div ref={tipRef} className="prov-tip" />
       {tradeMap && mapDef.provinceMap && <TradeLegend id={tradeMap} />}
+      {centersOn && <CenterCard />}
       {view3d && mapDef.plan && !unborn && grown >= 0 && <City3D key={`${mapDef.id}:${grown}:${cityOwner(world, mapDef.id, date) ?? ''}`} mapDef={mapDef} grown={grown} mode={view3d} setMode={setView3d} />}
       {unborn && (
         <div className="city-unborn">

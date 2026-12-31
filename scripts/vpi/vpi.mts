@@ -1,6 +1,7 @@
 // Инструменты ВПИ для мастера и агентов стран (docs/впи-ход.md): досье страны, прогноз решения, поход, внесение вердикта в мир, сводка хода.
 // Запуск: node scripts/vpi.mjs <команда> … (собирает этот файл esbuild'ом). Мир — мир мастера (Документы\Gleuderoff\worlds\gleuderoff\world.json)
 // или --world <путь>; --dev — стартовый мир проекта. Перед каждой правкой — копия в backups/.
+import { buyPlan, worldReview } from '../../src/renderer/src/worldEconomy'
 import { recruitRoom } from '../../src/renderer/src/armyLedger'
 import { readFileSync, writeFileSync, renameSync, copyFileSync, existsSync, mkdirSync } from 'fs'
 import { join, dirname } from 'path'
@@ -450,11 +451,18 @@ if (cmd === 'досье' || cmd === 'dossier') {
     done.push(`${pv.label}: итоги ${pv.rows.length} стран, всего ${Math.round(pv.rows.reduce((s, r) => s + r.net, 0))} мар., в минусе ${pv.rows.filter((r) => r.net < 0).length}`)
   }
   if (!done.length) console.log('Нечего проводить.'); else { (W.vpi ??= {}).date = nextTurn(W); save(); console.log('Проведено:\n' + done.join('\n')) }
+} else if (cmd === 'экономика') {
+  // как живёт мир: цены и нужда месяц к месяцу, прогноз, потоки, у кого плохо; со страной ещё и что купить и построить
+  const R = worldReports(W, DATE), m = marketAt(W, DATE)
+  console.log(`# Мировая экономика на ${fd(DATE)}\n${worldReview(W, DATE, R, m, marketAt(W, DATE + 100))}`)
+  if (positional[1]) console.log('\n' + buyPlan(W, DATE, findState(positional[1]), R, m))
 } else if (cmd === 'цены') {
   // цены мира на сегодня и, если названа страна, что она может продать, кому и сколько с этого казне
   const R = worldReports(W, DATE), m = marketAt(W, DATE), n1 = (x: number): string => (Math.round(x * 100) / 100).toString().replace('.', ','), r0 = (x: number): string => Math.round(x).toLocaleString('ru-RU')
   console.log(`# Рынок мира на ${fd(DATE)}: марок за меру (обычная цена)\n${m.goods.map((g) => `${GOOD[g.good].name} ${n1(g.price)} (${n1(g.base)})${g.why.length ? ': ' + g.why.join(', ') : ''}`).join('\n')}`)
   console.log(`\nМарка = 20 серебряников = 240 медяков. Мера хлеба кормит 20 человек месяц: накормить одного стоит ${n1(m.price.grain * 0.05)} мар. в месяц, семью из пяти ${n1(m.price.grain * 0.25)}.`)
+  console.log(`\n${worldReview(W, DATE, R, m, marketAt(W, DATE + 100))}`)
+  if (positional[1]) console.log('\n' + buyPlan(W, DATE, findState(positional[1]), R, m))
   if (positional[1]) {
     const st = findState(positional[1]), r = R.get(st.id)!, sum = (l: { amount: number }[]): number => l.reduce((s, x) => s + x.amount, 0), title = (id: string): string => W.states.find((s: WorldState) => s.id === id)?.base.name ?? id
     const men = r.ledger?.men ?? 0, rate = 0.1 * (0.7 + (st.base.tech?.levels.money ?? 1) * 0.15) // та же доля, что в econCalc
@@ -480,5 +488,5 @@ if (cmd === 'досье' || cmd === 'dossier') {
 } else if (cmd === 'дата' || cmd === 'date') {
   if (positional[1]) { (W.vpi ??= {}).date = parseDate(positional[1]); save(); console.log(`Дата игры: ${fd(W.vpi.date)}`) } else console.log(`Дата игры: ${fd(DATE)}`)
 } else {
-  console.log('Команды: досье <страна> | бой <A> <B> \'{"aUnits":[…],"bUnits":[…],"place":"…"}\' | оценка <страна> <устав> \'{"armor":"mail"}\' | прогноз <страна> <тема> <act JSON> | поход <страна> <соединение> <цель> | приказ <файл сообщения> [вердикт.json] | внести <вердикт.json> [--проба] | сводка [--since 1010.1.1] | дата [1010.2.1]\nФлаги: --world <путь> | --dev | --date 1010.1.1')
+  console.log('Команды: досье <страна> | экономика [страна] | бой <A> <B> \'{"aUnits":[…],"bUnits":[…],"place":"…"}\' | оценка <страна> <устав> \'{"armor":"mail"}\' | прогноз <страна> <тема> <act JSON> | поход <страна> <соединение> <цель> | приказ <файл сообщения> [вердикт.json] | внести <вердикт.json> [--проба] | сводка [--since 1010.1.1] | дата [1010.2.1]\nФлаги: --world <путь> | --dev | --date 1010.1.1')
 }

@@ -8,6 +8,13 @@ export function showOnMap(land: Province[]): void {
   if (s.mapId !== 'world') s.openMap('world')
   useStore.setState({ view: 'map', stateCardOpen: null, selection: { type: 'province', id: main.id }, tradeMap: null, mapFocus: land.map((p) => [p.x, p.y]) })
 }
+/** Торговые центры мира на карте */
+export function showCenters(): void {
+  const s = useStore.getState()
+  if (s.mapId !== 'world') s.openMap('world')
+  s.setLayer('trade', true)
+  useStore.setState({ view: 'map', stateCardOpen: null, selection: null, tradeMap: null, tradeCenter: null, mapFocus: null })
+}
 export function showTrade(stateId: string): void {
   const s = useStore.getState()
   if (s.mapId !== 'world') s.openMap('world')
