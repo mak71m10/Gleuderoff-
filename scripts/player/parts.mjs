@@ -4,7 +4,7 @@ import { countryData } from './countries.mjs'
 import { secretFilter } from './secrets.mjs'
 import { playerBooks } from './books.mjs'
 
-const STATE_OPEN = ['name', 'fullName', 'color', 'flag', 'motto', 'ruler', 'rulerTitle', 'rulerId', 'government', 'ideology',
+const STATE_OPEN = ['name', 'fullName', 'color', 'flag', 'motto', 'ruler', 'rulerTitle', 'rulerId', 'regency', 'government', 'ideology',
   'religion', 'religionId', 'capitalId', 'population', 'culture', 'languages', 'description', 'dynastyId', 'overlordId', 'diplomacy', 'heraldry']
 // закрытые поля, которые интерфейс ждёт всегда, — пустыми
 const CLOSED = { army: '', navy: '', economy: '', treasury: '', laws: '', stability: 0, customFields: [] }

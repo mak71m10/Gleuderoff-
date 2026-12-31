@@ -9,6 +9,7 @@ import { DOC_LABEL, blocksHtml, bookTheme, docKind, findLinkTarget, inlineMd, to
 import { CoatOfArms } from './Heraldry'
 import { assetUrl } from './ui'
 import { Icon } from './Icon'
+import { Magpie } from './Magpie'
 import type { Entry } from '../types'
 
 const parseSigns = (raw: string | undefined): { who: string; role: string }[] =>
@@ -88,7 +89,7 @@ export function DocSheet({ entry, onClose }: { entry: Entry; onClose: () => void
                 <div className="doc-and">{theme.ornament === '§' ? '§' : <Emblem name="balance" />}</div>
                 {arms(st2, 64)}
               </div>
-            ) : (
+            ) : kind === 'gazette' ? <Magpie /> : (
               arms(st1, kind === 'letter' ? 48 : 78)
             )}
             <div className="doc-kicker">{p.kindLabel || DOC_LABEL[kind]}</div>

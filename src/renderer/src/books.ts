@@ -144,14 +144,14 @@ Object.assign(BOOK_THEMES, {
 } satisfies Record<string, BookTheme>)
 
 // ---------- виды документов ----------
-export type DocKind = 'book' | 'textbook' | 'codex' | 'chronicle' | 'prayer' | 'decree' | 'letter' | 'treaty'
+export type DocKind = 'book' | 'textbook' | 'codex' | 'chronicle' | 'prayer' | 'decree' | 'letter' | 'treaty' | 'gazette'
 
 export const DOC_LABEL: Record<DocKind, string> = {
-  book: 'Книга', textbook: 'Учебник', codex: 'Кодекс законов', chronicle: 'Летопись', prayer: 'Молитвенник', decree: 'Грамота / указ', letter: 'Письмо', treaty: 'Договор'
+  book: 'Книга', textbook: 'Учебник', codex: 'Кодекс законов', chronicle: 'Летопись', prayer: 'Молитвенник', decree: 'Грамота / указ', letter: 'Письмо', treaty: 'Договор', gazette: 'Вестник'
 }
 /** Какое слово на кнопке «Открыть …» */
 export const DOC_OPEN: Record<DocKind, string> = {
-  book: 'Открыть книгу', textbook: 'Открыть учебник', codex: 'Открыть кодекс', chronicle: 'Открыть летопись', prayer: 'Открыть молитвенник', decree: 'Развернуть грамоту', letter: 'Прочесть письмо', treaty: 'Развернуть договор'
+  book: 'Открыть книгу', textbook: 'Открыть учебник', codex: 'Открыть кодекс', chronicle: 'Открыть летопись', prayer: 'Открыть молитвенник', decree: 'Развернуть грамоту', letter: 'Прочесть письмо', treaty: 'Развернуть договор', gazette: 'Открыть лист'
 }
 const KINDS_OK = new Set<string>(Object.keys(DOC_LABEL))
 /** Вид документа записи: поле props.doc (учебник, кодекс, грамота, письмо, договор, летопись, молитвенник); без него — обычная книга. */
@@ -160,12 +160,12 @@ export const docKind = (e: Entry): DocKind => {
   return k && KINDS_OK.has(k) ? (k as DocKind) : 'book'
 }
 /** Листы без перелистывания: один свиток или лист */
-export const isSheet = (k: DocKind): boolean => k === 'decree' || k === 'letter' || k === 'treaty'
+export const isSheet = (k: DocKind): boolean => k === 'decree' || k === 'letter' || k === 'treaty' || k === 'gazette'
 
 const DEFAULT_THEME: BookTheme = {
   key: 'manuscript', kind: 'Рукопись', imprint: '', cover: ['#4a3420', '#24180c'], coverInk: '#e2c27a', emblem: 'book', ornament: '❧', illustrations: []
 }
-const KIND_THEME: Record<Exclude<DocKind, 'book' | 'decree' | 'letter' | 'treaty'>, Partial<BookTheme>> = {
+const KIND_THEME: Record<Exclude<DocKind, 'book' | 'decree' | 'letter' | 'treaty' | 'gazette'>, Partial<BookTheme>> = {
   textbook: { key: 'textbook', kind: 'Учебник истории', imprint: 'Хауссер · Имперская типография · для школ и академий', cover: ['#6b1418', '#3a0b0d'], coverInk: '#e2c27a', emblem: 'book', ornament: '❦' },
   codex: { key: 'law', kind: 'Кодекс законов', imprint: 'Список с подлинника · заверено хранителем печати', cover: ['#26354f', '#121a28'], coverInk: '#dcdde4', emblem: 'crown', ornament: '§' },
   chronicle: { key: 'chronicle', kind: 'Летопись', imprint: 'Писано по годам, как было', cover: ['#2a1a14', '#120a06'], coverInk: '#d9a45c', emblem: 'dragon', ornament: '✠' },
@@ -183,7 +183,7 @@ export const bookTheme = (e: Entry): BookTheme => {
   const fixed = BOOK_THEMES[e.id]
   if (fixed) return fixed
   const k = docKind(e)
-  const base = k === 'book' || k === 'decree' || k === 'letter' || k === 'treaty' ? DEFAULT_THEME : { ...DEFAULT_THEME, ...KIND_THEME[k] }
+  const base = k === 'book' || k === 'decree' || k === 'letter' || k === 'treaty' || k === 'gazette' ? DEFAULT_THEME : { ...DEFAULT_THEME, ...KIND_THEME[k] }
   const color = e.base.props?.color
   const t: BookTheme = { ...base }
   if (color && /^#[0-9a-f]{6}$/i.test(color)) {

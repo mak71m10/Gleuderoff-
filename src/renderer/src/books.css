@@ -112,3 +112,19 @@
 
 .book-busy { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; color: #e2c27a; font-family: 'Ruslan Display', serif; font-size: 22px; letter-spacing: 0.06em; pointer-events: none; animation: bkpulse 1.2s ease-in-out infinite; }
 @keyframes bkpulse { 50% { opacity: 0.45; } }
+
+/* вестник: широкий лист в колонки, писано пером */
+.doc-sheet.doc-gazette { width: min(1080px, 100%); --doc-paper: #eadfc6; padding: 30px 44px 44px; font-size: 17px; line-height: 1.5; }
+.doc-gazette .magpie { width: 190px; color: #221a14; fill: currentColor; }
+.doc-gazette .doc-head { gap: 2px; margin-bottom: 18px; }
+.doc-gazette .doc-title { font-size: clamp(28px, 4.5vw, 50px); line-height: 1; }
+.doc-gazette .doc-rule { width: 100%; height: 5px; margin-top: 10px; border-block: 1px solid var(--doc-ink); border-top-width: 3px; font-size: 0; }
+.doc-gazette .doc-body { columns: 3 270px; column-gap: 34px; column-rule: 1px solid rgba(60, 40, 20, .35); text-align: left; }
+.doc-gazette .doc-body p { text-indent: 0; margin: 0 0 .7em; }
+.doc-gazette .doc-body h2 { text-align: left; font-size: 1.5em; line-height: 1.08; margin: .75em 0 .35em; break-after: avoid; }
+.doc-gazette .doc-body p { orphans: 3; widows: 3; }
+.doc-gazette .doc-rule { overflow: hidden; }
+.doc-gazette .doc-rule * { display: none !important; }
+.doc-gazette .doc-body p.doc-initial { font-style: italic; }
+.doc-gazette .doc-body p.doc-initial::first-letter { all: unset; }
+@media (max-width: 760px) { .doc-sheet.doc-gazette { padding: 26px 24px 34px; } .doc-gazette .magpie { width: 140px; } }

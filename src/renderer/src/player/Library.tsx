@@ -12,7 +12,7 @@ import type { Entry } from '../types'
 import { playerHome } from './full'
 import './library.css'
 
-const SHELVES: [string, string][] = [['book', 'Книги и учебники'], ['chronicle', 'Летописи'], ['law', 'Законы'], ['decree', 'Указы и грамоты'], ['treaty', 'Договоры'], ['letter', 'Письма']]
+const SHELVES: [string, string][] = [['book', 'Книги и учебники'], ['gazette', 'Вестники'], ['chronicle', 'Летописи'], ['law', 'Законы'], ['decree', 'Указы и грамоты'], ['treaty', 'Договоры'], ['letter', 'Письма']]
 const shelfOf = (e: Entry): string => {
   const k = docKind(e)
   if (k === 'codex' || (k === 'book' && !/^lore-book/.test(e.id))) return 'law'
@@ -38,7 +38,7 @@ export function Library() {
   // на пустой полке показывать нечего: берём первую, где что-то нашлось
   const at = count(shelf) ? shelf : SHELVES.find(([k]) => count(k))?.[0] ?? shelf
   const own = (e: Entry): number => mine && e.base.tags.includes(mine) ? 0 : 1
-  const shown = found.filter((e) => shelfOf(e) === at).sort((a, b) => own(a) - own(b))
+  const shown = found.filter((e) => shelfOf(e) === at).sort((a, b) => at === 'gazette' ? (b.from ?? 0) - (a.from ?? 0) : own(a) - own(b))
   const open = selection?.type === 'entry' ? all.find((e) => e.id === selection.id) : undefined
   return (
     <div className="lib">

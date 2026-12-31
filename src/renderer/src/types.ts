@@ -129,6 +129,8 @@ export interface StateFields {
   ruler: string
   rulerTitle: string
   rulerId: string
+  /** правит другой: прежний правитель остался по имени (болезнь, малолетство, плен) */
+  regency?: { oldId: string; newId: string; title: string; text: string; oldMark: string; newMark: string; seals: string[] }
   government: string
   ideology: string
   religion: string

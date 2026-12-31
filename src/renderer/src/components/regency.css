@@ -1,0 +1,22 @@
+.rg { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 14px 26px; align-items: center; margin: 0 0 24px; padding: 22px; border: 1px solid var(--sheet-line); border-radius: 10px; background: var(--sheet-panel); }
+.rg-face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.rg-face img { width: 132px; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: 6px; margin-bottom: 6px; }
+.rg-face b { font: 700 19px/1.15 var(--serif); color: var(--sheet-title); }
+.rg-face span { font-size: 14px; line-height: 1.3; color: var(--sheet-muted); }
+.rg-face.old img { filter: grayscale(1) contrast(1.15) brightness(.62); transform: rotate(-3deg); }
+.rg-face.old b { text-decoration: line-through; text-decoration-color: #b0243c; text-decoration-thickness: 2px; }
+.rg-face.new img { outline: 2px solid var(--sheet-accent); outline-offset: 3px; }
+.rg-face:hover b { color: var(--sheet-accent); }
+.rg-face:focus-visible { outline: 2px solid var(--sheet-accent); outline-offset: 4px; }
+.rg-mid h3 { margin: 0 0 8px; font: 700 clamp(26px, 3.4vw, 36px)/1 var(--serif); color: #e0566b; }
+.rg-mid p { margin: 0 0 14px; font-size: 16.5px; line-height: 1.5; max-width: 60ch; }
+.rg-seals { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 6px; }
+.rg-seals span { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; }
+.rg-seals i { width: 30px; height: 30px; border-radius: 47% 53% 50% 50%; background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(0, 0, 0, .28) 40% 46%, transparent 48%), #8d1030; box-shadow: inset 0 -3px 5px rgba(0, 0, 0, .4), 0 1px 3px rgba(0, 0, 0, .5); }
+.rg-seals span + span i { background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(0, 0, 0, .28) 40% 46%, transparent 48%), #2d4f86; }
+.rg-mid small { color: var(--sheet-muted); font-size: 14px; }
+@media (max-width: 760px) {
+  .rg { grid-template-columns: 1fr 1fr; padding: 16px 12px; }
+  .rg-mid { grid-column: 1 / -1; grid-row: 1; }
+  .rg-face img { width: 112px; }
+}

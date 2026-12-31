@@ -30,6 +30,7 @@ import { renderBody } from './prose'
 import { fmtMarks } from '../economy'
 import type { Faction, Legislature, StateFields, WorldData, WorldDate, WorldState } from '../types'
 import './state-card.css'
+import { Regency } from './Regency'
 import { StateArticle } from './StateArticle'
 import { DomainList } from './DomainView'
 import { useDomain } from '../domain'
@@ -393,6 +394,7 @@ function StateCardBody({ id }: { id: string }) {
           </div>
         )}
 
+        {(tab === 'power' || tab === 'overview') && f.regency && <Regency r={f.regency} onOpen={openEntry} />}
         {tab === 'power' && (
           <PowerMap f={f} ruler={{ entry: rulerChar, name: rulerChar ? resolve(rulerChar, date).name : f.ruler }}
             organs={organs.map((o) => { const of = resolve(o, date); return { id: o.id, name: of.name, summary: of.summary } })}

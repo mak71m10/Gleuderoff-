@@ -54,7 +54,7 @@ export function Works({ st }: { st: WorldState }) {
   const a = areas.find((x) => x.id === pick) ?? areas[0]
   if (!a) return null
   const elf = land.filter((p) => p.culture === 'elven').length > land.length / 2
-  const ideas = (elf ? ELF : IDEAS).filter((x) => x.when(goods, land)).slice(0, 4)
+  const ideas = (elf ? ELF : IDEAS).filter((x) => x.when(goods, land)).slice(0, 3)
   const lacks = ([['wood', 'леса'], ['iron', 'железа'], ['stone', 'камня'], ['coal', 'угля']] as [Good, string][]).filter(([g]) => !a.res.has(g)).map(([, t]) => t)
   const where = (list: Province[]): string => list.slice(0, 4).map((p) => p.name).join(', ') + (list.length > 4 ? ` и ещё ${list.length - 4}` : '')
   return (
