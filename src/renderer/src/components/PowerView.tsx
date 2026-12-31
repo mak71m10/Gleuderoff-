@@ -41,7 +41,7 @@ function hemicycle(n: number): { x: number; y: number; r: number }[] {
   return pts.sort((p, q) => q.a - p.a || Math.hypot(p.x - 500, p.y - 480) - Math.hypot(q.x - 500, q.y - 480))
 }
 
-export function PowerView({ legislature: L, onClose }: { legislature: Legislature; onClose: () => void }) {
+export function PowerView({ legislature: L, onClose, bill: start }: { legislature: Legislature; onClose: () => void; /** открыть сразу на этом голосовании */ bill?: string }) {
   const world = useStore((s) => s.world!)
   const date = useStore((s) => s.date)
   const select = useStore((s) => s.select)
@@ -59,7 +59,7 @@ export function PowerView({ legislature: L, onClose }: { legislature: Legislatur
   const [year, setYear] = useState(() => Math.min(lastYear, Math.max(firstYear, yearOf(date))))
   const [tab, setTab] = useState<Tab>('hall')
   const [member, setMember] = useState<string | null>(null)
-  const [billId, setBillId] = useState<string | null>(null)
+  const [billId, setBillId] = useState<string | null>(start ?? null)
   const [partyId, setPartyId] = useState<string | null>(null)
   const [charter, setCharter] = useState<Bill | null>(null)
   const [q, setQ] = useState('')

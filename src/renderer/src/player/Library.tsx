@@ -12,8 +12,9 @@ import type { Entry } from '../types'
 import { playerHome } from './full'
 import './library.css'
 
-const SHELVES: [string, string][] = [['book', 'Книги и учебники'], ['gazette', 'Вестники'], ['chronicle', 'Летописи'], ['law', 'Законы'], ['decree', 'Указы и грамоты'], ['treaty', 'Договоры'], ['letter', 'Письма']]
+const SHELVES: [string, string][] = [['book', 'Книги и учебники'], ['act', 'Новые законы и договоры'], ['gazette', 'Вестники'], ['chronicle', 'Летописи'], ['law', 'Законы'], ['decree', 'Указы и грамоты'], ['treaty', 'Договоры'], ['letter', 'Письма']]
 const shelfOf = (e: Entry): string => {
+  if (e.base.act) return 'act'
   const k = docKind(e)
   if (k === 'codex' || (k === 'book' && !/^lore-book/.test(e.id))) return 'law'
   return k === 'book' || k === 'textbook' || k === 'prayer' ? 'book' : k
@@ -38,7 +39,7 @@ export function Library() {
   // на пустой полке показывать нечего: берём первую, где что-то нашлось
   const at = count(shelf) ? shelf : SHELVES.find(([k]) => count(k))?.[0] ?? shelf
   const own = (e: Entry): number => mine && e.base.tags.includes(mine) ? 0 : 1
-  const shown = found.filter((e) => shelfOf(e) === at).sort((a, b) => at === 'gazette' ? (b.from ?? 0) - (a.from ?? 0) : own(a) - own(b))
+  const shown = found.filter((e) => shelfOf(e) === at).sort((a, b) => at === 'gazette' || at === 'act' ? (b.from ?? 0) - (a.from ?? 0) : own(a) - own(b))
   const open = selection?.type === 'entry' ? all.find((e) => e.id === selection.id) : undefined
   return (
     <div className="lib">
@@ -62,6 +63,7 @@ export function Library() {
             <button key={e.id} type="button" className={sheet ? 'lib-sheet' : 'lib-book'} onClick={() => select({ type: 'entry', id: e.id })}
               style={sheet ? { ['--ink' as string]: t.cover[0] } : { ['--c1' as string]: t.cover[0], ['--c2' as string]: t.cover[1], ['--ink' as string]: t.coverInk }}>
               <span className="lib-kind">{sheet && docKind(e) === 'treaty' ? 'Договор' : t.kind}</span>
+              {e.base.act && <span className={`act-mark act-${e.base.act.tone}`}>{e.base.act.status}</span>}
               {arms.length ? <span className="lib-arms">{arms.map((s) => <CoatOfArms key={s!.id} heraldry={s!.base.heraldry!} size={46} />)}</span> : <span className="lib-emblem" dangerouslySetInnerHTML={{ __html: emblemSvg(t, 58) }} />}
               <b>{e.base.name}</b>
               {e.base.title && e.base.title !== e.base.name && <small>{e.base.title}</small>}

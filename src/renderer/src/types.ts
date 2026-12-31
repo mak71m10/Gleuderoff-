@@ -362,6 +362,8 @@ export interface EntryFields {
   /** Примета: странная мелочь, которую замечают все */
   omen?: string
   poster?: Poster
+  /** принятый закон, указ или договор: статьи, судьба и голоса (scripts/acts.mjs) */
+  act?: ActData
   /** Герб (у династий и домов) */
   heraldry?: Heraldry
   /** Совет, выбирающий правителя из рода (у династий с выборной властью) */
@@ -566,6 +568,18 @@ export interface SuccessionCouncil {
   rules: string
   seats: CouncilSeat[]
   candidates: CouncilCandidate[]
+}
+
+export interface ActData {
+  status: string
+  /** ok — действует, wait — ждёт, no — сорван или оспорен */
+  tone: 'ok' | 'wait' | 'no'
+  intro: string
+  /** название, что решено, что из этого вышло */
+  articles: [string, string, string][]
+  votes?: { y: number; n: number; a: number }
+  voteOf?: string
+  hall?: { id: string; bill: string }
 }
 
 export interface Entry extends Temporal<EntryFields> {

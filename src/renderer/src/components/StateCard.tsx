@@ -36,6 +36,7 @@ import { DomainList } from './DomainView'
 import { useDomain } from '../domain'
 import { PLAYER, SITE, playerHome, intelOf } from '../player/full'
 import { StateBooks } from '../player/Library'
+import { StateActs } from './Acts'
 
 type Tab = 'overview' | 'power' | 'economy' | 'military' | 'diplomacy' | 'tech'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -425,6 +426,7 @@ function StateCardBody({ id }: { id: string }) {
         {hall && <PowerView legislature={hall} onClose={() => setHall(null)} />}
         {tab === 'power' && legislatures.map((l) => <PowerButton key={l.id} legislature={l} title={l.town ? `${l.name} (${l.town})` : undefined} />)}
         {tab === 'power' && dynastyCouncil && <SuccessionCouncilView council={dynastyCouncil} onOpen={openEntry} />}
+        {tab === 'power' && <StateActs name={f.name} />}
         {tab === 'power' && (
           <Disclosure title="Решения власти">
             <DecisionsView st={st} />
@@ -530,6 +532,7 @@ function StateCardBody({ id }: { id: string }) {
           </Disclosure>
         )}
 
+        {tab === 'diplomacy' && <StateActs name={f.name} treaties />}
         {tab === 'diplomacy' && <DiplomacyView st={st} />}
         {tab === 'diplomacy' && (
           <Disclosure title="Союзы, договоры и вассалы">

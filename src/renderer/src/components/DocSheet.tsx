@@ -10,6 +10,7 @@ import { CoatOfArms } from './Heraldry'
 import { assetUrl } from './ui'
 import { Icon } from './Icon'
 import { Magpie } from './Magpie'
+import { ActBody } from './Acts'
 import type { Entry } from '../types'
 
 const parseSigns = (raw: string | undefined): { who: string; role: string }[] =>
@@ -110,7 +111,7 @@ export function DocSheet({ entry, onClose }: { entry: Entry; onClose: () => void
             )}
             <div className="doc-rule">{markedText(theme.ornament)}</div>
           </header>
-          <div className="doc-body" dangerouslySetInnerHTML={{ __html: html }} />
+          {f.act ? <ActBody act={f.act} /> : <div className="doc-body" dangerouslySetInnerHTML={{ __html: html }} />}
           {(p.place || p.date) && <div className="doc-dateline">{[p.place, p.date].filter(Boolean).join(', ')}</div>}
           {signs.length > 0 && (
             <footer className={`doc-signs doc-signs-${Math.min(signs.length, 3)}`}>

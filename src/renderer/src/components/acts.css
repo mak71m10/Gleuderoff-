@@ -1,0 +1,30 @@
+/* полка законов в карточке страны */
+.acts { margin: 0 0 22px; }
+.acts h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 22px; color: var(--gold-2); }
+.acts-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.acts-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; text-align: left; cursor: pointer; color: #33240f; font-family: var(--serif); border: 1px solid #a98f5d; border-radius: 3px; background: linear-gradient(160deg, #f1e4c3, #dcc897); }
+.acts-card:hover { border-color: #5a3d12; background: linear-gradient(160deg, #f8edd0, #e4d2a5); }
+.acts-card:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+.acts-arms { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.acts-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.acts-text small { font-size: 13px; color: #5c4522; }
+.acts-text b { font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+/* судьба документа */
+.act-mark { font-size: 13px; line-height: 1.25; font-weight: 600; }
+.act-ok { color: #2c5a2a; } .act-wait { color: #7a4d00; } .act-no { color: #8c1c1c; }
+/* сам лист */
+.act-intro { text-align: center; font-style: italic; margin: 0 0 18px; }
+.act-list { list-style: none; margin: 0; padding: 0; }
+.act-list li { padding: 12px 0; border-top: 1px solid rgba(80, 50, 20, .28); }
+.act-name { color: var(--doc-ink); }
+.act-list p { margin: 4px 0 0; }
+.act-more { margin-top: 6px; padding: 6px 0; min-height: 32px; border: 0; background: none; font: inherit; font-size: .9em; color: var(--doc-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.act-list .act-out { margin-top: 2px; padding: 8px 12px; background: rgba(110, 70, 25, .13); font-style: italic; }
+.act-votes { margin-top: 18px; padding-top: 14px; border-top: 3px double var(--doc-ink); }
+.act-votes-title { font-weight: 700; color: var(--doc-ink); margin-bottom: 6px; }
+.act-bar { display: flex; height: 14px; border: 1px solid #3a2612; }
+.act-bar .y { background: #3d6b38; } .act-bar .a { background: #cbb98e; } .act-bar .n { background: #93302b; }
+.act-legend { display: flex; justify-content: space-between; gap: 10px; font-size: .9em; margin-top: 4px; }
+.act-hall { display: block; margin: 14px auto 0; padding: 9px 18px; font: inherit; color: #f6e9c8; background: var(--doc-ink); border: 0; border-radius: 3px; cursor: pointer; }
+.act-status { margin: 22px auto 0; width: fit-content; max-width: 100%; padding: 7px 18px; border: 2px solid currentColor; border-radius: 3px; font-weight: 700; text-align: center; transform: rotate(-1.5deg); }
+@media (max-width: 760px) { .acts-row { grid-template-columns: 1fr; } }
